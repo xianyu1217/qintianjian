@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>钦天鉴 QINTIANJIAN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d10;color:#eee9df;font-family:Arial,"PingFang SC",sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #55452c;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;color:#d6b779;letter-spacing:5px}
+.logo small{display:block;font-size:10px;letter-spacing:3px;margin-top:7px}
+nav a{color:#c6bda9;text-decoration:none;margin-left:22px;font-size:13px}
+.hero{padding:85px 8% 75px;text-align:center;background:radial-gradient(ellipse,#292014,#0b0d10 70%)}
+.label{color:#c8a96e;letter-spacing:4px;font-size:11px}
+h1{font-size:clamp(40px,8vw,75px);letter-spacing:12px;line-height:1.5;margin:25px 0}
+h1 span{color:#d2ad6e}
+.hero p{color:#aaa;line-height:2;max-width:600px;margin:20px auto}
+.btn{display:inline-block;background:#c8a96e;color:#17130c;padding:14px 28px;text-decoration:none;margin-top:20px}
+section{padding:65px 7%}
+.title{text-align:center;font-size:30px;letter-spacing:5px;margin-bottom:12px}
+.sub{text-align:center;color:#999;font-size:13px;margin-bottom:40px}
+.filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.filters button{background:transparent;border:1px solid #665438;color:#c8a96e;padding:10px 18px}
+.filters button.active{background:#c8a96e;color:#17130c}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:#14171a;border:1px solid #373027;padding:25px 20px;min-height:175px;cursor:pointer;transition:.2s}
+.card:hover{border-color:#c8a96e;transform:translateY(-4px)}
+.card small{color:#c8a96e;letter-spacing:2px}
+.card h3{font-size:21px;font-weight:400;letter-spacing:3px}
+.card p{font-size:12px;color:#999;line-height:1.8}
+.about{background:#121518;text-align:center;line-height:2;color:#aaa}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #453923;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#17191c;border:1px solid #c8a96e;padding:35px;max-width:450px;width:100%;text-align:center}
+.modal-box h2{color:#d5b474}
+.modal-box p{color:#aaa;line-height:2;font-size:14px}
+.close{background:#c8a96e;border:0;padding:12px 25px}
+@media(max-width:700px){
+header{padding:18px;flex-wrap:wrap;gap:15px}
+nav{width:100%;display:flex;justify-content:space-between}
+nav a{margin:0;font-size:12px}
+.hero{padding:65px 20px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:17px 12px;min-height:165px}
+.card h3{font-size:18px}
+section{padding:50px 18px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">钦天鉴<small>QINTIANJIAN</small></div>
+<nav>
+<a href="#systems">研究体系</a>
+<a href="#about">平台介绍</a>
+</nav>
+</header>
+
+<div class="hero">
+<div class="label">TRADITION · ASTRONOMY · WISDOM</div>
+<h1>观天察时<br><span>知象明理</span></h1>
+<p>以传统历法为基础，以多体系术数为研究方向，融合东方易学与中西占星，打造专业的综合术数研究平台。</p>
+<a class="btn" href="#systems">探索研究体系　→</a>
+</div>
+
+<section id="systems">
+<div class="title">研究体系</div>
+<div class="sub">MULTI-SYSTEM RESEARCH</div>
+<div class="filters">
+<button class="active" onclick="filter('全部',this)">全部</button>
+<button onclick="filter('东方术数',this)">东方术数</button>
+<button onclick="filter('占星体系',this)">占星体系</button>
+<button onclick="filter('其他工具',this)">其他工具</button>
+</div>
+<div class="grid" id="grid">
+<div class="card" data-type="东方术数" onclick="show('六爻排盘','六爻起卦、装卦、六亲六神、世应、动变及卦象分析。')"><small>01 / LIU YAO</small><h3>六爻排盘</h3><p>起卦 · 装卦 · 卦象研究</p></div>
+<div class="card" data-type="东方术数" onclick="show('八字命理','四柱八字、十神、格局、大运、流年及命理研究。')"><small>02 / BAZI</small><h3>八字命理</h3><p>四柱 · 十神 · 大运流年</p></div>
+<div class="card" data-type="东方术数" onclick="show('紫微斗数','十二宫位、星曜组合、四化飞星及大限流年。')"><small>03 / ZI WEI</small><h3>紫微斗数</h3><p>十二宫 · 星曜 · 四化</p></div>
+<div class="card" data-type="占星体系" onclick="show('西方占星','本命盘、行星、宫位、相位、行运及推运。')"><small>04 / WESTERN</small><h3>西方占星</h3><p>本命盘 · 行运 · 推运</p></div>
+<div class="card" data-type="占星体系" onclick="show('印度占星','Jyotish、D1命盘、宫主星、分盘及大运系统。')"><small>05 / JYOTISH</small><h3>印度占星</h3><p>D1 · 分盘 · Vimshottari</p></div>
+<div class="card" data-type="占星体系" onclick="show('古典占星','行星尊贵、接纳、时主、推运及古典预测技法。')"><small>06 / CLASSICAL</small><h3>古典占星</h3><p>尊贵
