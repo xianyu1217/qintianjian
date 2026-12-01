@@ -95,9 +95,16 @@ function meaning(card, reversed, topic){
 function draw(question, spread, selection){
  const q=(question||"").trim(); if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
- const topic=classify(q), cards=shuffle(deck).slice(0,positions[spread].length);
+ const topic=classify(q);let cards;
+ if(Array.isArray(selection)){
+  if(selection.length!==positions[spread].length)throw new Error("手动选牌数量与牌阵不一致。");
+  const ids=selection.map(x=>typeof x==="string"?x:x.cardId);
+  if(new Set(ids).size!==ids.length)throw new Error("不能重复选择同一张牌。");
+  cards=ids.map(id=>deck.find(c=>c.id===id));
+  if(cards.some(c=>!c))throw new Error("选中的牌不存在，请重新洗牌。");
+ }else cards=shuffle(deck).slice(0,positions[spread].length);
  const result=cards.map((card,i)=>{
-  const reversed=randomInt(2)===1;
+  const reversed=Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1;
   return {position:positions[spread][i],card:card.name,cardId:card.id,arcana:card.arcana,
    orientation:reversed?"逆位":"正位",keywords:card.keywords,
    meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright};
@@ -117,9 +124,7 @@ function draw(question, spread, selection){
   "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当成结果保证。";
  const advice=result[result.length-1];
  const action="行动建议以「"+advice.card+"·"+advice.orientation+"」为重点："+advice.meaning+" 建议先选一件本周能完成的小事付诸行动，再根据实际反馈调整。";
- const outside=spread==="one"?
-  "单张牌阵主要反映核心主题，无法可靠区分外部原因。不要仅凭这一张牌推断第三方想法或行为。":
-  result.slice(1,spread==="five"?4:2).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n");
+ const outside=spread==="one"?"单张牌阵主要反映核心主题，无法可靠区分外部原因。不要仅凭这一张牌推断第三方想法或行为。":result.slice(1,spread==="five"?4:2).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n");
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside||"牌面没有提供足够信息确认具体外部原因，不凭空猜测。",advice:action,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
