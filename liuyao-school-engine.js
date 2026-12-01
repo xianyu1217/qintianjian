@@ -14,7 +14,7 @@
     {id:"bushi-zhengzong",title:"《卜筮正宗》",scope:"传统六爻取用、断卦与应期规则",status:STATUS.TODO,note:"尚待独立规则包与测试。"},
     {id:"huangjin-ce",title:"《黄金策》",scope:"六爻断卦歌诀及事项取象传统",status:STATUS.TODO,note:"尚待原文核对、语义拆解与边界测试。"}
   ];
-  const COMMON_RULES=[
+  const ZENGSHAN_PACKAGE={id:"zengshan-buyi",title:"《增删卜易》独立规则包",status:STATUS.PROVISIONAL,module:"./liuyao-zengshan-buyi.js",coverage:["元神、忌神、仇神的生克关系与有力/无力因素","旬空：旺空、动空、日月动爻生扶、冲空与出空线索","月破：月令相冲、动爻月破及出月/填实/逢合观察","伏神：用神不现时的飞伏审查入口"],notCovered:["各类占事完整专章断法","所有进退神、反吟伏吟、三刑合局的完整校勘","具体应期的自动定日"],sourceNotes:["《增删卜易》用神、元神、忌神相关章节","《增删卜易》旬空章","《增删卜易》月破、伏神章","《增删卜易》应期总注"],note:"首批规则以可核查的条件提示为主；不把单项条件折算成吉凶分数，需逐条校勘后才能升为 verified。"};\n  const COMMON_RULES=[
     {id:"core.hexagram",name:"卦体与动变结构",source:"共同排盘基础",status:STATUS.PROVISIONAL},
     {id:"core.najia",name:"纳甲与六亲",source:"京房纳甲传统",status:STATUS.PROVISIONAL},
     {id:"core.shi-ying",name:"世应定位",source:"八宫卦体系",status:STATUS.PROVISIONAL},
@@ -32,7 +32,7 @@
       mode:"auditable-multi-school-foundation",
       currentReportAvailable:!!report,
       commonFoundation:{implementedOrProvisional:implemented,total:COMMON_RULES.length,rules:listCommonRules()},
-      schoolPackages:listSchools(),
+      schoolPackages:listSchools().map(x=>x.id==="zengshan-buyi"?{...x,implementedPackage:clone(ZENGSHAN_PACKAGE)}:x),\n      rulePackages:[clone(ZENGSHAN_PACKAGE)],
       conclusions:[],
       conflicts:[],
       limitations:[
@@ -52,6 +52,6 @@
     }:null;
     return result;
   }
-  root.LIUYAO_SCHOOLS={version:VERSION,status:STATUS,listSchools,listCommonRules,audit,compare};
+  root.LIUYAO_SCHOOLS={version:VERSION,status:STATUS,listSchools,listCommonRules,audit,compare,rulePackages:()=>[clone(ZENGSHAN_PACKAGE)]};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.LIUYAO_SCHOOLS;
 })(typeof window!=="undefined"?window:globalThis);
