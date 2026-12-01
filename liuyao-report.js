@@ -31,7 +31,7 @@ const LIUYAO_REPORT = (() => {
   }
   function inferRelative(question,topic){
     const q=(question||"")+" "+(topic||"");
-    if(/考试|考研|升学|学业|成绩|证书|文书|合同|消息|通知|出行|旅行|车辆|汽车|买车|房产|房子|房屋|搬家/.test(q)) return {relative:"父母",reason:"问题涉及学业文书、消息出行或车辆房屋，暂以父母爻为用神线索"};
+    if(/考试|考研|升学|学业|成绩|证书|文书|合同|消息|通知|出行|旅行|车辆|汽车|购车|买.{0,2}车|房产|房子|房屋|搬家/.test(q)) return {relative:"父母",reason:"问题涉及学业文书、消息出行或车辆房屋，暂以父母爻为用神线索"};
     if(/工作|事业|求职|面试|升职|职位|官职|事业编|公务员|工作机会/.test(q)) return {relative:"官鬼",reason:"问题涉及工作职位，暂以官鬼爻为用神线索"};
     if(/收入|赚钱|财运|钱|工资|投资|生意|利润|欠款|回款|寻物|丢失|遗失|找东西/.test(q)) return {relative:"妻财",reason:"问题涉及财物、收入或失物，暂以妻财爻为用神线索"};
     if(/子女|孩子|怀孕|生育/.test(q)) return {relative:"子孙",reason:"问题涉及子女、生育，暂以子孙爻为用神线索"};
