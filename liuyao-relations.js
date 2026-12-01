@@ -85,6 +85,41 @@ const LIUYAO_RELATIONS = (() => {
     });
   }
 
+
+  const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  function strengthEffects(mainYao, movingPositions, monthBranch, dayBranch, voidBranches, changedYao) {
+    const moving = new Set(movingPositions || []);
+    const voidSet = new Set(voidBranches || []);
+    const seasonal = { "木": ["旺","相","休","囚","死"], "火": ["相","旺","休","囚","死"], "土": ["死","相","休","囚","旺"], "金": ["囚","死","相","旺","休"], "水": ["休","囚","死","相","旺"] };
+    // 月令五行旺衰：同我旺、月生我相、我生月休、我克月囚、月克我死
+    function season(branch) {
+      const e=ELEMENTS[branch], m=ELEMENTS[monthBranch];
+      if(e===m)return "旺";
+      if(GENERATES[m]===e)return "相";
+      if(GENERATES[e]===m)return "休";
+      if(CONTROLS[e]===m)return "囚";
+      return "死";
+    }
+    return mainYao.map((yao,i)=>{
+      const b=yao.branch, isVoid=voidSet.has(b), isMoving=moving.has(i+1);
+      const monthRel=elementEffect(b,monthBranch), dayRel=elementEffect(b,dayBranch);
+      const dayBranchRel=branchEffect(b,dayBranch), monthBranchRel=branchEffect(b,monthBranch);
+      const dayFills=isVoid && b===dayBranch, monthFills=isVoid && b===monthBranch;
+      const voidClashed=isVoid && dayBranchRel==="六冲";
+      const voidCombined=isVoid && (dayBranchRel==="六合" || monthBranchRel==="六合");
+      const changed=changedYao?.[i];
+      return {
+        position:i+1, branch:b, element:ELEMENTS[b], seasonalStrength:season(b),
+        monthElementEffect:monthRel, monthBranchEffect:monthBranchRel,
+        dayElementEffect:dayRel, dayBranchEffect:dayBranchRel,
+        isVoid, voidClashed, voidCombined, dayFills, monthFills,
+        moving:isMoving, changedBranch:changed?.branch || null,
+        movingTransformsToVoid:isMoving && !!changed && voidSet.has(changed.branch),
+        note:"旺衰为月令五行季节关系的基础标签；空、冲、合、填实均为提示项，须结合具体卦理判断。"
+      };
+    });
+  }
+
   function build(yaoList, monthBranch, dayBranch) {
     if (!Array.isArray(yaoList) || yaoList.length !== 6) throw new Error("需要六条爻数据");
     if (!ELEMENTS[monthBranch] || !ELEMENTS[dayBranch]) throw new Error("月建或日辰地支无效");
@@ -96,7 +131,7 @@ const LIUYAO_RELATIONS = (() => {
       day: { element: elementEffect(yao.branch, dayBranch), branch: branchEffect(yao.branch, dayBranch) }
     }));
   }
-  return { build, elementEffect, branchEffect, movingEffects, specialEffects };
+  return { build, elementEffect, branchEffect, movingEffects, specialEffects, strengthEffects };
 })();
 if (typeof module !== "undefined") module.exports = LIUYAO_RELATIONS;
 if (typeof window !== "undefined") window.LIUYAO_RELATIONS = LIUYAO_RELATIONS;
