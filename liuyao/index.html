@@ -132,6 +132,9 @@ function renderInterpretationReport(report,strengths){
  const targetText=(report.targets||[]).length
    ?report.targets.map(x=>positions[x.position-1]+' '+x.relative+' '+x.gan+x.branch+'（'+x.element+'），月令'+x.seasonalStrength+'，'+x.tendency+(x.notes&&x.notes.length?'；'+x.notes.join('、'):'')).join('；')
    :(report.hidden&&report.hidden.length?'用神未在主卦明现，须结合伏神、飞神与月日判断。':'尚未落实明确用神，暂不强断。');
+ const candidateText=(report.candidateSummary||[]).map(x=>positions[x.position-1]+' '+x.relative+' '+x.branch+'：'+x.tendency+'；月令'+x.strength+(x.moving?'、发动':'、静爻')+(x.isVoid?'、旬空':'')+(x.monthBreak?'、月破':'')).join('；');
+ const hiddenText=(report.hiddenRelations||[]).map(x=>'伏神'+x.relative+' '+x.branch+'伏在'+positions[x.position-1]+'，飞神为'+x.flyingLine+'（'+x.flyingRelative+'）。'+x.meaning+'；'+x.assessment).join(' ');
+ const movementText=(report.movingAnalysis||[]).map(x=>x.summary).filter(Boolean);
  const school=window.LIUYAO_SCHOOLS?LIUYAO_SCHOOLS.compare(report):null;
  const schoolNote=school?'<p class="notice">多流派规则审计：'+escapeText(school.currentReportSummary.note)+'</p>':'';
  box.innerHTML=
@@ -140,16 +143,20 @@ function renderInterpretationReport(report,strengths){
    '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||"证据不足")+'。这是按卦象作出的定性判断，不是统计学概率。</p></div>'+
    section('一、为什么这样判断','<p class="hint" style="line-height:2">'+escapeText((result.basis||[]).join('；')||report.useGodReason||'当前缺少足够的定向证据。')+'</p>')+
    section('二、用神与卦象关键位置','<p class="hint" style="line-height:2">取用：'+escapeText(report.useGodReason||'按当前占问类别初步取用，仍需结合具体问法核验。')+'</p><p class="hint" style="line-height:2">'+escapeText(targetText)+'</p>')+
+   (candidateText?section('用神候选比较','<p class="hint" style="line-height:2">'+escapeText(candidateText)+'</p>'):'')+
+   (hiddenText?section('伏神与飞神的关系','<p class="hint" style="line-height:2">'+escapeText(hiddenText)+'</p>'):'')+
    section(isRomance?'三、感情关系交叉分析':isPurchase?'三、购车条件交叉分析':'三、相关因素交叉分析',
      (isRomance?'<p class="hint">感情不能只看对象用神旺衰，还要同时看世应双方是否接应、关系是否有推进或疏离信号；兄弟、子孙须结合具体关系阶段判断，不单独定吉凶。</p>':
       isPurchase?'<p class="hint">购车分别核对车辆与手续、资金预算、买方承受能力、卖方车源及竞争/额外支出，不能只凭父母爻或妻财爻单独断成交。</p>':'<p class="hint">'+escapeText(focus)+'</p>')+
      factorHtml(roles))+
-   section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving))+
-   section('五、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
-   section('六、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
-   section('七、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
-   section('八、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
-   section('九、大白话总结',list(plain.length?plain:[report.summary||'当前资料不足，暂不能形成明确结论。']))+
+   section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving)+list(movementText))+ 
+   section('五、完整白话分析',list(narrative))+
+   section('六、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
+   section('七、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
+   section('八、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
+   section('九、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
+   section('十、大白话总结',list(plain.length?plain:[report.summary||'当前资料不足，暂不能形成明确结论。']))+
+   section('规则与判断边界',list(report.cautions||[]))+
    schoolNote+
    '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。卦象判断仅作参考，实际结果仍受现实条件影响。</p>'+
    '</div>';
