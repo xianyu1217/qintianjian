@@ -101,6 +101,63 @@ const LIUYAO_REPORT = (() => {
     });
     return found.length?found:[{type:"无明显组合",branches:"",positions:[],text:"主卦六爻未检出明确的六合、六冲、六害、六破或三合、三会地支组合。"}];
   }
+
+  function buildPlainReading(input, targetDetails, hidden, multiTarget, movingEffects, target) {
+    const q = (input.question || "").trim();
+    const cal = input.calendar || {};
+    const mainName = (input.data && input.data.hexagram && input.data.hexagram.name) || "主卦";
+    const changedName = (input.data && input.data.changedHexagram && input.data.changedHexagram.name) || "变卦";
+    const palace = input.data && input.data.palace;
+    let headline, detail, certainty = "中低";
+    if (!targetDetails.length && !hidden.length) {
+      headline = "目前还不能对这件事作出可靠的吉凶判断。";
+      detail = "尚未找到明确的用神落点。先确认占问对象与用神，再看用神是否得月日扶助、是否发动，以及动爻怎样作用于用神。";
+    } else if (!targetDetails.length && hidden.length) {
+      headline = "所取用神没有在主卦明现，当前落在伏神。";
+      detail = "伏神不等于没有希望，也不能直接判弱。关键要看伏神自身是否得月日生扶、飞神是否空破，以及有没有动爻引拔。";
+    } else if (multiTarget) {
+      headline = "同类用神出现多个候选，目前不宜把它们合并成一个结论。";
+      detail = "需要逐个比较候选爻的动静、月令、日辰、空破、世应位置，以及动爻对各候选的生克。";
+    } else {
+      const x = targetDetails[0];
+      headline = "本次暂以" + target + "为用神，落在" + POS[x.position-1] + " " + x.gan + x.branch + "。";
+      detail = "该爻月令为" + x.seasonalStrength + "，当前综合线索为「" + x.tendency + "」。";
+      if (x.positive.length && x.negative.length) detail += "扶助与受制因素同时存在，属于有利、不利并见，不能只凭单一因素定结果。";
+      else if (x.positive.length) detail += "目前可见扶助线索较多，但仍需检查动爻是否对用神造成反向作用。";
+      else if (x.negative.length) detail += "目前可见受制线索较多，但仍需核对日月、空亡及动爻是否有解救。";
+      else detail += "目前没有形成明显单向倾向，需结合全卦动变与问事背景继续判断。";
+    }
+    const movers = [];
+    targetDetails.forEach(t => movingEffects.forEach(m => {
+      if (m.position === t.position) return;
+      const source = (input.data.mainYao || [])[m.position-1];
+      if (!source) return;
+      const relation = elementRelation(t.branch, source.branch);
+      let label = "";
+      if (relation === "得生") label = "动爻生扶用神";
+      else if (relation === "受克") label = "动爻克制用神";
+      else if (relation === "泄气") label = "用神生动爻，存在泄气关系";
+      else if (relation === "克制对方") label = "用神克动爻";
+      else if (relation === "同五行") label = "动爻与用神五行比和";
+      if (label) movers.push({targetPosition:t.position, movingPosition:m.position, label:label, relative:source.relative, branch:source.branch, changedBranch:m.changedBranch});
+    }));
+    const conflicts = [];
+    targetDetails.forEach(t => {
+      if (t.positive.length) conflicts.push(POS[t.position-1] + "扶助线索：" + t.positive.join("、") + "。");
+      if (t.negative.length) conflicts.push(POS[t.position-1] + "受制线索：" + t.negative.join("、") + "。");
+    });
+    const structure = "主卦：" + mainName + "；变卦：" + changedName +
+      (palace ? "；" + (palace.palace || "") + "，" + (palace.type || "") : "") +
+      "。起卦时点：" + ((cal.monthJian && cal.monthJian.name) || "月建未知") + "，" + ((cal.dayChen && cal.dayChen.ganzhi) || "日辰未知") + "。";
+    return {
+      question:q || "未填写", headline:headline, detail:detail, certainty:certainty, structure:structure, moverInfluences:movers, conflicts:conflicts,
+      readingGuide:"先看用神是否选对，再看用神本身旺衰；随后看动爻是否生扶或克制用神，最后核对空亡、月破、世应与应期。某一项单独出现，不足以直接定吉凶。",
+      nextFocus:hidden.length ? "优先核查伏神、飞神及伏神是否得月日扶起。" :
+        multiTarget ? "优先比较多个用神候选的动静、旺衰与世应位置。" :
+        movers.length ? "重点核查动爻对用神的生克，以及变爻是否回头生克。" :
+        "重点核查用神与全卦动变关系，再结合具体占事细断。"
+    };
+  }
   function analyze(input){
     const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto"}=input;
     const inferred=inferRelative(question,topic);
@@ -194,7 +251,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" ")
+      conclusion,summary:conclusion.join(" "),readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
   return {analyze,inferRelative};
