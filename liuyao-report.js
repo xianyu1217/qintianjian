@@ -13,6 +13,22 @@ const LIUYAO_REPORT = (() => {
   const SAN_HE=[{b:["申","子","辰"],n:"水局"},{b:["亥","卯","未"],n:"木局"},{b:["寅","午","戌"],n:"火局"},{b:["巳","酉","丑"],n:"金局"}];
   const SAN_HUI=[{b:["亥","子","丑"],n:"北方水会"},{b:["寅","卯","辰"],n:"东方木会"},{b:["巳","午","未"],n:"南方火会"},{b:["申","酉","戌"],n:"西方金会"}];
   const POS=["初爻","二爻","三爻","四爻","五爻","上爻"];
+  function classifyDomain(question, topic) {
+    const q=(question||"")+" "+(topic||"");
+    if(/复合|挽回|前任|和好/.test(q)) return {kind:"romance",subtype:"reconcile",label:"复合与挽回"};
+    if(/婚姻|结婚|领证|订婚/.test(q)) return {kind:"romance",subtype:"marriage",label:"婚姻与确定关系"};
+    if(/单身|桃花|脱单|相亲|认识新人/.test(q)) return {kind:"romance",subtype:"single",label:"单身桃花与认识新人"};
+    if(/感情|恋爱|对象|男友|女友|伴侣|丈夫|妻子/.test(q)) return {kind:"romance",subtype:"relationship",label:"现有感情关系"};
+    if(/考试|考研|升学|成绩|证书|论文|毕业|录取/.test(q)) return {kind:"exam",subtype:/录取|升学/.test(q)?"admission":"exam",label:/录取|升学/.test(q)?"升学与录取":"考试与成绩"};
+    if(/失物|丢失|遗失|找东西|找回|丢了/.test(q)) return {kind:"lost",subtype:/证件|文件|合同|资料/.test(q)?"document":/钱包|现金|首饰|财物|钱/.test(q)?"valuable":"item",label:"失物寻回"};
+    if(/买车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q)) return {kind:"purchase",subtype:/买房|购房|房子|房屋|置业/.test(q)?"property":"vehicle",label:/买房|购房|房子|房屋|置业/.test(q)?"购房置业":"购车与车辆"};
+    if(/收入|赚钱|财运|工资|回款|欠款|投资|生意|利润|借钱|借款/.test(q)) return {kind:"money",subtype:/工资|薪水|收入/.test(q)?"income":/回款|欠款|借款|借钱/.test(q)?"receivable":/投资/.test(q)?"investment":/生意|利润/.test(q)?"business":"wealth",label:"财运与资金"};
+    if(/面试|求职|找工作|入职|录用|offer|工作|事业|升职|跳槽|职位|合同续签/.test(q)) return {kind:"career",subtype:/面试|求职|找工作|录用|offer/.test(q)?"job":/升职|职位/.test(q)?"promotion":/跳槽/.test(q)?"change":"career",label:/面试|求职|找工作|录用|offer/.test(q)?"求职与录用":/升职|职位/.test(q)?"升职与职位":"工作发展"};
+    if(/出行|旅行|出差|搬家|迁居|远行/.test(q)) return {kind:"travel",subtype:/搬家|迁居/.test(q)?"move":"journey",label:/搬家|迁居/.test(q)?"搬迁与迁居":"出行与旅行"};
+    if(/健康|疾病|病情|身体|治疗|手术|检查|康复/.test(q)) return {kind:"health",subtype:"health",label:"健康与就医"};
+    if(/子女|孩子|怀孕|生育/.test(q)) return {kind:"children",subtype:"children",label:"子女与生育"};
+    return {kind:"general",subtype:"general",label:"其他事项"};
+  }
   const pair=(list,a,b)=>list.some(x=>x.includes(a)&&x.includes(b));
   function elementRelation(a,b){
     const x=ELEMENTS[a]||a,y=ELEMENTS[b]||b;
@@ -34,6 +50,14 @@ const LIUYAO_REPORT = (() => {
   }
   function inferRelative(question,topic,gender){
     const q=(question||"")+" "+(topic||"");
+    if(/考试|考研|升学|成绩|证书|论文|毕业|录取/.test(q))
+      return {relative:"父母",reason:"考试、成绩与升学以父母爻观察试卷、知识、成绩与录取文书；同时要看世爻代表应试者的状态、官鬼所代表的名次/资格压力，以及子孙对官鬼的制约。",secondary:["世爻","官鬼","子孙"]};
+    if(/证件|文件|合同|资料/.test(q)&&/失物|丢失|遗失|找东西|找回|丢了/.test(q))
+      return {relative:"父母",reason:"所寻为证件、文件或合同，父母爻比泛用妻财更贴近物品属性；仍须结合世应、伏神与物品是否有明确对应爻。",secondary:["世爻","应爻"]};
+    if(/出行|旅行|出差|远行|搬家|迁居/.test(q))
+      return {relative:"父母",reason:"出行、交通与迁居可先以父母爻观察行程、车辆、手续或住所，同时兼看世爻自身、应爻外部环境及官鬼所示阻碍。",secondary:["世爻","应爻","官鬼"]};
+    if(/买车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q))
+      return {relative:"父母",reason:"车辆与房屋属于可承载、可使用的物件，常以父母爻为主要用神；妻财辅助看预算与资金，世应观察买方与卖方/房车及外部条件。",secondary:["妻财","世爻","应爻"]};
     if(/感情|恋爱|婚姻|对象|男友|女友|丈夫|妻子|伴侣|复合|桃花|相亲/.test(q)){
       if(gender==="男")return {relative:"妻财",reason:"感情/桃花占，按传统六爻常用取法以妻财爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
       if(gender==="女")return {relative:"官鬼",reason:"感情/桃花占，按传统六爻常用取法以官鬼爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
@@ -328,16 +352,65 @@ const LIUYAO_REPORT = (() => {
     })();
     // 面向普通问卦者的明确答复：给出倾向等级，不伪装成统计学概率。
     const questionText=(question||"")+" "+(topic||"");
-    const romanceQuestion=/感情|恋爱|婚姻|对象|男友|女友|伴侣|复合|桃花|相亲/.test(questionText);
-    const questionKind = (() => {
-      if(/失物|丢失|遗失|找东西|找回/.test(questionText)) return "lost";
-      if(/考试|考研|升学|成绩|录取|面试|求职|入职|工作|事业|升职|跳槽/.test(questionText)) return "career";
-      if(/买车|购车|车辆|汽车|买房|购房|房子|房屋/.test(questionText)) return "purchase";
-      if(/收入|赚钱|财运|工资|回款|欠款|投资|生意|利润/.test(questionText)) return "money";
-      if(romanceQuestion) return "romance";
-      if(/出行|旅行|出差|搬家|迁居/.test(questionText)) return "travel";
-      if(/健康|疾病|病情|身体|治疗|手术/.test(questionText)) return "health";
-      return "general";
+    const domain = classifyDomain(question,topic);
+    const romanceQuestion=domain.kind==="romance";
+    const questionKind=domain.kind;
+    const domainRoles = {
+      romance: domain.subtype==="single" ? ["妻财","官鬼","世爻","应爻","兄弟","子孙"] : ["妻财","官鬼","世爻","应爻","兄弟","子孙"],
+      exam:["父母","世爻","官鬼","子孙"],
+      career:["官鬼","父母","世爻","应爻","兄弟","子孙"],
+      purchase:["父母","妻财","世爻","应爻","兄弟"],
+      money:["妻财","子孙","兄弟","世爻","应爻"],
+      lost:["妻财","父母","世爻","应爻","兄弟"],
+      travel:["父母","世爻","应爻","官鬼","子孙"],
+      health:["世爻","官鬼","子孙","父母"],
+      children:["子孙","世爻","应爻","父母"],
+      general:["世爻","应爻"]
+    };
+    const roleMeaning = {
+      妻财:"目标、感情对象/财物/资金线索，须依问事类别取象",
+      官鬼:"职位、约束、压力或感情对象线索，须依问事类别取象",
+      父母:"文书、消息、车辆房屋、手续或考试资料",
+      子孙:"资源、成果、缓解因素，也可代表子女",
+      兄弟:"同类竞争、分财、同辈或阻耗线索",
+      世爻:"问卦者自身及主动条件",
+      应爻:"对方、交易另一端或外部环境"
+    };
+    const domainAnalysis = (() => {
+      const roles=domainRoles[domain.kind]||domainRoles.general;
+      const factors=roles.map(role=>{
+        const found=role==="世爻"?main.filter(y=>y.isShi):role==="应爻"?main.filter(y=>y.isYing):main.filter(y=>y.relative===role);
+        return {role,meaning:roleMeaning[role],lines:found.map(y=>{
+          const d=lineDetails.find(x=>x.position===y.position);
+          return {position:y.position,branch:y.branch,relative:y.relative,moving:!!d?.moving,strength:d?.seasonalStrength||"未知",tendency:d?.tendency||"未知",isVoid:!!d?.isVoid,monthBreak:!!d?.monthBreak};
+        })};
+      });
+      const present=factors.filter(x=>x.lines.length);
+      const absent=factors.filter(x=>!x.lines.length);
+      let focus="";
+      if(domain.kind==="romance"){
+        focus=domain.subtype==="single"?"单身求桃花重点看对象用神是否有气、是否发动来生合世爻，以及世应是否有接应；兄弟爻过旺发动可能形成竞争或分心，子孙爻还需结合具体关系阶段判断。":
+          domain.subtype==="reconcile"?"复合不能只看对象用神旺衰，还要重点看世应是否仍有联系、双方是否相生相合、冲克来自哪一方，以及动爻是否显示关系重新接通或进一步疏离。":
+          domain.subtype==="marriage"?"婚姻定局除对象用神外，还要看世应关系能否稳定、父母爻所示手续与家庭条件，以及用神是否空破或受冲；桃花有机会不等于婚姻一定落实。":
+          "现有关系重点看双方用神与世应互动、用神是否受冲克、兄弟爻是否形成竞争/耗财因素，以及动爻显示的是靠近还是疏离；单看对象用神旺衰不足以断关系结果。";
+      } else if(domain.kind==="exam") focus="考试/升学以父母爻观察试卷、成绩与录取文书，以世爻看应试者状态；官鬼可看名次、资格与压力，子孙发动克官鬼时须结合考试类型判断其是减压还是不利于名次/录取。";
+      else if(domain.kind==="career") focus=domain.subtype==="job"?"求职录用重点看官鬼是否代表职位机会、父母爻是否代表通知/合同，世爻能否承接，应爻反映招聘方；官鬼有气不等于一定录用，还要看世应与父母爻是否接通。":
+        domain.subtype==="promotion"?"升职重点看官鬼职位是否得力、父母爻是否有任命/制度支持、世爻能否承受，以及兄弟爻是否形成竞争。":
+        "在职发展重点看官鬼代表的岗位/职责状态、世爻自身承载力、父母爻制度合同与应爻外部环境；跳槽还需分清新机会与当前岗位，不可把单一官鬼爻等同于最终去留。";
+      else if(domain.kind==="purchase") focus=domain.subtype==="vehicle"?"购车以父母爻观察车辆本身、手续与交付，妻财看预算资金，世爻看买方承受能力，应爻看卖方/车源；父母爻受损或空破时尤其要核实车况、手续与交付条件。":
+        "购房以父母爻观察房屋与产权手续，妻财看资金与贷款压力，世爻看购房者承受力，应爻看卖方/房源；房屋与资金须分开判断，不能只凭父母爻旺就断成交。";
+      else if(domain.kind==="money") focus=domain.subtype==="receivable"?"回款/欠款重点看妻财是否代表应收款、应爻是否对应欠款方，兄弟爻可能代表分耗或拖欠因素，父母爻可辅助看合同凭据；须分清有款可收与何时到账。":
+        domain.subtype==="investment"?"投资重点看妻财与资金回报，同时审兄弟爻分耗、子孙爻生财来源及世爻承受能力；不把卦象当作投资建议或收益保证。":
+        domain.subtype==="business"?"生意经营重点看妻财与利润、子孙生财来源、兄弟分耗竞争，以及世应双方的合作/交易关系；账面营收不等于实际利润。":
+        "收入与财运重点看妻财是否有源、子孙是否能生财、兄弟是否分耗，以及世爻能否承接；财爻出现不等于钱一定到账。";
+      else if(domain.kind==="lost") focus=domain.subtype==="document"?"证件文件类失物优先核对父母爻及伏神，兼看世应、空亡与动爻；若父母爻多现或伏藏，需结合物品最后出现地点缩小对应，不凭单一地支断方位。":
+        "一般失物需先确认物品属性：财物可看妻财，证件文书看父母，日用品还需按具体物品取用；再看用神是否明现、入墓/空破、受冲合及世应远近。当前若物品类型未明确，寻回结论应保留。";
+      else if(domain.kind==="travel") focus=domain.subtype==="move"?"搬迁重点看父母爻所示住所、手续与车辆，世爻看本人是否能动，应爻看新环境，官鬼看阻碍；需区分能否搬成与搬后是否适应。":
+        "出行重点看父母爻所示交通与行程、世爻自身状态、应爻目的地/外部环境及官鬼阻碍；能否成行与途中是否顺利是两个问题，应分别判断。";
+      else if(domain.kind==="health") focus="健康类只作传统象义参考：世爻观察本人状态，官鬼为病症压力线索，子孙可作缓解/医药象义参考，父母可关联检查与医疗文书；不得据此诊断、停药或替代医生意见。";
+      else if(domain.kind==="children") focus="子女、生育事项以子孙爻为主要观察点，并兼看世爻、应爻及父母爻；涉及怀孕、生殖健康或儿童健康，必须以正规医疗检查为准。";
+      else focus="问题类型或细节不足，先以世应观察主体与外部条件；如需更明确结论，应补充具体目标、关系阶段或交易环节。";
+      return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"本模块按问事类别提示应重点核对的六亲与关系，不将某一六亲出现/缺失直接当作吉凶；仍需结合旺衰、动变、空破、世应与具体问法。"};
     })();
     const likelihood = resultAssessment.direction==="偏有利" ? "偏大" :
       resultAssessment.direction==="偏不利" ? "偏小" :
@@ -414,10 +487,10 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
+      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
-  return {analyze,inferRelative};
+  return {analyze,inferRelative,classifyDomain};
 })();
 if(typeof module!=="undefined")module.exports=LIUYAO_REPORT;
 if(typeof window!=="undefined")window.LIUYAO_REPORT=LIUYAO_REPORT;
