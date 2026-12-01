@@ -54,6 +54,37 @@ const LIUYAO_RELATIONS = (() => {
     });
   }
 
+
+  const PROGRESS = [["亥","子"],["寅","卯"],["巳","午"],["申","酉"]];
+  function specialEffects(mainYao, changedYao, movingPositions, monthBranch, dayBranch) {
+    const moving = new Set(movingPositions);
+    return mainYao.map((yao, index) => {
+      const position = index + 1;
+      const changed = changedYao[index];
+      const monthBreak = CLASH.some(pair => pair.includes(yao.branch) && pair.includes(monthBranch));
+      const dayClash = CLASH.some(pair => pair.includes(yao.branch) && pair.includes(dayBranch));
+      let transformation = "无进退神";
+      if (moving.has(position)) {
+        if (PROGRESS.some(pair => pair[0] === yao.branch && pair[1] === changed.branch)) transformation = "化进神";
+        else if (PROGRESS.some(pair => pair[1] === yao.branch && pair[0] === changed.branch)) transformation = "化退神";
+      }
+      let echo = "无伏吟反吟";
+      if (moving.has(position) && yao.branch === changed.branch) echo = "此爻地支伏吟";
+      else if (moving.has(position) && CLASH.some(pair => pair.includes(yao.branch) && pair.includes(changed.branch))) echo = "此爻地支反吟";
+      return {
+        position,
+        branch: yao.branch,
+        changedBranch: changed.branch,
+        moving: moving.has(position),
+        monthBreak,
+        dayClash,
+        hiddenMovementCandidate: !moving.has(position) && dayClash,
+        transformation,
+        echo
+      };
+    });
+  }
+
   function build(yaoList, monthBranch, dayBranch) {
     if (!Array.isArray(yaoList) || yaoList.length !== 6) throw new Error("需要六条爻数据");
     if (!ELEMENTS[monthBranch] || !ELEMENTS[dayBranch]) throw new Error("月建或日辰地支无效");
@@ -65,7 +96,7 @@ const LIUYAO_RELATIONS = (() => {
       day: { element: elementEffect(yao.branch, dayBranch), branch: branchEffect(yao.branch, dayBranch) }
     }));
   }
-  return { build, elementEffect, branchEffect, movingEffects };
+  return { build, elementEffect, branchEffect, movingEffects, specialEffects };
 })();
 if (typeof module !== "undefined") module.exports = LIUYAO_RELATIONS;
 if (typeof window !== "undefined") window.LIUYAO_RELATIONS = LIUYAO_RELATIONS;
