@@ -119,6 +119,26 @@ const LIUYAO_REPORT = (() => {
     }else if(hidden.length){level="用神伏藏，暂不宜只凭伏神判定强弱";}
     else if(!target){level="用神尚待明确，当前以世应关系作辅助观察";}
     else{level="卦中未见明现用神，需结合伏神与取用规则复核";}
+    // 按用神五行定位原神、忌神、仇神；只标记五行关系，不单独断吉凶。
+    const supportGods=[];
+    const useBases=scored.length?scored.map(y=>({position:y.position,element:y.element,label:POS[y.position-1]+"明现用神"})):
+      hidden.map(f=>({position:f.position,element:f.element,label:POS[f.position-1]+"伏神用神"}));
+    useBases.forEach(base=>{
+      const useElement=base.element;
+      const original=Object.keys(GENERATES).find(e=>GENERATES[e]===useElement);
+      const taboo=Object.keys(CONTROLS).find(e=>CONTROLS[e]===useElement);
+      const enemy=Object.keys(GENERATES).find(e=>GENERATES[e]===taboo);
+      const roles=[{name:"原神",element:original,desc:"生助用神"},{name:"忌神",element:taboo,desc:"克制用神"},{name:"仇神",element:enemy,desc:"生助忌神"}];
+      const items=roles.map(role=>({
+        ...role,
+        lines:data.mainYao.filter(y=>y.position!==base.position&&y.element===role.element).map(y=>{
+          const st=strengths.find(x=>x.position===y.position);
+          return {position:y.position,relative:y.relative,branch:y.branch,moving:!!st?.moving,
+            strength:st?.seasonalStrength||"未计算",isVoid:!!st?.isVoid};
+        })
+      }));
+      supportGods.push({useLabel:base.label,useElement,items});
+    });
     const shi=data.mainYao.find(y=>y.isShi), ying=data.mainYao.find(y=>y.isYing);
     let shiYingText="世应数据不足";
     if(shi&&ying){
@@ -156,7 +176,7 @@ const LIUYAO_REPORT = (() => {
     cautions.push("本报告是本地规则引擎生成的证据化辅助断卦，不是人工师傅断语，也未接入生成式AI；不以单一旺衰标签直接断吉凶。");
     return {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
-      level,score:total,targets:scored,hidden,shiYingText,movingText,branchNetwork,branchEvidence,evidence,timing,cautions,
+      level,score:total,targets:scored,hidden,shiYingText,movingText,branchNetwork,branchEvidence,supportGods,evidence,timing,cautions,
       summary:scored.length?("本卦以"+target+"为观察重点，用神"+level+"。"+(movingEffects.length?"卦中有动爻，事情存在变化因素。":"卦中无动爻，变化信号较少。")):
         (hidden.length?"所取用神未明现而伏藏，当前信息不足以作强结论。":"目前无法可靠锁定专用用神，先保留结论，建议明确用神后复核。")
     };
