@@ -17,11 +17,11 @@ const LIUYAO_REPORT = (() => {
     const q=(question||"")+" "+(topic||"");
     if(/复合|挽回|前任|和好/.test(q)) return {kind:"romance",subtype:"reconcile",label:"复合与挽回"};
     if(/婚姻|结婚|领证|订婚/.test(q)) return {kind:"romance",subtype:"marriage",label:"婚姻与确定关系"};
-    if(/单身|桃花|脱单|相亲|认识新人/.test(q)) return {kind:"romance",subtype:"single",label:"单身桃花与认识新人"};
+    if(/单身|桃花|脱单|相亲|认识新人|谈恋爱|恋爱机会|遇到对象|新对象/.test(q)) return {kind:"romance",subtype:"single",label:"单身桃花与认识新人"};
     if(/感情|恋爱|对象|男友|女友|伴侣|丈夫|妻子/.test(q)) return {kind:"romance",subtype:"relationship",label:"现有感情关系"};
     if(/考试|考研|升学|成绩|证书|论文|毕业|录取/.test(q)) return {kind:"exam",subtype:/录取|升学/.test(q)?"admission":"exam",label:/录取|升学/.test(q)?"升学与录取":"考试与成绩"};
     if(/失物|丢失|遗失|找东西|找回|丢了/.test(q)) return {kind:"lost",subtype:/证件|文件|合同|资料/.test(q)?"document":/钱包|现金|首饰|财物|钱/.test(q)?"valuable":"item",label:"失物寻回"};
-    if(/买车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q)) return {kind:"purchase",subtype:/买房|购房|房子|房屋|置业/.test(q)?"property":"vehicle",label:/买房|购房|房子|房屋|置业/.test(q)?"购房置业":"购车与车辆"};
+    if(/买.{0,4}车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q)) return {kind:"purchase",subtype:/买房|购房|房子|房屋|置业/.test(q)?"property":"vehicle",label:/买房|购房|房子|房屋|置业/.test(q)?"购房置业":"购车与车辆"};
     if(/收入|赚钱|财运|工资|回款|欠款|投资|生意|利润|借钱|借款/.test(q)) return {kind:"money",subtype:/工资|薪水|收入/.test(q)?"income":/回款|欠款|借款|借钱/.test(q)?"receivable":/投资/.test(q)?"investment":/生意|利润/.test(q)?"business":"wealth",label:"财运与资金"};
     if(/面试|求职|找工作|入职|录用|offer|工作|事业|升职|跳槽|职位|合同续签/.test(q)) return {kind:"career",subtype:/面试|求职|找.{0,2}工作|录用|offer/.test(q)?"job":/升职|职位/.test(q)?"promotion":/跳槽/.test(q)?"change":"career",label:/面试|求职|找.{0,2}工作|录用|offer/.test(q)?"求职与录用":/升职|职位/.test(q)?"升职与职位":"工作发展"};
     if(/出行|旅行|出差|搬家|迁居|远行/.test(q)) return {kind:"travel",subtype:/搬家|迁居/.test(q)?"move":"journey",label:/搬家|迁居/.test(q)?"搬迁与迁居":"出行与旅行"};
@@ -56,7 +56,7 @@ const LIUYAO_REPORT = (() => {
       return {relative:"父母",reason:"所寻为证件、文件或合同，父母爻比泛用妻财更贴近物品属性；仍须结合世应、伏神与物品是否有明确对应爻。",secondary:["世爻","应爻"]};
     if(/出行|旅行|出差|远行|搬家|迁居/.test(q))
       return {relative:"父母",reason:"出行、交通与迁居可先以父母爻观察行程、车辆、手续或住所，同时兼看世爻自身、应爻外部环境及官鬼所示阻碍。",secondary:["世爻","应爻","官鬼"]};
-    if(/买车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q))
+    if(/买.{0,4}车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q))
       return {relative:"父母",reason:"车辆与房屋属于可承载、可使用的物件，常以父母爻为主要用神；妻财辅助看预算与资金，世应观察买方与卖方/房车及外部条件。",secondary:["妻财","世爻","应爻"]};
     if(/感情|恋爱|婚姻|结婚|订婚|领证|对象|男友|女友|丈夫|妻子|伴侣|复合|桃花|相亲/.test(q)){
       if(gender==="男")return {relative:"妻财",reason:"感情/桃花占，按传统六爻常用取法以妻财爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
