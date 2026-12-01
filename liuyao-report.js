@@ -97,13 +97,14 @@ const LIUYAO_REPORT = (() => {
     if(sp?.echo&&sp.echo!=="无伏吟反吟")notes.push(sp.echo);
     const positive=[];
     const negative=[];
+    // 月令季节旺衰与月令五行生克是同一组根本因素，不重复计作两票。
+    // 日辰是另一层即时作用；月破、旬空单列为状态提示，不直接等同于失去作用。
     if(month==="旺"||month==="相")positive.push("月令旺相");
-    if(s?.monthElementEffect==="得生"||s?.monthElementEffect==="同五行")positive.push("月令五行扶助");
+    else if(month==="囚"||month==="死")negative.push("月令休囚偏弱");
     if(s?.dayElementEffect==="得生"||s?.dayElementEffect==="同五行")positive.push("日辰五行扶助");
-    if(s?.monthElementEffect==="受克")negative.push("月令五行克制");
     if(s?.dayElementEffect==="受克")negative.push("日辰五行克制");
     if(sp?.monthBreak)negative.push("月破");
-    if(s?.isVoid)negative.push("旬空");
+    if(s?.isVoid)negative.push("旬空（须辨旺衰、冲合与出空）");
     let tendency="扶抑因素并见";
     if(positive.length>=2&&negative.length===0)tendency="扶助因素较多";
     else if(negative.length>=2&&positive.length===0)tendency="受制因素较多";
