@@ -279,6 +279,50 @@ const LIUYAO_REPORT = (() => {
       else conclusion.push("用神未发动，暂以月日作用及其他动爻对用神的生克冲合为观察重点。");
     }
     if(movingEffects.length)conclusion.push("本卦有"+movingEffects.length+"个动爻，变化因素集中在："+movingEffects.map(x=>POS[x.position-1]).join("、")+"。应逐一核查其是否生扶/克制用神，不能只因有动爻就判断事情必有变化。");
+    // 结果倾向：把盘面支持、受制、动爻直接作用和用神自身动变合并呈现；证据不足时明确保留。
+    const resultAssessment = (() => {
+      if (!targetDetails.length || hidden.length || multiTarget) {
+        const why = hidden.length ? "用神伏藏，尚需核验飞伏与引拔" : multiTarget ? "多个同类用神并现，目标尚未择定" : "用神尚未落实";
+        return { verdict:"暂不能明确断成败", direction:"信息不足", basis:[why], divergences:[] };
+      }
+      const x=targetDetails[0], basis=[], divergences=[];
+      const direct=[];
+      movingEffects.forEach(m=>{
+        if(m.position===x.position)return;
+        const source=main[m.position-1]; if(!source)return;
+        const rel=elementRelation(x.branch,source.branch);
+        if(rel==="得生")direct.push({position:m.position,label:"动爻生用神",branch:source.branch});
+        else if(rel==="受克")direct.push({position:m.position,label:"动爻克用神",branch:source.branch});
+        else if(rel==="泄气")direct.push({position:m.position,label:"用神生动爻、用神泄气",branch:source.branch});
+        else if(rel==="克制对方")direct.push({position:m.position,label:"用神克动爻",branch:source.branch});
+      });
+      const help=direct.filter(v=>v.label==="动爻生用神"||v.label==="用神克动爻");
+      const harm=direct.filter(v=>v.label==="动爻克用神"||v.label==="用神生动爻、用神泄气");
+      if(x.positive.length)basis.push("支持面："+x.positive.join("、"));
+      if(x.negative.length)basis.push("压力面："+x.negative.join("、"));
+      if(help.length)basis.push("直接动爻助力："+help.map(v=>POS[v.position-1]+v.label).join("、"));
+      if(harm.length)basis.push("直接动爻阻力："+harm.map(v=>POS[v.position-1]+v.label).join("、"));
+      if(x.moving&&x.move)basis.push("用神自身动变："+x.move.elementEffect+"（"+x.branch+"变"+x.move.changedBranch+"）");
+      if(!basis.length)basis.push("当前未识别出足以定向的强支持或强阻碍证据");
+      if(x.positive.length&&x.negative.length)divergences.push("用神同时出现扶助与受制："+x.positive.join("、")+" 对照 "+x.negative.join("、")+"，吉凶信号相反，不能只取其中一边。");
+      if(help.length&&harm.length)divergences.push("动爻之间既有生扶用神，也有克制/泄耗用神，力量方向相互冲突。");
+      if(x.moving&&x.move&&["回头克","动化泄","动化克"].includes(x.move.elementEffect))divergences.push("用神虽发动，但变爻显示"+x.move.elementEffect+"，自身变化带来压力；不能因发动就当作有利。");
+      if(x.moving&&x.move&&x.move.elementEffect==="回头生")divergences.push("用神发动后得变爻回头生，属于变化后的补助信号；仍须看变爻是否空破及月日是否支持。");
+      if(x.isVoid)divergences.push("用神旬空：即使有扶助，也可能表现为暂未落实、延迟或落空，须结合出空、填实及冲合。");
+      if(x.monthBreak)divergences.push("用神月破：与其他扶助信号并存时形成强弱矛盾，需看日辰、发动及出月后的变化。");
+      let verdict="目前呈现有利与不利并见，结果有条件、易反复";
+      let direction="条件性倾向";
+      if(x.positive.length>=2&&!x.negative.length&&!harm.length){verdict="目前偏向有利，事情较有推进/达成机会";direction="偏有利";}
+      else if(x.negative.length>=2&&!x.positive.length&&!help.length){verdict="目前偏向受阻，事情推进困难或较难按预期达成";direction="偏不利";}
+      else if(help.length>harm.length&&x.negative.length===0){verdict="动爻助力较明显，整体偏向推进，但仍待现实条件落实";direction="偏有利";}
+      else if(harm.length>help.length&&x.positive.length===0){verdict="动爻阻力较明显，整体偏向受阻，需防延误或结果不如预期";direction="偏不利";}
+      else if(!x.positive.length&&!x.negative.length&&!help.length&&!harm.length){verdict="当前证据不足以判断成或不成，暂不强行给出肯定答案";direction="未定";}
+      if(x.isVoid||x.monthBreak) {
+        if(direction==="偏有利")verdict+="，但用神空/破使结果存在暂缓或不落实的风险";
+        if(direction==="偏不利")verdict+="，但仍需观察出空、出月及日月扶助，不能直接断死";
+      }
+      return {verdict,direction,basis,divergences};
+    })();
     const timing=[];
     if(targetDetails.length||hidden.length){
       const refs=[...targetDetails.map(x=>x.branch),...hidden.map(x=>x.branch)];
@@ -296,7 +340,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" "),readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
+      conclusion,summary:conclusion.join(" "),resultAssessment,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
   return {analyze,inferRelative};
