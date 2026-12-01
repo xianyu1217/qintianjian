@@ -129,7 +129,8 @@ function renderInterpretationReport(report,strengths){
  box.innerHTML=
  '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
  section('先看白话解读',readableHtml+section('动爻对用神的直接作用',moverHtml))+
- section('一、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
+ section('一、具体结果判断', (()=>{const r=report.resultAssessment||{};return '<div class="metric" style="margin:10px 0"><small>本卦对所问之事的当前倾向</small><strong style="white-space:normal;line-height:1.9">'+escapeText(r.verdict||'暂不能判断')+'</strong><p class="hint">倾向等级：'+escapeText(r.direction||'未定')+'</p></div>'+section('判断依据',list(r.basis||[]))+section('卦内分歧与矛盾点',list(r.divergences&&r.divergences.length?r.divergences:['当前规则未识别到明确的相反证据；这不代表绝对没有分歧，仍需结合完整卦理复核。']))+'<p class="notice">这里给出的是基于当前已识别用神、月日旺衰和动爻关系的条件性倾向，不把单项信号当成必然结果。若用神取错或历法数据有误，结果判断也会随之改变。</p>';})())+
+ section('二、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
  section('二、六爻逐爻分析',lineTable)+
  section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
  section('四、原神、忌神与仇神',supportHtml+'<p class="notice">按五行关系识别：生用神者为原神，克用神者为忌神，生忌神者为仇神。这里只标出卦中对应爻，不将角色标签直接等同于吉凶；还须核对旺衰、动静、空破及其是否真正作用到用神。</p>')+
