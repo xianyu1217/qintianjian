@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>塔罗占卜｜钦天鉴 QINTIANJIAN</title>
+<style>
+:root{--bg:#090909;--panel:#12110f;--gold:#c8a96b;--gold2:#f0d9a1;--text:#eee8dc;--muted:#a49a88;--line:rgba(200,169,107,.25)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(145,107,48,.16),transparent 52%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{text-align:center;padding:25px 15px;border-bottom:1px solid var(--line)}.logo{font:28px Georgia,serif;letter-spacing:6px;color:var(--gold2)}.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:8px}
+main{width:min(900px,92%);margin:24px auto 60px}.back{border:0;background:none;color:var(--gold2);padding:10px 0;cursor:pointer}
+h1{font-weight:400;color:var(--gold2);letter-spacing:3px;font-size:25px;margin:12px 0}.intro{color:var(--muted);line-height:1.9;font-size:13px}
+.panel{background:rgba(18,17,15,.96);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+label{display:block;color:var(--gold);font-size:13px;margin:16px 0 8px}textarea,select{width:100%;background:#090909;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:13px;font:inherit}textarea{min-height:100px;resize:vertical}
+.spreads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.spread{background:#0b0b0a;border:1px solid var(--line);border-radius:8px;padding:13px;text-align:left;color:var(--text);cursor:pointer}.spread.active{border-color:var(--gold);background:rgba(200,169,107,.12)}.spread strong{display:block;color:var(--gold2);margin-bottom:7px}.spread small{color:var(--muted);line-height:1.6}
+.primary{width:100%;padding:15px;border:0;border-radius:7px;background:linear-gradient(100deg,#b08c4d,#e1c58c);color:#17130b;font-weight:700;margin-top:18px;cursor:pointer}
+.result{display:none}.result.show{display:block}.result h2{font-size:19px;color:var(--gold2);font-weight:400}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.card{border:1px solid var(--gold);background:linear-gradient(160deg,#292216,#11100e 65%);border-radius:10px;padding:14px;min-height:225px;display:flex;flex-direction:column}.card-symbol{font:34px Georgia,serif;color:var(--gold);text-align:center;margin:8px}.card-pos{text-align:center;color:var(--muted);font-size:12px}.card-name{text-align:center;color:var(--gold2);font-size:17px;margin:8px 0}.orientation{text-align:center;font-size:12px;color:var(--gold);margin-bottom:10px}.card p{font-size:12px;line-height:1.8;color:#cfc6b7;margin:0}
+.block{border-top:1px solid var(--line);padding:15px 0}.block h3{color:var(--gold);font-size:14px;font-weight:500;margin:0 0 8px}.block p{font-size:13px;line-height:2;color:#d0c8ba;margin:0;white-space:pre-line}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:6px;cursor:pointer}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}.history-item button{margin-left:8px}
+.notice{color:#887f70;font-size:11px;line-height:1.8;margin-top:16px}
+@media(max-width:650px){.spreads{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.card{min-height:unset}.card p{font-size:13px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="logo">钦 天 鉴</div><div class="sub">QINTIANJIAN · TAROT STUDY</div></header>
+<main>
+<button class="back" onclick="location.href='../'">← 返回占研中心</button>
+<h1>塔罗牌独立占研</h1>
+<p class="intro">使用完整 78 张塔罗牌，随机抽取、不重复。可选择单张、三张或五张牌阵；每张牌都会结合你的问题说明含义、外部影响与可执行建议。抽牌结果仅供自我观察与决策参考，不代表现实必然发生。</p>
+<section class="panel">
+<label for="question">你想问什么？尽量写成一个具体问题</label>
+<textarea id="question" placeholder="例如：未来三个月我有机会开始一段稳定恋爱吗？"></textarea>
+<label>选择牌阵</label>
+<div class="spreads">
+<button class="spread" data-spread="one" onclick="chooseSpread('one')"><strong>单张牌</strong><small>快速提示：当前最值得关注的核心主题。</small></button>
+<button class="spread active" data-spread="three" onclick="chooseSpread('three')"><strong>三张牌</strong><small>目前状况 · 主要影响 · 建议方向。</small></button>
+<button class="spread" data-spread="five" onclick="chooseSpread('five')"><strong>五张牌</strong><small>你的状态 · 外部环境 · 阻碍 · 机会 · 行动建议。</small></button>
+</div>
+<button class="primary" onclick="startReading()">洗牌并抽牌</button>
+</section>
+<section id="result" class="panel result" aria-live="polite"></section>
+<section class="panel">
+<h2 style="font-size:16px;color:var(--gold2);font-weight:400">最近的占卜记录</h2>
+<div id="history"><p class="notice">记录保存在当前设备的浏览器中，不会自动同步到其他设备。</p></div>
+</section>
+<p class="notice">本工具在浏览器本地完成洗牌与解读，不需要付费 API。牌义属于传统塔罗象征解释，不能替代医疗、法律、财务等专业意见。</p>
+</main>
+<script src="../tarot-engine.js"></script>
+<script>
+let selectedSpread="three";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function chooseSpread(s){selectedSpread=s;document.querySelectorAll(".spread").forEach(b=>b.classList.toggle("active",b.dataset.spread===s));}
+function symbol(c){return c.arcana==="大阿尔卡那"?"✧":({"权杖":"♣","圣杯":"♡","宝剑":"⚔","星币":"◇"}[c.card.slice(0,2)]||"✧");}
+function render(r){
+ const cards=r.cards.map(c=>'<article class="card"><div class="card-symbol">'+symbol(c)+'</div><div class="card-pos">'+esc(c.position)+'</div><div class="card-name">'+esc(c.card)+'</div><div class="orientation">'+esc(c.orientation)+'</div><p>'+esc(c.meaning)+'</p></article>').join("");
+ $("result").innerHTML='<h2>本次抽牌结果</h2><p class="notice">问题：'+esc(r.question)+'｜'+({one:"单张牌",three:"三张牌",five:"五张牌"}[r.spread])+'</p><div class="cards">'+cards+'</div>'+
+ '<div class="block"><h3>整体解读</h3><p>'+esc(r.conclusion)+'</p></div>'+
+ '<div class="block"><h3>外部环境与影响</h3><p>'+esc(r.external)+'</p></div>'+
+ '<div class="block"><h3>怎样做会更好</h3><p>'+esc(r.advice)+'</p></div>'+
+ '<div class="block"><h3>这次牌面提醒</h3><p>'+esc(r.caution)+'</p></div>'+
+ '<div class="actions"><button class="secondary" onclick="startReading()">重新洗牌抽取</button><button class="secondary" onclick="copyResult()">复制本次解读</button></div>';
+ $("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"start"});
+ window.currentTarotReading=r;saveHistory(r);
+}
+function startReading(){try{const r=QINTIANJIAN_TAROT.draw($("question").value,selectedSpread);render(r);}catch(e){alert(e.message||"抽牌失败，请重试。");}}
+function plain(r){return [r.question,...r.cards.map(c=>c.position+"："+c.card+"（"+c.orientation+"）\n"+c.meaning),"整体解读："+r.conclusion,"外部环境："+r.external,"行动建议："+r.advice,"牌面提醒："+r.caution].join("\n\n");}
+async function copyResult(){if(!window.currentTarotReading)return;try{await navigator.clipboard.writeText(plain(window.currentTarotReading));alert("解读已复制");}catch(e){alert("当前浏览器不支持自动复制，请使用浏览器分享或选择文本。");}}
+function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}a.unshift({question:r.question,spread:r.spread,cards:r.cards,drawnAt:r.drawnAt,conclusion:r.conclusion});localStorage.setItem("qintianjian_tarot_history",JSON.stringify(a.slice(0,20)));showHistory();}
+function showHistory(){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}$("history").innerHTML=a.length?a.map((r,i)=>'<div class="history-item">'+esc(new Date(r.drawnAt).toLocaleString())+'<br>'+esc(r.question)+'<br>'+esc(r.cards.map(c=>c.card+"（"+c.orientation+"）").join("、"))+'<br>'+esc(r.conclusion)+'</div>').join(""):'<p class="notice">暂无记录。</p>';}
+const params=new URLSearchParams(location.search);if(params.get("question"))$("question").value=params.get("question");showHistory();
+</script>
+</body></html>
