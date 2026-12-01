@@ -81,6 +81,11 @@ const multiple = REPORT.analyze({
 });
 assert.equal(multiple.multiTarget,true);
 assert.match(multiple.directAnswer,/暂不能明确断成败|证据不足/);
+assert.equal(multiple.selectedCandidate,null,"multiple candidates are never silently auto-selected");
+assert.ok(multiple.candidateSummary.every(x=>!Object.prototype.hasOwnProperty.call(x,"score")),"no invented score is used to pick a traditional use god");
+const manualUse=REPORT.analyze({...input,question:"我最近三个月有没有桃花",gender:"女",useGodChoice:"妻财"});
+assert.equal(manualUse.useGod,"妻财");
+assert.match(manualUse.useGodReason,/手动指定妻财/);
 
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
