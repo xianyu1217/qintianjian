@@ -17,4 +17,9 @@ assert.equal(tarot.classify("我什么时候能找到工作"),"work");
 assert.equal(tarot.classify("我什么时候能买车"),"money");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
-\nconst manual=tarot.draw("手动选牌测试","three",[{cardId:"M0",reversed:false},{cardId:"M1",reversed:true},{cardId:"M2",reversed:false}]);\nassert.deepEqual(manual.cards.map(x=>x.cardId),["M0","M1","M2"]);\nassert.deepEqual(manual.cards.map(x=>x.orientation),["正位","逆位","正位"]);\nassert.throws(()=>tarot.draw("重复选牌","three",[{cardId:"M0"},{cardId:"M0"},{cardId:"M2"}]),/不能重复/);\nconsole.log("Tarot tests passed: 78 cards, 3 spreads, duplicate prevention, question categories, validation.");
+
+const manual=tarot.draw("手动选牌测试","three",[{cardId:"M0",reversed:false},{cardId:"M1",reversed:true},{cardId:"M2",reversed:false}]);
+assert.deepEqual(manual.cards.map(x=>x.cardId),["M0","M1","M2"]);
+assert.deepEqual(manual.cards.map(x=>x.orientation),["正位","逆位","正位"]);
+assert.throws(()=>tarot.draw("重复选牌","three",[{cardId:"M0"},{cardId:"M0"},{cardId:"M2"}]),/不能重复/);
+console.log("Tarot tests passed: 78 cards, 3 spreads, duplicate prevention, question categories, validation.");
