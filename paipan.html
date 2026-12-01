@@ -36,7 +36,7 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="actions"><button class="btn" onclick="randomCast()">铜钱自动起卦</button><button class="btn primary" onclick="makeChart()">生成排盘</button></div>
 </section>
 <section class="result" id="result">
-<div class="card"><h2>二、卦象总览</h2><div class="summary" id="summary"></div><div class="two" id="hexagrams" style="margin-top:14px"></div></div>
+<div class="card"><h2>二、卦象总览</h2><div class="summary" id="summary"></div><div class="two" id="hexagrams" style="margin-top:14px"></div><div id="mutualBox" style="margin-top:12px"></div></div>
 <div class="card"><h2>三、主卦纳甲六亲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六神</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th><th>世应</th><th>动静</th></tr></thead><tbody id="mainRows"></tbody></table></div></div>
 <div class="card"><h2>四、变卦纳甲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th></tr></thead><tbody id="changedRows"></tbody></table></div></div>
 <div class="card"><h2>五、伏神</h2><div id="fuShen"></div></div>
@@ -72,7 +72,9 @@ function makeChart(){
  ["动爻",moving.length?moving.map(n=>positions[n-1]).join("、"):"静卦"]
  ].map(x=>'<div class="metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join("");
  const main=LIUYAO_PAIPAN.build(cast);
+ const mutualName=LIUYAO_BAGONG.getHexagramName(main.mutual.lines);
  el("hexagrams").innerHTML=hexCard("主卦",data.hexagram.name,data.hexagram.lines,main.main.lower.name,main.main.upper.name)+hexCard("变卦",data.changedHexagram.name,data.changedHexagram.lines,main.changed.lower.name,main.changed.upper.name);
+ el("mutualBox").innerHTML=hexCard("互卦",mutualName,main.mutual.lines,main.mutual.lower.name,main.mutual.upper.name);
  el("mainRows").innerHTML=[...data.mainYao].reverse().map((y,i)=>{const pos=6-i;const s=shen[pos-1].name;return '<tr><td>'+positions[pos-1]+'</td><td>'+s+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td><td>'+(y.isShi?'<span class="badge">世</span>':y.isYing?'<span class="badge">应</span>':'—')+'</td><td>'+(moving.includes(pos)?'<span class="badge">动</span>':'静')+'</td></tr>';}).join("");
  el("changedRows").innerHTML=[...data.changedYao].reverse().map((y,i)=>{const pos=6-i;return '<tr><td>'+positions[pos-1]+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td></tr>';}).join("");
  el("fuShen").innerHTML=data.fuShen.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>伏神六亲</th><th>伏神纳甲</th><th>伏神五行</th><th>伏于飞神</th><th>飞神六亲</th></tr></thead><tbody>'+data.fuShen.map(f=>'<tr><td>'+f.relative+'</td><td>'+f.gan+f.branch+'</td><td>'+f.element+'</td><td>'+positions[f.position-1]+'爻 · '+f.flyingLine+'</td><td>'+f.flyingRelative+'</td></tr>').join("")+'</tbody></table></div>':'此卦无缺失六亲，不显示伏神。';
