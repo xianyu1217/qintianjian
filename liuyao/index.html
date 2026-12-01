@@ -138,7 +138,7 @@ function renderInterpretationReport(report,strengths){
  const candidateText=(report.candidateSummary||[]).map(x=>positions[x.position-1]+' '+x.relative+' '+x.branch+'：'+x.tendency+'；月令'+x.strength+(x.moving?'、发动':'、静爻')+(x.isVoid?'、旬空':'')+(x.monthBreak?'、月破':'')).join('；');
  const hiddenText=(report.hiddenRelations||[]).map(x=>'伏神'+x.relative+' '+x.branch+'伏在'+positions[x.position-1]+'，飞神为'+x.flyingLine+'（'+x.flyingRelative+'）。'+x.meaning+'；'+x.assessment).join(' ');
  const movementText=(report.movingAnalysis||[]).map(x=>x.summary).filter(Boolean);
- const sixSpiritText=(report.sixSpiritCues||[]).map(x=>"第"+x.position+"爻（"+x.relative+" "+x.branch+(x.moving+"、发动")+")临"+x.name+"："+x.text).join(" ");
+ const sixSpiritText=(report.sixSpiritCues||[]).map(x=>"第"+x.position+"爻（"+x.relative+" "+x.branch+(x.moving?"、发动":"")+")临"+x.name+"："+x.text).join(" ");
  const school=window.LIUYAO_SCHOOLS?LIUYAO_SCHOOLS.compare(report):null;
  const schoolNote=school?'<p class="notice">多流派规则审计：'+escapeText(school.currentReportSummary.note)+'</p>':'';
  box.innerHTML=
@@ -156,11 +156,11 @@ function renderInterpretationReport(report,strengths){
    section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving)+list(movementText))+ 
    section('五、六神象意提示',list(sixSpiritText?[sixSpiritText]:[]))+
    section('六、完整白话分析',list(narrative))+
-   section('六、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
-   section('七、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
-   section('八、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
-   section('九、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
-   section('十、大白话总结',list(plain.length?plain:[report.summary||'当前资料不足，暂不能形成明确结论。']))+
+   section('七、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
+   section('八、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
+   section('九、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
+   section('十、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
+   section('十一、大白话总结',list(plain.length?plain:[report.summary||'当前资料不足，暂不能形成明确结论。']))+
    section('规则与判断边界',list(report.cautions||[]))+
    schoolNote+
    '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。卦象判断仅作参考，实际结果仍受现实条件影响。</p>'+
