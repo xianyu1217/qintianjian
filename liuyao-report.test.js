@@ -14,7 +14,8 @@ const input = {
   calendar:{
     monthJian:{name:"亥月",branch:"亥"},
     dayChen:{ganzhi:"己酉日",branch:"酉"},
-    xunKong:{text:"寅卯空",branches:["寅","卯"]}
+    xunKong:{text:"寅卯空",branches:["寅","卯"]},
+    liuShen:["青龙","朱雀","勾陈","螣蛇","白虎","玄武"].map((name,i)=>({position:i+1,name}))
   },
   data:{
     mainYao,
@@ -86,6 +87,9 @@ assert.ok(multiple.candidateSummary.every(x=>!Object.prototype.hasOwnProperty.ca
 const manualUse=REPORT.analyze({...input,question:"我最近三个月有没有桃花",gender:"女",useGodChoice:"妻财"});
 assert.equal(manualUse.useGod,"妻财");
 assert.match(manualUse.useGodReason,/手动指定妻财/);
+const dayClashSpecial=input.specialEffects.map((x,i)=>i===0?{...x,dayClash:true,hiddenMovementCandidate:true}:x);
+const dayClashReport=REPORT.analyze({...input,question:"这次考试能通过吗",specialEffects:dayClashSpecial});
+assert.ok(dayClashReport.lineDetails[0].positive.includes("旺相静爻受日冲，暗动候选"),"旺相静爻日冲 is surfaced as an active candidate");
 
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
