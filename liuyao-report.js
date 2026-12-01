@@ -445,7 +445,7 @@ const LIUYAO_REPORT = (() => {
     // 将结构化证据组织成连贯的“卦师式”解读。它仍是本地规则生成，不调用外部大模型。
     const consultationNarrative = (() => {
       const paragraphs = [];
-      const asked = q ? "你问的是「"+q+"」。" : "这次没有填写具体占问。";
+      const asked = (question||"").trim() ? "你问的是「"+(question||"").trim()+"」。" : "这次没有填写具体占问。";
       paragraphs.push(asked + directAnswer + "下面按本卦能确认的证据说明理由，不把单一旺衰或某个动爻孤立地当成最终答案。");
       if (targetDetails.length === 1) {
         const x = targetDetails[0];
