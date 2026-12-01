@@ -143,7 +143,7 @@ const LIUYAO_BAGONG = (() => {
   function getFuShen(mainLines, mainNajia, palaceElement, palaceTrigram) {
     const baseBits = Object.keys(TRIGRAMS).find(key => TRIGRAMS[key].name === palaceTrigram).split("").map(Number);
     const pureLines = [...baseBits, ...baseBits];
-    const najiaModule = window.LIUYAO_PAIPAN;
+    const najiaModule = (typeof window !== "undefined" && window.LIUYAO_PAIPAN) ? window.LIUYAO_PAIPAN : require("./liuyao-paipan.js");
     const pureNajia = najiaModule.getNaJia(pureLines);
     const mainRelatives = mainNajia.map(item => getRelative(palaceElement, item.branch));
     const pureRelatives = pureNajia.map(item => getRelative(palaceElement, item.branch));
@@ -165,7 +165,7 @@ const LIUYAO_BAGONG = (() => {
   }
 
   function build(lines) {
-    const paipanModule = window.LIUYAO_PAIPAN;
+    const paipanModule = (typeof window !== "undefined" && window.LIUYAO_PAIPAN) ? window.LIUYAO_PAIPAN : require("./liuyao-paipan.js");
     const base = paipanModule.build(lines);
     const mainLines = base.main.lines;
     const changedLines = base.changed.lines;
