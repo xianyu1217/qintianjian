@@ -30,6 +30,7 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="formgrid">
 <div><label for="castDate">起卦日期（当地日期）</label><input id="castDate" type="date"></div>
 <div><label for="question">占问事项</label><input id="question" placeholder="例如：今年能否顺利换工作？"></div>
+<div><label for="useGodChoice">用神选择</label><select id="useGodChoice"><option value="auto">自动建议（可手动调整）</option><option value="世爻">世爻（问卦者/自身）</option><option value="应爻">应爻（对方/外部）</option><option value="父母">父母爻</option><option value="兄弟">兄弟爻</option><option value="子孙">子孙爻</option><option value="妻财">妻财爻</option><option value="官鬼">官鬼爻</option></select></div>
 </div>
 <div style="margin-top:18px"><label>手动输入六爻（从初爻到上爻）</label></div>
 <div class="yaos" id="yaoInputs"></div>
@@ -46,13 +47,14 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="card"><h2>七、月建日辰对各爻的作用</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>爻支</th><th>五行</th><th>月建五行</th><th>月支关系</th><th>日辰五行</th><th>日支关系</th></tr></thead><tbody id="influenceRows"></tbody></table></div><p class="notice">本表只展示五行生克方向及地支六合、六冲关系；不自动将单一关系等同于旺衰或吉凶，仍需结合卦宫、动变、旬空、月破等规则综合判断。</p></div>
 <div class="card"><h2>八、动爻变爻关系</h2><div id="movingEffects" class="hint">无动爻时不显示动变关系。</div><p class="notice">依据本爻与变爻地支五行生克及地支六合、六冲列示。此处为关系提示，不直接等同于吉凶结论。</p></div>
 <div class="card"><h2>九、月破、日冲、进退神与伏反吟</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>本爻</th><th>变爻</th><th>月破</th><th>日冲</th><th>暗动候选</th><th>进退神</th><th>伏吟反吟</th></tr></thead><tbody id="specialRows"></tbody></table></div><p class="notice">月破按爻支与月建六冲标记；日冲只列冲关系，静爻受日冲仅作为暗动候选，仍须结合旺衰判断。进神方向为亥→子、寅→卯、巳→午、申→酉，反向为退神。伏吟反吟此处只标记单爻地支关系，不代表整卦伏吟或反吟。</p></div>
+<div class="card"><h2>十、六爻结论报告</h2><div id="interpretationReport"><p class="hint">生成排盘后，系统将根据用神、旺衰、日月生克、动变与世应关系生成证据化分析。</p></div></div>
 </section>
 </main>
 <script src="../liuyao-calendar.js/liuyao-calendar.js"></script>
 <script src="../liuyao-relations.js"></script>
 <script src="../liuyao.js"></script>
 <script src="../liuyao-paipan.js"></script>
-<script src="../liuyao-bagong.js"></script>
+<script src="../liuyao-bagong.js"></script>\n<script src="../liuyao-report.js"></script>
 <script>
 const names={6:"老阴",7:"少阳",8:"少阴",9:"老阳"};
 const positions=["初爻","二爻","三爻","四爻","五爻","上爻"];
@@ -76,6 +78,9 @@ function makeChart(){
  const influences=LIUYAO_RELATIONS.build(data.mainYao,cal.monthJian.branch,cal.dayChen.branch);
  const changes=LIUYAO_RELATIONS.movingEffects(data.mainYao,data.changedYao,moving);
  const special=LIUYAO_RELATIONS.specialEffects(data.mainYao,data.changedYao,moving,cal.monthJian.branch,cal.dayChen.branch);
+ const strengths=LIUYAO_RELATIONS.strengthEffects(data.mainYao,moving,cal.monthJian.branch,cal.dayChen.branch,cal.xunKong.branches,data.changedYao);
+ const report=LIUYAO_REPORT.analyze({question:el("question").value.trim(),topic:params.get("topic")||"",data,calendar:cal,strengths,movingEffects:changes,specialEffects:special,useGodChoice:el("useGodChoice").value});
+ renderInterpretationReport(report,strengths);
  el("summary").innerHTML=[
  ["占问",escapeText(el("question").value||"未填写")],
  ["主卦",data.hexagram.name],
@@ -99,6 +104,18 @@ function makeChart(){
  }catch(err){alert("排盘失败："+err.message);console.error(err);}
 }
 
+function renderInterpretationReport(report,strengths){
+ const box=el("interpretationReport");
+ const targetHtml=report.targets.length?report.targets.map(y=>'<div class="metric"><small>'+escapeText(positions[y.position-1]+' · '+y.relative+'用神 · '+y.gan+y.branch)+'</small><strong>'+escapeText(y.element+' · '+strengths.find(s=>s.position===y.position).seasonalStrength)+'</strong><p class="hint">'+escapeText(y.notes.join("；"))+'</p></div>').join(""):'<p class="hint">当前未找到明现用神，'+escapeText(report.hidden.length?'用神见伏神，详见下方证据。':'请手动选择正确的六亲用神后重新生成排盘。')+'</p>';
+ box.innerHTML='<div class="summary"><div class="metric"><small>综合倾向</small><strong>'+escapeText(report.level)+'</strong></div><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div></div>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">核心判断</h3><p class="hint">'+escapeText(report.summary)+'</p>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">用神旺衰与状态</h3><div class="summary">'+targetHtml+'</div>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">世应关系</h3><p class="hint">'+escapeText(report.shiYingText)+'</p>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">动爻与变爻</h3><ul class="hint">'+report.movingText.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">判断依据</h3><ul class="hint">'+report.evidence.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">应期线索</h3><ul class="hint">'+report.timing.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">分析边界</h3><ul class="hint">'+report.cautions.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>';
+}
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
 function renderHistory(){
  const records=readHistory(),box=el("historyList");
