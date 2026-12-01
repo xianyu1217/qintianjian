@@ -40,6 +40,8 @@ const ziChu=CAL.build({date:"2026-12-01",time:"23:00",dayBoundary:"ziChu"});
 const ziZheng=CAL.build({date:"2026-12-01",time:"23:00",dayBoundary:"ziZheng"});
 assert.equal(ziChu.dayChen.ganzhi,"庚戌");
 assert.equal(ziZheng.dayChen.ganzhi,"己酉");
+assert.equal(CAL.build({date:"2026-12-01",time:"20:43",dayBoundary:"ziChu"}).hourChen.ganzhi,"甲戌");
+assert.equal(ziChu.hourChen.ganzhi,"丙子");
 assert.equal(CAL.getXunKong("甲子").text,"戌亥");
 assert.equal(CAL.getXunKong("甲戌").text,"申酉");
 assert.equal(CAL.getXunKong("甲申").text,"午未");
