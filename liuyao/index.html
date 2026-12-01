@@ -54,7 +54,8 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <script src="../liuyao-relations.js"></script>
 <script src="../liuyao.js"></script>
 <script src="../liuyao-paipan.js"></script>
-<script src="../liuyao-bagong.js"></script>\n<script src="../liuyao-report.js"></script>
+<script src="../liuyao-bagong.js"></script>
+<script src="../liuyao-report.js"></script>
 <script>
 const names={6:"老阴",7:"少阳",8:"少阴",9:"老阳"};
 const positions=["初爻","二爻","三爻","四爻","五爻","上爻"];
@@ -106,18 +107,32 @@ function makeChart(){
 
 function renderInterpretationReport(report,strengths){
  const box=el("interpretationReport");
- const targetHtml=report.targets.length?report.targets.map(y=>'<div class="metric"><small>'+escapeText(positions[y.position-1]+' · '+y.relative+'用神 · '+y.gan+y.branch)+'</small><strong>'+escapeText(y.element+' · '+(strengths.find(s=>s.position===y.position)||{}).seasonalStrength||'未计算')+'</strong><p class="hint">'+escapeText(y.notes.join("；"))+'</p></div>').join(""):'<p class="hint">当前未找到明现用神，'+escapeText(report.hidden.length?'用神见伏神，详见下方证据。':'请手动选择正确的六亲用神后重新生成排盘。')+'</p>';
- box.innerHTML='<div class="summary"><div class="metric"><small>综合倾向</small><strong>'+escapeText(report.level)+'</strong></div><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div></div>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">核心判断</h3><p class="hint">'+escapeText(report.summary)+'</p>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">用神旺衰与状态</h3><div class="summary">'+targetHtml+'</div>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">原神、忌神与仇神</h3>'+ (report.supportGods.length?report.supportGods.map(group=>'<p class="hint">'+escapeText(group.useLabel+'（'+group.useElement+'）')+'</p><div class="summary">'+group.items.map(item=>'<div class="metric"><small>'+escapeText(item.name+' · '+item.element+'（'+item.desc+'）')+'</small><strong>'+ (item.lines.length?item.lines.map(line=>escapeText(positions[line.position-1]+' '+line.relative+' '+line.branch+' · '+line.strength+(line.moving?' · 动爻':'')+(line.isVoid?' · 旬空':''))).join('<br>'):'卦中未见')+'</strong></div>').join('')+'</div>').join(''):'<p class="hint">用神尚未明确，暂不计算原神、忌神与仇神。伏神用神仅按其五行提供初步参考。</p>')+'<p class="notice">此处按五行生克定义：生用神为原神、克用神为忌神、生忌神为仇神。只列卦中明现爻；旺衰、动静、旬空等需结合全卦判断，不以单一角色直接定吉凶。</p>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">伏神与飞神生克</h3>'+ (report.hiddenRelations.length?'<ul class="hint">'+report.hiddenRelations.map(item=>'<li>'+escapeText(positions[item.position-1]+'：伏神'+item.relative+' '+item.branch+'（'+(item.element||'五行未知')+'），飞神'+item.flyingLine+'（'+item.flyingRelative+'），关系：'+item.effect)+'</li>').join('')+'</ul>':'<p class="hint">本卦无伏神。</p>')+'<p class="notice">伏神与同爻位飞神按五行生克列示：飞神生伏神为伏神得生，飞神克伏神为伏神受克；伏神生飞神为泄，伏神克飞神为制。此为关系提示，不直接判定伏神可用或不可用。</p>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">世应关系</h3><p class="hint">'+escapeText(report.shiYingText)+'</p>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">动爻与变爻</h3><ul class="hint">'+report.movingText.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">六爻地支组合</h3><ul class="hint">'+report.branchEvidence.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">判断依据</h3><ul class="hint">'+report.evidence.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">应期线索</h3><ul class="hint">'+report.timing.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
- '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">分析边界</h3><ul class="hint">'+report.cautions.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>';
+ const section=(title,body)=>'<h3 style="color:var(--gold2);font-weight:400;margin:22px 0 10px">'+title+'</h3>'+body;
+ const list=items=>'<ul class="hint">'+items.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>';
+ const lineTable='<div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲/纳甲</th><th>世应/动静</th><th>月令</th><th>日辰</th><th>状态与依据</th></tr></thead><tbody>'+
+ report.lineDetails.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+escapeText(x.relative+' · '+x.gan+x.branch+'（'+x.element+'）')+'</td><td>'+(x.isShi?'世 ':'')+(x.isYing?'应 ':'')+(x.moving?'动':'静')+'</td><td>'+escapeText(x.seasonalStrength)+'</td><td>'+escapeText((strengths.find(s=>s.position===x.position)||{}).dayElementEffect||'—')+'</td><td style="text-align:left;min-width:220px">'+escapeText(x.tendency+'；'+x.notes.join('；'))+'</td></tr>').join("")+
+ '</tbody></table></div>';
+ const targetHtml=report.targets.length?'<div class="summary">'+report.targets.map(x=>'<div class="metric"><small>'+escapeText(positions[x.position-1]+' · '+x.relative+'用神 · '+x.gan+x.branch)+'</small><strong>'+escapeText(x.tendency)+'</strong><p class="hint">'+escapeText(x.notes.join('；'))+'</p></div>').join("")+'</div>':
+ '<p class="hint">'+escapeText(report.hidden.length?'用神未明现，已找到伏神候选，需结合飞神与月日继续判断。':'未找到可直接分析的明现用神，请核对占问与用神选择。')+'</p>';
+ const candidateHtml=report.candidateSummary.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>候选爻位</th><th>地支</th><th>动静</th><th>世应</th><th>观察倾向</th><th>扶助/受制线索</th></tr></thead><tbody>'+report.candidateSummary.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+x.branch+'</td><td>'+(x.moving?'动':'静')+'</td><td>'+(x.isShi?'世':x.isYing?'应':'—')+'</td><td>'+escapeText(x.tendency)+'</td><td style="text-align:left">'+escapeText([...(x.positive||[]),...(x.negative||[])].join('；')||'无明显单向因素')+'</td></tr>').join("")+'</tbody></table></div>':'';
+ const supportHtml=report.supportGods.length?report.supportGods.map(group=>'<p class="hint">'+escapeText(group.useLabel+'（'+group.useElement+'）')+'</p><div class="summary">'+group.items.map(item=>'<div class="metric"><small>'+escapeText(item.name+' · '+item.element+'（'+item.desc+'）')+'</small><strong>'+(item.lines.length?item.lines.map(line=>escapeText(positions[line.position-1]+' '+line.relative+' '+line.branch+' · '+line.strength+(line.moving?' · 动爻':'')+(line.isVoid?' · 旬空':'')+(line.monthBreak?' · 月破':''))).join('<br>'):'卦中未见明现爻')+'</strong></div>').join('')+'</div>').join(''):'<p class="hint">用神未明确，暂不计算原神、忌神与仇神。</p>';
+ const hiddenHtml=report.hiddenRelations.length?'<ul class="hint">'+report.hiddenRelations.map(x=>'<li>'+escapeText(positions[x.position-1]+'：伏神'+x.relative+' '+x.branch+'（'+(x.element||'五行未知')+'），飞神'+x.flyingLine+'（'+x.flyingRelative+'），'+x.meaning+'；关系：'+x.effect+(x.void?'；飞神所在爻旬空':'')+'。')+'</li>').join('')+'</ul>':'<p class="hint">本卦没有伏神数据。</p>';
+ const movementHtml=list(report.movingText);
+ const networkHtml=list(report.branchEvidence);
+ const conclusionHtml='<div class="metric" style="margin:10px 0"><strong style="white-space:normal;line-height:1.9">'+escapeText(report.summary)+'</strong></div>';
+ box.innerHTML=
+ '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
+ section('一、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
+ section('二、六爻逐爻分析',lineTable)+
+ section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
+ section('四、原神、忌神与仇神',supportHtml+'<p class="notice">按五行关系识别：生用神者为原神，克用神者为忌神，生忌神者为仇神。这里只标出卦中对应爻，不将角色标签直接等同于吉凶；还须核对旺衰、动静、空破及其是否真正作用到用神。</p>')+
+ section('五、伏神与飞神',hiddenHtml+'<p class="notice">伏神得飞神生扶、受飞神克制或向飞神泄气，只说明同位五行关系。伏神能否发挥作用还要结合月日生扶、飞神空破、冲合及动爻引拔判断。</p>')+
+ section('六、世爻与应爻', '<p class="hint">'+escapeText(report.shiYingText)+'</p>')+
+ section('七、动爻与变爻',movementHtml)+
+ section('八、卦内地支组合',networkHtml)+
+ section('九、判断依据',list(report.evidence))+
+ section('十、应期线索',list(report.timing))+
+ section('十一、分析边界',list(report.cautions));
 }
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
 function renderHistory(){
