@@ -274,11 +274,37 @@ const LIUYAO_REPORT = (() => {
     });
     const hiddenRelations=(data.fuShen||[]).map(f=>{
       const flying=main.find(y=>y.position===f.position);
-      if(!flying)return {relative:f.relative,position:f.position,branch:f.branch,element:f.element,flyingLine:f.flyingLine,flyingRelative:f.flyingRelative,effect:"飞神数据缺失",meaning:"无法判断"};
+      if(!flying)return {relative:f.relative,position:f.position,branch:f.branch,element:f.element,flyingLine:f.flyingLine,flyingRelative:f.flyingRelative,effect:"飞神数据缺失",meaning:"无法判断",assessment:"缺少同位飞神数据，暂不能评估伏神能否出伏。"};
       const relation=elementRelation(f.branch,flying.branch);
       const meaning=relation==="得生"?"飞神五行生伏神，伏神得飞神生扶":relation==="受克"?"飞神五行克伏神，伏神受飞神压制":relation==="泄气"?"伏神五行生飞神，伏神之气外泄":relation==="克制对方"?"伏神五行克飞神，伏神对飞神有制约":"伏神与飞神五行比和";
-      const s=strengths.find(z=>z.position===f.position);
-      return {relative:f.relative,position:f.position,branch:f.branch,element:f.element,flyingLine:flying.branch,flyingRelative:f.flyingRelative,flyingElement:flying.element,effect:relation,meaning,void:!!(s&&s.isVoid)};
+      const flyStrength=strengths.find(z=>z.position===f.position);
+      const monthBranch=calendar.monthJian?.branch, dayBranch=calendar.dayChen?.branch;
+      const monthEffect=monthBranch?elementRelation(f.branch,monthBranch):"未知";
+      const dayEffect=dayBranch?elementRelation(f.branch,dayBranch):"未知";
+      const seasonalStrength=monthEffect==="同五行"?"旺":monthEffect==="得生"?"相":monthEffect==="泄气"?"休":monthEffect==="克制对方"?"囚":monthEffect==="受克"?"死":"未知";
+      const isVoid=(calendar.xunKong?.branches||[]).includes(f.branch);
+      const monthBreak=!!(monthBranch&&pair(CLASH,f.branch,monthBranch));
+      const dayClash=!!(dayBranch&&pair(CLASH,f.branch,dayBranch));
+      const flyVoid=!!flyStrength?.isVoid;
+      const flySpecial=specialEffects.find(z=>z.position===f.position);
+      const flyMonthBreak=!!flySpecial?.monthBreak;
+      const positive=[["旺","相"].includes(seasonalStrength),dayEffect==="得生"||dayEffect==="同五行",relation==="得生"].filter(Boolean).length;
+      const negative=[["囚","死"].includes(seasonalStrength),dayEffect==="受克",monthBreak,isVoid,relation==="受克"||relation==="泄气"].filter(Boolean).length;
+      let assessment="伏神自身月日力量资料不完整，暂不宜判断出伏条件。";
+      if(monthBranch&&dayBranch){
+        if(positive>negative)assessment="伏神自身得令或得日辰扶助，具备一定基础；";
+        else if(negative>positive)assessment="伏神自身失令或受日辰制约，基础偏弱；";
+        else assessment="伏神自身扶助与受制因素相近，力量暂不鲜明；";
+        assessment+=relation==="得生"?"飞神又能生扶伏神，藏伏处有承接条件。":
+          relation==="受克"?"飞神克伏神，伏神受压，出伏条件较差。":
+          relation==="泄气"?"伏神生飞神，力量有外泄，不能只按飞神比和看待。":
+          relation==="克制对方"?"伏神反克飞神，存在制约飞神的条件，但不等于已经出伏。":"飞伏五行比和，未见明显生克压制。";
+        if(flyVoid||flyMonthBreak)assessment+="飞神"+(flyVoid?"旬空":"")+(flyVoid&&flyMonthBreak?"、":"")+(flyMonthBreak?"月破":"")+"，其压制/承载作用可能减弱，但不自动等于伏神出伏。";
+        if(isVoid||monthBreak)assessment+="伏神自身"+(isVoid?"旬空":"")+(isVoid&&monthBreak?"、":"")+(monthBreak?"月破":"")+"，力量或落实程度受限。";
+        if(dayClash)assessment+="伏神逢日冲，须辨旺衰判断冲起或冲散。";
+        if(f.moving||movingPositions.includes(f.position))assessment+="同位有发动信息，需核实动爻是否确实引拔伏神；不能仅凭同位发动直接认定出伏。";
+      }
+      return {relative:f.relative,position:f.position,branch:f.branch,element:f.element,flyingLine:flying.branch,flyingRelative:f.flyingRelative,flyingElement:flying.element,effect:relation,meaning,seasonalStrength,monthEffect,dayEffect,isVoid,monthBreak,dayClash,flyVoid,flyMonthBreak,assessment,positiveCount:positive,negativeCount:negative};
     });
     const shi=main.find(y=>y.isShi),ying=main.find(y=>y.isYing);
     let shiYingText="世应数据不足。";
