@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("tarot/index.html","utf8");
+const script=html.split("<script>").slice(-1)[0].split("</script>")[0];
+assert.doesNotThrow(()=>new Function(script),"tarot inline script parses");
+for(const id of ["spreadSearch","spreadFilter","spreadCount","spreadList","spreadDetail","slots","interpretBtn"])assert.ok(html.includes('id="'+id+'"'),"required tarot UI: "+id);
+assert.ok(script.includes("QINTIANJIAN_TAROT.getSpreads()[selectedSpread].positions.length"),"manual slots use selected spread length");
+assert.ok(script.includes("function searchSpreads()"),"spread search exists");
+assert.ok(script.includes("function spreadCategory(id)"),"spread categories exist");
+console.log("Tarot page checks passed: script syntax, searchable catalogue, filters and dynamic manual slots.");
