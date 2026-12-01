@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>六爻排盘｜钦天鉴 QINTIANJIAN</title>
+<style>
+:root{--bg:#090909;--panel:#14130f;--gold:#c8a96b;--gold2:#f0d9a1;--text:#eee8dc;--muted:#928b7d;--border:rgba(200,169,107,.25)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(160,120,55,.12),transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{text-align:center;padding:25px 15px;border-bottom:1px solid var(--border)}.logo{font:30px Georgia,serif;letter-spacing:8px;color:var(--gold2)}.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:8px}
+main{width:min(1000px,94%);margin:28px auto 60px}.back{color:var(--gold);text-decoration:none;font-size:13px}.title{text-align:center;margin:26px 0}.title h1{font-size:25px;font-weight:400;letter-spacing:5px;color:var(--gold2)}.title p{font-size:12px;color:var(--muted);line-height:1.8}
+.card{background:rgba(20,19,15,.94);border:1px solid var(--border);border-radius:12px;padding:20px;margin:18px 0}.card h2{font-size:17px;font-weight:400;color:var(--gold2);letter-spacing:2px;margin:0 0 16px}
+label{display:block;font-size:12px;color:var(--gold);margin-bottom:8px}input,select{width:100%;padding:12px;background:#090909;border:1px solid var(--border);border-radius:6px;color:var(--text);font:inherit}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.yaos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}.yaos select{text-align:center;padding:10px 3px}
+button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;padding:13px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2)}.btn.primary{background:linear-gradient(100deg,#b08c4d,#e1c58c);color:#17130b;font-weight:700}
+.hint{font-size:11px;color:var(--muted);line-height:1.8;margin-top:12px}
+.result{display:none}.result.show{display:block}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:14px;background:#0b0b09;border:1px solid var(--border);border-radius:8px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.metric strong{color:var(--gold2);font-size:15px;font-weight:500}
+.tablewrap{overflow-x:auto}.chart{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.chart th,.chart td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:center}.chart th{color:var(--gold);font-weight:400}.chart td{color:var(--text)}.line{display:inline-flex;gap:4px;width:45px;height:10px;vertical-align:middle}.line i{display:block;background:var(--gold2);height:8px;flex:1}.line.yin i:first-child,.line.yin i:last-child{background:var(--gold2)}.line.yin{gap:8px}.badge{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:3px 7px;color:var(--gold2);font-size:10px}.muted{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hex{padding:14px;background:#0b0b09;border:1px solid var(--border);border-radius:8px}.hex h3{margin:0 0 10px;color:var(--gold2);font-weight:400}.hex p{margin:6px 0;color:var(--muted);font-size:12px}.hexrows{display:flex;flex-direction:column-reverse;gap:5px;margin-top:12px}.hexrow{height:8px;display:flex;gap:7px;justify-content:center}.hexrow span{width:34px;background:var(--gold2)}.hexrow.yin span:first-child,.hexrow.yin span:last-child{display:block}.hexrow.yin span{width:14px}.notice{font-size:11px;color:var(--muted);line-height:1.8;margin-top:18px}
+@media(max-width:600px){.formgrid,.two{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.yaos{gap:5px}.yaos select{font-size:12px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="logo">钦 天 鉴</div><div class="sub">QINTIANJIAN · LIUYAO RESEARCH</div></header>
+<main>
+<a class="back" href="./index.html">← 返回钦天鉴首页</a>
+<div class="title"><h1>六爻纳甲排盘</h1><p>铜钱起卦 · 手动定爻 · 八宫六亲 · 世应伏神 · 日月建旬空六神</p></div>
+<section class="card">
+<h2>一、起卦设置</h2>
+<div class="formgrid">
+<div><label for="castDate">起卦日期（当地日期）</label><input id="castDate" type="date"></div>
+<div><label for="question">占问事项</label><input id="question" placeholder="例如：今年能否顺利换工作？"></div>
+</div>
+<div style="margin-top:18px"><label>手动输入六爻（从初爻到上爻）</label></div>
+<div class="yaos" id="yaoInputs"></div>
+<div class="hint">6＝老阴（变阳）　7＝少阳　8＝少阴　9＝老阳（变阴）。手动输入顺序为初爻至上爻。</div>
+<div class="actions"><button class="btn" onclick="randomCast()">铜钱自动起卦</button><button class="btn primary" onclick="makeChart()">生成排盘</button></div>
+</section>
+<section class="result" id="result">
+<div class="card"><h2>二、卦象总览</h2><div class="summary" id="summary"></div><div class="two" id="hexagrams" style="margin-top:14px"></div><div id="mutualBox" style="margin-top:12px"></div></div>
+<div class="card"><h2>三、主卦纳甲六亲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六神</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th><th>世应</th><th>动静</th></tr></thead><tbody id="mainRows"></tbody></table></div></div>
+<div class="card"><h2>四、变卦纳甲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th></tr></thead><tbody id="changedRows"></tbody></table></div></div>
+<div class="card"><h2>五、伏神</h2><div id="fuShen"></div></div>
+<div class="card"><h2>六、日月历法信息</h2><div id="calendarInfo"></div><p class="notice">历法引擎采用简化太阳视黄经算法计算节月，正式用于严谨断卦前，建议与可靠万年历核对交节时刻、时区及子初换日规则。当前版本未纳入时辰干支及真太阳时校正。</p></div>
+</section>
+</main>
+<script src="./liuyao-calendar.js/liuyao-calendar.js"></script>
+<script src="./liuyao.js"></script>
+<script src="./liuyao-paipan.js"></script>
+<script src="./liuyao-bagong.js"></script>
+<script>
+const names={6:"老阴",7:"少阳",8:"少阴",9:"老阳"};
+const positions=["初爻","二爻","三爻","四爻","五爻","上爻"];
+const el=id=>document.getElementById(id);
+function initInputs(){el("yaoInputs").innerHTML=positions.map((p,i)=>'<div><label>'+p+'</label><select id="yao'+i+'"><option value="7">7 少阳</option><option value="8">8 少阴</option><option value="6">6 老阴</option><option value="9">9 老阳</option></select></div>').join("");}
+function randomCast(){const cast=LIUYAO.cast();cast.lines.forEach((line,i)=>el("yao"+i).value=line.value);makeChart();}
+function lineHtml(bit){return bit===1?'<span class="line yang"><i></i></span>':'<span class="line yin"><i></i><i></i></span>';}
+function hexCard(title,name,lines,lower,upper){return '<div class="hex"><h3>'+title+'：'+name+'</h3><p>上卦：'+upper+'　下卦：'+lower+'</p><div class="hexrows">'+lines.map(v=>'<div class="hexrow '+(v?'yang':'yin')+'"><span></span>'+(v?'':'<span></span>')+'</div>').join("")+'</div></div>';}
+function makeChart(){
+ try{
+ const values=positions.map((_,i)=>Number(el("yao"+i).value));
+ const cast=values.map((value,i)=>({position:i+1,value}));
+ const data=LIUYAO_BAGONG.build(cast);
+ const cal=LIUYAO_CALENDAR.build(el("castDate").value);
+ const shen=cal.liuShen;
+ const moving=data.movingLines;
+ el("summary").innerHTML=[
+ ["占问",escapeText(el("question").value||"未填写")],
+ ["主卦",data.hexagram.name],
+ ["变卦",data.changedHexagram.name],
+ ["卦宫",data.palace.palace+" · "+data.palace.palaceElement],
+ ["世应","世"+data.shiYing.shi+"爻 · 应"+data.shiYing.ying+"爻"],
+ ["动爻",moving.length?moving.map(n=>positions[n-1]).join("、"):"静卦"]
+ ].map(x=>'<div class="metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join("");
+ const main=LIUYAO_PAIPAN.build(cast);
+ const mutualName=LIUYAO_BAGONG.getHexagramName(main.mutual.lines);
+ el("hexagrams").innerHTML=hexCard("主卦",data.hexagram.name,data.hexagram.lines,main.main.lower.name,main.main.upper.name)+hexCard("变卦",data.changedHexagram.name,data.changedHexagram.lines,main.changed.lower.name,main.changed.upper.name);
+ el("mutualBox").innerHTML=hexCard("互卦",mutualName,main.mutual.lines,main.mutual.lower.name,main.mutual.upper.name);
+ el("mainRows").innerHTML=[...data.mainYao].reverse().map((y,i)=>{const pos=6-i;const s=shen[pos-1].name;return '<tr><td>'+positions[pos-1]+'</td><td>'+s+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td><td>'+(y.isShi?'<span class="badge">世</span>':y.isYing?'<span class="badge">应</span>':'—')+'</td><td>'+(moving.includes(pos)?'<span class="badge">动</span>':'静')+'</td></tr>';}).join("");
+ el("changedRows").innerHTML=[...data.changedYao].reverse().map((y,i)=>{const pos=6-i;return '<tr><td>'+positions[pos-1]+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td></tr>';}).join("");
+ el("fuShen").innerHTML=data.fuShen.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>伏神六亲</th><th>伏神纳甲</th><th>伏神五行</th><th>伏于飞神</th><th>飞神六亲</th></tr></thead><tbody>'+data.fuShen.map(f=>'<tr><td>'+f.relative+'</td><td>'+f.gan+f.branch+'</td><td>'+f.element+'</td><td>'+positions[f.position-1]+'爻 · '+f.flyingLine+'</td><td>'+f.flyingRelative+'</td></tr>').join("")+'</tbody></table></div>':'此卦无缺失六亲，不显示伏神。';
+ el("calendarInfo").innerHTML='<div class="summary"><div class="metric"><small>月建</small><strong>'+cal.monthJian.name+'</strong></div><div class="metric"><small>日辰</small><strong>'+cal.dayChen.ganzhi+'</strong></div><div class="metric"><small>旬空</small><strong>'+cal.xunKong.text+'</strong></div></div><p class="hint">节气节点：'+cal.monthJian.jieqi+'　｜　空亡：'+cal.xunKong.branches.join("、")+'　｜　六神起首：'+shen[0].name+'</p>';
+ el("result").classList.add("show");el("result").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){alert("排盘失败："+err.message);console.error(err);}
+}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+initInputs();const today=new Date();el("castDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+</script>
+</body></html>
