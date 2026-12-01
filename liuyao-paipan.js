@@ -232,3 +232,7 @@ const LIUYAO_PAIPAN = (() => {
 if (typeof module !== "undefined") {
   module.exports = LIUYAO_PAIPAN;
 }
+
+if (typeof window !== "undefined") {
+  window.LIUYAO_PAIPAN = LIUYAO_PAIPAN;
+}
