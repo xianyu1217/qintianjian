@@ -119,9 +119,16 @@ function renderInterpretationReport(report,strengths){
  const hiddenHtml=report.hiddenRelations.length?'<ul class="hint">'+report.hiddenRelations.map(x=>'<li>'+escapeText(positions[x.position-1]+'：伏神'+x.relative+' '+x.branch+'（'+(x.element||'五行未知')+'），飞神'+x.flyingLine+'（'+x.flyingRelative+'），'+x.meaning+'；关系：'+x.effect+(x.void?'；飞神所在爻旬空':'')+'。')+'</li>').join('')+'</ul>':'<p class="hint">本卦没有伏神数据。</p>';
  const movementHtml=list(report.movingText);
  const networkHtml=list(report.branchEvidence);
- const conclusionHtml='<div class="metric" style="margin:10px 0"><strong style="white-space:normal;line-height:1.9">'+escapeText(report.summary)+'</strong></div>';
+ const readable=report.readable||{};
+  const moverHtml=(readable.moverInfluences||[]).length?list(readable.moverInfluences.map(x=>positions[x.movingPosition-1]+'（'+x.relative+' '+x.branch+'）'+x.label+'；变支'+x.changedBranch)):'<p class="hint">目前没有识别到其他动爻对用神的直接五行生克；这不代表动爻完全没有作用，还需结合合冲、变爻及卦理。</p>';
+  const readableHtml='<div class="metric" style="margin:10px 0"><small>一句话先看</small><strong style="white-space:normal;line-height:1.9">'+escapeText(readable.headline||'暂缺白话结论')+'</strong><p class="hint">'+escapeText(readable.detail||'')+'</p></div>'+
+    '<p class="hint">'+escapeText(readable.structure||'')+'</p>'+
+    '<p class="hint"><strong>接下来重点：</strong>'+escapeText(readable.nextFocus||'')+'</p>'+
+    '<p class="notice">'+escapeText(readable.readingGuide||'')+'</p>';
+  const conclusionHtml='<div class="metric" style="margin:10px 0"><strong style="white-space:normal;line-height:1.9">'+escapeText(report.summary)+'</strong></div>';
  box.innerHTML=
  '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
+ section('先看白话解读',readableHtml+section('动爻对用神的直接作用',moverHtml))+
  section('一、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
  section('二、六爻逐爻分析',lineTable)+
  section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
