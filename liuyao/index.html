@@ -29,6 +29,9 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <h2>一、起卦设置</h2>
 <div class="formgrid">
 <div><label for="castDate">起卦日期（当地日期）</label><input id="castDate" type="date"></div>
+<div><label for="castTime">起卦时间（当地时间）</label><input id="castTime" type="time"></div>
+<div><label for="dayBoundary">换日规则</label><select id="dayBoundary"><option value="ziChu">子初换日（23:00换日）</option><option value="ziZheng">子正换日（00:00换日）</option></select></div>
+<div><label>当前设备时区</label><input id="timezoneInfo" readonly></div>
 <div><label for="question">占问事项</label><input id="question" placeholder="例如：今年能否顺利换工作？"></div>
 <div><label for="gender">占问者性别（感情/桃花占必填）</label><select id="gender"><option value="">请选择</option><option value="女">女</option><option value="男">男</option></select></div>
 <div><label for="useGodChoice">用神选择</label><select id="useGodChoice"><option value="auto">自动建议（可手动调整）</option><option value="世爻">世爻（问卦者/自身）</option><option value="应爻">应爻（对方/外部）</option><option value="父母">父母爻</option><option value="兄弟">兄弟爻</option><option value="子孙">子孙爻</option><option value="妻财">妻财爻</option><option value="官鬼">官鬼爻</option></select></div>
@@ -44,7 +47,7 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="card"><h2>三、主卦纳甲六亲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六神</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th><th>世应</th><th>动静</th></tr></thead><tbody id="mainRows"></tbody></table></div></div>
 <div class="card"><h2>四、变卦纳甲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th></tr></thead><tbody id="changedRows"></tbody></table></div></div>
 <div class="card"><h2>五、伏神</h2><div id="fuShen"></div></div>
-<div class="card"><h2>六、日月历法信息</h2><div id="calendarInfo"></div><p class="notice">历法引擎采用简化太阳视黄经算法计算节月，正式用于严谨断卦前，建议与可靠万年历核对交节时刻、时区及子初换日规则。当前版本未纳入时辰干支及真太阳时校正。</p></div>
+<div class="card"><h2>六、日月历法信息</h2><div id="calendarInfo"></div><p class="notice">月建按起卦当地日期与时间对应的太阳视黄经近似计算；日柱可选子初或子正换日。设备时区自动读取。节气交界附近请与专业历书核对；目前尚未做出生地经度真太阳时校正，时辰干支也未参与当前报告判断。</p></div>
 <div class="card"><h2>七、月建日辰对各爻的作用</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>爻支</th><th>五行</th><th>月建五行</th><th>月支关系</th><th>日辰五行</th><th>日支关系</th></tr></thead><tbody id="influenceRows"></tbody></table></div><p class="notice">本表只展示五行生克方向及地支六合、六冲关系；不自动将单一关系等同于旺衰或吉凶，仍需结合卦宫、动变、旬空、月破等规则综合判断。</p></div>
 <div class="card"><h2>八、动爻变爻关系</h2><div id="movingEffects" class="hint">无动爻时不显示动变关系。</div><p class="notice">表中先列本爻与变爻的五行回头关系；下方报告另行区分变爻对本爻的作用、动爻对用神的直接作用，以及进神退神。进退神只表示地支方向，必须结合用神/原神/忌神角色、旺衰、空破和回头生克判断，不可单独断吉凶。</p></div>
 <div class="card"><h2>九、月破、日冲、进退神与伏反吟</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>本爻</th><th>变爻</th><th>月破</th><th>日冲</th><th>暗动候选</th><th>进退神</th><th>伏吟反吟</th></tr></thead><tbody id="specialRows"></tbody></table></div><p class="notice">月破按爻支与月建六冲标记；日冲只列冲关系，静爻受日冲仅作为暗动候选，仍须结合旺衰判断。进神方向为亥→子、寅→卯、巳→午、申→酉，反向为退神。进退神不等于事情吉凶：用神进退、原神进退、忌神进退含义不同；若同时旬空、月破或回头受克，须先处理这些矛盾。伏吟反吟此处只标记单爻地支关系，不代表整卦伏吟或反吟。</p></div>
@@ -72,10 +75,10 @@ function makeChart(){
  try{
  const values=positions.map((_,i)=>Number(el("yao"+i).value));
  if(!el("castDate").value) throw new Error("请选择起卦日期");
- currentRecord={date:el("castDate").value,question:el("question").value.trim(),values,savedAt:new Date().toISOString()};
+ currentRecord={date:el("castDate").value,time:el("castTime").value,dayBoundary:el("dayBoundary").value,question:el("question").value.trim(),values,savedAt:new Date().toISOString()};
  const cast=values.map((value,i)=>({position:i+1,value}));
  const data=LIUYAO_BAGONG.build(cast);
- const cal=LIUYAO_CALENDAR.build(el("castDate").value);
+ const cal=LIUYAO_CALENDAR.build({date:el("castDate").value,time:el("castTime").value||"12:00",dayBoundary:el("dayBoundary").value});
  const shen=cal.liuShen;
  const moving=data.movingLines;
  const influences=LIUYAO_RELATIONS.build(data.mainYao,cal.monthJian.branch,cal.dayChen.branch);
@@ -166,7 +169,7 @@ function saveCurrent(){
 }
 function loadHistory(index){
  const r=readHistory()[index];if(!r)return;
- el("castDate").value=r.date;el("question").value=r.question||"";
+ el("castDate").value=r.date;el("castTime").value=r.time||"12:00";el("dayBoundary").value=r.dayBoundary||"ziChu";el("question").value=r.question||"";
  r.values.forEach((v,i)=>el("yao"+i).value=String(v));
  makeChart();
 }
@@ -182,6 +185,6 @@ async function copyCurrent(){
 }
 
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-initInputs();renderHistory();const today=new Date();el("castDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");const params=new URLSearchParams(location.search);if(params.get("question"))el("question").value=params.get("question");
+initInputs();renderHistory();const today=new Date();el("castDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");el("castTime").value=String(today.getHours()).padStart(2,"0")+":"+String(today.getMinutes()).padStart(2,"0");el("timezoneInfo").value=Intl.DateTimeFormat().resolvedOptions().timeZone||"浏览器本地时区";const params=new URLSearchParams(location.search);if(params.get("question"))el("question").value=params.get("question");
 </script>
 </body></html>
