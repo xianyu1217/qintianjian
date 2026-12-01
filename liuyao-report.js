@@ -436,11 +436,15 @@ const LIUYAO_REPORT = (() => {
       if(help.length)basis.push("直接动爻助力："+help.map(v=>POS[v.position-1]+v.label).join("、"));
       if(harm.length)basis.push("直接动爻阻力："+harm.map(v=>POS[v.position-1]+v.label).join("、"));
       if(x.moving&&x.move)basis.push("用神自身动变："+x.move.elementEffect+"（"+x.branch+"变"+x.move.changedBranch+"）");
+      const ownMovement=movingAnalysis.find(m=>m.position===x.position);
+      if(ownMovement&&ownMovement.progress!=="无进退神")basis.push("用神自身"+ownMovement.progress+"："+ownMovement.progressMeaning);
+      if(ownMovement&&ownMovement.condition.length)basis.push("用神动爻状态："+ownMovement.condition.join("、")+"，会影响动变力量能否充分发挥");
       if(!basis.length)basis.push("当前未识别出足以定向的强支持或强阻碍证据");
       if(x.positive.length&&x.negative.length)divergences.push("用神同时出现扶助与受制："+x.positive.join("、")+" 对照 "+x.negative.join("、")+"，吉凶信号相反，不能只取其中一边。");
       if(help.length&&harm.length)divergences.push("动爻之间既有生扶用神，也有克制/泄耗用神，力量方向相互冲突。");
       if(x.moving&&x.move&&["回头克","动化泄","动化克"].includes(x.move.elementEffect))divergences.push("用神虽发动，但变爻显示"+x.move.elementEffect+"，自身变化带来压力；不能因发动就当作有利。");
       if(x.moving&&x.move&&x.move.elementEffect==="回头生")divergences.push("用神发动后得变爻回头生，属于变化后的补助信号；仍须看变爻是否空破及月日是否支持。");
+      if(ownMovement&&ownMovement.progress!=="无进退神"&&(x.isVoid||x.monthBreak||["回头克","动化泄","动化克"].includes(x.move?.elementEffect)))divergences.push("用神虽见"+ownMovement.progress+"，但同时存在空破或动变受损因素，不能只按进退方向作吉凶判断。");
       if(x.isVoid)divergences.push("用神旬空：即使有扶助，也可能表现为暂未落实、延迟或落空，须结合出空、填实及冲合。");
       if(x.monthBreak)divergences.push("用神月破：与其他扶助信号并存时形成强弱矛盾，需看日辰、发动及出月后的变化。");
       let verdict="目前呈现有利与不利并见，结果有条件、易反复";
