@@ -62,11 +62,21 @@ Object.entries(suits).forEach(([suit,ctx],si)=>{
   });
  });
 });
-const positions={
- one:["核心提示"],
- three:["目前状况","主要影响","建议方向"],
- five:["你的状态","外部环境","关键阻碍","可利用的机会","建议行动"]
+const spreads={
+ one:{name:"单张指引",fit:"想快速梳理一个问题、获得当下提醒；不适合追问复杂因果或精确时间。",desc:"聚焦问题核心，给出当下最值得留意的一点。",positions:[["核心提示","这张牌代表问题当前最核心的主题与提醒。"]]},
+ three:{name:"经典三张",fit:"感情、工作、生活等一般问题；适合看现状、影响与行动方向。",desc:"从现状到影响，再落到建议，适合快速看清事情脉络。",positions:[["目前状况","事情现在处于什么状态。"],["主要影响","推动或牵制事情发展的关键因素。"],["建议方向","你接下来最值得采取的态度或行动。"]]},
+ five:{name:"五张全景",fit:"想同时了解自身、环境、阻碍、机会和行动；适合较复杂的现实问题。",desc:"兼顾内外条件，辨认阻碍与可用资源。",positions:[["你的状态","你目前的立场、感受与可动用资源。"],["外部环境","周围环境、他人态度或客观条件。"],["关键阻碍","最需要正视或处理的困难。"],["潜在机会","可以利用的支持、窗口或转机。"],["建议行动","最有帮助的下一步。"]]},
+ love:{name:"感情关系",fit:"暧昧、恋爱发展、关系现状、双方互动；不把牌面当作读取他人隐私或内心的事实。",desc:"重点看你、对方呈现出的互动、关系基础、挑战与发展建议。",positions:[["你的状态","你在这段关系中的感受、期待与表现。"],["对方表现","对方在现实互动中呈现出的态度或行为线索，不等于读心。"],["关系基础","你们目前关系的基础、连接点与共同经验。"],["主要挑战","关系中最需要沟通或面对的矛盾。"],["发展建议","怎样做更有利于健康、清晰地推进关系。"]]},
+ loveChoice:{name:"感情抉择",fit:"要不要继续、复合还是放下、主动还是观望、两种关系选择比较。",desc:"把选择动机、路径代价与长期方向分开看，不替你做决定。",positions:[["你真正想要的","你的核心需求、期待与顾虑。"],["选择A的走向","采取第一种做法可能带来的体验与发展。"],["选择B的走向","采取另一种做法可能带来的体验与发展。"],["容易忽略的因素","两种选择之外，尚未充分考虑的现实条件。"],["更稳妥的建议","怎样作出符合自身边界与长期利益的选择。"]]},
+ career:{name:"事业工作",fit:"求职、面试、跳槽、升职、项目推进、职场关系。",desc:"分析当前工作状态、机会来源、竞争阻力、资源与行动重点。",positions:[["当前职业状态","目前工作或求职所处阶段。"],["机会与助力","可争取的岗位、资源、人脉或有利条件。"],["阻力与风险","竞争、能力缺口、流程或现实限制。"],["你可发挥的优势","现有经验、能力和可转化的资源。"],["行动策略","下一步优先做什么，以及如何提高准备度。"]]},
+ money:{name:"财务现实",fit:"收入、储蓄、消费、购车购房预算、贷款与财务安排；不能替代专业财务意见。",desc:"从资源、支出压力、风险与可执行安排观察财务问题。",positions:[["当前财务基础","现有资源、现金流或预算状态。"],["主要支出压力","正在消耗资源的因素。"],["潜在风险","容易忽略的成本、风险或不确定项。"],["可用资源","可调整的预算、支持或增收机会。"],["稳妥行动","下一步适合采取的现实财务措施。"]]},
+ decision:{name:"关键决策",fit:"两份工作、两种方案、是否搬家、是否购买某物等需要权衡的决定。",desc:"比较选项的收益、代价和隐藏条件，最后落到决策原则。",positions:[["当前处境","你为什么需要作出这个决定。"],["方案A的优势","第一种方案可能带来的好处。"],["方案A的代价","第一种方案可能需要承担的成本。"],["方案B的优势与代价","第二种方案的主要收益及需要付出的代价。"],["决策关键","真正应该优先考虑的条件与建议。"]]},
+ obstacle:{name:"阻碍突破",fit:"事情为什么卡住、反复失败、进展缓慢，或如何突破瓶颈。",desc:"识别表面问题、深层原因、可改变之处和突破路径。",positions:[["表面状况","目前看得见的问题表现。"],["深层原因","可能在背后起作用的因素。"],["外部限制","环境、制度或他人配合方面的限制。"],["你能改变的部分","自己可以调整的认知、沟通或行动。"],["突破路径","优先尝试的解决方向。"]]},
+ timeline:{name:"阶段发展",fit:"未来一段时间的阶段变化、项目推进、关系发展趋势；需自行设定明确时间范围。",desc:"按近期、随后阶段、较后阶段与最终提醒观察发展节奏，不是精确预言。",positions:[["近期","接下来较近阶段的主题与变化。"],["中期","随后一阶段可能出现的重点。"],["后期","再往后的发展倾向与需要准备之处。"],["贯穿全程的建议","整个过程中最值得坚持或调整的做法。"]]},
+ communication:{name:"沟通修复",fit:"冷淡、误会、争执、关系僵局、如何开口沟通。",desc:"厘清双方沟通表现、误解来源、未表达需求和修复方式。",positions:[["你的表达","你目前如何表达需求与感受。"],["对方的表现","对方在互动中呈现的沟通方式，不等于读心。"],["误会来源","可能造成错位理解的因素。"],["尚未说清的需求","需要被明确表达或确认的重点。"],["修复建议","更有效、更尊重边界的沟通方式。"]]},
+ self:{name:"自我探索",fit:"迷茫、个人成长、情绪整理、寻找方向、重复出现的模式。",desc:"从内在需求、惯性、资源、成长课题和实践行动理解自己。",positions:[["表层感受","你目前最明显的感受与关注点。"],["内在需求","更深层、值得被看见的需要。"],["惯性模式","可能反复出现、限制你的思维或行为。"],["已有资源","你可以依靠的能力与支持。"],["成长行动","一个可以开始实践的改变方向。"]]}
 };
+const positions=Object.fromEntries(Object.entries(spreads).map(([id,s])=>[id,s.positions.map(p=>p[0])]));
 function randomInt(max){
  if(root.crypto&&root.crypto.getRandomValues){const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]%max;}
  return Math.floor(Math.random()*max);
@@ -105,30 +115,23 @@ function draw(question, spread, selection){
  }else cards=shuffle(deck).slice(0,positions[spread].length);
  const result=cards.map((card,i)=>{
   const reversed=Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1;
-  return {position:positions[spread][i],card:card.name,cardId:card.id,arcana:card.arcana,
+  return {position:positions[spread][i],positionGuide:spreads[spread].positions[i][1],card:card.name,cardId:card.id,arcana:card.arcana,
    orientation:reversed?"逆位":"正位",keywords:card.keywords,
    meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
- let conclusion="";
- if(spread==="one"){
-  conclusion="本次抽到「"+result[0].card+"·"+result[0].orientation+"」。"+result[0].meaning+" 这张牌更适合作为当前阶段的提醒，不宜单独拿来保证某个结果。";
- }else if(spread==="three"){
-  conclusion="目前状况由「"+result[0].card+"」提示："+result[0].meaning+"\n\n主要影响来自「"+result[1].card+"」："+result[1].meaning+"\n\n接下来建议参考「"+result[2].card+"」："+result[2].meaning+"\n\n综合来看，这不是简单的好或坏，而是要先看清目前条件，再处理外部影响，最后把建议转成实际行动。";
- }else{
-  conclusion="你的状态：「"+result[0].card+"」——"+result[0].meaning+"\n\n外部环境：「"+result[1].card+"」——"+result[1].meaning+"\n\n关键阻碍：「"+result[2].card+"」——"+result[2].meaning+"\n\n可利用的机会：「"+result[3].card+"」——"+result[3].meaning+"\n\n建议行动：「"+result[4].card+"」——"+result[4].meaning+"\n\n这组牌提示，事情受到个人选择与外部条件共同影响；先解决最实际的阻碍，再利用已经存在的机会，比单纯等待结果更有帮助。";
- }
+ let conclusion="【牌阵主题】"+spreads[spread].desc+"\\n\\n"+result.map((x,i)=>(i+1)+". "+x.position+"：抽到「"+x.card+"·"+x.orientation+"」。"+x.meaning+"\\n位置解读："+x.positionGuide).join("\\n\\n")+"\\n\\n综合来看，请把牌面当作观察角度，结合现实信息验证，不将单张牌义当作确定事实。";
  const reversedCount=result.filter(x=>x.orientation==="逆位").length;
  const caution=majors>=3?"大阿尔卡那牌较多，说明问题可能牵涉重要选择或阶段变化。它强调这件事值得认真面对，但不代表结果已经注定。":
   reversedCount>0?"牌阵中有正位与逆位并存。逆位不等于坏结果，更适合用来检查哪些环节需要调整、哪些信息还不清楚。":
   "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当成结果保证。";
  const advice=result[result.length-1];
  const action="行动建议以「"+advice.card+"·"+advice.orientation+"」为重点："+advice.meaning+" 建议先选一件本周能完成的小事付诸行动，再根据实际反馈调整。";
- const outside=spread==="one"?"单张牌阵主要反映核心主题，无法可靠区分外部原因。不要仅凭这一张牌推断第三方想法或行为。":result.slice(1,spread==="five"?4:2).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n");
+ const outside=result.filter((x,i)=>/外部|对方|阻力|挑战|风险|误会|环境/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n")||"这组牌没有单独设置外部环境位置，不能仅凭牌面确认具体外因；请结合可核实的现实信息判断。";
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside||"牌面没有提供足够信息确认具体外部原因，不凭空猜测。",advice:action,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
-const api={draw,getDeck,classify};
+const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
