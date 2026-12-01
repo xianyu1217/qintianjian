@@ -139,34 +139,43 @@ function renderInterpretationReport(report,strengths){
   // 面向普通问卦者的完整解卦回复：先结论，再分层讲用神、辅助因素、矛盾、应期和白话总结。
   const expertReplyHtml=(()=>{
     const d=report.domainAnalysis||{}, factors=d.factors||[], targets=report.targets||[];
-    const factor=(role)=>factors.find(x=>x.role===role);
-    const describeFactor=(role,label)=>{
+    const factor=role=>factors.find(x=>x.role===role);
+    const roleLabels={父母:"车辆/房屋、手续与交付（父母爻）",妻财:"购车资金、预算与付款能力（妻财爻）",世爻:"你自身的意愿与承受能力（世爻）",应爻:"卖方、车源及外部交易条件（应爻）",官鬼:"工作压力、手续约束或阻碍（官鬼爻）",兄弟:"竞争、分耗及额外支出（兄弟爻）",子孙:"缓解压力、资源与结果条件（子孙爻）"};
+    const describeFactor=(role)=>{
       const f=factor(role); if(!f)return '';
-      if(!f.lines.length)return '<p class="hint">'+escapeText(label+'：卦中未见明现爻，不能仅凭缺失断无。')+'</p>';
-      return '<div class="metric" style="margin:9px 0"><strong>'+escapeText(label)+'</strong><p class="hint">'+escapeText(f.meaning)+'</p><p class="hint">'+escapeText(f.lines.map(y=>'第'+y.position+'爻 '+y.relative+' '+y.branch+'（'+y.strength+'、'+y.tendency+(y.moving?'、发动':'、静爻')+(y.isVoid?'、旬空':'')+(y.monthBreak?'、月破':'')+'）').join('；'))+'</p></div>';
+      if(!f.lines.length)return '<div class="metric" style="margin:9px 0"><strong>'+escapeText(roleLabels[role]||role)+'</strong><p class="hint">主卦未见明现爻，不能仅凭缺失断定该因素不存在；必要时还要查伏神。</p></div>';
+      return '<div class="metric" style="margin:9px 0"><strong>'+escapeText(roleLabels[role]||role)+'</strong><p class="hint">'+escapeText(f.meaning)+'</p><p class="hint">'+escapeText(f.lines.map(y=>'第'+y.position+'爻 '+y.relative+' '+y.branch+'（'+y.strength+'、'+y.tendency+(y.moving?'、发动':'、静爻')+(y.isVoid?'、旬空':'')+(y.monthBreak?'、月破':'')+'）').join('；'))+'</p></div>';
     };
     const primary=targets.length
-      ? targets.map(x=>'本次主要观察'+x.relative+'，落在'+positions[x.position-1]+' '+x.gan+x.branch+'。月令为'+x.seasonalStrength+'，综合线索为'+x.tendency+'；'+(x.notes||[]).join('、')+'。').join('')
+      ? targets.map(x=>'本次主要观察'+x.relative+'，落在'+positions[x.position-1]+' '+x.gan+x.branch+'（'+x.element+'）。月令为'+x.seasonalStrength+'，综合线索为'+x.tendency+'；盘面状态包括'+(x.notes||[]).join('、')+'。').join('')
       : (report.hidden&&report.hidden.length?'用神未在主卦明现，须结合伏神、飞神与月日继续判断。':'当前没有落实明确用神，暂不强行断成败。');
     const purchase=d.kind==='purchase';
-    const roles=purchase?['父母','妻财','世爻','应爻']:['世爻','应爻'];
-    const roleLabels={父母:'车辆/房屋与手续（父母爻）',妻财:'资金与预算（妻财爻）',世爻:'你自身与承受能力（世爻）',应爻:'交易另一端与外部条件（应爻）'};
-    const focusHtml=(purchase?roles:roles).map(r=>describeFactor(r,roleLabels[r]||r)).join('');
-    const paragraphs=(report.consultationNarrative||[]).slice(1,5).map(p=>'<p class="hint" style="line-height:2;margin:9px 0">'+escapeText(p)+'</p>').join('');
-    const timing=list(report.timing&&report.timing.length?report.timing:['当前证据不足，暂不强定应期。']);
-    const plain=list((readable.plainConclusion||[]).length?readable.plainConclusion:['当前资料不足，暂时不能形成可靠结论。']);
+    const roles=purchase?['父母','妻财','世爻','应爻','兄弟']:['世爻','应爻'];
+    const factorHtml=roles.map(describeFactor).join('');
+    const narrative=report.consultationNarrative||[];
+    const narrativeHtml=narrative.slice(1,6).map(p=>'<p class="hint" style="line-height:2;margin:9px 0">'+escapeText(p)+'</p>').join('');
     const r=report.resultAssessment||{};
+    const timingItems=(report.timing||[]).slice();
+    if(!timingItems.length)timingItems.push('当前证据不足，暂不强定应期。');
+    if(!report.movingAnalysis||!report.movingAnalysis.length)timingItems.push('本卦六爻皆静，没有动爻提供直接时间触发；应期须结合用神值日、值月、出空、冲合及后续现实条件综合判断。');
+    const timing=list(timingItems);
+    const plainItems=(report.readable&&report.readable.plainConclusion)||report.ordinaryReading||['当前资料不足，暂时不能形成可靠结论。'];
+    const plain=list(plainItems);
+    const purchaseSummary=purchase
+      ? '<div class="metric" style="margin:10px 0"><strong>购置类交叉判断</strong><p class="hint">父母爻看车辆/房屋与手续，妻财爻看资金预算，世爻看自身承受能力，应爻看卖方、车源及外部条件。车辆条件与资金条件必须分别核对，不能只凭父母爻或妻财爻单独定成交。</p></div>'
+      : '';
     return '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0 22px">'+
-      '<h2 style="margin-top:0">专业解卦报告</h2>'+
-      '<div class="metric" style="margin:10px 0"><small>一、先说结论</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||'暂无法判断')+'。这是依据当前卦象作出的定性判断，不是统计概率。</p></div>'+
-      '<h3>二、卦象整体</h3><p class="hint" style="line-height:2">'+escapeText((report.consultationNarrative||[])[0]||readable.detail||'')+'</p>'+
-      '<h3>三、用神与核心依据</h3><p class="hint" style="line-height:2">'+escapeText(primary)+'</p>'+
-      '<h3>四、相关因素交叉判断</h3>'+focusHtml+
-      '<h3>五、关键矛盾与阻碍</h3>'+list(r.divergences&&r.divergences.length?r.divergences:(r.basis||[]).length?r.basis:['当前没有识别到足以明确指向相反结果的证据，仍须结合完整卦理复核。'])+
-      '<h3>六、应期与时间窗口</h3>'+timing+
-      '<h3>七、结合全卦的进一步解读</h3>'+paragraphs+
-      '<h3>八、大白话总结</h3>'+plain+
-      '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。证据不足时不强编具体日期；实际结果仍受现实条件影响。</p></div>';
+      '<h2 style="margin-top:0">六爻专业解卦</h2>'+
+      '<div class="metric" style="margin:10px 0"><small>一、先说结论</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||'暂无法判断')+'。这是依据本卦证据作出的定性判断，不是统计学概率。</p></div>'+
+      '<h3>二、卦象整体</h3><p class="hint" style="line-height:2">'+escapeText(narrative[0]||report.readable?.detail||'')+'</p>'+
+      '<h3>三、用神分析</h3><p class="hint" style="line-height:2">'+escapeText(primary)+'</p><p class="hint" style="line-height:2">'+escapeText(report.useGodReason||'用神按当前占问类别初步选取，仍需结合具体问法核验。')+'</p>'+
+      '<h3>四、关键因素交叉分析</h3>'+purchaseSummary+factorHtml+
+      '<h3>五、世应、动静与卦内关系</h3><p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(report.movingText||['当前没有可用的动变信息。'])+
+      '<h3>六、成败依据与矛盾</h3>'+list(r.basis&&r.basis.length?r.basis:['当前没有识别到足以定向的强证据。'])+list(r.divergences&&r.divergences.length?r.divergences:['当前未识别到特别突出的正反证据冲突，但仍须结合完整卦理复核。'])+
+      '<h3>七、应期与时间窗口</h3>'+timing+
+      '<h3>八、进一步解读</h3>'+narrativeHtml+
+      '<h3>九、大白话总结</h3>'+plain+
+      '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。各项判断以当前排盘字段为依据；证据不足时不强编具体日期，实际结果仍受现实条件影响。</p></div>';
   })();
  box.innerHTML=
  expertReplyHtml+
