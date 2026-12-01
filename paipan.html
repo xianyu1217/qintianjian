@@ -43,6 +43,7 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="card"><h2>五、伏神</h2><div id="fuShen"></div></div>
 <div class="card"><h2>六、日月历法信息</h2><div id="calendarInfo"></div><p class="notice">历法引擎采用简化太阳视黄经算法计算节月，正式用于严谨断卦前，建议与可靠万年历核对交节时刻、时区及子初换日规则。当前版本未纳入时辰干支及真太阳时校正。</p></div>
 <div class="card"><h2>七、月建日辰对各爻的作用</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>爻支</th><th>五行</th><th>月建五行</th><th>月支关系</th><th>日辰五行</th><th>日支关系</th></tr></thead><tbody id="influenceRows"></tbody></table></div><p class="notice">本表只展示五行生克方向及地支六合、六冲关系；不自动将单一关系等同于旺衰或吉凶，仍需结合卦宫、动变、旬空、月破等规则综合判断。</p></div>
+<div class="card"><h2>八、动爻变爻关系</h2><div id="movingEffects" class="hint">无动爻时不显示动变关系。</div><p class="notice">依据本爻与变爻地支五行生克及地支六合、六冲列示。此处为关系提示，不直接等同于吉凶结论。</p></div>
 </section>
 </main>
 <script src="./liuyao-calendar.js/liuyao-calendar.js"></script>
@@ -71,6 +72,7 @@ function makeChart(){
  const shen=cal.liuShen;
  const moving=data.movingLines;
  const influences=LIUYAO_RELATIONS.build(data.mainYao,cal.monthJian.branch,cal.dayChen.branch);
+ const changes=LIUYAO_RELATIONS.movingEffects(data.mainYao,data.changedYao,moving);
  el("summary").innerHTML=[
  ["占问",escapeText(el("question").value||"未填写")],
  ["主卦",data.hexagram.name],
@@ -86,6 +88,7 @@ function makeChart(){
  el("mainRows").innerHTML=[...data.mainYao].reverse().map((y,i)=>{const pos=6-i;const s=shen[pos-1].name;return '<tr><td>'+positions[pos-1]+'</td><td>'+s+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td><td>'+(y.isShi?'<span class="badge">世</span>':y.isYing?'<span class="badge">应</span>':'—')+'</td><td>'+(moving.includes(pos)?'<span class="badge">动</span>':'静')+'</td></tr>';}).join("");
  el("changedRows").innerHTML=[...data.changedYao].reverse().map((y,i)=>{const pos=6-i;return '<tr><td>'+positions[pos-1]+'</td><td>'+y.relative+'</td><td>'+y.gan+y.branch+'</td><td>'+y.element+'</td><td>'+lineHtml(y.yinYang==="阳"?1:0)+'</td></tr>';}).join("");
  el("fuShen").innerHTML=data.fuShen.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>伏神六亲</th><th>伏神纳甲</th><th>伏神五行</th><th>伏于飞神</th><th>飞神六亲</th></tr></thead><tbody>'+data.fuShen.map(f=>'<tr><td>'+f.relative+'</td><td>'+f.gan+f.branch+'</td><td>'+f.element+'</td><td>'+positions[f.position-1]+'爻 · '+f.flyingLine+'</td><td>'+f.flyingRelative+'</td></tr>').join("")+'</tbody></table></div>':'此卦无缺失六亲，不显示伏神。';
+ el("movingEffects").innerHTML=changes.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>动爻</th><th>本爻地支</th><th>变爻地支</th><th>五行作用</th><th>地支关系</th><th>六亲变化</th></tr></thead><tbody>'+changes.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+x.originalBranch+'</td><td>'+x.changedBranch+'</td><td>'+x.elementEffect+'</td><td>'+x.branchEffect+'</td><td>'+x.originalRelative+' → '+x.changedRelative+'</td></tr>').join("")+'</tbody></table></div>':"本卦无动爻。";
  el("influenceRows").innerHTML=[...influences].reverse().map(y=>'<tr><td>'+positions[y.position-1]+'</td><td>'+y.branch+'</td><td>'+y.element+'</td><td>'+y.month.element+'</td><td>'+y.month.branch+'</td><td>'+y.day.element+'</td><td>'+y.day.branch+'</td></tr>').join("");
  el("calendarInfo").innerHTML='<div class="summary"><div class="metric"><small>月建</small><strong>'+cal.monthJian.name+'</strong></div><div class="metric"><small>日辰</small><strong>'+cal.dayChen.ganzhi+'</strong></div><div class="metric"><small>旬空</small><strong>'+cal.xunKong.text+'</strong></div></div><p class="hint">节气节点：'+cal.monthJian.jieqi+'　｜　空亡：'+cal.xunKong.branches.join("、")+'　｜　六神起首：'+shen[0].name+'</p>';
  el("result").classList.add("show");el("result").scrollIntoView({behavior:"smooth",block:"start"});
