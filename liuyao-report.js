@@ -13,6 +13,14 @@ const LIUYAO_REPORT = (() => {
   const SAN_HE=[{b:["申","子","辰"],n:"水局"},{b:["亥","卯","未"],n:"木局"},{b:["寅","午","戌"],n:"火局"},{b:["巳","酉","丑"],n:"金局"}];
   const SAN_HUI=[{b:["亥","子","丑"],n:"北方水会"},{b:["寅","卯","辰"],n:"东方木会"},{b:["巳","午","未"],n:"南方火会"},{b:["申","酉","戌"],n:"西方金会"}];
   const POS=["初爻","二爻","三爻","四爻","五爻","上爻"];
+  const SIX_SPIRIT_GUIDE={
+    "青龙":"常见象意包括喜庆、助力、关系缓和、资源与愿意配合的人；要看它落在哪个六亲和爻位，不能单凭青龙就断吉。",
+    "朱雀":"常见象意包括消息、沟通、文书、表达与争辩；现实中可核对通知、合同、聊天内容及沟通误会。",
+    "勾陈":"常见象意包括手续、固定条件、房屋土地、拖延与旧事牵连；现实中可检查流程、材料和未结事项。",
+    "螣蛇":"常见象意包括顾虑、反复、担心、虚惊与纠缠；先区分已经发生的事实和自己担忧的部分。",
+    "白虎":"常见象意包括压力、损耗、冲突、急迫与强硬处理；涉及健康或安全时必须以专业检查和现实证据为准。",
+    "玄武":"常见象意包括私下信息、隐情、遗漏、信息不透明或失物线索；只能提示核查方向，不能据此指认欺骗或盗窃。"
+  };
   function classifyDomain(question, topic) {
     const q=(question||"")+" "+(topic||"");
     if(/复合|挽回|前任|和好/.test(q)) return {kind:"romance",subtype:"reconcile",label:"复合与挽回"};
@@ -373,6 +381,16 @@ const LIUYAO_REPORT = (() => {
           (directTargets.length?" 对用神的直接作用："+directTargets.map(x=>POS[x.position-1]+x.label).join("；")+"。":"")
       };
     });
+    const keyPositions=new Set([
+      ...targetDetails.map(x=>x.position),
+      ...hidden.map(x=>x.position),
+      ...movingPositions,
+      ...main.filter(y=>y.isShi||y.isYing).map(y=>y.position)
+    ]);
+    const sixSpiritCues=main.filter(y=>keyPositions.has(y.position)).map(y=>{
+      const spirit=(calendar.liuShen||[]).find(x=>x.position===y.position);
+      return spirit?{position:y.position,relative:y.relative,branch:y.branch,name:spirit.name,moving:movingPositions.includes(y.position),text:SIX_SPIRIT_GUIDE[spirit.name]||"六神象意待核对。"}:null;
+    }).filter(Boolean);
     const branchNetwork=analyzeBranchNetwork(main,movingPositions);
     const evidence=[];
     if(question)evidence.push("占问："+question+"。自动取用只依据关键词作初筛，不能代替对具体问法的人工取用。");
@@ -387,7 +405,7 @@ const LIUYAO_REPORT = (() => {
     if(selectedCandidate)cautions.push("多用神比较后暂列"+POS[selectedCandidate.position-1]+"为主候选。该排序是辅助筛选，不等于传统取用定论，仍须结合具体问事对象、世应关系及流派规则复核。");
     if(hidden.length)cautions.push("用神伏藏：需判断伏神是否得日月生扶、飞神是否空破、伏神是否受冲及是否有飞伏生克，不可仅凭伏神存在便断成败。");
     if(target==="世爻")cautions.push("当前以世爻代观察主体。若所问事项有明确六亲用神，应优先核对专用用神。");
-    cautions.push("本报告只按当前排盘字段做规则归纳；未纳入完整卦身、卦变取象、六神逐项象义、卦爻辞、纳音及流派差异。不能替代熟悉传统断卦规则的人工复核。");
+    cautions.push("本报告只按当前排盘字段做规则归纳；六神仅作为辅助象意提示，不独立决定吉凶；完整卦身、卦变取象、卦爻辞、纳音及各流派独立断法仍未全部实现。不能把未实现的内容视为已完成。");
     const conclusion=[];
     if(!targetDetails.length&&!hidden.length)conclusion.push("当前尚无可直接定论的明确用神，先不输出吉凶结论。"+inferred.reason);
     else if(hidden.length)conclusion.push("所取用神伏藏而未明现，需先核查伏神与飞神关系及日月能否扶起；仅凭当前伏神信息，不宜判定结果。");
@@ -746,7 +764,7 @@ const LIUYAO_REPORT = (() => {
     return {
       useGod:target||"待明确",useGodReason:selectedUseGodReason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
-      branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
+      branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,sixSpiritCues,evidence,timing,cautions,
       conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
