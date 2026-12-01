@@ -117,11 +117,11 @@ const LIUYAO_REPORT = (() => {
       detail = "伏神不等于没有希望，也不能直接判弱。关键要看伏神自身是否得月日生扶、飞神是否空破，以及有没有动爻引拔。";
     } else if (multiTarget) {
       headline = "同类用神出现多个候选，目前不宜把它们合并成一个结论。";
-      detail = "需要逐个比较候选爻的动静、月令、日辰、空破、世应位置，以及动爻对各候选的生克。";
+      detail = "需要逐个比较候选爻的动静、月令、日辰、空破、世应位置，以及动爻对各候选的生克。当前候选：" + targetDetails.map(x => POS[x.position-1] + x.gan + x.branch + "（" + x.tendency + "）").join("；") + "。";
     } else {
       const x = targetDetails[0];
       headline = "本次暂以" + target + "为用神，落在" + POS[x.position-1] + " " + x.gan + x.branch + "。";
-      detail = "该爻月令为" + x.seasonalStrength + "，当前综合线索为「" + x.tendency + "」。";
+      detail = "该爻月令为" + x.seasonalStrength + "，当前综合线索为「" + x.tendency + "」。" + (x.notes && x.notes.length ? "具体盘面依据：" + x.notes.join("、") + "。" : "当前未取得完整的月日与空破细项。");
       if (x.positive.length && x.negative.length) detail += "扶助与受制因素同时存在，属于有利、不利并见，不能只凭单一因素定结果。";
       else if (x.positive.length) detail += "目前可见扶助线索较多，但仍需检查动爻是否对用神造成反向作用。";
       else if (x.negative.length) detail += "目前可见受制线索较多，但仍需核对日月、空亡及动爻是否有解救。";
