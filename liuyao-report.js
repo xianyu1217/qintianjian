@@ -32,10 +32,13 @@ const LIUYAO_REPORT = (() => {
     if(pair(BREAK,a,b))return "六破";
     return "无直接关系";
   }
-  function inferRelative(question,topic){
+  function inferRelative(question,topic,gender){
     const q=(question||"")+" "+(topic||"");
-    if(/感情|恋爱|婚姻|对象|男友|女友|丈夫|妻子|伴侣|复合|桃花|相亲/.test(q))
-      return {relative:null,reason:"感情占需先明确问卦者性别、所问对象身份及关系阶段；不能仅凭关键词自动在妻财、官鬼之间取用。",secondary:["世爻","应爻"]};
+    if(/感情|恋爱|婚姻|对象|男友|女友|丈夫|妻子|伴侣|复合|桃花|相亲/.test(q)){
+      if(gender==="男")return {relative:"妻财",reason:"感情/桃花占，按传统六爻常用取法以妻财爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
+      if(gender==="女")return {relative:"官鬼",reason:"感情/桃花占，按传统六爻常用取法以官鬼爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
+      return {relative:null,reason:"感情/桃花占需先明确问卦者性别，传统取用通常男问感情看妻财、女问感情看官鬼，同时兼看世应与动变。",secondary:["世爻","应爻"]};
+    }
     if(/考试|考研|升学|学业|成绩|证书|论文|毕业|文书|合同|消息|通知|录取|offer|出行|旅行|车辆|汽车|购车|买.{0,2}车|房产|房子|房屋|搬家/.test(q))
       return {relative:"父母",reason:"事项涉及文书、考试资料、消息、交通工具或房屋，父母爻可作为主要用神候选。",secondary:[]};
     if(/工作|事业|求职|面试|升职|职位|官职|事业编|公务员|入职|跳槽/.test(q))
@@ -204,8 +207,8 @@ const LIUYAO_REPORT = (() => {
     };
   }
   function analyze(input){
-    const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto"}=input;
-    const inferred=inferRelative(question,topic);
+    const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto",gender=""}=input;
+    const inferred=inferRelative(question,topic,gender);
     const target=useGodChoice==="auto"?inferred.relative:useGodChoice;
     const main=data.mainYao||[];
     const movingPositions=data.movingLines||[];
@@ -323,6 +326,24 @@ const LIUYAO_REPORT = (() => {
       }
       return {verdict,direction,basis,divergences};
     })();
+    // 面向普通问卦者的明确答复：给出倾向等级，不伪装成统计学概率。
+    const romanceQuestion=/感情|恋爱|婚姻|对象|男友|女友|伴侣|复合|桃花|相亲/.test((question||"")+" "+(topic||""));
+    const likelihood = resultAssessment.direction==="偏有利" ? "偏大" :
+      resultAssessment.direction==="偏不利" ? "偏小" :
+      resultAssessment.direction==="未定" || resultAssessment.direction==="信息不足" ? "暂无法判断" : "中等、存在变数";
+    let directAnswer = resultAssessment.verdict;
+    if(romanceQuestion){
+      if(!gender) directAnswer="暂不能判断桃花有无：请先选择占问者性别，确定妻财/官鬼用神。";
+      else if(resultAssessment.direction==="偏有利") directAnswer="有桃花机会，出现新接触或有人主动靠近的可能性偏大；但是否发展成稳定关系，还要看世应互动与后续变化。";
+      else if(resultAssessment.direction==="偏不利") directAnswer="近期桃花机会偏少，遇到合适对象或顺利推进关系的可能性偏小；即使有接触，也较容易停留在浅层或遇到阻碍。";
+      else if(resultAssessment.direction==="未定"||resultAssessment.direction==="信息不足") directAnswer="目前卦象证据不足，不能负责任地断有或没有；需要先核准用神及关键爻状态。";
+      else directAnswer="有桃花机会，但信号好坏并见，出现认识新人的机会与关系推进受阻可能同时存在；整体属于有机会但不稳，不能直接当作一定脱单。";
+    }
+    const ordinaryReading = [directAnswer,
+      resultAssessment.basis.length ? "这样判断的原因是："+resultAssessment.basis.join("；")+"。" : "",
+      resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
+      "综合来看，可能性等级为："+likelihood+"。这不是统计学概率百分比，而是按本卦用神、旺衰、空破和动变证据给出的方向判断。"
+    ].filter(Boolean);
     const timing=[];
     if(targetDetails.length||hidden.length){
       const refs=[...targetDetails.map(x=>x.branch),...hidden.map(x=>x.branch)];
@@ -340,7 +361,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" "),resultAssessment,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
+      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
   return {analyze,inferRelative};
