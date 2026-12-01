@@ -32,4 +32,4 @@ const manual=tarot.draw("手动选牌测试","three",[{cardId:"M0",reversed:fals
 assert.deepEqual(manual.cards.map(x=>x.cardId),["M0","M1","M2"]);
 assert.deepEqual(manual.cards.map(x=>x.orientation),["正位","逆位","正位"]);
 assert.throws(()=>tarot.draw("重复选牌","three",[{cardId:"M0"},{cardId:"M0"},{cardId:"M2"}]),/不能重复/);
-console.log("Tarot tests passed: 78 cards, 3 spreads, duplicate prevention, question categories, validation.");
+console.log("Tarot tests passed: 78 cards, 0 baseline spreads plus full catalogue, duplicate prevention, question categories and validation.");
