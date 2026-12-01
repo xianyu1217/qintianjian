@@ -105,6 +105,10 @@ const LIUYAO_REPORT = (() => {
     if(s?.dayElementEffect==="受克")negative.push("日辰五行克制");
     if(sp?.monthBreak)negative.push("月破");
     if(s?.isVoid)negative.push("旬空（须辨旺衰、冲合与出空）");
+    if(sp?.dayClash&&!s?.moving){
+      if(month==="旺"||month==="相")positive.push("旺相静爻受日冲，暗动候选");
+      else if(month==="囚"||month==="死")negative.push("休囚静爻受日冲，冲散/日破风险");
+    }
     let tendency="扶抑因素并见";
     if(positive.length>=2&&negative.length===0)tendency="扶助因素较多";
     else if(negative.length>=2&&positive.length===0)tendency="受制因素较多";
@@ -244,30 +248,14 @@ const LIUYAO_REPORT = (() => {
     if(target&& !["世爻","应爻"].includes(target)&&targets.length===0)hidden=(data.fuShen||[]).filter(f=>f.relative===target);
     const lineDetails=main.map(y=>describeLine(y,strengths.find(s=>s.position===y.position),movingEffects.find(m=>m.position===y.position),specialEffects.find(s=>s.position===y.position),calendar));
     let targetDetails=targets.map(y=>lineDetails.find(x=>x.position===y.position));
-    const candidateScore = x => {
-      let score=x.positive.length*1.25-x.negative.length*1.25;
-      if(x.seasonalStrength==="旺")score+=1.5;
-      else if(x.seasonalStrength==="相")score+=1;
-      else if(x.seasonalStrength==="囚"||x.seasonalStrength==="死")score-=1;
-      if(x.moving)score+=0.5;
-      if(x.isShi)score+=0.5;
-      if(x.isVoid)score-=1;
-      if(x.monthBreak)score-=1.5;
-      return Math.round(score*10)/10;
-    };
+    // 多个同类六亲出现时，不用自设分数自动择一；保留并列候选，等待问事背景或人工指定。
     const candidateAssessment=targetDetails.map(x=>({
       position:x.position,branch:x.branch,relative:x.relative,tendency:x.tendency,
       positive:x.positive,negative:x.negative,moving:x.moving,isShi:x.isShi,isYing:x.isYing,
-      score:candidateScore(x),strength:x.seasonalStrength,isVoid:x.isVoid,monthBreak:x.monthBreak
-    })).sort((a,b)=>b.score-a.score);
-    let selectedCandidate=null;
-    let multiTarget=targets.length>1;
-    if(multiTarget&&candidateAssessment.length>1&&candidateAssessment[0].score-candidateAssessment[1].score>=2){
-      const chosen=candidateAssessment[0];
-      targetDetails=targetDetails.filter(x=>x.position===chosen.position);
-      selectedCandidate={...chosen,reason:"该候选相较次位候选的盘面证据差距较明显，暂列为主候选；仍须结合问事背景与流派择用复核。"};
-      multiTarget=false;
-    }
+      strength:x.seasonalStrength,isVoid:x.isVoid,monthBreak:x.monthBreak
+    }));
+    const selectedCandidate=null;
+    const multiTarget=targets.length>1;
     const candidateSummary=candidateAssessment;
     const supportGods=[];
     const bases=targetDetails.length?targetDetails.map(x=>({position:x.position,element:x.element,label:POS[x.position-1]+"明现用神"})):hidden.map(f=>({position:f.position,element:f.element,label:POS[f.position-1]+"伏神用神"}));
@@ -526,10 +514,11 @@ const LIUYAO_REPORT = (() => {
       const active=line=>line&&(line.moving||["旺","相"].includes(line.strength));
       const externalCauses=[],recommendations=[];
       if(domain.kind==="romance"){
-        const objectRole=gender==="男"?"妻财":"官鬼";
-        const objectLines=getLines(objectRole),brotherLines=getLines("兄弟"),yingLines=getLines("应爻"),selfLines=getLines("世爻");
+        const objectRole=gender==="男"?"妻财":gender==="女"?"官鬼":null;
+        const objectLines=objectRole?getLines(objectRole):[],brotherLines=getLines("兄弟"),yingLines=getLines("应爻"),selfLines=getLines("世爻");
+        if(!objectRole) externalCauses.push("尚未选择占问者性别，系统不能确定本次应以妻财还是官鬼观察对象；先补充性别并核对用神，避免把错误对象线索写进报告。");
         if(objectLines.some(weak)) externalCauses.push("感情对象一侧目前不够稳定，可能表现为对方还没准备好开始关系、态度不够明确、生活安排不稳定，或双方联系时断时续；这只是卦象提示的可能方向，不代表已经有第三者或对方一定不喜欢你。");
-        if(!objectLines.length) externalCauses.push("目前看不清一个明确、稳定的对象线索，现实中可能还没有出现合适的人，或认识渠道尚未形成；不能把这理解成没有姻缘。");
+        if(objectRole&&!objectLines.length) externalCauses.push("目前看不清一个明确、稳定的对象线索，现实中可能还没有出现合适的人，或认识渠道尚未形成；不能把这理解成没有姻缘。");
         if(brotherLines.some(active)) externalCauses.push("身边同龄人、社交圈或其他选择可能分散注意力，也可能出现竞争和比较；不能仅凭这一点断定有人介入。");
         if(yingLines.some(weak)) externalCauses.push("外部互动条件偏弱，可能是认识机会少、对方回应慢、距离或时间安排不合，导致关系不容易自然推进。");
         if(selfLines.some(weak)) externalCauses.push("你自己的状态或主动条件可能也在影响进展，例如社交机会有限、顾虑较多、容易观望，或对合适对象的筛选标准尚未理清。");
