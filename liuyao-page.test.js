@@ -7,5 +7,5 @@ for(const [i,source] of scripts.entries())assert.doesNotThrow(()=>new Function(s
 for(const id of ["castDate","castTime","dayBoundary","timezoneInfo","question","gender","useGodChoice","yaoInputs","interpretationReport"])assert.ok(html.includes('id="'+id+'"'),"page control exists: "+id);
 assert.ok(html.includes('LIUYAO_CALENDAR.build({date:el("castDate").value,time:el("castTime").value||"12:00",dayBoundary:el("dayBoundary").value})'));
 assert.ok(html.includes('el("castTime").value=r.time||"12:00"'),"history restores cast time");
-assert.ok(html.includes("section('五、完整白话分析'"),"full narrative is rendered");
+assert.ok(html.includes("section('六、完整白话分析'"),"full narrative is rendered");
 console.log("Liuyao page checks passed: inline syntax, required inputs, calendar wiring, history and report sections.");
