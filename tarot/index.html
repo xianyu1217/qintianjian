@@ -8,18 +8,19 @@
 :root{--bg:#090909;--panel:#12110f;--gold:#c8a96b;--gold2:#f0d9a1;--text:#eee8dc;--muted:#a49a88;--line:rgba(200,169,107,.25)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(145,107,48,.16),transparent 52%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 header{text-align:center;padding:25px 15px;border-bottom:1px solid var(--line)}.logo{font:28px Georgia,serif;letter-spacing:6px;color:var(--gold2)}.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:8px}
-main{width:min(900px,92%);margin:24px auto 60px}.back{border:0;background:none;color:var(--gold2);padding:10px 0;cursor:pointer}
+main{width:min(1040px,94%);margin:24px auto 60px}.back{border:0;background:none;color:var(--gold2);padding:10px 0;cursor:pointer}
 h1{font-weight:400;color:var(--gold2);letter-spacing:3px;font-size:25px;margin:12px 0}.intro{color:var(--muted);line-height:1.9;font-size:13px}
 .panel{background:rgba(18,17,15,.96);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
-label{display:block;color:var(--gold);font-size:13px;margin:16px 0 8px}textarea,select{width:100%;background:#090909;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:13px;font:inherit}textarea{min-height:100px;resize:vertical}
+label{display:block;color:var(--gold);font-size:13px;margin:16px 0 8px}textarea{width:100%;background:#090909;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:13px;font:inherit;min-height:92px;resize:vertical}
 .spreads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.spread{background:#0b0b0a;border:1px solid var(--line);border-radius:8px;padding:13px;text-align:left;color:var(--text);cursor:pointer}.spread.active{border-color:var(--gold);background:rgba(200,169,107,.12)}.spread strong{display:block;color:var(--gold2);margin-bottom:7px}.spread small{color:var(--muted);line-height:1.6}
-.primary{width:100%;padding:15px;border:0;border-radius:7px;background:linear-gradient(100deg,#b08c4d,#e1c58c);color:#17130b;font-weight:700;margin-top:18px;cursor:pointer}
-.result{display:none}.result.show{display:block}.result h2{font-size:19px;color:var(--gold2);font-weight:400}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.card{border:1px solid var(--gold);background:linear-gradient(160deg,#292216,#11100e 65%);border-radius:10px;padding:14px;min-height:225px;display:flex;flex-direction:column}.card-symbol{font:34px Georgia,serif;color:var(--gold);text-align:center;margin:8px}.card-pos{text-align:center;color:var(--muted);font-size:12px}.card-name{text-align:center;color:var(--gold2);font-size:17px;margin:8px 0}.orientation{text-align:center;font-size:12px;color:var(--gold);margin-bottom:10px}.card p{font-size:12px;line-height:1.8;color:#cfc6b7;margin:0}
-.block{border-top:1px solid var(--line);padding:15px 0}.block h3{color:var(--gold);font-size:14px;font-weight:500;margin:0 0 8px}.block p{font-size:13px;line-height:2;color:#d0c8ba;margin:0;white-space:pre-line}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:6px;cursor:pointer}
-.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}.history-item button{margin-left:8px}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.mode{border:1px solid var(--line);border-radius:8px;background:#0b0b0a;color:var(--text);padding:14px;cursor:pointer;text-align:left}.mode.active{border-color:var(--gold);background:rgba(200,169,107,.13)}.mode b{display:block;color:var(--gold2);margin-bottom:5px}.mode small{color:var(--muted);line-height:1.5}
+.primary{width:100%;padding:15px;border:0;border-radius:7px;background:linear-gradient(100deg,#b08c4d,#e1c58c);color:#17130b;font-weight:700;margin-top:18px;cursor:pointer}.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:6px;cursor:pointer}
+#manualArea{display:none}#manualArea.show{display:block}.instructions{font-size:12px;color:var(--muted);line-height:1.8;margin:12px 0}.slots{display:grid;grid-template-columns:repeat(5,minmax(90px,1fr));gap:10px;margin:16px 0}.slot{min-height:158px;border:1px dashed rgba(200,169,107,.5);border-radius:9px;background:#0b0a09;padding:8px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.slot .slot-back{width:68px;height:112px;border-radius:5px;border:2px solid #c8a96b;background:repeating-linear-gradient(45deg,#211a10,#211a10 5px,#3b2c19 5px,#3b2c19 7px);display:grid;place-items:center;color:#e2c78e;font-size:25px}.slot.filled{border-style:solid}.slot.revealed{border-color:var(--gold)}.slot img{height:125px;width:auto;max-width:100%;object-fit:contain;border-radius:4px}.slot span{font-size:11px;text-align:center}.fan-wrap{overflow-x:auto;overflow-y:hidden;padding:28px 12px 18px;scrollbar-color:#8e7040 #18130c;touch-action:pan-x; -webkit-overflow-scrolling:touch}.fan{display:flex;align-items:flex-end;min-width:max-content;padding:10px 20px 16px;min-height:220px}.fan-card{width:72px;height:124px;flex:0 0 72px;margin-left:-38px;position:relative;transform-origin:50% 100%;border-radius:7px;border:2px solid #c9a86a;background:repeating-linear-gradient(45deg,#211a10,#211a10 5px,#49351e 5px,#49351e 7px);box-shadow:0 5px 12px #000;cursor:pointer;color:#e6cc95;display:grid;place-items:center;font-size:23px;transition:transform .18s,margin .18s}.fan-card:first-child{margin-left:0}.fan-card:before{content:"";position:absolute;inset:5px;border:1px solid rgba(226,199,142,.6);border-radius:4px}.fan-card:hover,.fan-card:focus{transform:translateY(-24px) rotate(0deg)!important;z-index:10}.fan-card.selected{outline:3px solid #f1d89d;transform:translateY(-30px)!important;z-index:9}.fan-card small{position:absolute;bottom:8px;font-size:8px;letter-spacing:1px}.fan-hint{text-align:center;color:var(--muted);font-size:11px}
+.result{display:none}.result.show{display:block}.result h2{font-size:19px;color:var(--gold2);font-weight:400}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.card{border:1px solid var(--gold);background:linear-gradient(160deg,#292216,#11100e 65%);border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center}.card-art{width:min(100%,180px);aspect-ratio:2/3;object-fit:contain;background:#080706;border-radius:5px;border:1px solid rgba(200,169,107,.45)}.card-pos{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}.card-name{text-align:center;color:var(--gold2);font-size:17px;margin:7px 0}.orientation{text-align:center;font-size:12px;color:var(--gold);margin-bottom:10px}.card p{font-size:12px;line-height:1.8;color:#cfc6b7;margin:0}
+.block{border-top:1px solid var(--line);padding:15px 0}.block h3{color:var(--gold);font-size:14px;font-weight:500;margin:0 0 8px}.block p{font-size:13px;line-height:2;color:#d0c8ba;margin:0;white-space:pre-line}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
 .notice{color:#887f70;font-size:11px;line-height:1.8;margin-top:16px}
-@media(max-width:650px){.spreads{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.card{min-height:unset}.card p{font-size:13px}.panel{padding:15px}}
+@media(max-width:650px){main{width:94%}.spreads{grid-template-columns:1fr}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{min-height:140px}.slot img{height:110px}.fan-card{width:66px;height:116px;flex-basis:66px;margin-left:-36px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:9px}.card-art{width:100%}.panel{padding:15px}}
 </style>
 </head>
 <body>
@@ -27,48 +28,61 @@ label{display:block;color:var(--gold);font-size:13px;margin:16px 0 8px}textarea,
 <main>
 <button class="back" onclick="location.href='../'">← 返回占研中心</button>
 <h1>塔罗牌独立占研</h1>
-<p class="intro">使用完整 78 张塔罗牌，随机抽取、不重复。可选择单张、三张或五张牌阵；每张牌都会结合你的问题说明含义、外部影响与可执行建议。抽牌结果仅供自我观察与决策参考，不代表现实必然发生。</p>
+<p class="intro">完整 78 张塔罗牌。支持自动抽牌与手动选牌：手动模式会先洗牌，再展开可左右滑动的扇形牌阵，你可以亲自选牌、放入对应位置并翻牌查看牌面。</p>
 <section class="panel">
-<label for="question">你想问什么？尽量写成一个具体问题</label>
-<textarea id="question" placeholder="例如：未来三个月我有机会开始一段稳定恋爱吗？"></textarea>
+<label for="question">你想问什么？尽量写成一个具体问题</label><textarea id="question" placeholder="例如：未来三个月我有机会开始一段稳定恋爱吗？"></textarea>
 <label>选择牌阵</label>
 <div class="spreads">
 <button class="spread" data-spread="one" onclick="chooseSpread('one')"><strong>单张牌</strong><small>快速提示：当前最值得关注的核心主题。</small></button>
 <button class="spread active" data-spread="three" onclick="chooseSpread('three')"><strong>三张牌</strong><small>目前状况 · 主要影响 · 建议方向。</small></button>
 <button class="spread" data-spread="five" onclick="chooseSpread('five')"><strong>五张牌</strong><small>你的状态 · 外部环境 · 阻碍 · 机会 · 行动建议。</small></button>
 </div>
-<button class="primary" onclick="startReading()">洗牌并抽牌</button>
+<div class="mode-row">
+<button class="mode active" id="autoMode" onclick="setMode('auto')"><b>自动抽取</b><small>系统随机洗牌，自动抽出牌阵并显示牌面。</small></button>
+<button class="mode" id="manualMode" onclick="setMode('manual')"><b>人工抽取</b><small>自己选牌、拖入位置，逐张翻开牌面。</small></button>
+</div>
+<button class="primary" id="mainAction" onclick="mainAction()">自动洗牌并抽牌</button>
+<div id="manualArea">
+<p class="instructions">① 点击「洗牌并展开」；② 左右滑动扇形牌堆选牌，也可以把牌拖到下方位置；③ 点击已选牌位翻开牌面；④ 全部翻开后生成解读。手机上可直接点选，电脑上支持拖动。</p>
+<div class="slots" id="slots"></div>
+<div class="actions"><button class="secondary" onclick="shuffleForManual()">洗牌并展开</button><button class="secondary" onclick="resetManual()">清空重选</button><button class="secondary" id="interpretBtn" onclick="interpretManual()" disabled>翻牌完成，开始解读</button></div>
+<div class="fan-wrap" id="fanWrap"><div class="fan" id="fan"></div></div>
+<div class="fan-hint">← 左右滑动查看更多牌 · 点击选牌 / 拖动到上方牌位 →</div>
+</div>
 </section>
 <section id="result" class="panel result" aria-live="polite"></section>
-<section class="panel">
-<h2 style="font-size:16px;color:var(--gold2);font-weight:400">最近的占卜记录</h2>
-<div id="history"><p class="notice">记录保存在当前设备的浏览器中，不会自动同步到其他设备。</p></div>
-</section>
-<p class="notice">本工具在浏览器本地完成洗牌与解读，不需要付费 API。牌义属于传统塔罗象征解释，不能替代医疗、法律、财务等专业意见。</p>
+<section class="panel"><h2 style="font-size:16px;color:var(--gold2);font-weight:400">最近的占卜记录</h2><div id="history"><p class="notice">记录保存在当前设备的浏览器中，不会自动同步到其他设备。</p></div></section>
+<p class="notice">本工具在浏览器本地完成洗牌与解读，不需要付费 API。牌面采用 1909 年经典 Rider-Waite-Smith 公版图像；牌义仅供自我观察与决策参考，不代表现实必然发生，也不能替代医疗、法律、财务等专业意见。</p>
 </main>
 <script src="../tarot-engine.js"></script>
 <script>
-let selectedSpread="three";
+let selectedSpread="three",mode="auto",manualDeck=[],manualSlots=[],currentReading=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function chooseSpread(s){selectedSpread=s;document.querySelectorAll(".spread").forEach(b=>b.classList.toggle("active",b.dataset.spread===s));}
-function symbol(c){return c.arcana==="大阿尔卡那"?"✧":({"权杖":"♣","圣杯":"♡","宝剑":"⚔","星币":"◇"}[c.card.slice(0,2)]||"✧");}
-function render(r){
- const cards=r.cards.map(c=>'<article class="card"><div class="card-symbol">'+symbol(c)+'</div><div class="card-pos">'+esc(c.position)+'</div><div class="card-name">'+esc(c.card)+'</div><div class="orientation">'+esc(c.orientation)+'</div><p>'+esc(c.meaning)+'</p></article>').join("");
- $("result").innerHTML='<h2>本次抽牌结果</h2><p class="notice">问题：'+esc(r.question)+'｜'+({one:"单张牌",three:"三张牌",five:"五张牌"}[r.spread])+'</p><div class="cards">'+cards+'</div>'+
- '<div class="block"><h3>整体解读</h3><p>'+esc(r.conclusion)+'</p></div>'+
- '<div class="block"><h3>外部环境与影响</h3><p>'+esc(r.external)+'</p></div>'+
- '<div class="block"><h3>怎样做会更好</h3><p>'+esc(r.advice)+'</p></div>'+
- '<div class="block"><h3>这次牌面提醒</h3><p>'+esc(r.caution)+'</p></div>'+
- '<div class="actions"><button class="secondary" onclick="startReading()">重新洗牌抽取</button><button class="secondary" onclick="copyResult()">复制本次解读</button></div>';
- $("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"start"});
- window.currentTarotReading=r;saveHistory(r);
-}
-function startReading(){try{const r=QINTIANJIAN_TAROT.draw($("question").value,selectedSpread);render(r);}catch(e){alert(e.message||"抽牌失败，请重试。");}}
+function chooseSpread(s){selectedSpread=s;document.querySelectorAll(".spread").forEach(b=>b.classList.toggle("active",b.dataset.spread===s));if(mode==="manual"&&manualSlots.length)resetManual();}
+function setMode(m){mode=m;$("autoMode").classList.toggle("active",m==="auto");$("manualMode").classList.toggle("active",m==="manual");$("manualArea").classList.toggle("show",m==="manual");$("mainAction").style.display=m==="auto"?"block":"none";if(m==="manual"&&!manualDeck.length)shuffleForManual();}
+function mainAction(){try{render(QINTIANJIAN_TAROT.draw($("question").value,selectedSpread));}catch(e){alert(e.message||"抽牌失败，请重试。");}}
+function imageUrl(id){let file="";if(id[0]==="M")file="ar"+id.slice(1).padStart(2,"0");else{const p=id.split("-"),suit=["wa","cu","sw","pe"][Number(p[0].slice(1))],rank=["ac","02","03","04","05","06","07","08","09","10","pa","kn","qu","ki"][Number(p[1])];file=suit+rank;}return "https://raw.githubusercontent.com/seven102161/elaine-tarot-cards/main/cards/"+file+".jpg";}
+function imgTag(id,alt,cls="card-art"){return '<img class="'+cls+'" loading="lazy" src="'+imageUrl(id)+'" alt="'+esc(alt)+'" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<div class=notice>牌面图片暂时无法加载</div>\')">';}
+function render(r){const cards=r.cards.map(c=>'<article class="card">'+imgTag(c.cardId,c.card)+'<div class="card-pos">'+esc(c.position)+'</div><div class="card-name">'+esc(c.card)+'</div><div class="orientation">'+esc(c.orientation)+'</div><p>'+esc(c.meaning)+'</p></article>').join("");
+$("result").innerHTML='<h2>本次抽牌结果</h2><p class="notice">问题：'+esc(r.question)+'｜'+({one:"单张牌",three:"三张牌",five:"五张牌"}[r.spread])+'｜'+(r.drawMethod==="manual"?"人工抽取":"自动抽取")+'</p><div class="cards">'+cards+'</div>'+
+'<div class="block"><h3>整体解读</h3><p>'+esc(r.conclusion)+'</p></div><div class="block"><h3>外部环境与影响</h3><p>'+esc(r.external)+'</p></div><div class="block"><h3>怎样做会更好</h3><p>'+esc(r.advice)+'</p></div><div class="block"><h3>这次牌面提醒</h3><p>'+esc(r.caution)+'</p></div>'+
+'<div class="actions"><button class="secondary" onclick="setMode(\'manual\');shuffleForManual()">重新人工选牌</button><button class="secondary" onclick="mainAction()">重新自动抽取</button><button class="secondary" onclick="copyResult()">复制本次解读</button></div>';
+$("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"start"});currentReading=r;window.currentTarotReading=r;saveHistory(r);}
+function shuffleForManual(){try{if(!$("question").value.trim())throw new Error("请先填写具体问题。");manualDeck=QINTIANJIAN_TAROT.getDeck().slice();for(let i=manualDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[manualDeck[i],manualDeck[j]]=[manualDeck[j],manualDeck[i]];}manualSlots=Array(({one:1,three:3,five:5})[selectedSpread]).fill(null);$("result").classList.remove("show");renderSlots();renderFan();}
+catch(e){alert(e.message);}}
+function renderFan(){const f=$("fan");f.innerHTML=manualDeck.map((c,i)=>'<button class="fan-card" draggable="true" data-id="'+c.id+'" aria-label="选择牌背面第'+(i+1)+'张" style="z-index:'+i+';transform:rotate('+((i-38.5)*.12)+'deg) translateY('+ (Math.abs(i-38.5)*.11)+'px)" onclick="selectCard(\''+c.id+'\')" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+c.id+'\')">✧<small>QJ</small></button>').join("");}
+function renderSlots(){const names=({one:["核心提示"],three:["目前状况","主要影响","建议方向"],five:["你的状态","外部环境","关键阻碍","可利用的机会","建议行动"]})[selectedSpread];$("slots").innerHTML=names.map((n,i)=>{const c=manualSlots[i];if(!c)return '<button class="slot" data-slot="'+i+'" ondragover="event.preventDefault()" ondrop="dropCard(event,'+i+')"><span>'+esc(n)+'</span><div class="slot-back">✧</div><span>点击选牌或拖入此处</span></button>';return '<button class="slot filled '+(c.revealed?"revealed":"")+'" data-slot="'+i+'" onclick="flipSlot('+i+')" ondragover="event.preventDefault()" ondrop="dropCard(event,'+i+')">'+(c.revealed?imgTag(c.cardId,c.name,"slot-img"):'<div class="slot-back">✧</div>')+'<span>'+esc(n)+' · '+esc(c.name)+'</span><span>'+(c.revealed?c.reversed?"逆位":"正位":"点击翻开")+'</span></button>';}).join("");$("interpretBtn").disabled=!manualSlots.every(x=>x&&x.revealed);}
+function selectCard(id){const existing=manualSlots.findIndex(x=>x&&x.cardId===id);if(existing>=0){alert("这张牌已经选过了。");return;}const idx=manualSlots.findIndex(x=>!x);if(idx<0){alert("牌阵位置已选满，点击清空重选。");return;}assignCard(id,idx);}
+function assignCard(id,idx){const card=QINTIANJIAN_TAROT.getDeck().find(x=>x.id===id);if(!card||manualSlots[idx]&&manualSlots[idx].cardId===id)return;const prev=manualSlots.findIndex(x=>x&&x.cardId===id);if(prev>=0)manualSlots[prev]=null;manualSlots[idx]={cardId:id,name:card.name,revealed:false,reversed:false};renderSlots();document.querySelectorAll(".fan-card").forEach(b=>b.classList.toggle("selected",manualSlots.some(x=>x&&x.cardId===b.dataset.id)));}
+function dropCard(e,idx){e.preventDefault();assignCard(e.dataTransfer.getData("text/plain"),idx);}
+function flipSlot(i){const c=manualSlots[i];if(!c)return;if(!c.revealed){c.reversed=Math.random()<.5;c.revealed=true;}else{c.reversed=!c.reversed;}renderSlots();}
+function resetManual(){manualSlots=Array(({one:1,three:3,five:5})[selectedSpread]).fill(null);renderSlots();document.querySelectorAll(".fan-card").forEach(b=>b.classList.remove("selected"));}
+function interpretManual(){if(!manualSlots.every(x=>x&&x.revealed)){alert("请先选满牌阵，并逐张点击翻开。");return;}try{const r=QINTIANJIAN_TAROT.draw($("question").value,selectedSpread,manualSlots.map(x=>({cardId:x.cardId,reversed:x.reversed})));r.drawMethod="manual";render(r);}catch(e){alert(e.message);}}
 function plain(r){return [r.question,...r.cards.map(c=>c.position+"："+c.card+"（"+c.orientation+"）\n"+c.meaning),"整体解读："+r.conclusion,"外部环境："+r.external,"行动建议："+r.advice,"牌面提醒："+r.caution].join("\n\n");}
-async function copyResult(){if(!window.currentTarotReading)return;try{await navigator.clipboard.writeText(plain(window.currentTarotReading));alert("解读已复制");}catch(e){alert("当前浏览器不支持自动复制，请使用浏览器分享或选择文本。");}}
-function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}a.unshift({question:r.question,spread:r.spread,cards:r.cards,drawnAt:r.drawnAt,conclusion:r.conclusion});localStorage.setItem("qintianjian_tarot_history",JSON.stringify(a.slice(0,20)));showHistory();}
-function showHistory(){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}$("history").innerHTML=a.length?a.map((r,i)=>'<div class="history-item">'+esc(new Date(r.drawnAt).toLocaleString())+'<br>'+esc(r.question)+'<br>'+esc(r.cards.map(c=>c.card+"（"+c.orientation+"）").join("、"))+'<br>'+esc(r.conclusion)+'</div>').join(""):'<p class="notice">暂无记录。</p>';}
+async function copyResult(){if(!currentReading)return;try{await navigator.clipboard.writeText(plain(currentReading));alert("解读已复制");}catch(e){alert("当前浏览器不支持自动复制。");}}
+function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}a.unshift({question:r.question,spread:r.spread,cards:r.cards,drawnAt:r.drawnAt,conclusion:r.conclusion,drawMethod:r.drawMethod||"auto"});localStorage.setItem("qintianjian_tarot_history",JSON.stringify(a.slice(0,20)));showHistory();}
+function showHistory(){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_tarot_history")||"[]");}catch(e){}$("history").innerHTML=a.length?a.map(r=>'<div class="history-item">'+esc(new Date(r.drawnAt).toLocaleString())+'<br>'+esc(r.question)+'<br>'+esc(r.cards.map(c=>c.card+"（"+c.orientation+"）").join("、"))+'<br>'+esc(r.conclusion)+'</div>').join(""):'<p class="notice">暂无记录。</p>';}
 const params=new URLSearchParams(location.search);if(params.get("question"))$("question").value=params.get("question");showHistory();
 </script>
 </body></html>
