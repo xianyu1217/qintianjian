@@ -254,7 +254,23 @@ const LIUYAO_REPORT = (() => {
       const taboo=Object.keys(CONTROLS).find(e=>CONTROLS[e]===base.element);
       const enemy=Object.keys(GENERATES).find(e=>GENERATES[e]===taboo);
       const roles=[{name:"原神",element:original,desc:"五行生用神"},{name:"忌神",element:taboo,desc:"五行克用神"},{name:"仇神",element:enemy,desc:"五行生忌神"}];
-      supportGods.push({useLabel:base.label,useElement:base.element,items:roles.map(role=>({...role,lines:main.filter(y=>y.position!==base.position&&y.element===role.element).map(y=>{const s=strengths.find(z=>z.position===y.position);const sp=specialEffects.find(z=>z.position===y.position);return {position:y.position,relative:y.relative,branch:y.branch,strength:s?.seasonalStrength||"未知",moving:movingPositions.includes(y.position),isVoid:!!s?.isVoid,monthBreak:!!sp?.monthBreak,dayClash:!!sp?.dayClash};})}))});
+      supportGods.push({useLabel:base.label,useElement:base.element,items:roles.map(role=>{
+        const lines=main.filter(y=>y.position!==base.position&&y.element===role.element).map(y=>{
+          const s=strengths.find(z=>z.position===y.position),sp=specialEffects.find(z=>z.position===y.position);
+          const mv=movingEffects.find(z=>z.position===y.position);
+          return {position:y.position,relative:y.relative,branch:y.branch,strength:s?.seasonalStrength||"未知",moving:movingPositions.includes(y.position),isVoid:!!s?.isVoid,monthBreak:!!sp?.monthBreak,dayClash:!!sp?.dayClash,dayElementEffect:s?.dayElementEffect||"未知",monthBranchEffect:s?.monthBranchEffect||"无直接关系",moveEffect:mv?.elementEffect||""};
+        });
+        const active=lines.filter(line=>line.moving||["旺","相"].includes(line.strength));
+        const weakened=lines.filter(line=>line.isVoid||line.monthBreak||["囚","死"].includes(line.strength));
+        let assessment="卦中未见明现爻，不能据此认定该类力量不存在；还须查伏神。";
+        if(lines.length){
+          if(!active.length) assessment="虽有对应爻明现，但当前未见明显旺相或发动力量，暂不宜把它当作强势助力/阻力。";
+          else if(active.every(line=>line.isVoid||line.monthBreak)) assessment="对应爻虽旺相或发动，但同时旬空/月破，力量表现有折损，不能直接按强势论。";
+          else assessment="对应爻有"+active.map(line=>line.moving?"发动":line.strength+"有气").join("、")+"的有效线索；仍需结合日辰、空破、动变及是否直接作用用神判断。";
+          if(weakened.length) assessment+="其中"+weakened.map(line=>POS[line.position-1]+(line.isVoid?"旬空":"")+(line.monthBreak?"月破":"")+(["囚","死"].includes(line.strength)?"失令":"")).join("、")+"存在减力因素。";
+        }
+        return {...role,lines,assessment,activeCount:active.length,weakenedCount:weakened.length};
+      })});
     });
     const hiddenRelations=(data.fuShen||[]).map(f=>{
       const flying=main.find(y=>y.position===f.position);
