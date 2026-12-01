@@ -92,7 +92,7 @@ function meaning(card, reversed, topic){
  }
  return base+" "+domain;
 }
-function draw(question, spread){
+function draw(question, spread, selection){
  const q=(question||"").trim(); if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
  const topic=classify(q), cards=shuffle(deck).slice(0,positions[spread].length);
