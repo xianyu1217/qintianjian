@@ -23,7 +23,7 @@ const LIUYAO_REPORT = (() => {
     if(/失物|丢失|遗失|找东西|找回|丢了/.test(q)) return {kind:"lost",subtype:/证件|文件|合同|资料/.test(q)?"document":/钱包|现金|首饰|财物|钱/.test(q)?"valuable":"item",label:"失物寻回"};
     if(/买车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q)) return {kind:"purchase",subtype:/买房|购房|房子|房屋|置业/.test(q)?"property":"vehicle",label:/买房|购房|房子|房屋|置业/.test(q)?"购房置业":"购车与车辆"};
     if(/收入|赚钱|财运|工资|回款|欠款|投资|生意|利润|借钱|借款/.test(q)) return {kind:"money",subtype:/工资|薪水|收入/.test(q)?"income":/回款|欠款|借款|借钱/.test(q)?"receivable":/投资/.test(q)?"investment":/生意|利润/.test(q)?"business":"wealth",label:"财运与资金"};
-    if(/面试|求职|找工作|入职|录用|offer|工作|事业|升职|跳槽|职位|合同续签/.test(q)) return {kind:"career",subtype:/面试|求职|找工作|录用|offer/.test(q)?"job":/升职|职位/.test(q)?"promotion":/跳槽/.test(q)?"change":"career",label:/面试|求职|找工作|录用|offer/.test(q)?"求职与录用":/升职|职位/.test(q)?"升职与职位":"工作发展"};
+    if(/面试|求职|找工作|入职|录用|offer|工作|事业|升职|跳槽|职位|合同续签/.test(q)) return {kind:"career",subtype:/面试|求职|找.{0,2}工作|录用|offer/.test(q)?"job":/升职|职位/.test(q)?"promotion":/跳槽/.test(q)?"change":"career",label:/面试|求职|找.{0,2}工作|录用|offer/.test(q)?"求职与录用":/升职|职位/.test(q)?"升职与职位":"工作发展"};
     if(/出行|旅行|出差|搬家|迁居|远行/.test(q)) return {kind:"travel",subtype:/搬家|迁居/.test(q)?"move":"journey",label:/搬家|迁居/.test(q)?"搬迁与迁居":"出行与旅行"};
     if(/健康|疾病|病情|身体|治疗|手术|检查|康复/.test(q)) return {kind:"health",subtype:"health",label:"健康与就医"};
     if(/子女|孩子|怀孕|生育/.test(q)) return {kind:"children",subtype:"children",label:"子女与生育"};
@@ -432,6 +432,51 @@ const LIUYAO_REPORT = (() => {
         general:{good:"所问之事整体偏向有望推进或达成，机会偏大",bad:"所问之事目前阻力较多，按预期达成的机会偏小",mixed:"所问之事有推进机会，但支持与阻碍并存，结果存在变数"}
       };
       const p=labels[questionKind]||labels.general;
+      const specialized = {
+        romance: {
+          reconcile:{good:"复合或重新建立联系有机会，主动沟通后关系回暖的可能性偏大",bad:"复合推进较困难，双方重新靠近或恢复稳定关系的机会偏小",mixed:"仍有重新联系或缓和的空间，但旧问题、态度差异或外部因素可能反复"},
+          marriage:{good:"关系向稳定承诺或婚姻落实的条件偏有利",bad:"短期内落实婚姻或确定关系的条件不足，容易受到现实问题牵制",mixed:"关系并非没有走向稳定的机会，但现实条件、双方意愿或手续安排仍需磨合"},
+          single:{good:"近期出现新桃花、认识合适对象的机会偏大",bad:"近期桃花机会偏少，较难快速遇到合适且能发展的对象",mixed:"有认识新人或出现好感的机会，但能否持续发展还不稳定"},
+          relationship:{good:"现有关系继续推进、改善互动的倾向偏有利",bad:"现有关系容易受到矛盾或距离影响，短期改善的机会偏小",mixed:"关系有缓和或推进空间，但双方互动仍有反复，不能只看一方的态度"}
+        },
+        career:{
+          job:{good:"求职与获得录用的趋势偏有利",bad:"求职或录用推进阻力较多，短期获得理想结果的机会偏小",mixed:"有面试、沟通或录用机会，但招聘方决定、岗位匹配或通知手续仍有变数"},
+          promotion:{good:"升职或职责提升的趋势偏有利",bad:"升职竞争或组织条件方面阻力较大",mixed:"有争取职位提升的空间，但竞争、制度或上级决策仍可能影响结果"},
+          change:{good:"跳槽或转换工作环境的趋势偏有利",bad:"近期换工作容易遇到岗位、待遇或时机方面的阻碍",mixed:"存在转换机会，但新旧岗位取舍和实际条件仍需比较"},
+          career:{good:"当前工作发展与事业推进偏有利",bad:"当前工作推进承压，短期内较难完全按预期发展",mixed:"工作有推进空间，但职责、团队或外部环境可能带来反复"}
+        },
+        exam:{
+          exam:{good:"本次考试通过或取得较理想成绩的趋势偏有利",bad:"本次考试发挥或成绩方面阻力较多，通过结果不宜乐观",mixed:"存在通过机会，但临场发挥、评分或竞争情况仍有变数"},
+          admission:{good:"升学或录取结果偏有希望",bad:"升学或录取竞争压力较大，结果可能不及预期",mixed:"有录取机会，但排名、名额或审核环节仍可能影响最终结果"}
+        },
+        money:{
+          income:{good:"工资或收入增加、落实的趋势偏有利",bad:"收入增长或款项落实的条件偏弱",mixed:"有收入或进账机会，但金额、时间或实际到手情况可能打折"},
+          receivable:{good:"欠款或应收款追回的趋势偏有利",bad:"回款阻力较明显，对方履约或到账可能拖延",mixed:"仍有追回款项的机会，但对方态度、分期或到账时间可能反复"},
+          investment:{good:"投资事项出现有利信号，但不构成投资收益保证",bad:"投资风险或资金受损信号较多，不宜仅凭卦象贸然投入",mixed:"收益与风险并见，需谨慎核实标的、仓位和承受能力"},
+          business:{good:"经营收入与利润改善的趋势偏有利",bad:"经营回报承压，需防成本、竞争或回款问题",mixed:"有业务或收入机会，但成本、竞争与实际利润仍有不确定性"},
+          wealth:{good:"求财与资金进账的趋势偏有利",bad:"求财不易，进账或资金留存方面阻力较多",mixed:"有进财机会，但同时可能伴随支出、分耗或延迟"}
+        },
+        lost:{
+          document:{good:"证件或文件找回的线索偏强",bad:"证件或文件短期找回线索偏弱",mixed:"仍可能找到相关线索，但需要仔细回溯放置、交接与使用过程"},
+          item:{good:"失物寻回的线索偏强",bad:"短期找回失物的线索偏弱",mixed:"并非完全没有寻回机会，但位置、保管人或遗失经过仍不清楚"},
+          valuable:{good:"财物找回或追回的趋势偏有利",bad:"财物找回或追回的阻力较大",mixed:"有追回可能，但需留意转移、他人经手或时间拖延"}
+        },
+        purchase:{
+          vehicle:{good:"购车及车辆交付落实的趋势偏有利",bad:"购车条件尚不成熟，车源、预算或手续方面阻力较多",mixed:"有买成的机会，但车况、价格、贷款或过户手续仍需仔细核实"},
+          property:{good:"购房或置业推进的趋势偏有利",bad:"购房条件或交易流程阻力较多，短期成交不易",mixed:"存在购房机会，但资金、产权、贷款或卖方条件仍有变数"}
+        },
+        travel:{
+          journey:{good:"出行或出差按计划成行、完成的趋势偏有利",bad:"出行容易受行程、交通或外部条件阻碍",mixed:"大体有成行机会，但途中安排、时间或外部环境仍可能变化"},
+          move:{good:"搬迁或迁居落实的趋势偏有利",bad:"搬迁条件尚不成熟，手续、房屋或时间安排容易受阻",mixed:"有搬迁机会，但住所、手续和实际安排仍需协调"}
+        }
+      };
+      const phrase=specialized[questionKind]?.[domain.subtype];
+      if(phrase){
+        if(d==="偏有利")return phrase.good+"。";
+        if(d==="偏不利")return phrase.bad+"。";
+        if(d==="未定"||d==="信息不足")return "目前证据不足，暂不能判断"+domain.label+"能否落实；需先核准用神及关键动爻。";
+        return phrase.mixed+"。";
+      }
       if(d==="偏有利") return p.good+"。";
       if(d==="偏不利") return p.bad+"。";
       if(d==="未定"||d==="信息不足") return "目前卦象证据不足，不能负责任地断成或不成；需要先核准用神、旺衰及关键动爻。";
