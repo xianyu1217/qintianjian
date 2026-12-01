@@ -131,6 +131,7 @@ function renderInterpretationReport(report,strengths){
  '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
  section('先看白话解读',readableHtml+section('动爻对用神的直接作用',moverHtml))+
  section('一、具体结果：先回答有还是没有', (()=>{const r=report.resultAssessment||{};return '<div class="metric" style="margin:10px 0"><small>按本卦作出的直接判断</small><strong style="white-space:normal;line-height:1.9">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">可能性大小：'+escapeText(report.likelihood||'暂无法判断')+'</p></div>'+section('为什么这样断',list(r.basis||[]))+section('卦里有哪些分歧',list(r.divergences&&r.divergences.length?r.divergences:['当前规则未识别到明确的相反证据；仍须结合完整卦理复核。']))+section('按正常解卦话术归纳',list(report.ordinaryReading||[]))+'<p class="notice">“偏大/中等/偏小”是按卦象证据作出的定性判断，不是经过现实样本校准的统计学百分比。时间范围以你填写的占问为准；应期仍需结合用神值日、出空、冲合等线索细断。</p>';})())+
+ section('完整解读：结合问题逐层分析', (report.consultationNarrative||[]).map(p=>'<p class="hint" style="line-height:2;margin:10px 0">'+escapeText(p)+'</p>').join(''))+
  section('二、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
  section('二、六爻逐爻分析',lineTable)+
  section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
