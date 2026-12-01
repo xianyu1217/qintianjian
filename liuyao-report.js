@@ -520,7 +520,39 @@ const LIUYAO_REPORT = (() => {
       else if(domain.kind==="health") focus="健康类只作传统象义参考：世爻观察本人状态，官鬼为病症压力线索，子孙可作缓解/医药象义参考，父母可关联检查与医疗文书；不得据此诊断、停药或替代医生意见。";
       else if(domain.kind==="children") focus="子女、生育事项以子孙爻为主要观察点，并兼看世爻、应爻及父母爻；涉及怀孕、生殖健康或儿童健康，必须以正规医疗检查为准。";
       else focus="问题类型或细节不足，先以世应观察主体与外部条件；如需更明确结论，应补充具体目标、关系阶段或交易环节。";
-      return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"本模块按问事类别提示应重点核对的六亲与关系，不将某一六亲出现/缺失直接当作吉凶；仍需结合旺衰、动变、空破、世应与具体问法。"};
+      const getFactor=role=>factors.find(x=>x.role===role);
+      const getLines=role=>getFactor(role)?.lines||[];
+      const weak=line=>line&&(line.isVoid||line.monthBreak||["囚","死","受制因素较多"].includes(line.strength)||line.tendency==="受制因素较多");
+      const active=line=>line&&(line.moving||["旺","相"].includes(line.strength));
+      const externalCauses=[],recommendations=[];
+      if(domain.kind==="romance"){
+        const objectRole=gender==="男"?"妻财":"官鬼";
+        const objectLines=getLines(objectRole),brotherLines=getLines("兄弟"),yingLines=getLines("应爻"),selfLines=getLines("世爻");
+        if(objectLines.some(weak)) externalCauses.push("感情对象一侧目前不够稳定，可能表现为对方还没准备好开始关系、态度不够明确、生活安排不稳定，或双方联系时断时续；这只是卦象提示的可能方向，不代表已经有第三者或对方一定不喜欢你。");
+        if(!objectLines.length) externalCauses.push("目前看不清一个明确、稳定的对象线索，现实中可能还没有出现合适的人，或认识渠道尚未形成；不能把这理解成没有姻缘。");
+        if(brotherLines.some(active)) externalCauses.push("身边同龄人、社交圈或其他选择可能分散注意力，也可能出现竞争和比较；不能仅凭这一点断定有人介入。");
+        if(yingLines.some(weak)) externalCauses.push("外部互动条件偏弱，可能是认识机会少、对方回应慢、距离或时间安排不合，导致关系不容易自然推进。");
+        if(selfLines.some(weak)) externalCauses.push("你自己的状态或主动条件可能也在影响进展，例如社交机会有限、顾虑较多、容易观望，或对合适对象的筛选标准尚未理清。");
+        recommendations.push("把认识新人的机会放到现实日程里：固定参加兴趣活动、朋友聚会或可靠的交友渠道，不要只等别人主动出现。");
+        recommendations.push("遇到有好感的人，先用轻松、具体的邀约观察对方是否愿意投入时间；看持续行动，不只看一时热情或聊天频率。");
+        recommendations.push("不要急着把短暂暧昧当成稳定关系，也不要因为一两次冷淡就立刻否定自己；给彼此一段观察时间，同时保留自己的生活节奏。");
+      } else if(domain.kind==="purchase"&&domain.subtype==="vehicle"){
+        const parentLines=getLines("父母"),moneyLines=getLines("妻财"),yingLines=getLines("应爻"),selfLines=getLines("世爻"),brotherLines=getLines("兄弟");
+        if(parentLines.some(weak)) externalCauses.push("车辆或交付环节可能有尚未查清的问题，例如车况、维修记录、配置与描述不一致、过户材料或交车时间；不等于一定买到问题车，但不能只听销售口头保证。");
+        if(moneyLines.some(weak)) externalCauses.push("资金安排可能是现实卡点，例如首付款、贷款审批、保险税费、月供压力或购车后的维护成本，预算可能不只差车价这一项。");
+        if(yingLines.some(weak)) externalCauses.push("卖方、车源或交易条件可能不够稳定，例如价格谈不拢、车源变化、优惠条件附带限制、手续办理慢，或对方承诺还没有落实。");
+        if(brotherLines.some(active)) externalCauses.push("还要留意同类车源竞争、额外支出或临时加价，避免因为怕错过而仓促交定金。");
+        if(selfLines.some(weak)) externalCauses.push("你自己的承受空间可能需要重新核算，尤其要把月供、保险、停车、保养和应急资金一起算进去。");
+        recommendations.push("先确定落地总预算，不只比较裸车价；把首付、月供、保险、税费、上牌、停车和日常养车成本全部列出来。");
+        recommendations.push("看车时核对车辆识别信息、维修保养记录、事故与泡水情况，尽量找独立第三方检测；合同里写清车况、交付时间、费用和退订条件。");
+        recommendations.push("贷款先确认真实年化成本和提前还款规则；在车源、车况、贷款及过户条件都核实前，不要急着付不可退定金。");
+        recommendations.push("如果当前预算或手续还没准备好，先把资金和资料补齐再买，比为了赶时间勉强接受不合适的车更稳妥。");
+      } else {
+        recommendations.push("把事情拆成眼前最关键的两三个现实环节，逐项确认负责人、所需材料和完成时间。");
+        recommendations.push("对尚未得到明确答复的外部条件，尽量直接向相关人员或机构核实，不要只靠猜测等待。");
+      }
+      if(!externalCauses.length) externalCauses.push("这次盘面没有显示出足够明确的外部阻碍来源，不能为了让报告显得具体而编造某个第三方原因；更适合结合现实反馈继续核对。");
+      return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,externalCauses,recommendations,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"外部原因属于根据盘面线索提出的现实核查方向，不代表已经证实的事实。"};
     })();
     const likelihood = resultAssessment.direction==="偏有利" ? "偏大" :
       resultAssessment.direction==="偏不利" ? "偏小" :
