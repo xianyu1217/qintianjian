@@ -247,7 +247,7 @@ const LIUYAO_REPORT = (() => {
     const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto",gender=""}=input;
     const inferred=inferRelative(question,topic,gender);
     const target=useGodChoice==="auto"?inferred.relative:useGodChoice;
-    const selectedUseGodReason=useGodChoice==="auto"?inferred.reason:(target==="世爻"?"你手动指定世爻观察问卦者自身；若事项另有明确六亲用神，仍应兼看对应六亲。":target==="应爻"?"你手动指定应爻观察对方或外部条件；仍需结合事项本身的专用用神。":"你手动指定"+target+"爻为本次用神；系统将按该六亲比较明现爻与伏神，不再沿用自动取用理由。");
+    const selectedUseGodReason=useGodChoice==="auto"?selectedUseGodReason:(target==="世爻"?"你手动指定世爻观察问卦者自身；若事项另有明确六亲用神，仍应兼看对应六亲。":target==="应爻"?"你手动指定应爻观察对方或外部条件；仍需结合事项本身的专用用神。":"你手动指定"+target+"爻为本次用神；系统将按该六亲比较明现爻与伏神，不再沿用自动取用理由。");
     const main=data.mainYao||[];
     const movingPositions=data.movingLines||[];
     let targets=[],hidden=[];
@@ -407,7 +407,7 @@ const LIUYAO_REPORT = (() => {
     if(target==="世爻")cautions.push("当前以世爻代观察主体。若所问事项有明确六亲用神，应优先核对专用用神。");
     cautions.push("本报告只按当前排盘字段做规则归纳；六神仅作为辅助象意提示，不独立决定吉凶；完整卦身、卦变取象、卦爻辞、纳音及各流派独立断法仍未全部实现。不能把未实现的内容视为已完成。");
     const conclusion=[];
-    if(!targetDetails.length&&!hidden.length)conclusion.push("当前尚无可直接定论的明确用神，先不输出吉凶结论。"+inferred.reason);
+    if(!targetDetails.length&&!hidden.length)conclusion.push("当前尚无可直接定论的明确用神，先不输出吉凶结论。"+selectedUseGodReason);
     else if(hidden.length)conclusion.push("所取用神伏藏而未明现，需先核查伏神与飞神关系及日月能否扶起；仅凭当前伏神信息，不宜判定结果。");
     else if(multiTarget)conclusion.push("同类用神有多个候选，不能把各爻状态平均成一个结论。请重点比较各候选的动静、月令、日辰、空破及是否临世应；当前报告保留并列判断。");
     else {
@@ -724,7 +724,7 @@ const LIUYAO_REPORT = (() => {
       paragraphs.push(asked + directAnswer + "下面按本卦能确认的证据说明理由，不把单一旺衰或某个动爻孤立地当成最终答案。");
       if (targetDetails.length === 1) {
         const x = targetDetails[0];
-        paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+inferred.reason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));
+        paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+selectedUseGodReason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));
       } else if (hidden.length) {
         paragraphs.push("本次所取"+target+"没有在主卦六爻中明现，系统在伏神中找到对应线索。伏藏的含义是事情关键因素不在明面，并不等于事情必然无望；必须继续核对飞神是否压制、伏神是否得月日扶助，以及有无动爻引拔。");
       } else if (multiTarget) {
