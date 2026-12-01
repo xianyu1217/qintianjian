@@ -138,6 +138,7 @@ function renderInterpretationReport(report,strengths){
  const candidateText=(report.candidateSummary||[]).map(x=>positions[x.position-1]+' '+x.relative+' '+x.branch+'：'+x.tendency+'；月令'+x.strength+(x.moving?'、发动':'、静爻')+(x.isVoid?'、旬空':'')+(x.monthBreak?'、月破':'')).join('；');
  const hiddenText=(report.hiddenRelations||[]).map(x=>'伏神'+x.relative+' '+x.branch+'伏在'+positions[x.position-1]+'，飞神为'+x.flyingLine+'（'+x.flyingRelative+'）。'+x.meaning+'；'+x.assessment).join(' ');
  const movementText=(report.movingAnalysis||[]).map(x=>x.summary).filter(Boolean);
+ const sixSpiritText=(report.sixSpiritCues||[]).map(x=>"第"+x.position+"爻（"+x.relative+" "+x.branch+(x.moving+"、发动")+")临"+x.name+"："+x.text).join(" ");
  const school=window.LIUYAO_SCHOOLS?LIUYAO_SCHOOLS.compare(report):null;
  const schoolNote=school?'<p class="notice">多流派规则审计：'+escapeText(school.currentReportSummary.note)+'</p>':'';
  box.innerHTML=
@@ -153,7 +154,8 @@ function renderInterpretationReport(report,strengths){
       isPurchase?'<p class="hint">购车分别核对车辆与手续、资金预算、买方承受能力、卖方车源及竞争/额外支出，不能只凭父母爻或妻财爻单独断成交。</p>':'<p class="hint">'+escapeText(focus)+'</p>')+
      factorHtml(roles))+
    section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving)+list(movementText))+ 
-   section('五、完整白话分析',list(narrative))+
+   section('五、六神象意提示',list(sixSpiritText?[sixSpiritText]:[]))+
+   section('六、完整白话分析',list(narrative))+
    section('六、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
    section('七、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
    section('八、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
