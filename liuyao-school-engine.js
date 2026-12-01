@@ -33,7 +33,8 @@
       mode:"auditable-multi-school-foundation",
       currentReportAvailable:!!report,
       commonFoundation:{implementedOrProvisional:implemented,total:COMMON_RULES.length,rules:listCommonRules()},
-      schoolPackages:listSchools().map(x=>x.id==="zengshan-buyi"?{...x,implementedPackage:clone(ZENGSHAN_PACKAGE)}:x),\n      rulePackages:[clone(ZENGSHAN_PACKAGE)],
+      schoolPackages:listSchools().map(x=>x.id==="zengshan-buyi"?{...x,implementedPackage:clone(ZENGSHAN_PACKAGE)}:x),
+      rulePackages:[clone(ZENGSHAN_PACKAGE)],
       conclusions:[],
       conflicts:[],
       limitations:[
