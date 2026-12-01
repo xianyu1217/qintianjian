@@ -67,6 +67,8 @@ for (const [question,gender,kind,subtype,useGod] of cases) {
   assert.ok(result.directAnswer && result.directAnswer.length>0,question+" direct answer");
   assert.ok(result.consultationNarrative.length>=4,question+" narrative");
   assert.ok(result.domainAnalysis.factors.length>0,question+" domain factors");
+  assert.ok(Array.isArray(result.domainAnalysis.externalCauses)&&result.domainAnalysis.externalCauses.length>0,question+" external causes");
+  assert.ok(Array.isArray(result.domainAnalysis.recommendations)&&result.domainAnalysis.recommendations.length>0,question+" practical advice");
 }
 
 const noGender = REPORT.analyze({...input,question:"我最近有桃花吗",gender:""});
