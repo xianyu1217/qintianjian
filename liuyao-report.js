@@ -247,7 +247,7 @@ const LIUYAO_REPORT = (() => {
     const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto",gender=""}=input;
     const inferred=inferRelative(question,topic,gender);
     const target=useGodChoice==="auto"?inferred.relative:useGodChoice;
-    const selectedUseGodReason=useGodChoice==="auto"?selectedUseGodReason:(target==="世爻"?"你手动指定世爻观察问卦者自身；若事项另有明确六亲用神，仍应兼看对应六亲。":target==="应爻"?"你手动指定应爻观察对方或外部条件；仍需结合事项本身的专用用神。":"你手动指定"+target+"爻为本次用神；系统将按该六亲比较明现爻与伏神，不再沿用自动取用理由。");
+    const selectedUseGodReason=useGodChoice==="auto"?inferred.reason:(target==="世爻"?"你手动指定世爻观察问卦者自身；若事项另有明确六亲用神，仍应兼看对应六亲。":target==="应爻"?"你手动指定应爻观察对方或外部条件；仍需结合事项本身的专用用神。":"你手动指定"+target+"爻为本次用神；系统将按该六亲比较明现爻与伏神，不再沿用自动取用理由。");
     const main=data.mainYao||[];
     const movingPositions=data.movingLines||[];
     let targets=[],hidden=[];
