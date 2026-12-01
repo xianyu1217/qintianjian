@@ -149,8 +149,53 @@ const LIUYAO_REPORT = (() => {
     const structure = "主卦：" + mainName + "；变卦：" + changedName +
       (palace ? "；" + (palace.palace || "") + "，" + (palace.type || "") : "") +
       "。起卦时点：" + ((cal.monthJian && cal.monthJian.name) || "月建未知") + "，" + ((cal.dayChen && cal.dayChen.ganzhi) || "日辰未知") + "。";
+    const technicalSummary = targetDetails.length
+      ? targetDetails.map(x => POS[x.position-1] + x.relative + "用神" + x.gan + x.branch + "，月令" + x.seasonalStrength + "，" + x.tendency + (x.positive.length ? "；扶助：" + x.positive.join("、") : "") + (x.negative.length ? "；受制：" + x.negative.join("、") : "") + (x.moving ? "；用神发动" : "；用神静爻")).join("。")
+      : hidden.length ? "用神伏藏于" + hidden.map(x => POS[x.position-1] + x.branch).join("、") + "，须先审飞伏关系。" : "用神尚未落实，暂不作吉凶判断。";
+    const plainConclusion = [];
+    if (!q) plainConclusion.push("你没有填写具体问题，因此系统只能解释卦的结构，不能准确对应现实事件。");
+    if (!targetDetails.length && !hidden.length) {
+      plainConclusion.push("说白了：现在连这件事该重点看哪一爻都还没确定，所以不能负责任地说成或不成。先把用神选准。");
+    } else if (!targetDetails.length && hidden.length) {
+      plainConclusion.push("说白了：代表这件事的用神藏起来了，事情的关键因素暂时不在明面上。不是直接等于没戏，而是需要看有没有条件把它带出来、扶起来。");
+    } else if (multiTarget) {
+      plainConclusion.push("说白了：卦里出现了不止一个代表目标的爻，信号不统一。现在不能简单说好或坏，必须先分清哪一个才是本次真正对应的人、事或结果。");
+    } else {
+      const x = targetDetails[0];
+      if (x.positive.length && x.negative.length) {
+        plainConclusion.push("说白了：这件事有支持条件，也有阻碍，属于一边有机会、一边有压力的局面。不是完全没希望，但也不是顺顺当当就能成，关键要看阻力能不能化解。");
+      } else if (x.positive.length) {
+        plainConclusion.push("说白了：代表这件事的核心爻目前得到一些支持，条件相对有利；但这只是卦中支持信号较多，不等于现实结果已经确定，还要看动爻和后续变化。");
+      } else if (x.negative.length) {
+        plainConclusion.push("说白了：代表这件事的核心爻目前承受的压力较多，推进可能不轻松，容易遇到条件不足、拖延或外部阻力；但仍要检查有没有日月扶助、动爻解救，不能直接断死局。");
+      } else {
+        plainConclusion.push("说白了：目前看不出明显的一边倒优势。事情更像处在待观察状态，不能只凭这一爻就说一定成功或失败。");
+      }
+      if (x.moving) plainConclusion.push("用神自己发动，说明事情的核心因素有变化趋势；变爻代表变化后的状态，必须结合回头生克、变爻旺衰再判断变化是帮忙还是添阻力。");
+      else plainConclusion.push("用神本身没有发动，事情的核心暂时没有显示出主动变化；更要看其他动爻、月日和外部条件怎样影响它。静爻不代表现实绝对不动。");
+    }
+    if (movers.length) plainConclusion.push("另外，卦中有动爻直接对用神形成五行作用：" + movers.map(x => POS[x.movingPosition-1] + "的" + x.relative + x.branch + x.label).join("；") + "。这表示变化力量会影响事情核心，需重点观察。");
+    else if (movingEffects.length) plainConclusion.push("卦里虽有动爻，但当前规则没有识别到它们对用神的直接五行生克；它们仍可能通过合冲、变爻或其他结构起作用，不能简单当作无关。");
+    plainConclusion.push("这份卦更适合当作趋势与问题结构的参考：先找出真正的关键因素，再看支持和阻碍分别来自哪里，最后结合现实行动验证，不要把卦象当成不可改变的定局。");
+    const termExplanations = [
+      ["用神","这次占问里最能代表目标、对象或核心结果的那一爻。"],
+      ["原神","五行上能生助用神的力量，可以理解为资源、帮助或补给线索。"],
+      ["忌神","五行上会克制用神的力量，可以理解为压力、障碍或竞争因素；还要看它有没有力量、是否发动。"],
+      ["仇神","会生助忌神的力量，可能间接增加用神压力，不代表它一出现就必然为凶。"],
+      ["月建","起卦当月的地支力量，像事情所处的大环境、季节背景。"],
+      ["日辰","起卦当天的地支力量，像当下即时条件，也会参与生克冲合。"],
+      ["旺相","当令或得到月令扶助，力量相对足。"],
+      ["休囚死","相对失令或受制，力量偏弱；仍须结合日辰、动爻和通关扶助。"],
+      ["旬空","该爻地支落在当旬空亡，象征力量或事情暂时不落实；旺衰、动静不同，不能一概当作没有。"],
+      ["月破","爻支被月建冲，通常表示当月受冲击或不稳；需再看日辰、发动及出月情况。"],
+      ["日冲","爻支被日辰冲，可能是冲起、冲动，也可能是冲散，须看爻本身旺衰。"],
+      ["伏神","用神没有明现在主卦，而藏在某爻之下；需要看飞神、月日及动爻能否引出。"],
+      ["回头生/回头克","动爻变化后，变爻反过来生助或克制原动爻，表示变化后的力量对原爻有扶助或压制。"]
+    ];
     return {
       question:q || "未填写", headline:headline, detail:detail, certainty:certainty, structure:structure, moverInfluences:movers, conflicts:conflicts,
+      technicalSummary:technicalSummary, plainConclusion:plainConclusion, termExplanations:termExplanations,
+
       readingGuide:"先看用神是否选对，再看用神本身旺衰；随后看动爻是否生扶或克制用神，最后核对空亡、月破、世应与应期。某一项单独出现，不足以直接定吉凶。",
       nextFocus:hidden.length ? "优先核查伏神、飞神及伏神是否得月日扶起。" :
         multiTarget ? "优先比较多个用神候选的动静、旺衰与世应位置。" :
