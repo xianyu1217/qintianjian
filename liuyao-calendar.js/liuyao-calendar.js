@@ -76,18 +76,28 @@ const LIUYAO_CALENDAR = (() => {
     const starts=[0,0,1,1,2,3,4,4,5,5],start=starts[index];
     return Array.from({length:6},(_,i)=>({position:i+1,name:LIU_SHEN[(start+i)%6]}));
   }
+  function getHourGanzhi(input,dayStem){
+    const parsed=parseInput(input),hour=parsed.date.getHours();
+    const branchIndex=Math.floor(((hour+1)%24)/2),branch=BRANCHES[branchIndex];
+    const stemIndex=STEMS.indexOf(dayStem);
+    if(stemIndex<0)throw new Error("日干无效，无法推算时干");
+    // 五鼠遁：甲己日起甲子，乙庚日起丙子，丙辛日起戊子，丁壬日起庚子，戊癸日起壬子。
+    const start=[0,2,4,6,8,0,2,4,6,8][stemIndex];
+    const stem=STEMS[(start+branchIndex)%10];
+    return {ganzhi:stem+branch,stem,branch,branchIndex};
+  }
   function build(input){
-    const parsed=parseInput(input),date=parsed.date,day=getDayGanzhi({...parsed,date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-"),time:parsed.time}),month=getMonthJian(date),xunKong=getXunKong(day.index),liuShen=getLiuShen(day.stem);
+    const parsed=parseInput(input),date=parsed.date,day=getDayGanzhi({...parsed,date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-"),time:parsed.time}),month=getMonthJian(date),xunKong=getXunKong(day.index),liuShen=getLiuShen(day.stem),hourChen=getHourGanzhi(date,day.stem);
     return {
       engine:"QINTIANJIAN-LIUYAO-CALENDAR",version:"1.1",
       date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-"),
       time:parsed.time,timezone:parsed.timezone,dayBoundary:parsed.dayBoundary,
-      monthJian:month,dayChen:{ganzhi:day.ganzhi,stem:day.stem,branch:day.branch},
+      monthJian:month,dayChen:{ganzhi:day.ganzhi,stem:day.stem,branch:day.branch},hourChen,
       xunKong,liuShen,
       audit:{dayGanzhiAnchor:"2000-01-07 甲子日",monthRule:"太阳视黄经近似节月法（使用当地日期与时间对应的真实时刻）",dayRule:parsed.dayBoundary==="ziChu"?"子初换日（23:00）":"子正换日（00:00）",timezone:parsed.timezone,precisionWarning:"节气交界附近须核对专业历书；未做真太阳时经度校正。"}
     };
   }
-  return {build,getDayGanzhi,getMonthJian,getXunKong,getLiuShen,solarLongitude,parseInput};
+  return {build,getDayGanzhi,getMonthJian,getXunKong,getLiuShen,getHourGanzhi,solarLongitude,parseInput};
 })();
 if(typeof module!=="undefined")module.exports=LIUYAO_CALENDAR;
 if(typeof window!=="undefined")window.LIUYAO_CALENDAR=LIUYAO_CALENDAR;
