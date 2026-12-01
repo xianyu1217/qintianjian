@@ -87,3 +87,7 @@ const LIUYAO = {
 if (typeof module !== 'undefined') {
   module.exports = LIUYAO;
 }
+
+if (typeof window !== "undefined") {
+  window.LIUYAO = LIUYAO;
+}
