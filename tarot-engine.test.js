@@ -1,0 +1,20 @@
+const assert=require("node:assert/strict");
+const tarot=require("./tarot-engine.js");
+const deck=tarot.getDeck();
+assert.equal(deck.length,78,"complete 78-card deck");
+assert.equal(new Set(deck.map(x=>x.id)).size,78,"unique card ids");
+assert.equal(new Set(deck.map(x=>x.name)).size,78,"unique card names");
+for(const [spread,count] of [["one",1],["three",3],["five",5]]){
+ const result=tarot.draw("未来三个月我的感情发展如何？",spread);
+ assert.equal(result.cards.length,count,spread+" card count");
+ assert.equal(new Set(result.cards.map(x=>x.cardId)).size,count,spread+" no duplicate draw");
+ assert.ok(result.conclusion.length>30,spread+" meaningful synthesis");
+ assert.ok(result.external.length>10,spread+" external context");
+ assert.ok(result.advice.length>20,spread+" actionable advice");
+}
+assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
+assert.equal(tarot.classify("我什么时候能找到工作"),"work");
+assert.equal(tarot.classify("我什么时候能买车"),"money");
+assert.throws(()=>tarot.draw("","three"),/请先填写/);
+assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
+console.log("Tarot tests passed: 78 cards, 3 spreads, duplicate prevention, question categories, validation.");
