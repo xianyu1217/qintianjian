@@ -29,6 +29,42 @@ const LIUYAO_REPORT = (() => {
     if(CONTROLS[x]===y)return "克制对方";
     return "无";
   }
+  const SIX_COMBINE=[["子","丑"],["寅","亥"],["卯","戌"],["辰","酉"],["巳","申"],["午","未"]];
+  const SIX_HARM=[["子","未"],["丑","午"],["寅","巳"],["卯","辰"],["申","亥"],["酉","戌"]];
+  const SIX_BREAK=[["子","酉"],["丑","辰"],["寅","亥"],["卯","午"],["巳","申"],["未","戌"]];
+  const SAN_HE=[{branches:["申","子","辰"],element:"水局"},{branches:["亥","卯","未"],element:"木局"},{branches:["寅","午","戌"],element:"火局"},{branches:["巳","酉","丑"],element:"金局"}];
+  const SAN_HUI=[{branches:["亥","子","丑"],element:"北方水会"},{branches:["寅","卯","辰"],element:"东方木会"},{branches:["巳","午","未"],element:"南方火会"},{branches:["申","酉","戌"],element:"西方金会"}];
+  const PUNISHMENTS=[{branches:["寅","巳","申"],name:"寅巳申三刑"},{branches:["丑","戌","未"],name:"丑戌未三刑"}];
+  function hasPair(list,a,b){return list.some(p=>p.includes(a)&&p.includes(b));}
+  function analyzeBranchNetwork(yaoList){
+    const found=[];
+    const entries=yaoList.map(y=>({position:y.position,branch:y.branch}));
+    const pairRules=[
+      {list:SIX_COMBINE,label:"六合"},{list:CLASH,label:"六冲"},
+      {list:SIX_HARM,label:"六害"},{list:SIX_BREAK,label:"六破"}
+    ];
+    for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
+      const a=entries[i],b=entries[j];
+      pairRules.forEach(rule=>{if(hasPair(rule.list,a.branch,b.branch))found.push({type:rule.label,branches:a.branch+b.branch,positions:[a.position,b.position],text:POS[a.position-1]+"（"+a.branch+"）与"+POS[b.position-1]+"（"+b.branch+"）构成"+rule.label+"。"});});
+    }
+    const tripleRules=[
+      ...SAN_HE.map(x=>({...x,type:"三合"+x.element})),
+      ...SAN_HUI.map(x=>({...x,type:x.element}))
+    ];
+    tripleRules.forEach(rule=>{
+      const matched=entries.filter(e=>rule.branches.includes(e.branch));
+      const unique=[...new Set(matched.map(e=>e.branch))];
+      if(unique.length>=2)found.push({type:rule.type,branches:unique.join(""),positions:matched.map(e=>e.position),text:"卦中见"+unique.join("、")+"，具备"+rule.type+"的部分组合条件；"+(unique.length===3?"三支齐全，仍须考察旺衰、动静及月日，不直接等同于合化成功。":"仅见部分地支，不能视为完整成局。")});
+    });
+    PUNISHMENTS.forEach(rule=>{
+      const matched=entries.filter(e=>rule.branches.includes(e.branch));
+      const unique=[...new Set(matched.map(e=>e.branch))];
+      if(unique.length>=2)found.push({type:rule.name,branches:unique.join(""),positions:matched.map(e=>e.position),text:"卦中见"+unique.join("、")+"，出现"+rule.name+"的部分条件；刑的成立与作用需结合位置、动静及月日。"});
+    });
+    if(!found.length)found.push({type:"无明显组合",branches:"",positions:[],text:"六爻内部未检出上述六合、六冲、六害、六破、三合、三会或三刑组合。"});
+    return found;
+  }
+
   function inferRelative(question,topic){
     const q=(question||"")+" "+(topic||"");
     if(/考试|考研|升学|学业|成绩|证书|文书|合同|消息|通知|出行|旅行|车辆|汽车|购车|买.{0,2}车|房产|房子|房屋|搬家/.test(q)) return {relative:"父母",reason:"问题涉及学业文书、消息出行或车辆房屋，暂以父母爻为用神线索"};
@@ -106,6 +142,8 @@ const LIUYAO_REPORT = (() => {
     });
     if(relevantBranches.size) timing.push("可留意用神相关地支及其冲、合、填实或动变之时："+[...relevantBranches].join("、")+"；这是应期线索，不是精确日期。");
     else timing.push("当前用神爻未形成明确的空、冲、动变触发点，暂不强行给出具体应期。");
+    const branchNetwork=analyzeBranchNetwork(data.mainYao);
+    const branchEvidence=branchNetwork.map(x=>x.text);
     const evidence=[];
     if(scored.length) scored.forEach(y=>evidence.push(POS[y.position-1]+"用神"+y.relative+"（"+y.gan+y.branch+"）："+y.notes.join("、")+"；综合分值"+(y.score>0?"+":"")+y.score+"。"));
     if(hidden.length) hidden.forEach(f=>evidence.push("用神"+f.relative+"伏于"+POS[f.position-1]+"爻，伏神"+f.gan+f.branch+"，飞神"+f.flyingLine+"（"+f.flyingRelative+"）。"));
@@ -118,7 +156,7 @@ const LIUYAO_REPORT = (() => {
     cautions.push("本报告是本地规则引擎生成的证据化辅助断卦，不是人工师傅断语，也未接入生成式AI；不以单一旺衰标签直接断吉凶。");
     return {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
-      level,score:total,targets:scored,hidden,shiYingText,movingText,evidence,timing,cautions,
+      level,score:total,targets:scored,hidden,shiYingText,movingText,branchNetwork,branchEvidence,evidence,timing,cautions,
       summary:scored.length?("本卦以"+target+"为观察重点，用神"+level+"。"+(movingEffects.length?"卦中有动爻，事情存在变化因素。":"卦中无动爻，变化信号较少。")):
         (hidden.length?"所取用神未明现而伏藏，当前信息不足以作强结论。":"目前无法可靠锁定专用用神，先保留结论，建议明确用神后复核。")
     };
