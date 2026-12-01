@@ -345,6 +345,45 @@ const LIUYAO_REPORT = (() => {
       const original=main[x.position-1],changed=(data.changedYao||[])[x.position-1];
       return POS[x.position-1]+"发动："+original.relative+" "+original.gan+original.branch+"（"+original.element+"）变为"+changed.relative+" "+changed.gan+changed.branch+"（"+changed.element+"）；五行关系为"+x.elementEffect+"，地支关系为"+x.branchEffect+"。";
     }):["六爻皆静：没有动爻提供直接的变化方向，判断重点转向用神、世应、月日旺衰及空破合冲。静卦不等于事情不变。"];
+    const movingAnalysis=movingEffects.map(m=>{
+      const source=main[m.position-1], changed=(data.changedYao||[])[m.position-1];
+      const strength=strengths.find(z=>z.position===m.position)||{};
+      const special=specialEffects.find(z=>z.position===m.position)||{};
+      const ownTarget=targetDetails.find(t=>t.position===m.position);
+      const directTargets=targetDetails.filter(t=>t.position!==m.position).map(t=>{
+        const rel=elementRelation(t.branch,source.branch);
+        const labels={得生:"本动爻生扶用神",受克:"本动爻克制用神",泄气:"用神生本动爻，用神有泄耗",克制对方:"用神克制本动爻",同五行:"本动爻与用神五行比和"};
+        return {position:t.position,relation:rel,label:labels[rel]||"无直接五行作用"};
+      });
+      const progress=special.transformation||"无进退神";
+      const condition=[];
+      if(strength.isVoid)condition.push("本爻旬空");
+      if(special.monthBreak)condition.push("本爻月破");
+      if(special.dayClash)condition.push("本爻受日冲");
+      if(strength.seasonalStrength)condition.push("本爻月令"+strength.seasonalStrength);
+      if(strength.movingTransformsToVoid)condition.push("变爻落旬空");
+      let progressMeaning="未见进退神标记；不能据此推断事情必然停滞或进展。";
+      if(progress==="化进神")progressMeaning="地支呈进神方向，表示该动爻所代表的力量有向前、增强或持续发展的象；仍须看本爻与变爻旺衰、空破及回头生克，不能单凭进神断吉。";
+      if(progress==="化退神")progressMeaning="地支呈退神方向，表示该动爻所代表的力量有退缩、减弱或回头之象；若它是忌神，退去未必坏；若它是用神或原神，退去反而可能不利。";
+      const transformMeaning={
+        "回头生":"变爻五行回头生本动爻，本爻得到后续扶助；还要核对变爻自身是否空破、受制。",
+        "回头克":"变爻五行回头克本动爻，本爻受到反向压制；若本爻承担用神/原神作用，需重点防力量受损。",
+        "动化泄":"本动爻五行生变爻，力量向变爻外泄；若本爻为用神或原神，可能减力，若为忌神则未必不利。",
+        "动化克":"本动爻五行克变爻，属于本爻耗力去克；不能误称为变爻回头克本爻。",
+        "比和":"本爻与变爻五行比和，未见直接五行回头生克；仍需看地支合冲及六亲变化。"
+      }[m.elementEffect]||"动变五行关系需结合本爻角色与旺衰判断。";
+      return {
+        position:m.position,originalBranch:m.originalBranch,changedBranch:m.changedBranch,
+        originalRelative:m.originalRelative,changedRelative:m.changedRelative,
+        elementEffect:m.elementEffect,branchEffect:m.branchEffect,
+        transformMeaning,progress,progressMeaning,condition,
+        ownTarget:!!ownTarget,directTargets,
+        summary:POS[m.position-1]+" "+m.originalRelative+" "+m.originalBranch+"发动，变为"+m.changedRelative+" "+m.changedBranch+"；"+m.elementEffect+"。"+transformMeaning+
+          (progress!=="无进退神"?" "+progress+"："+progressMeaning:"")+
+          (condition.length?" 当前还见"+condition.join("、")+"，须折减其作用判断。":"")+
+          (directTargets.length?" 对用神的直接作用："+directTargets.map(x=>POS[x.position-1]+x.label).join("；")+"。":"")
+      };
+    });
     const branchNetwork=analyzeBranchNetwork(main,movingPositions);
     const evidence=[];
     if(question)evidence.push("占问："+question+"。自动取用只依据关键词作初筛，不能代替对具体问法的人工取用。");
@@ -613,7 +652,7 @@ const LIUYAO_REPORT = (() => {
     if(!timing.length)timing.push("目前未发现足以支持具体应期的用神空破或动变触发点，不强行推算日期。可在后续结合动爻地支、用神值日值月、冲合及出空条件细断。");
     return {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
-      targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
+      targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
       conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
