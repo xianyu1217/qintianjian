@@ -112,6 +112,7 @@ function renderInterpretationReport(report,strengths){
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">用神旺衰与状态</h3><div class="summary">'+targetHtml+'</div>'+
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">世应关系</h3><p class="hint">'+escapeText(report.shiYingText)+'</p>'+
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">动爻与变爻</h3><ul class="hint">'+report.movingText.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
+ '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">六爻地支组合</h3><ul class="hint">'+report.branchEvidence.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">判断依据</h3><ul class="hint">'+report.evidence.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">应期线索</h3><ul class="hint">'+report.timing.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>'+
  '<h3 style="color:var(--gold2);font-weight:400;margin:18px 0 8px">分析边界</h3><ul class="hint">'+report.cautions.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>';
