@@ -632,6 +632,16 @@ function renderSystems(type){
 
     box.appendChild(label);
 
+    // 单术模式选择新体系时，自动取消默认或其他已选体系。
+    const input = label.querySelector("input");
+    input.addEventListener("change", () => {
+      if (input.checked && modes[type] === "single") {
+        box.querySelectorAll('input[type="checkbox"]').forEach(item => {
+          if (item !== input) item.checked = false;
+        });
+      }
+    });
+
   });
 
 }
