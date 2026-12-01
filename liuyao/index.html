@@ -108,96 +108,46 @@ function makeChart(){
 }
 
 function renderInterpretationReport(report,strengths){
- const schoolAudit=LIUYAO_SCHOOLS.compare(report);
- const schoolHtml='<div class="card" style="margin-top:18px"><h2>多流派规则审计 · v'+escapeText(schoolAudit.engineVersion)+'</h2><p class="hint">当前展示的是共同排盘基础与规则建设进度。未完成独立校勘和测试的流派不会生成伪造断语。</p>'+
- '<div class="tablewrap"><table class="chart"><thead><tr><th>体系/典籍</th><th>当前状态</th><th>范围与说明</th></tr></thead><tbody>'+
- schoolAudit.schoolPackages.map(s=>'<tr><td>'+escapeText(s.title)+'</td><td>'+escapeText(s.status==='not_implemented'?'规划中':s.status==='provisional'?'基础部分待校勘':'已核验')+'</td><td style="text-align:left;min-width:200px">'+escapeText(s.scope+'；'+s.note)+'</td></tr>').join('')+
- '</tbody></table></div><p class="hint">现有结论：'+escapeText(schoolAudit.currentReportSummary.note)+' 后续各派规则将独立运行，并列展示共识与冲突，不以平均分抹平差异。</p></div>';
-
  const box=el("interpretationReport");
- const section=(title,body)=>'<h3 style="color:var(--gold2);font-weight:400;margin:22px 0 10px">'+title+'</h3>'+body;
- const list=items=>'<ul class="hint">'+items.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul>';
- const lineTable='<div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲/纳甲</th><th>世应/动静</th><th>月令</th><th>日辰</th><th>状态与依据</th></tr></thead><tbody>'+
- report.lineDetails.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+escapeText(x.relative+' · '+x.gan+x.branch+'（'+x.element+'）')+'</td><td>'+(x.isShi?'世 ':'')+(x.isYing?'应 ':'')+(x.moving?'动':'静')+'</td><td>'+escapeText(x.seasonalStrength)+'</td><td>'+escapeText((strengths.find(s=>s.position===x.position)||{}).dayElementEffect||'—')+'</td><td style="text-align:left;min-width:220px">'+escapeText(x.tendency+'；'+x.notes.join('；'))+'</td></tr>').join("")+
- '</tbody></table></div>';
- const targetHtml=report.targets.length?'<div class="summary">'+report.targets.map(x=>'<div class="metric"><small>'+escapeText(positions[x.position-1]+' · '+x.relative+'用神 · '+x.gan+x.branch)+'</small><strong>'+escapeText(x.tendency)+'</strong><p class="hint">'+escapeText(x.notes.join('；'))+'</p></div>').join("")+'</div>':
- '<p class="hint">'+escapeText(report.hidden.length?'用神未明现，已找到伏神候选，需结合飞神与月日继续判断。':'未找到可直接分析的明现用神，请核对占问与用神选择。')+'</p>';
- const candidateHtml=report.candidateSummary.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>候选爻位</th><th>地支</th><th>动静</th><th>世应</th><th>观察倾向</th><th>辅助比较值</th><th>扶助/受制线索</th></tr></thead><tbody>'+report.candidateSummary.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+x.branch+'</td><td>'+(x.moving?'动':'静')+'</td><td>'+(x.isShi?'世':x.isYing?'应':'—')+'</td><td>'+escapeText(x.tendency)+'</td><td>'+escapeText(x.score===undefined?'—':String(x.score))+'</td><td style="text-align:left">'+escapeText([...(x.positive||[]),...(x.negative||[])].join('；')||'无明显单向因素')+'</td></tr>').join("")+'</tbody></table></div>':'';
- const candidateNote=report.selectedCandidate?'<p class="hint">'+escapeText(report.selectedCandidate.reason)+'</p>':(report.candidateAssessment&&report.candidateAssessment.length>1?'<p class="hint">候选差距不足时保留并列，不自动择一。辅助比较值仅用于筛选线索，不是吉凶分数，也不替代传统取用。</p>':'');
- const supportHtml=report.supportGods.length?report.supportGods.map(group=>'<p class="hint">'+escapeText(group.useLabel+'（'+group.useElement+'）')+'</p><div class="summary">'+group.items.map(item=>'<div class="metric"><small>'+escapeText(item.name+' · '+item.element+'（'+item.desc+'）')+'</small><strong>'+(item.lines.length?item.lines.map(line=>escapeText(positions[line.position-1]+' '+line.relative+' '+line.branch+' · '+line.strength+(line.moving?' · 动爻':'')+(line.isVoid?' · 旬空':'')+(line.monthBreak?' · 月破':''))).join('<br>'):'卦中未见明现爻')+'</strong><p class="hint">'+escapeText(item.assessment||'须结合月日与动变复核。')+'</p></div>').join('')+'</div>').join(''):'<p class="hint">用神未明确，暂不计算原神、忌神与仇神。</p>';
- const hiddenHtml=report.hiddenRelations.length?'<div class="summary">'+report.hiddenRelations.map(x=>'<div class="metric"><small>'+escapeText(positions[x.position-1]+' · 伏神'+x.relative+' '+x.branch+'（'+(x.element||'五行未知')+'）')+'</small><strong>'+escapeText('飞神'+x.flyingLine+'（'+x.flyingRelative+'） · '+x.meaning)+'</strong><p class="hint">'+escapeText('伏神月令：'+(x.seasonalStrength||'未知')+'；月日五行：'+(x.monthEffect||'未知')+' / '+(x.dayEffect||'未知')+(x.isVoid?'；伏神旬空':'')+(x.monthBreak?'；伏神月破':'')+(x.dayClash?'；伏神日冲':'')+(x.flyVoid?'；飞神旬空':'')+(x.flyMonthBreak?'；飞神月破':''))+'</p><p class="hint">'+escapeText(x.assessment||'须结合月日与动变复核。')+'</p></div>').join('')+'</div>':'<p class="hint">本卦没有伏神数据。</p>';
- const movementHtml=list(report.movingText);
- const networkHtml=list(report.branchEvidence);
- const readable=report.readable||{};
-  const moverHtml=(readable.moverInfluences||[]).length?list(readable.moverInfluences.map(x=>positions[x.movingPosition-1]+'（'+x.relative+' '+x.branch+'）'+x.label+'；变支'+x.changedBranch)):'<p class="hint">目前没有识别到其他动爻对用神的直接五行生克；这不代表动爻完全没有作用，还需结合合冲、变爻及卦理。</p>';
-  const readableHtml='<div class="metric" style="margin:10px 0"><small>一句话先看</small><strong style="white-space:normal;line-height:1.9">'+escapeText(readable.headline||'暂缺白话结论')+'</strong><p class="hint">'+escapeText(readable.detail||'')+'</p></div>'+
-    '<p class="hint">'+escapeText(readable.structure||'')+'</p>'+
-    '<p class="hint"><strong>接下来重点：</strong>'+escapeText(readable.nextFocus||'')+'</p>'+
-    '<p class="notice">'+escapeText(readable.readingGuide||'')+'</p>';
-
-  const conclusionHtml='<div class="metric" style="margin:10px 0"><strong style="white-space:normal;line-height:1.9">'+escapeText(report.summary)+'</strong></div>';
-  // 面向普通问卦者的完整解卦回复：先结论，再分层讲用神、辅助因素、矛盾、应期和白话总结。
-  const expertReplyHtml=(()=>{
-    const d=report.domainAnalysis||{}, factors=d.factors||[], targets=report.targets||[];
-    const factor=role=>factors.find(x=>x.role===role);
-    const roleLabels={父母:"车辆/房屋、手续与交付（父母爻）",妻财:"购车资金、预算与付款能力（妻财爻）",世爻:"你自身的意愿与承受能力（世爻）",应爻:"卖方、车源及外部交易条件（应爻）",官鬼:"工作压力、手续约束或阻碍（官鬼爻）",兄弟:"竞争、分耗及额外支出（兄弟爻）",子孙:"缓解压力、资源与结果条件（子孙爻）"};
-    const describeFactor=(role)=>{
-      const f=factor(role); if(!f)return '';
-      if(!f.lines.length)return '<div class="metric" style="margin:9px 0"><strong>'+escapeText(roleLabels[role]||role)+'</strong><p class="hint">主卦未见明现爻，不能仅凭缺失断定该因素不存在；必要时还要查伏神。</p></div>';
-      return '<div class="metric" style="margin:9px 0"><strong>'+escapeText(roleLabels[role]||role)+'</strong><p class="hint">'+escapeText(f.meaning)+'</p><p class="hint">'+escapeText(f.lines.map(y=>'第'+y.position+'爻 '+y.relative+' '+y.branch+'（'+y.strength+'、'+y.tendency+(y.moving?'、发动':'、静爻')+(y.isVoid?'、旬空':'')+(y.monthBreak?'、月破':'')+'）').join('；'))+'</p></div>';
-    };
-    const primary=targets.length
-      ? targets.map(x=>'本次主要观察'+x.relative+'，落在'+positions[x.position-1]+' '+x.gan+x.branch+'（'+x.element+'）。月令为'+x.seasonalStrength+'，综合线索为'+x.tendency+'；盘面状态包括'+(x.notes||[]).join('、')+'。').join('')
-      : (report.hidden&&report.hidden.length?'用神未在主卦明现，须结合伏神、飞神与月日继续判断。':'当前没有落实明确用神，暂不强行断成败。');
-    const purchase=d.kind==='purchase';
-    const roles=purchase?['父母','妻财','世爻','应爻','兄弟']:['世爻','应爻'];
-    const factorHtml=roles.map(describeFactor).join('');
-    const narrative=report.consultationNarrative||[];
-    const narrativeHtml=narrative.slice(1,6).map(p=>'<p class="hint" style="line-height:2;margin:9px 0">'+escapeText(p)+'</p>').join('');
-    const r=report.resultAssessment||{};
-    const timingItems=(report.timing||[]).slice();
-    if(!timingItems.length)timingItems.push('当前证据不足，暂不强定应期。');
-    if(!report.movingAnalysis||!report.movingAnalysis.length)timingItems.push('本卦六爻皆静，没有动爻提供直接时间触发；应期须结合用神值日、值月、出空、冲合及后续现实条件综合判断。');
-    const timing=list(timingItems);
-    const plainItems=(report.readable&&report.readable.plainConclusion)||report.ordinaryReading||['当前资料不足，暂时不能形成可靠结论。'];
-    const plain=list(plainItems);
-    const purchaseSummary=purchase
-      ? '<div class="metric" style="margin:10px 0"><strong>购置类交叉判断</strong><p class="hint">父母爻看车辆/房屋与手续，妻财爻看资金预算，世爻看自身承受能力，应爻看卖方、车源及外部条件。车辆条件与资金条件必须分别核对，不能只凭父母爻或妻财爻单独定成交。</p></div>'
-      : '';
-    return '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0 22px">'+
-      '<h2 style="margin-top:0">六爻专业解卦</h2>'+
-      '<div class="metric" style="margin:10px 0"><small>一、先说结论</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||'暂无法判断')+'。这是依据本卦证据作出的定性判断，不是统计学概率。</p></div>'+
-      '<h3>二、卦象整体</h3><p class="hint" style="line-height:2">'+escapeText(narrative[0]||report.readable?.detail||'')+'</p>'+
-      '<h3>三、用神分析</h3><p class="hint" style="line-height:2">'+escapeText(primary)+'</p><p class="hint" style="line-height:2">'+escapeText(report.useGodReason||'用神按当前占问类别初步选取，仍需结合具体问法核验。')+'</p>'+
-      '<h3>四、关键因素交叉分析</h3>'+purchaseSummary+factorHtml+
-      '<h3>五、世应、动静与卦内关系</h3><p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(report.movingText||['当前没有可用的动变信息。'])+
-      '<h3>六、成败依据与矛盾</h3>'+list(r.basis&&r.basis.length?r.basis:['当前没有识别到足以定向的强证据。'])+list(r.divergences&&r.divergences.length?r.divergences:['当前未识别到特别突出的正反证据冲突，但仍须结合完整卦理复核。'])+
-      '<h3>七、应期与时间窗口</h3>'+timing+
-      '<h3>八、进一步解读</h3>'+narrativeHtml+
-      '<h3>九、大白话总结</h3>'+plain+
-      '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。各项判断以当前排盘字段为依据；证据不足时不强编具体日期，实际结果仍受现实条件影响。</p></div>';
-  })();
+ const d=report.domainAnalysis||{}, factors=d.factors||[], result=report.resultAssessment||{};
+ const section=(title,body)=>'<h3 style="color:var(--gold2);font-weight:400;margin:20px 0 8px">'+title+'</h3>'+body;
+ const list=items=>items&&items.length?'<ul class="hint" style="line-height:2">'+items.map(x=>'<li>'+escapeText(x)+'</li>').join('')+'</ul>':'<p class="hint">当前没有足够证据作进一步判断。</p>';
+ const factorHtml=roles=>roles.map(role=>{
+   const f=factors.find(x=>x.role===role); if(!f)return '';
+   const lines=f.lines||[];
+   const detail=lines.length?lines.map(y=>'第'+y.position+'爻 '+y.relative+' '+y.branch+'（'+y.strength+'、'+y.tendency+(y.moving?'、发动':'、静爻')+(y.isVoid?'、旬空':'')+(y.monthBreak?'、月破':'')+'）').join('；'):'主卦未见明现爻，不能仅凭缺失认定该因素不存在，必要时还须查伏神。';
+   return '<div class="metric" style="margin:8px 0"><strong>'+escapeText(f.role+'：'+f.meaning)+'</strong><p class="hint">'+escapeText(detail)+'</p></div>';
+ }).join('');
+ const isRomance=d.kind==="romance", isPurchase=d.kind==="purchase";
+ const roles=isPurchase?["父母","妻财","世爻","应爻","兄弟"]:
+   isRomance?[report.useGod,"世爻","应爻","兄弟","子孙"].filter((v,i,a)=>v&&a.indexOf(v)===i):["世爻","应爻",report.useGod].filter((v,i,a)=>v&&a.indexOf(v)===i);
+ const timing=(report.timing||[]).filter((v,i,a)=>a.indexOf(v)===i);
+ const narrative=(report.consultationNarrative||[]).filter(Boolean);
+ const moving=report.movingText||[];
+ const focus=d.focus||"结合用神、世应、月日旺衰与动变综合判断。";
+ const plain=(report.readable&&report.readable.plainConclusion)||report.ordinaryReading||[];
+ const targetText=(report.targets||[]).length
+   ?report.targets.map(x=>positions[x.position-1]+' '+x.relative+' '+x.gan+x.branch+'（'+x.element+'），月令'+x.seasonalStrength+'，'+x.tendency+(x.notes&&x.notes.length?'；'+x.notes.join('、'):'')).join('；')
+   :(report.hidden&&report.hidden.length?'用神未在主卦明现，须结合伏神、飞神与月日判断。':'尚未落实明确用神，暂不强断。');
+ const school=window.LIUYAO_SCHOOLS?LIUYAO_SCHOOLS.compare(report):null;
+ const schoolNote=school?'<p class="notice">多流派规则审计：'+escapeText(school.currentReportSummary.note)+'</p>':'';
  box.innerHTML=
- expertReplyHtml+
- '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
- section('先看白话解读',readableHtml+section('动爻对用神的直接作用',moverHtml))+
- section('一、具体结果：先回答有还是没有', (()=>{const r=report.resultAssessment||{};return '<div class="metric" style="margin:10px 0"><small>按本卦作出的直接判断</small><strong style="white-space:normal;line-height:1.9">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">可能性大小：'+escapeText(report.likelihood||'暂无法判断')+'</p></div>'+section('为什么这样断',list(r.basis||[]))+section('卦里有哪些分歧',list(r.divergences&&r.divergences.length?r.divergences:['当前规则未识别到明确的相反证据；仍须结合完整卦理复核。']))+section('按正常解卦话术归纳',list(report.ordinaryReading||[]))+'<p class="notice">“偏大/中等/偏小”是按卦象证据作出的定性判断，不是经过现实样本校准的统计学百分比。时间范围以你填写的占问为准；应期仍需结合用神值日、出空、冲合等线索细断。</p>';})())+
- section('本类事项的专门断法', (()=>{const d=report.domainAnalysis||{};const factors=(d.factors||[]).map(x=>'<div class="metric" style="margin:8px 0"><strong>'+escapeText(x.role)+'</strong><p class="hint">'+escapeText(x.meaning)+'</p><p class="hint">'+(x.lines.length?x.lines.map(y=>escapeText('第'+y.position+'爻 '+y.branch+'（'+y.strength+'、'+y.tendency+(y.moving?'、发动':'、静爻')+(y.isVoid?'、旬空':'')+(y.monthBreak?'、月破':'')+'）')).join('；'):'主卦未明现')+'</p></div>').join('');return '<p class="hint" style="line-height:2">'+escapeText(d.label||'事项专门分析')+'：'+escapeText(d.focus||'暂缺')+'</p>'+factors+'<p class="notice">'+escapeText(d.note||'专门断法仍须结合完整卦理。')+'</p>';})())+
- section('完整解读：结合问题逐层分析', (report.consultationNarrative||[]).map(p=>'<p class="hint" style="line-height:2;margin:10px 0">'+escapeText(p)+'</p>').join(''))+
- section('二、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
- section('二、六爻逐爻分析',lineTable)+
- section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
- section('四、原神、忌神与仇神',supportHtml+'<p class="notice">按五行关系识别：生用神者为原神，克用神者为忌神，生忌神者为仇神。这里只标出卦中对应爻，不将角色标签直接等同于吉凶；还须核对旺衰、动静、空破及其是否真正作用到用神。</p>')+
- section('五、伏神与飞神',hiddenHtml+'<p class="notice">伏神得飞神生扶、受飞神克制或向飞神泄气，只说明同位五行关系。伏神能否发挥作用还要结合月日生扶、飞神空破、冲合及动爻引拔判断。</p>')+
- section('六、世爻与应爻', '<p class="hint">'+escapeText(report.shiYingText)+'</p>')+
- section('七、动爻与变爻',movementHtml)+
- section('八、卦内地支组合',networkHtml)+
- section('九、判断依据',list(report.evidence))+
- section('十、应期线索',list(report.timing))+
- section('十二、专业术语对照',list((readable.termExplanations||[]).map(x=>x[0]+'：'+x[1])))+
- section('十三、专业判断归纳','<p class="hint">'+escapeText(readable.technicalSummary||report.summary)+'</p>')+
- section('十四、大白话总结：这卦到底说明什么','<div class="metric" style="margin:10px 0"><strong style="white-space:normal;line-height:2">把上面的术语翻译成人话：</strong>'+list(readable.plainConclusion||['当前资料不足，暂时不能形成可靠的白话结论。'])+'</div><p class="notice">提醒：大白话总结是对本卦证据的归纳，不是保证现实一定照此发生。具体成败仍要结合问题背景、用神选择和现实条件。</p>')+
- section('十五、分析边界',list(report.cautions));
+   '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0">'+
+   '<h2 style="margin-top:0">六爻解卦</h2>'+
+   '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||"证据不足")+'。这是按卦象作出的定性判断，不是统计学概率。</p></div>'+
+   section('一、为什么这样判断','<p class="hint" style="line-height:2">'+escapeText((result.basis||[]).join('；')||report.useGodReason||'当前缺少足够的定向证据。')+'</p>')+
+   section('二、用神与卦象关键位置','<p class="hint" style="line-height:2">取用：'+escapeText(report.useGodReason||'按当前占问类别初步取用，仍需结合具体问法核验。')+'</p><p class="hint" style="line-height:2">'+escapeText(targetText)+'</p>')+
+   section(isRomance?'三、感情关系交叉分析':isPurchase?'三、购车条件交叉分析':'三、相关因素交叉分析',
+     (isRomance?'<p class="hint">感情不能只看对象用神旺衰，还要同时看世应双方是否接应、关系是否有推进或疏离信号；兄弟、子孙须结合具体关系阶段判断，不单独定吉凶。</p>':
+      isPurchase?'<p class="hint">购车分别核对车辆与手续、资金预算、买方承受能力、卖方车源及竞争/额外支出，不能只凭父母爻或妻财爻单独断成交。</p>':'<p class="hint">'+escapeText(focus)+'</p>')+
+     factorHtml(roles))+
+   section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving))+
+   section('五、支持因素与阻碍',list(result.divergences&&result.divergences.length?[...(result.basis||[]),...result.divergences]:(result.basis||[])))+
+   section('六、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
+   section('七、大白话总结',list(plain.length?plain:[report.summary||'当前资料不足，暂不能形成明确结论。']))+
+   schoolNote+
+   '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。卦象判断仅作参考，实际结果仍受现实条件影响。</p>'+
+   '</div>';
 }
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
 function renderHistory(){
