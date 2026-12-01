@@ -537,9 +537,76 @@ const LIUYAO_REPORT = (() => {
         recommendations.push("看车时核对车辆识别信息、维修保养记录、事故与泡水情况，尽量找独立第三方检测；合同里写清车况、交付时间、费用和退订条件。");
         recommendations.push("贷款先确认真实年化成本和提前还款规则；在车源、车况、贷款及过户条件都核实前，不要急着付不可退定金。");
         recommendations.push("如果当前预算或手续还没准备好，先把资金和资料补齐再买，比为了赶时间勉强接受不合适的车更稳妥。");
+      } else if(domain.kind==="career"){
+        const official=getLines("官鬼"),paper=getLines("父母"),ying=getLines("应爻"),brother=getLines("兄弟"),self=getLines("世爻");
+        if(official.some(weak))externalCauses.push("岗位、职位要求或工作稳定性可能还不够明确，例如招聘条件变化、岗位权限不清、职位审批尚未完成；需要核对真实岗位与用工安排。");
+        if(paper.some(weak))externalCauses.push("通知、合同、资格审核或入职材料可能拖慢进度，口头答复未必等于正式录用或任命。");
+        if(ying.some(weak))externalCauses.push("招聘方、上级或外部单位的回应可能较慢，预算、编制、审批或内部安排也可能影响最终决定。");
+        if(brother.some(active))externalCauses.push("同岗位竞争、内部候选人或团队资源分配可能增加压力；这只是竞争因素提示，不代表一定有人针对你。");
+        if(self.some(weak))externalCauses.push("自身准备或承接条件可能还需要加强，例如经验呈现、面试表达、技能匹配或对待遇底线的判断。");
+        recommendations.push("把目标岗位拆成必备条件和加分条件，针对岗位调整简历与案例，不要只投递同一份材料。");
+        recommendations.push("面试结束时确认下一步流程、反馈时间和联系人；重要承诺尽量要求书面确认。");
+        recommendations.push("比较薪资、职责、试用期、工作地点和合同条款；没有正式书面 offer 或任命前，不要贸然辞职或承担不可逆成本。");
+      } else if(domain.kind==="exam"){
+        const paper=getLines("父母"),official=getLines("官鬼"),self=getLines("世爻"),child=getLines("子孙");
+        if(paper.some(weak))externalCauses.push("考试资料、报名信息、审核材料或评分规则可能有不清楚的地方，需核对官方通知和考试范围。");
+        if(official.some(active))externalCauses.push("竞争、排名、资格门槛或考试纪律带来的压力可能较明显，不能只按是否答完题判断结果。");
+        if(self.some(weak))externalCauses.push("个人准备节奏、临场状态或薄弱知识点可能影响发挥，需要用模拟测试找出具体短板。");
+        if(child.some(active))externalCauses.push("答题时可能更容易追求速度、放松警惕或跳过检查；具体要结合考试类型和实际练习反馈核对。");
+        recommendations.push("按考试大纲列出知识点清单，优先补最薄弱且分值较高的部分，并定期做限时模拟。");
+        recommendations.push("提前确认报名资格、证件、考场、时间和评分/录取规则；考试后以官方成绩和通知为准。");
+        recommendations.push("把失分原因分成知识不会、审题错误、时间不足和粗心四类，针对性调整，而不是盲目增加学习时长。");
+      } else if(domain.kind==="money"){
+        const money=getLines("妻财"),source=getLines("子孙"),brother=getLines("兄弟"),ying=getLines("应爻"),self=getLines("世爻");
+        if(money.some(weak))externalCauses.push("款项、收入或交易回报可能存在延迟、金额变化或到账条件未满足的情况；需要分清账面数字与实际到手金额。");
+        if(source.some(weak))externalCauses.push("收入来源、客户需求或业务渠道可能不够稳定，进账未必能持续。");
+        if(brother.some(active))externalCauses.push("成本、分成、竞争、手续费或其他支出可能增加，容易出现收入看起来不错但结余不多的情况。");
+        if(ying.some(weak))externalCauses.push("付款方、客户、合作方或交易另一端可能暂时无法给出明确时间表，承诺需要核实。");
+        if(self.some(weak))externalCauses.push("自身现金流或风险承受空间可能有限，需防止为了追求回款或收益而追加投入。");
+        recommendations.push("把应收、应付、到账日期、手续费和实际净额写清楚；涉及欠款或合作，保留合同、聊天和转账凭证。");
+        recommendations.push("先确认对方的付款能力与明确时间表，必要时分阶段收款；不要把口头承诺当作已到账。");
+        recommendations.push("投资或借贷先设定最大可承受损失，不借高息资金、不因沉没成本继续追加；重要决定以合同和专业意见为准。");
+      } else if(domain.kind==="lost"){
+        const parent=getLines("父母"),money=getLines("妻财"),ying=getLines("应爻"),brother=getLines("兄弟");
+        if(parent.some(weak))externalCauses.push("若丢失的是证件、文件或资料，可能涉及收纳位置、文件夹、交接记录或办理流程；先查最后一次使用和复印/扫描记录。");
+        if(money.some(weak))externalCauses.push("若丢失的是现金、钱包或贵重物品，可能涉及携带路线、临时放置、付款场所或他人代为保管；不能仅凭卦象认定被盗。");
+        if(ying.some(weak))externalCauses.push("物品可能不在你当前常用的位置，或最后经手的人、场所暂时无法确认；先回溯具体时间和路线。");
+        if(brother.some(active))externalCauses.push("可能有他人接触、代收、误拿或物品被移动的情况，但必须通过询问和现场核查确认，不能据此指认任何人。");
+        recommendations.push("从最后一次确定见到物品的时间开始，按路线逐点回查：口袋/包、车辆、桌面、柜台、交通工具和到访场所。");
+        recommendations.push("联系最后到访的商家、物业、交通服务或同行者，询问失物招领和监控保留情况；证件遗失同时办理必要挂失。");
+        recommendations.push("先核实事实再判断是否被他人拿走，不要仅凭卦象指责某个人或采取冲突行动。");
+      } else if(domain.kind==="travel"){
+        const parent=getLines("父母"),ying=getLines("应爻"),official=getLines("官鬼"),self=getLines("世爻");
+        if(parent.some(weak))externalCauses.push("交通工具、票务、住宿、行程材料或搬迁手续可能有变动，需要确认订单状态和关键时间。");
+        if(ying.some(weak))externalCauses.push("目的地、接待方或外部安排可能临时调整，建议提前确认联系人、地址和到达方式。");
+        if(official.some(active))externalCauses.push("规则限制、天气、交通管制、审核或突发安排可能增加行程压力；应以官方实时信息为准。");
+        if(self.some(weak))externalCauses.push("个人体力、时间余量或准备程度可能不足，行程安排过紧会放大意外影响。");
+        recommendations.push("出发前复核票务、证件、住宿、交通衔接和目的地要求，重要资料保留离线副本。");
+        recommendations.push("关键行程预留缓冲时间，关注承运方和当地官方通知；遇到天气或安全警示优先调整计划。");
+        recommendations.push("搬迁事项另行核对新住所、合同、交接和费用，不要把能搬成与搬后适应混为一谈。");
+      } else if(domain.kind==="health"){
+        const self=getLines("世爻"),official=getLines("官鬼"),child=getLines("子孙");
+        if(self.some(weak))externalCauses.push("卦象只提示当前可能存在压力或状态起伏，现实原因需要通过症状记录、体检和医生问诊核实，不能据此推断疾病种类或严重程度。");
+        if(official.some(active))externalCauses.push("你可能正受到症状、治疗安排或对健康的担忧影响；是否存在疾病及其原因只能由合格医疗人员评估。");
+        if(child.some(weak))externalCauses.push("恢复、休息或支持条件可能需要加强；具体护理和治疗方式应听从医生建议。");
+        recommendations.push("记录症状开始时间、变化、诱因、用药和既往检查结果，带给医生判断。");
+        recommendations.push("按医嘱完成检查和治疗，不要依据卦象自行停药、换药或推迟就医；出现急症警讯及时寻求急救。");
+      } else if(domain.kind==="children"){
+        const child=getLines("子孙"),self=getLines("世爻"),ying=getLines("应爻"),parent=getLines("父母");
+        if(child.some(weak))externalCauses.push("子女或生育相关事项可能受到时间、身体状况或现实安排影响；卦象不能确认怀孕、胎儿或儿童健康情况。");
+        if(self.some(weak))externalCauses.push("个人身心状态、压力或准备条件可能需要照顾，具体情况应通过正规检查确认。");
+        if(ying.some(weak))externalCauses.push("伴侣、家庭支持或外部安排可能尚未协调一致，建议把分工与时间安排谈清楚。");
+        if(parent.some(weak))externalCauses.push("医疗资料、检查安排或相关手续可能需要补齐，避免遗漏必要检查。");
+        recommendations.push("涉及备孕、怀孕、生殖健康或儿童健康，先咨询正规医疗机构并按检查结果决定。");
+        recommendations.push("与伴侣明确时间安排、照护分工和现实支持，不要把责任全部压在一方身上。");
       } else {
-        recommendations.push("把事情拆成眼前最关键的两三个现实环节，逐项确认负责人、所需材料和完成时间。");
-        recommendations.push("对尚未得到明确答复的外部条件，尽量直接向相关人员或机构核实，不要只靠猜测等待。");
+        const self=getLines("世爻"),ying=getLines("应爻"),official=getLines("官鬼"),parent=getLines("父母");
+        if(self.some(weak))externalCauses.push("自身可调动的时间、精力、资源或准备程度可能不足，需要先确认自己能实际承担哪些部分。");
+        if(ying.some(weak))externalCauses.push("对方、合作方或外部环境的反馈可能不够明确，关键条件还没有落实。");
+        if(official.some(active))externalCauses.push("制度、责任、审批或时间压力可能增加推进难度，需确认是否存在明确限制。");
+        if(parent.some(weak))externalCauses.push("资料、合同、消息或手续可能尚未齐备，容易因信息不全而延误。");
+        recommendations.push("把目标拆成最关键的两三个现实环节，逐项确认负责人、材料、费用和完成时间。");
+        recommendations.push("对外部承诺尽量取得可核实的书面信息，先处理最容易卡住结果的环节，再决定是否继续投入。");
       }
       if(!externalCauses.length) externalCauses.push("这次盘面没有显示出足够明确的外部阻碍来源，不能为了让报告显得具体而编造某个第三方原因；更适合结合现实反馈继续核对。");
       return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,externalCauses,recommendations,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"外部原因属于根据盘面线索提出的现实核查方向，不代表已经证实的事实。"};
