@@ -31,6 +31,29 @@ const LIUYAO_RELATIONS = (() => {
     return "无直接关系";
   }
 
+  function movingEffects(mainYao, changedYao, movingPositions) {
+    return movingPositions.map(position => {
+      const original = mainYao[position - 1];
+      const changed = changedYao[position - 1];
+      const originalElement = ELEMENTS[original.branch];
+      const changedElement = ELEMENTS[changed.branch];
+      let effect = "比和";
+      if (GENERATES[changedElement] === originalElement) effect = "回头生";
+      else if (CONTROLS[changedElement] === originalElement) effect = "回头克";
+      else if (GENERATES[originalElement] === changedElement) effect = "动化泄";
+      else if (CONTROLS[originalElement] === changedElement) effect = "动化克";
+      return {
+        position,
+        originalBranch: original.branch,
+        changedBranch: changed.branch,
+        originalRelative: original.relative,
+        changedRelative: changed.relative,
+        elementEffect: effect,
+        branchEffect: branchEffect(original.branch, changed.branch)
+      };
+    });
+  }
+
   function build(yaoList, monthBranch, dayBranch) {
     if (!Array.isArray(yaoList) || yaoList.length !== 6) throw new Error("需要六条爻数据");
     if (!ELEMENTS[monthBranch] || !ELEMENTS[dayBranch]) throw new Error("月建或日辰地支无效");
@@ -42,7 +65,7 @@ const LIUYAO_RELATIONS = (() => {
       day: { element: elementEffect(yao.branch, dayBranch), branch: branchEffect(yao.branch, dayBranch) }
     }));
   }
-  return { build, elementEffect, branchEffect };
+  return { build, elementEffect, branchEffect, movingEffects };
 })();
 if (typeof module !== "undefined") module.exports = LIUYAO_RELATIONS;
 if (typeof window !== "undefined") window.LIUYAO_RELATIONS = LIUYAO_RELATIONS;
