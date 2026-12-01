@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const html=fs.readFileSync("liuyao/index.html","utf8");
-const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+const scripts=html.split("<script>").slice(1).map(x=>x.split("</script>")[0]);
 assert.ok(scripts.length>=1,"page has inline application script");
 for(const [i,source] of scripts.entries())assert.doesNotThrow(()=>new Function(source),"inline script "+i+" parses");
 for(const id of ["castDate","castTime","dayBoundary","timezoneInfo","question","gender","useGodChoice","yaoInputs","interpretationReport"])assert.ok(html.includes('id="'+id+'"'),"page control exists: "+id);
