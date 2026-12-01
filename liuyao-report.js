@@ -139,6 +139,13 @@ const LIUYAO_REPORT = (() => {
       }));
       supportGods.push({useLabel:base.label,useElement,items});
     });
+    const hiddenRelations=(data.fuShen||[]).map(f=>{
+      const flying=data.mainYao.find(y=>y.position===f.position);
+      if(!flying)return {relative:f.relative,position:f.position,branch:f.branch,flyingLine:f.flyingLine,flyingRelative:f.flyingRelative,effect:"飞神位置数据缺失"};
+      return {relative:f.relative,position:f.position,branch:f.branch,element:f.element,
+        flyingLine:flying.branch,flyingRelative:f.flyingRelative,flyingElement:flying.element,
+        effect:elementRelation(f.branch,flying.branch)};
+    });
     const shi=data.mainYao.find(y=>y.isShi), ying=data.mainYao.find(y=>y.isYing);
     let shiYingText="世应数据不足";
     if(shi&&ying){
@@ -176,7 +183,7 @@ const LIUYAO_REPORT = (() => {
     cautions.push("本报告是本地规则引擎生成的证据化辅助断卦，不是人工师傅断语，也未接入生成式AI；不以单一旺衰标签直接断吉凶。");
     return {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
-      level,score:total,targets:scored,hidden,shiYingText,movingText,branchNetwork,branchEvidence,supportGods,evidence,timing,cautions,
+      level,score:total,targets:scored,hidden,shiYingText,movingText,branchNetwork,branchEvidence,supportGods,hiddenRelations,evidence,timing,cautions,
       summary:scored.length?("本卦以"+target+"为观察重点，用神"+level+"。"+(movingEffects.length?"卦中有动爻，事情存在变化因素。":"卦中无动爻，变化信号较少。")):
         (hidden.length?"所取用神未明现而伏藏，当前信息不足以作强结论。":"目前无法可靠锁定专用用神，先保留结论，建议明确用神后复核。")
     };
