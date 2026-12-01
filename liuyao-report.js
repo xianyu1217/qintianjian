@@ -367,6 +367,36 @@ const LIUYAO_REPORT = (() => {
       resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
       "综合来看，可能性等级为："+likelihood+"。这不是统计学概率百分比，而是按本卦用神、旺衰、空破和动变证据给出的方向判断。"
     ].filter(Boolean);
+    // 将结构化证据组织成连贯的“卦师式”解读。它仍是本地规则生成，不调用外部大模型。
+    const consultationNarrative = (() => {
+      const paragraphs = [];
+      const asked = q ? "你问的是「"+q+"」。" : "这次没有填写具体占问。";
+      paragraphs.push(asked + directAnswer + "下面按本卦能确认的证据说明理由，不把单一旺衰或某个动爻孤立地当成最终答案。");
+      if (targetDetails.length === 1) {
+        const x = targetDetails[0];
+        paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+inferred.reason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));
+      } else if (hidden.length) {
+        paragraphs.push("本次所取"+target+"没有在主卦六爻中明现，系统在伏神中找到对应线索。伏藏的含义是事情关键因素不在明面，并不等于事情必然无望；必须继续核对飞神是否压制、伏神是否得月日扶助，以及有无动爻引拔。");
+      } else if (multiTarget) {
+        paragraphs.push("主卦中出现多个"+target+"候选，分别落在"+targetDetails.map(x=>POS[x.position-1]+" "+x.gan+x.branch+"（"+x.tendency+"）").join("；")+"。这些候选不能简单相加或平均。需要结合你问的具体对象/目标，判断哪一爻真正对应所问之事，因此本次结论保留条件。");
+      } else {
+        paragraphs.push("目前未能在主卦或伏神中落实可靠的专用用神，所以不宜仅凭世爻或卦名强行断成败。");
+      }
+      if (movers.length) {
+        paragraphs.push("变化方面，真正值得优先看的不是“有几个动爻”，而是动爻与用神之间的作用方向。本卦识别到："+movers.map(x=>POS[x.movingPosition-1]+" "+x.branch+" "+x.label).join("；")+"。这些作用需要与动爻自身旺衰、变爻回头生克及空破合冲合看，不能把动爻数量直接等同于吉凶强弱。");
+      } else if (movingEffects.length) {
+        paragraphs.push("本卦虽有动爻，但当前规则没有识别到动爻对用神的直接五行生克。这不代表动爻一定无关，还要看它们是否通过地支合冲、间接生克或变爻结构影响事情。");
+      } else {
+        paragraphs.push("本卦六爻皆静，表示盘面没有动爻直接展示变化路径。此时判断重点放在用神自身旺衰、世应关系以及月日对关键爻的作用；静卦不等于现实中一定没有变化。");
+      }
+      if (resultAssessment.divergences.length) {
+        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。因此即使有某些支持条件，也不能忽略另一面的阻力；本报告以用神状态和直接作用证据综合取向，而不是只挑有利信息。");
+      } else {
+        paragraphs.push("目前没有识别到特别突出的正反证据冲突，但这只代表现有字段未显示明显矛盾，不代表所有传统断卦因素都已覆盖。");
+      }
+      paragraphs.push("落到现实层面，建议把卦象当作观察趋势的辅助：先确认目标、条件和关键环节，再根据实际反馈调整行动。"+(questionKind==="health" ? "健康问题尤其不能依据卦象判断诊断、用药或是否需要治疗，请以医生检查和专业意见为准。" : "如果现实条件发生变化，事情结果也可能随之改变；卦象不是不可更改的定局。"));
+      return paragraphs;
+    })();
     const timing=[];
     if(targetDetails.length||hidden.length){
       const refs=[...targetDetails.map(x=>x.branch),...hidden.map(x=>x.branch)];
@@ -384,7 +414,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
+      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
   }
   return {analyze,inferRelative};
