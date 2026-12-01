@@ -30,6 +30,7 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="formgrid">
 <div><label for="castDate">起卦日期（当地日期）</label><input id="castDate" type="date"></div>
 <div><label for="question">占问事项</label><input id="question" placeholder="例如：今年能否顺利换工作？"></div>
+<div><label for="gender">占问者性别（感情/桃花占必填）</label><select id="gender"><option value="">请选择</option><option value="女">女</option><option value="男">男</option></select></div>
 <div><label for="useGodChoice">用神选择</label><select id="useGodChoice"><option value="auto">自动建议（可手动调整）</option><option value="世爻">世爻（问卦者/自身）</option><option value="应爻">应爻（对方/外部）</option><option value="父母">父母爻</option><option value="兄弟">兄弟爻</option><option value="子孙">子孙爻</option><option value="妻财">妻财爻</option><option value="官鬼">官鬼爻</option></select></div>
 </div>
 <div style="margin-top:18px"><label>手动输入六爻（从初爻到上爻）</label></div>
@@ -80,7 +81,7 @@ function makeChart(){
  const changes=LIUYAO_RELATIONS.movingEffects(data.mainYao,data.changedYao,moving);
  const special=LIUYAO_RELATIONS.specialEffects(data.mainYao,data.changedYao,moving,cal.monthJian.branch,cal.dayChen.branch);
  const strengths=LIUYAO_RELATIONS.strengthEffects(data.mainYao,moving,cal.monthJian.branch,cal.dayChen.branch,cal.xunKong.branches,data.changedYao);
- const report=LIUYAO_REPORT.analyze({question:el("question").value.trim(),topic:params.get("topic")||"",data,calendar:cal,strengths,movingEffects:changes,specialEffects:special,useGodChoice:el("useGodChoice").value});
+ const report=LIUYAO_REPORT.analyze({question:el("question").value.trim(),topic:params.get("topic")||"",data,calendar:cal,strengths,movingEffects:changes,specialEffects:special,useGodChoice:el("useGodChoice").value,gender:el("gender").value});
  renderInterpretationReport(report,strengths);
  el("summary").innerHTML=[
  ["占问",escapeText(el("question").value||"未填写")],
@@ -129,7 +130,7 @@ function renderInterpretationReport(report,strengths){
  box.innerHTML=
  '<div class="summary"><div class="metric"><small>当前用神</small><strong>'+escapeText(report.useGod)+'</strong></div><div class="metric"><small>取用方式</small><strong>'+escapeText(report.useGodSource)+'</strong></div><div class="metric"><small>用神候选</small><strong>'+escapeText(report.targets.length+(report.hidden.length?'（另有伏神）':'')+'个明现爻')+'</strong></div></div>'+
  section('先看白话解读',readableHtml+section('动爻对用神的直接作用',moverHtml))+
- section('一、具体结果判断', (()=>{const r=report.resultAssessment||{};return '<div class="metric" style="margin:10px 0"><small>本卦对所问之事的当前倾向</small><strong style="white-space:normal;line-height:1.9">'+escapeText(r.verdict||'暂不能判断')+'</strong><p class="hint">倾向等级：'+escapeText(r.direction||'未定')+'</p></div>'+section('判断依据',list(r.basis||[]))+section('卦内分歧与矛盾点',list(r.divergences&&r.divergences.length?r.divergences:['当前规则未识别到明确的相反证据；这不代表绝对没有分歧，仍需结合完整卦理复核。']))+'<p class="notice">这里给出的是基于当前已识别用神、月日旺衰和动爻关系的条件性倾向，不把单项信号当成必然结果。若用神取错或历法数据有误，结果判断也会随之改变。</p>';})())+
+ section('一、具体结果：先回答有还是没有', (()=>{const r=report.resultAssessment||{};return '<div class="metric" style="margin:10px 0"><small>按本卦作出的直接判断</small><strong style="white-space:normal;line-height:1.9">'+escapeText(report.directAnswer||r.verdict||'暂不能判断')+'</strong><p class="hint">可能性大小：'+escapeText(report.likelihood||'暂无法判断')+'</p></div>'+section('为什么这样断',list(r.basis||[]))+section('卦里有哪些分歧',list(r.divergences&&r.divergences.length?r.divergences:['当前规则未识别到明确的相反证据；仍须结合完整卦理复核。']))+section('按正常解卦话术归纳',list(report.ordinaryReading||[]))+'<p class="notice">“偏大/中等/偏小”是按卦象证据作出的定性判断，不是经过现实样本校准的统计学百分比。时间范围以你填写的占问为准；应期仍需结合用神值日、出空、冲合等线索细断。</p>';})())+
  section('二、核心判断',conclusionHtml+'<p class="hint">'+escapeText(report.useGodReason)+'</p>')+
  section('二、六爻逐爻分析',lineTable)+
  section('三、用神旺衰与状态',targetHtml+candidateHtml+(report.multiTarget?'<p class="notice">同类用神多爻并现，系统不合并打分、不擅自选定其中一爻；请结合动静、月日、世应和具体占事择取。</p>':''))+
