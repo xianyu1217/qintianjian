@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const SCHOOLS=require("./liuyao-school-engine.js");
+const schools=SCHOOLS.listSchools();
+assert.ok(schools.some(x=>x.id==="zengshan-buyi"));
+assert.ok(schools.every(x=>[SCHOOLS.status.VERIFIED,SCHOOLS.status.PROVISIONAL,SCHOOLS.status.TODO].includes(x.status)));
+assert.equal(schools.find(x=>x.id==="zengshan-buyi").status,"not_implemented");
+const audit=SCHOOLS.audit({directAnswer:"测试"});
+assert.equal(audit.mode,"auditable-multi-school-foundation");
+assert.equal(audit.conclusions.length,0);
+assert.ok(audit.limitations.length>=3);
+const compared=SCHOOLS.compare({useGod:"父母",directAnswer:"倾向可成"});
+assert.equal(compared.currentReportSummary.useGod,"父母");
+console.log("Liuyao school engine tests passed:",schools.length+5);
