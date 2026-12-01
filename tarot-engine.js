@@ -56,8 +56,8 @@ Object.entries(suits).forEach(([suit,ctx],si)=>{
   deck.push({
    id:"m"+si+"-"+ri,name,arcana:"小阿尔卡那",suit,element:ctx.element,number:r[0],
    keywords:ctx.theme+"；"+r[1],
-   upright:prefix+"在"+ctx.theme+"方面体现为："+(ri===0?"新的契机或资源开始出现。":prefix)+" "+ctx.theme+"相关的事情正在发展，适合"+(ri<4?"打好基础、逐步推进。":ri<10?"面对现实考验、调整方法。":"以成熟沟通和实际行动处理。"),
-   reversed:rev+"在"+ctx.theme+"方面体现为："+(ri<4?"机会未成熟或基础不足。":ri<10?"压力、反复或节奏失衡。":"表达、判断或行动方式需要调整。"),
+   upright:rankSuitNames[ri]+"在"+ctx.theme+"方面体现为："+(ri===0?"新的契机或资源开始出现。":ri<4?"需要建立基础、协调选择并逐步推进。":ri<10?"面对现实考验、调整方法并持续投入。":"以成熟沟通和实际行动处理。"),
+   reversed:rankSuitNames[ri]+"在"+ctx.theme+"方面可能体现为："+(ri<4?"机会尚未成熟、准备不足或选择不清。":ri<10?"压力、反复、节奏失衡或需要重新评估。":"表达、判断、责任分配或行动方式需要调整。"),
    context:ctx
   });
  });
@@ -102,25 +102,25 @@ function draw(question, spread){
    orientation:reversed?"逆位":"正位",keywords:card.keywords,
    meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright};
  });
- const positives=result.filter(x=>x.orientation==="正位").length;
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  let conclusion="";
  if(spread==="one"){
-  conclusion="这张牌给出的核心提醒是："+result[0].meaning;
+  conclusion="本次抽到「"+result[0].card+"·"+result[0].orientation+"」。"+result[0].meaning+" 这张牌更适合作为当前阶段的提醒，不宜单独拿来保证某个结果。";
  }else if(spread==="three"){
-  conclusion="这组三张牌显示：事情有其当前基础，也受到外部因素影响；接下来更值得关注的是「"+result[2].position+"」所提示的方向。"+result.map(x=>x.position+"为"+x.card+"（"+x.orientation+"）").join("；")+"。";
+  conclusion="目前状况由「"+result[0].card+"」提示："+result[0].meaning+"\n\n主要影响来自「"+result[1].card+"」："+result[1].meaning+"\n\n接下来建议参考「"+result[2].card+"」："+result[2].meaning+"\n\n综合来看，这不是简单的好或坏，而是要先看清目前条件，再处理外部影响，最后把建议转成实际行动。";
  }else{
-  conclusion="这组牌呈现出个人状态、外部环境、阻碍与机会同时作用的局面。当前不宜只盯着结果，更重要的是处理「"+result[2].position+"」指出的问题，并利用「"+result[3].position+"」所代表的条件。";
+  conclusion="你的状态：「"+result[0].card+"」——"+result[0].meaning+"\n\n外部环境：「"+result[1].card+"」——"+result[1].meaning+"\n\n关键阻碍：「"+result[2].card+"」——"+result[2].meaning+"\n\n可利用的机会：「"+result[3].card+"」——"+result[3].meaning+"\n\n建议行动：「"+result[4].card+"」——"+result[4].meaning+"\n\n这组牌提示，事情受到个人选择与外部条件共同影响；先解决最实际的阻碍，再利用已经存在的机会，比单纯等待结果更有帮助。";
  }
- const caution=majors>=3?"大阿尔卡那较多，说明这件事对你而言可能处在重要阶段，值得认真面对，但不代表结果已被注定。":
-  positives>=Math.ceil(result.length/2)?"正位牌较多，整体呈现出可主动利用的条件；仍需结合每张牌的位置理解，不等于保证成功。":
-  "逆位牌或复杂信号提醒你先处理现实阻碍，暂时不要把单一结果看成定局。";
+ const reversedCount=result.filter(x=>x.orientation==="逆位").length;
+ const caution=majors>=3?"大阿尔卡那牌较多，说明问题可能牵涉重要选择或阶段变化。它强调这件事值得认真面对，但不代表结果已经注定。":
+  reversedCount>0?"牌阵中有正位与逆位并存。逆位不等于坏结果，更适合用来检查哪些环节需要调整、哪些信息还不清楚。":
+  "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当成结果保证。";
  const advice=result[result.length-1];
- const action=advice.orientation==="正位"?
-  "把最后一张牌的提示落实成一个小而明确的行动，并观察现实反馈，再决定是否加大投入。":
-  "先处理最后一张牌指出的盲点：补足信息、放慢节奏、明确边界或修正计划，避免在条件不清时仓促决定。";
- const outside=result.filter((x,i)=>i>0).map(x=>x.position+"："+x.card+"（"+x.orientation+"）可能提示"+x.meaning).join(" ");
- return {question:q,spread,topic,cards:result,conclusion,caution,external:outside||"单张牌阵主要反映核心主题，外部原因信息有限，不宜凭一张牌推断具体第三方行为。",advice:action,drawnAt:new Date().toISOString()};
+ const action="行动建议以「"+advice.card+"·"+advice.orientation+"」为重点："+advice.meaning+" 建议先选一件本周能完成的小事付诸行动，再根据实际反馈调整。";
+ const outside=spread==="one"?
+  "单张牌阵主要反映核心主题，无法可靠区分外部原因。不要仅凭这一张牌推断第三方想法或行为。":
+  result.slice(1,spread==="five"?4:2).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n");
+ return {question:q,spread,topic,cards:result,conclusion,caution,external:outside||"牌面没有提供足够信息确认具体外部原因，不凭空猜测。",advice:action,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
 const api={draw,getDeck,classify};
