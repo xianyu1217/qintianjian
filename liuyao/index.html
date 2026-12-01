@@ -15,7 +15,7 @@ label{display:block;font-size:12px;color:var(--gold);margin-bottom:8px}input,sel
 button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;padding:13px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2)}.btn.primary{background:linear-gradient(100deg,#b08c4d,#e1c58c);color:#17130b;font-weight:700}
 .hint{font-size:11px;color:var(--muted);line-height:1.8;margin-top:12px}
 .result{display:none}.result.show{display:block}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:14px;background:#0b0b09;border:1px solid var(--border);border-radius:8px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.metric strong{color:var(--gold2);font-size:15px;font-weight:500}
-.tablewrap{overflow-x:auto}.chart{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.chart th,.chart td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:center}.chart th{color:var(--gold);font-weight:400}.chart td{color:var(--text)}.line{display:inline-flex;gap:4px;width:45px;height:10px;vertical-align:middle}.line i{display:block;background:var(--gold2);height:8px;flex:1}.line.yin i:first-child,.line.yin i:last-child{background:var(--gold2)}.line.yin{gap:8px}.badge{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:3px 7px;color:var(--gold2);font-size:10px}.muted{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hex{padding:14px;background:#0b0b09;border:1px solid var(--border);border-radius:8px}.hex h3{margin:0 0 10px;color:var(--gold2);font-weight:400}.hex p{margin:6px 0;color:var(--muted);font-size:12px}.hexrows{display:flex;flex-direction:column-reverse;gap:5px;margin-top:12px}.hexrow{height:8px;display:flex;gap:7px;justify-content:center}.hexrow span{width:34px;background:var(--gold2)}.hexrow.yin span:first-child,.hexrow.yin span:last-child{display:block}.hexrow.yin span{width:14px}.notice{font-size:11px;color:var(--muted);line-height:1.8;margin-top:18px}
+.tablewrap{overflow-x:auto}.chart{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.chart th,.chart td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:center}.chart th{color:var(--gold);font-weight:400}.chart td{color:var(--text)}.line{display:inline-flex;gap:4px;width:45px;height:10px;vertical-align:middle}.line i{display:block;background:var(--gold2);height:8px;flex:1}.line.yin i:first-child,.line.yin i:last-child{background:var(--gold2)}.line.yin{gap:8px}.badge{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:3px 7px;color:var(--gold2);font-size:10px}.muted{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hex{padding:14px;background:#0b0b09;border:1px solid var(--border);border-radius:8px}.hex h3{margin:0 0 10px;color:var(--gold2);font-weight:400}.hex p{margin:6px 0;color:var(--muted);font-size:12px}.hexrows{display:flex;flex-direction:column-reverse;gap:5px;margin-top:12px}.hexrow{height:8px;display:flex;gap:7px;justify-content:center}.hexrow span{width:34px;background:var(--gold2)}.hexrow.yin span:first-child,.hexrow.yin span:last-child{display:block}.hexrow.yin span{width:14px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:12px}.history-item strong{display:block;color:var(--gold2);font-weight:400;margin-bottom:5px}.history-item span{color:var(--muted)}.history-item button{padding:7px 10px;border:1px solid var(--border);background:transparent;color:var(--gold2);border-radius:5px;font-size:11px}.notice{font-size:11px;color:var(--muted);line-height:1.8;margin-top:18px}
 @media(max-width:600px){.formgrid,.two{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.yaos{gap:5px}.yaos select{font-size:12px}.card{padding:15px}}
 </style>
 </head>
@@ -35,8 +35,9 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <div class="hint">6＝老阴（变阳）　7＝少阳　8＝少阴　9＝老阳（变阴）。手动输入顺序为初爻至上爻。</div>
 <div class="actions"><button class="btn" onclick="randomCast()">铜钱自动起卦</button><button class="btn primary" onclick="makeChart()">生成排盘</button></div>
 </section>
+<section class="card"><h2>历史排盘记录</h2><div id="historyList" class="hint">暂无保存记录。记录只保存在当前浏览器中。</div></section>
 <section class="result" id="result">
-<div class="card"><h2>二、卦象总览</h2><div class="summary" id="summary"></div><div class="two" id="hexagrams" style="margin-top:14px"></div><div id="mutualBox" style="margin-top:12px"></div></div>
+<div class="card"><h2>二、卦象总览</h2><div class="summary" id="summary"></div><div class="two" id="hexagrams" style="margin-top:14px"></div><div id="mutualBox" style="margin-top:12px"></div><div class="actions"><button class="btn" onclick="saveCurrent()">保存本卦</button><button class="btn" onclick="copyCurrent()">复制排盘</button><button class="btn" onclick="window.print()">打印</button></div></div>
 <div class="card"><h2>三、主卦纳甲六亲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六神</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th><th>世应</th><th>动静</th></tr></thead><tbody id="mainRows"></tbody></table></div></div>
 <div class="card"><h2>四、变卦纳甲</h2><div class="tablewrap"><table class="chart"><thead><tr><th>爻位</th><th>六亲</th><th>纳甲</th><th>五行</th><th>爻象</th></tr></thead><tbody id="changedRows"></tbody></table></div></div>
 <div class="card"><h2>五、伏神</h2><div id="fuShen"></div></div>
@@ -50,6 +51,8 @@ button{cursor:pointer;font:inherit}.actions{display:flex;gap:10px;margin-top:16p
 <script>
 const names={6:"老阴",7:"少阳",8:"少阴",9:"老阳"};
 const positions=["初爻","二爻","三爻","四爻","五爻","上爻"];
+let currentRecord=null;
+const HISTORY_KEY="qintianjian_liuyao_history_v1";
 const el=id=>document.getElementById(id);
 function initInputs(){el("yaoInputs").innerHTML=positions.map((p,i)=>'<div><label>'+p+'</label><select id="yao'+i+'"><option value="7">7 少阳</option><option value="8">8 少阴</option><option value="6">6 老阴</option><option value="9">9 老阳</option></select></div>').join("");}
 function randomCast(){const cast=LIUYAO.cast();cast.lines.forEach((line,i)=>el("yao"+i).value=line.value);makeChart();}
@@ -58,6 +61,8 @@ function hexCard(title,name,lines,lower,upper){return '<div class="hex"><h3>'+ti
 function makeChart(){
  try{
  const values=positions.map((_,i)=>Number(el("yao"+i).value));
+ if(!el("castDate").value) throw new Error("请选择起卦日期");
+ currentRecord={date:el("castDate").value,question:el("question").value.trim(),values,savedAt:new Date().toISOString()};
  const cast=values.map((value,i)=>({position:i+1,value}));
  const data=LIUYAO_BAGONG.build(cast);
  const cal=LIUYAO_CALENDAR.build(el("castDate").value);
@@ -82,7 +87,38 @@ function makeChart(){
  el("result").classList.add("show");el("result").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(err){alert("排盘失败："+err.message);console.error(err);}
 }
+
+function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
+function renderHistory(){
+ const records=readHistory(),box=el("historyList");
+ if(!records.length){box.textContent="暂无保存记录。记录只保存在当前浏览器中。";return;}
+ box.innerHTML=records.map((r,i)=>'<div class="history-item"><div><strong>'+escapeText(r.question||"未填写占问")+'</strong><span>'+escapeText(r.date)+' · '+r.values.map(v=>names[v]).join("、")+'</span></div><div><button onclick="loadHistory('+i+')">载入</button> <button onclick="deleteHistory('+i+')">删除</button></div></div>').join("");
+}
+function saveCurrent(){
+ if(!currentRecord){alert("请先生成排盘");return;}
+ const records=readHistory();
+ records.unshift({...currentRecord,savedAt:new Date().toISOString()});
+ localStorage.setItem(HISTORY_KEY,JSON.stringify(records.slice(0,50)));
+ renderHistory();alert("已保存到当前浏览器。");
+}
+function loadHistory(index){
+ const r=readHistory()[index];if(!r)return;
+ el("castDate").value=r.date;el("question").value=r.question||"";
+ r.values.forEach((v,i)=>el("yao"+i).value=String(v));
+ makeChart();
+}
+function deleteHistory(index){
+ const records=readHistory();records.splice(index,1);
+ localStorage.setItem(HISTORY_KEY,JSON.stringify(records));renderHistory();
+}
+async function copyCurrent(){
+ if(!currentRecord){alert("请先生成排盘");return;}
+ const textContent=el("result").innerText;
+ try{await navigator.clipboard.writeText(textContent);alert("排盘内容已复制");}
+ catch(e){window.prompt("请复制以下排盘内容：",textContent);}
+}
+
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-initInputs();const today=new Date();el("castDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+initInputs();renderHistory();const today=new Date();el("castDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
 </script>
 </body></html>
