@@ -12,6 +12,16 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.ok(result.external.length>10,spread+" external context");
  assert.ok(result.advice.length>20,spread+" actionable advice");
 }
+const spreadLibrary=tarot.getSpreads();
+assert.ok(Object.keys(spreadLibrary).length>=65,"large searchable spread library");
+for(const [id,definition] of Object.entries(spreadLibrary)){
+ const result=tarot.draw("测试问题："+definition.name,id);
+ assert.equal(result.cards.length,definition.positions.length,id+" exact position count");
+ assert.ok(definition.fit.length>8,id+" suitable question guidance");
+ assert.ok(definition.desc.length>8,id+" spread description");
+ assert.ok(definition.positions.every(p=>p[0]&&p[1]),id+" every position explained");
+ assert.ok(result.cards.every(c=>c.positionGuide&&c.positionGuide.length>10),id+" draw returns position interpretation");
+}
 assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
 assert.equal(tarot.classify("我什么时候能找到工作"),"work");
 assert.equal(tarot.classify("我什么时候能买车"),"money");
