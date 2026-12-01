@@ -442,6 +442,19 @@ const LIUYAO_REPORT = (() => {
       resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
       "综合来看，可能性等级为："+likelihood+"。这不是统计学概率百分比，而是按本卦用神、旺衰、空破和动变证据给出的方向判断。"
     ].filter(Boolean);
+    const narrativeMovers=[];
+    targetDetails.forEach(t=>movingEffects.forEach(m=>{
+      if(m.position===t.position)return;
+      const source=main[m.position-1];if(!source)return;
+      const rel=elementRelation(t.branch,source.branch);
+      let label="";
+      if(rel==="得生")label="动爻生扶用神";
+      else if(rel==="受克")label="动爻克制用神";
+      else if(rel==="泄气")label="用神生动爻、用神泄气";
+      else if(rel==="克制对方")label="用神克动爻";
+      else if(rel==="同五行")label="动爻与用神比和";
+      if(label)narrativeMovers.push({position:m.position,branch:source.branch,label});
+    }));
     // 将结构化证据组织成连贯的“卦师式”解读。它仍是本地规则生成，不调用外部大模型。
     const consultationNarrative = (() => {
       const paragraphs = [];
@@ -457,8 +470,8 @@ const LIUYAO_REPORT = (() => {
       } else {
         paragraphs.push("目前未能在主卦或伏神中落实可靠的专用用神，所以不宜仅凭世爻或卦名强行断成败。");
       }
-      if (movers.length) {
-        paragraphs.push("变化方面，真正值得优先看的不是“有几个动爻”，而是动爻与用神之间的作用方向。本卦识别到："+movers.map(x=>POS[x.movingPosition-1]+" "+x.branch+" "+x.label).join("；")+"。这些作用需要与动爻自身旺衰、变爻回头生克及空破合冲合看，不能把动爻数量直接等同于吉凶强弱。");
+      if (narrativeMovers.length) {
+        paragraphs.push("变化方面，真正值得优先看的不是“有几个动爻”，而是动爻与用神之间的作用方向。本卦识别到："+narrativeMovers.map(x=>POS[x.position-1]+" "+x.branch+" "+x.label).join("；")+"。这些作用需要与动爻自身旺衰、变爻回头生克及空破合冲合看，不能把动爻数量直接等同于吉凶强弱。");
       } else if (movingEffects.length) {
         paragraphs.push("本卦虽有动爻，但当前规则没有识别到动爻对用神的直接五行生克。这不代表动爻一定无关，还要看它们是否通过地支合冲、间接生克或变爻结构影响事情。");
       } else {
