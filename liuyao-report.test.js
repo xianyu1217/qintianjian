@@ -10,7 +10,7 @@ const mainYao = [
   { position:6, relative:"兄弟", gan:"壬", branch:"戌", element:"土", isShi:false, isYing:false }
 ];
 const input = {
-  question:"这次考试能通过吗", topic:"考试", gender:"女",
+  question:"这次考试能通过吗", topic:"", gender:"女",
   calendar:{
     monthJian:{name:"亥月",branch:"亥"},
     dayChen:{ganzhi:"己酉日",branch:"酉"},
