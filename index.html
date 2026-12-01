@@ -725,6 +725,17 @@ function generateReport(type){
     return;
   }
 
+  // 塔罗单术：进入独立78张牌引擎页面，并带入当前问题。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="塔罗"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){
+      alert("请填写具体占测问题。");
+      return;
+    }
+    location.href="./tarot/?question="+encodeURIComponent(questionText);
+    return;
+  }
+
   // 六爻单术：进入真实六爻排盘工具，并带入当前问题。
   if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="六爻"){
     const questionText=document.getElementById("divQuestion").value.trim();
