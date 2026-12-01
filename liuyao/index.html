@@ -91,6 +91,7 @@ function makeChart(){
  ["占问",escapeText(el("question").value||"未填写")],
  ["起卦时刻",cal.date+" "+cal.time],
  ["日界规则",cal.dayBoundary==="ziChu"?"子初换日":"子正换日"],
+ ["时辰",cal.hourChen.ganzhi],
  ["主卦",data.hexagram.name],
  ["变卦",data.changedHexagram.name],
  ["卦宫",data.palace.palace+" · "+data.palace.palaceElement],
@@ -107,7 +108,7 @@ function makeChart(){
  el("specialRows").innerHTML=[...special].reverse().map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+x.branch+'</td><td>'+x.changedBranch+'</td><td>'+(x.monthBreak?'<span class="badge">月破</span>':'—')+'</td><td>'+(x.dayClash?'日冲':'—')+'</td><td>'+(x.hiddenMovementCandidate?'<span class="badge">暗动候选</span>':'—')+'</td><td>'+(x.moving?x.transformation:'—')+'</td><td>'+(x.moving?x.echo:'—')+'</td></tr>').join("");
  el("movingEffects").innerHTML=changes.length?'<div class="tablewrap"><table class="chart"><thead><tr><th>动爻</th><th>本爻地支</th><th>变爻地支</th><th>五行作用</th><th>地支关系</th><th>六亲变化</th></tr></thead><tbody>'+changes.map(x=>'<tr><td>'+positions[x.position-1]+'</td><td>'+x.originalBranch+'</td><td>'+x.changedBranch+'</td><td>'+x.elementEffect+'</td><td>'+x.branchEffect+'</td><td>'+x.originalRelative+' → '+x.changedRelative+'</td></tr>').join("")+'</tbody></table></div>':"本卦无动爻。";
  el("influenceRows").innerHTML=[...influences].reverse().map(y=>'<tr><td>'+positions[y.position-1]+'</td><td>'+y.branch+'</td><td>'+y.element+'</td><td>'+y.month.element+'</td><td>'+y.month.branch+'</td><td>'+y.day.element+'</td><td>'+y.day.branch+'</td></tr>').join("");
- el("calendarInfo").innerHTML='<div class="summary"><div class="metric"><small>月建</small><strong>'+cal.monthJian.name+'</strong></div><div class="metric"><small>日辰</small><strong>'+cal.dayChen.ganzhi+'</strong></div><div class="metric"><small>旬空</small><strong>'+cal.xunKong.text+'</strong></div></div><p class="hint">节气节点：'+cal.monthJian.jieqi+'　｜　空亡：'+cal.xunKong.branches.join("、")+'　｜　六神起首：'+shen[0].name+'</p><p class="hint">当地起卦时间：'+cal.date+' '+cal.time+'　｜　时区：'+escapeText(cal.timezone)+'　｜　换日：'+(cal.dayBoundary==="ziChu"?"子初（23:00）":"子正（00:00）")+'</p>';
+ el("calendarInfo").innerHTML='<div class="summary"><div class="metric"><small>月建</small><strong>'+cal.monthJian.name+'</strong></div><div class="metric"><small>日辰</small><strong>'+cal.dayChen.ganzhi+'</strong></div><div class="metric"><small>旬空</small><strong>'+cal.xunKong.text+'</strong></div></div><p class="hint">节气节点：'+cal.monthJian.jieqi+'　｜　空亡：'+cal.xunKong.branches.join("、")+'　｜　六神起首：'+shen[0].name+'</p><p class="hint">当地起卦时间：'+cal.date+' '+cal.time+'　｜　时区：'+escapeText(cal.timezone)+'　｜　时柱：'+cal.hourChen.ganzhi+'　｜　换日：'+(cal.dayBoundary==="ziChu"?"子初（23:00）":"子正（00:00）")+'</p>';
  el("result").classList.add("show");el("result").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(err){alert("排盘失败："+err.message);console.error(err);}
 }
