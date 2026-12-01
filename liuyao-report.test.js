@@ -50,6 +50,8 @@ const cases = [
   ["我什么时候能找到工作","女","career","job","官鬼"],
   ["我今年能升职吗","女","career","promotion","官鬼"],
   ["我12月能买车吗","女","purchase","vehicle","父母"],
+  ["我什么时候能买到车","女","purchase","vehicle","父母"],
+  ["我什么时候能谈恋爱","女","romance","single","官鬼"],
   ["欠款能收回来吗","女","money","receivable","妻财"],
   ["丢失的证件能找回来吗","女","lost","document","父母"],
   ["这次出差顺利吗","女","travel","journey","父母"],
@@ -79,6 +81,8 @@ assert.equal(multiple.multiTarget,true);
 assert.match(multiple.directAnswer,/暂不能明确断成败|证据不足/);
 
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
+assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
+assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
 assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
 
 console.log("Liuyao report tests passed:",cases.length+4);
