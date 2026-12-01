@@ -327,18 +327,41 @@ const LIUYAO_REPORT = (() => {
       return {verdict,direction,basis,divergences};
     })();
     // 面向普通问卦者的明确答复：给出倾向等级，不伪装成统计学概率。
-    const romanceQuestion=/感情|恋爱|婚姻|对象|男友|女友|伴侣|复合|桃花|相亲/.test((question||"")+" "+(topic||""));
+    const questionText=(question||"")+" "+(topic||"");
+    const romanceQuestion=/感情|恋爱|婚姻|对象|男友|女友|伴侣|复合|桃花|相亲/.test(questionText);
+    const questionKind = (() => {
+      if(/失物|丢失|遗失|找东西|找回/.test(questionText)) return "lost";
+      if(/考试|考研|升学|成绩|录取|面试|求职|入职|工作|事业|升职|跳槽/.test(questionText)) return "career";
+      if(/买车|购车|车辆|汽车|买房|购房|房子|房屋/.test(questionText)) return "purchase";
+      if(/收入|赚钱|财运|工资|回款|欠款|投资|生意|利润/.test(questionText)) return "money";
+      if(romanceQuestion) return "romance";
+      if(/出行|旅行|出差|搬家|迁居/.test(questionText)) return "travel";
+      if(/健康|疾病|病情|身体|治疗|手术/.test(questionText)) return "health";
+      return "general";
+    })();
     const likelihood = resultAssessment.direction==="偏有利" ? "偏大" :
       resultAssessment.direction==="偏不利" ? "偏小" :
       resultAssessment.direction==="未定" || resultAssessment.direction==="信息不足" ? "暂无法判断" : "中等、存在变数";
-    let directAnswer = resultAssessment.verdict;
-    if(romanceQuestion){
-      if(!gender) directAnswer="暂不能判断桃花有无：请先选择占问者性别，确定妻财/官鬼用神。";
-      else if(resultAssessment.direction==="偏有利") directAnswer="有桃花机会，出现新接触或有人主动靠近的可能性偏大；但是否发展成稳定关系，还要看世应互动与后续变化。";
-      else if(resultAssessment.direction==="偏不利") directAnswer="近期桃花机会偏少，遇到合适对象或顺利推进关系的可能性偏小；即使有接触，也较容易停留在浅层或遇到阻碍。";
-      else if(resultAssessment.direction==="未定"||resultAssessment.direction==="信息不足") directAnswer="目前卦象证据不足，不能负责任地断有或没有；需要先核准用神及关键爻状态。";
-      else directAnswer="有桃花机会，但信号好坏并见，出现认识新人的机会与关系推进受阻可能同时存在；整体属于有机会但不稳，不能直接当作一定脱单。";
-    }
+    const directAnswer = (() => {
+      const d=resultAssessment.direction;
+      if(!targetDetails.length || hidden.length || multiTarget || (romanceQuestion&&!gender))
+        return romanceQuestion&&!gender ? "暂不能判断桃花有无：请先选择占问者性别，核准妻财/官鬼用神后再断。" : resultAssessment.verdict+"。目前关键用神尚未落实，不能为了给出肯定答复而跳过取用与核验。";
+      const labels={
+        romance:{good:"有机会遇到桃花或推进感情，机会偏大",bad:"近期感情机会偏少，顺利遇到合适对象或推进关系的可能性偏小",mixed:"并非完全没有机会，但有机会与阻碍并存，属于有机会但不够稳定"},
+        career:{good:"工作、求职或事业推进偏有希望，达成目标的机会偏大",bad:"工作或事业推进阻力较明显，按预期达成的机会偏小",mixed:"工作或事业有推进机会，但过程容易受阻或反复，结果尚不稳定"},
+        purchase:{good:"买到或落实目标物品的机会偏大",bad:"近期买成或顺利落实的机会偏小，条件可能尚未成熟",mixed:"有落实机会，但预算、手续、选择或外部条件仍可能带来反复"},
+        money:{good:"求财或款项落实偏有希望，进账机会偏大",bad:"求财或回款不算顺，近期落实的机会偏小",mixed:"有进财或回款机会，但过程可能拖延、折损或伴随支出"},
+        lost:{good:"失物有找回线索，寻回机会偏大",bad:"寻回线索较弱，短期找回机会偏小",mixed:"并非全无线索，但寻找过程可能反复，暂不能断定一定找回"},
+        travel:{good:"出行或变动整体偏有利，顺利成行的机会偏大",bad:"出行或变动阻力较多，按计划顺利完成的机会偏小",mixed:"有成行或变动机会，但安排、过程或外部条件仍有变数"},
+        health:{good:"卦象显示缓解与改善方面的支持因素较多，但不能据此替代医学判断",bad:"卦象显示压力因素较多，宜重视现实症状并及时寻求专业医疗意见",mixed:"卦象中支持与压力并见，不能据此判断病情走向，应以医生评估和检查为准"},
+        general:{good:"所问之事整体偏向有望推进或达成，机会偏大",bad:"所问之事目前阻力较多，按预期达成的机会偏小",mixed:"所问之事有推进机会，但支持与阻碍并存，结果存在变数"}
+      };
+      const p=labels[questionKind]||labels.general;
+      if(d==="偏有利") return p.good+"。";
+      if(d==="偏不利") return p.bad+"。";
+      if(d==="未定"||d==="信息不足") return "目前卦象证据不足，不能负责任地断成或不成；需要先核准用神、旺衰及关键动爻。";
+      return p.mixed+"。";
+    })();
     const ordinaryReading = [directAnswer,
       resultAssessment.basis.length ? "这样判断的原因是："+resultAssessment.basis.join("；")+"。" : "",
       resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
