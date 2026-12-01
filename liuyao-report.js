@@ -243,9 +243,32 @@ const LIUYAO_REPORT = (() => {
     else if(target)targets=main.filter(y=>y.relative===target);
     if(target&& !["世爻","应爻"].includes(target)&&targets.length===0)hidden=(data.fuShen||[]).filter(f=>f.relative===target);
     const lineDetails=main.map(y=>describeLine(y,strengths.find(s=>s.position===y.position),movingEffects.find(m=>m.position===y.position),specialEffects.find(s=>s.position===y.position),calendar));
-    const targetDetails=targets.map(y=>lineDetails.find(x=>x.position===y.position));
-    const candidateSummary=targetDetails.map(x=>({position:x.position,branch:x.branch,relative:x.relative,tendency:x.tendency,positive:x.positive,negative:x.negative,moving:x.moving,isShi:x.isShi,isYing:x.isYing}));
-    const multiTarget=targets.length>1;
+    let targetDetails=targets.map(y=>lineDetails.find(x=>x.position===y.position));
+    const candidateScore = x => {
+      let score=x.positive.length*1.25-x.negative.length*1.25;
+      if(x.seasonalStrength==="旺")score+=1.5;
+      else if(x.seasonalStrength==="相")score+=1;
+      else if(x.seasonalStrength==="囚"||x.seasonalStrength==="死")score-=1;
+      if(x.moving)score+=0.5;
+      if(x.isShi)score+=0.5;
+      if(x.isVoid)score-=1;
+      if(x.monthBreak)score-=1.5;
+      return Math.round(score*10)/10;
+    };
+    const candidateAssessment=targetDetails.map(x=>({
+      position:x.position,branch:x.branch,relative:x.relative,tendency:x.tendency,
+      positive:x.positive,negative:x.negative,moving:x.moving,isShi:x.isShi,isYing:x.isYing,
+      score:candidateScore(x),strength:x.seasonalStrength,isVoid:x.isVoid,monthBreak:x.monthBreak
+    })).sort((a,b)=>b.score-a.score);
+    let selectedCandidate=null;
+    let multiTarget=targets.length>1;
+    if(multiTarget&&candidateAssessment.length>1&&candidateAssessment[0].score-candidateAssessment[1].score>=2){
+      const chosen=candidateAssessment[0];
+      targetDetails=targetDetails.filter(x=>x.position===chosen.position);
+      selectedCandidate={...chosen,reason:"该候选相较次位候选的盘面证据差距较明显，暂列为主候选；仍须结合问事背景与流派择用复核。"};
+      multiTarget=false;
+    }
+    const candidateSummary=candidateAssessment;
     const supportGods=[];
     const bases=targetDetails.length?targetDetails.map(x=>({position:x.position,element:x.element,label:POS[x.position-1]+"明现用神"})):hidden.map(f=>({position:f.position,element:f.element,label:POS[f.position-1]+"伏神用神"}));
     const uniqueBases=[...new Map(bases.map(x=>[x.position+"-"+x.element,x])).values()];
@@ -332,7 +355,8 @@ const LIUYAO_REPORT = (() => {
     const cautions=[];
     if(!question)cautions.push("未填写具体占问，报告不能围绕明确事项作判断。");
     if(!target)cautions.push("当前用神存在歧义。感情占尤其需要性别、对象身份及关系阶段；请手动选择妻财或官鬼，并结合世应。");
-    if(multiTarget)cautions.push("主卦中同类六亲出现多爻。本报告逐爻列出，不把多个候选简单相加成一个总分；应结合动静、旺衰、世应、位置及问事背景择取。");
+    if(multiTarget)cautions.push("主卦中同类六亲出现多个候选，当前各爻证据差距不足以可靠择一；报告保留并列判断，不强行选定。");
+    if(selectedCandidate)cautions.push("多用神比较后暂列"+POS[selectedCandidate.position-1]+"为主候选。该排序是辅助筛选，不等于传统取用定论，仍须结合具体问事对象、世应关系及流派规则复核。");
     if(hidden.length)cautions.push("用神伏藏：需判断伏神是否得日月生扶、飞神是否空破、伏神是否受冲及是否有飞伏生克，不可仅凭伏神存在便断成败。");
     if(target==="世爻")cautions.push("当前以世爻代观察主体。若所问事项有明确六亲用神，应优先核对专用用神。");
     cautions.push("本报告只按当前排盘字段做规则归纳；未纳入完整卦身、卦变取象、六神逐项象义、卦爻辞、纳音及流派差异。不能替代熟悉传统断卦规则的人工复核。");
@@ -589,7 +613,7 @@ const LIUYAO_REPORT = (() => {
     if(!timing.length)timing.push("目前未发现足以支持具体应期的用神空破或动变触发点，不强行推算日期。可在后续结合动爻地支、用神值日值月、冲合及出空条件细断。");
     return {
       useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
-      targets:targetDetails,hidden,candidateSummary,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
+      targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
       conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
     };
