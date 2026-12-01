@@ -1,0 +1,84 @@
+const assert = require("node:assert/strict");
+const REPORT = require("./liuyao-report.js");
+
+const mainYao = [
+  { position:1, relative:"父母", gan:"甲", branch:"子", element:"水", isShi:false, isYing:false },
+  { position:2, relative:"兄弟", gan:"甲", branch:"寅", element:"木", isShi:true, isYing:false },
+  { position:3, relative:"子孙", gan:"甲", branch:"辰", element:"土", isShi:false, isYing:false },
+  { position:4, relative:"妻财", gan:"壬", branch:"午", element:"火", isShi:false, isYing:false },
+  { position:5, relative:"官鬼", gan:"壬", branch:"申", element:"金", isShi:false, isYing:true },
+  { position:6, relative:"兄弟", gan:"壬", branch:"戌", element:"土", isShi:false, isYing:false }
+];
+const input = {
+  question:"这次考试能通过吗", topic:"考试", gender:"女",
+  calendar:{
+    monthJian:{name:"亥月",branch:"亥"},
+    dayChen:{ganzhi:"己酉日",branch:"酉"},
+    xunKong:{text:"寅卯空",branches:["寅","卯"]}
+  },
+  data:{
+    mainYao,
+    changedYao:mainYao.map(x=>({...x})),
+    movingLines:[4],
+    fuShen:[],
+    hexagram:{name:"测试主卦"},
+    changedHexagram:{name:"测试变卦"},
+    palace:{palace:"坎宫",type:"游魂"}
+  },
+  strengths:mainYao.map(y=>({
+    position:y.position, seasonalStrength:"旺",
+    monthElementEffect:"得生", dayElementEffect:"同五行",
+    monthBranchEffect:"无直接关系", dayBranchEffect:"无直接关系",
+    isVoid:false
+  })),
+  movingEffects:[{
+    position:4, changedBranch:"未", elementEffect:"回头生",
+    branchEffect:"六合", originalRelative:"妻财", changedRelative:"妻财"
+  }],
+  specialEffects:mainYao.map(y=>({
+    position:y.position, monthBreak:false, dayClash:false,
+    hiddenMovementCandidate:false, transformation:"无进退神",
+    echo:"无伏吟反吟"
+  }))
+};
+
+const cases = [
+  ["我最近三个月有没有桃花","女","romance","single","官鬼"],
+  ["我和前任能复合吗","女","romance","reconcile","官鬼"],
+  ["我什么时候能结婚","女","romance","marriage","官鬼"],
+  ["这次考试能通过吗","女","exam","exam","父母"],
+  ["我什么时候能找到工作","女","career","job","官鬼"],
+  ["我今年能升职吗","女","career","promotion","官鬼"],
+  ["我12月能买车吗","女","purchase","vehicle","父母"],
+  ["欠款能收回来吗","女","money","receivable","妻财"],
+  ["丢失的证件能找回来吗","女","lost","document","父母"],
+  ["这次出差顺利吗","女","travel","journey","父母"],
+  ["最近身体如何","女","health","health","官鬼"],
+  ["我什么时候有孩子","女","children","children","子孙"]
+];
+
+for (const [question,gender,kind,subtype,useGod] of cases) {
+  const result = REPORT.analyze({...input,question,gender});
+  assert.equal(result.domainAnalysis.kind,kind,question+" category");
+  assert.equal(result.domainAnalysis.subtype,subtype,question+" subtype");
+  assert.equal(result.useGod,useGod,question+" use god");
+  assert.ok(result.directAnswer && result.directAnswer.length>0,question+" direct answer");
+  assert.ok(result.consultationNarrative.length>=4,question+" narrative");
+  assert.ok(result.domainAnalysis.factors.length>0,question+" domain factors");
+}
+
+const noGender = REPORT.analyze({...input,question:"我最近有桃花吗",gender:""});
+assert.match(noGender.directAnswer,/先选择占问者性别/);
+
+const multiple = REPORT.analyze({
+  ...input,
+  question:"考试能通过吗",
+  data:{...input.data,mainYao:input.data.mainYao.map((y,i)=>i===5?{...y,relative:"父母"}:y)}
+});
+assert.equal(multiple.multiTarget,true);
+assert.match(multiple.directAnswer,/暂不能明确断成败|证据不足/);
+
+assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
+assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
+
+console.log("Liuyao report tests passed:",cases.length+4);
