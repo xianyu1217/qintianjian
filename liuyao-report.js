@@ -239,6 +239,7 @@ const LIUYAO_REPORT = (() => {
     const {question,topic,data,calendar,strengths=[],movingEffects=[],specialEffects=[],useGodChoice="auto",gender=""}=input;
     const inferred=inferRelative(question,topic,gender);
     const target=useGodChoice==="auto"?inferred.relative:useGodChoice;
+    const selectedUseGodReason=useGodChoice==="auto"?inferred.reason:(target==="世爻"?"你手动指定世爻观察问卦者自身；若事项另有明确六亲用神，仍应兼看对应六亲。":target==="应爻"?"你手动指定应爻观察对方或外部条件；仍需结合事项本身的专用用神。":"你手动指定"+target+"爻为本次用神；系统将按该六亲比较明现爻与伏神，不再沿用自动取用理由。");
     const main=data.mainYao||[];
     const movingPositions=data.movingLines||[];
     let targets=[],hidden=[];
@@ -378,7 +379,7 @@ const LIUYAO_REPORT = (() => {
     evidence.push("月建："+calendar.monthJian.name+"（"+calendar.monthJian.branch+"）；日辰："+calendar.dayChen.ganzhi+"；旬空："+calendar.xunKong.text+"。");
     if(targetDetails.length)targetDetails.forEach(x=>evidence.push(POS[x.position-1]+"用神："+x.relative+" "+x.gan+x.branch+"（"+x.element+"），"+x.tendency+"；依据："+x.notes.join("、")+"。"));
     if(hidden.length)hidden.forEach(f=>evidence.push("所取"+f.relative+"未在主卦明现，伏于"+POS[f.position-1]+"："+f.gan+f.branch+"；飞神"+f.flyingLine+"（"+f.flyingRelative+"）。伏神须结合飞神、月日、动爻判断，不能只因伏藏判弱。"));
-    if(!targetDetails.length&&!hidden.length)evidence.push(inferred.reason);
+    if(!targetDetails.length&&!hidden.length)evidence.push(selectedUseGodReason);
     const cautions=[];
     if(!question)cautions.push("未填写具体占问，报告不能围绕明确事项作判断。");
     if(!target)cautions.push("当前用神存在歧义。感情占尤其需要性别、对象身份及关系阶段；请手动选择妻财或官鬼，并结合世应。");
@@ -676,7 +677,7 @@ const LIUYAO_REPORT = (() => {
     }
     if(!timing.length)timing.push("目前未发现足以支持具体应期的用神空破或动变触发点，不强行推算日期。可在后续结合动爻地支、用神值日值月、冲合及出空条件细断。");
     return {
-      useGod:target||"待明确",useGodReason:inferred.reason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
+      useGod:target||"待明确",useGodReason:selectedUseGodReason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,evidence,timing,cautions,
       conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
