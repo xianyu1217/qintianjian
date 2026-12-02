@@ -43,6 +43,8 @@ assert.deepEqual(manual.cards.map(x=>x.orientation),["正位","逆位","正位"]
 assert.throws(()=>tarot.draw("重复选牌","three",[{cardId:"M0"},{cardId:"M0"},{cardId:"M2"}]),/不能重复/);
 const yesno=tarot.draw("我能不能顺利通过这次面试？","yesno");
 assert.ok(yesno.conclusion.includes("整体倾向"),"yes/no spread gives a focused tendency");
+const genericYesNo=tarot.draw("我三个月内能不能脱单？","three");
+assert.ok(genericYesNo.conclusion.includes("没有独立结果位")&&genericYesNo.conclusion.includes("倾向"),"yes/no questions receive a cautious tendency even in a non-outcome spread");
 const year=tarot.draw("我今年整体发展如何？","year");
 assert.ok(year.cards.length===13&&year.cards.every(c=>c.detail.includes("我今年整体发展如何")),"annual spread keeps the main question in every monthly sub-question");
 console.log("Tarot tests passed: 78 cards, all spread positions, main/sub-question interpretation, no adjacent links, manual selection and validation.");
