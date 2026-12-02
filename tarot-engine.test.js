@@ -42,6 +42,18 @@ const ex=tarot.draw("前任现在会不会联系我？","ex");
 assert.equal(ex.cards.find(c=>/对方/.test(c.position)).positionRole,"他人","other-person behavior position recognized");
 const repair=tarot.draw("这段关系还适合继续修复吗？","reconciliation");
 assert.equal(repair.cards.at(-1).positionRole,"结果","repair suitability position recognized");
+
+const timeResult=tarot.draw("我什么时候能买到车？","timeline");
+assert.ok(timeResult.conclusion.includes("【时间判断专属结论】"),"time questions receive dedicated timing analysis");
+assert.ok(timeResult.analysis.specialized.includes("不换算成确定月份"),"timing avoids fabricated exact dates");
+const loveResult=tarot.draw("他还喜欢我吗？","love");
+assert.ok(loveResult.conclusion.includes("【感情分析专属结论】"),"relationship questions receive dedicated relationship analysis");
+assert.ok(loveResult.analysis.specialized.includes("不能替代直接沟通"),"relationship analysis avoids claiming mind-reading");
+const choiceResult=tarot.draw("方案A还是方案B更适合我？","decision");
+assert.ok(choiceResult.conclusion.includes("【方案比较专属结论】"),"choice questions receive dedicated comparison analysis");
+const yesNoResult=tarot.draw("我三个月内能不能脱单？","three");
+assert.ok(yesNoResult.conclusion.includes("【是非判断专属结论】"),"yes/no questions receive dedicated decision analysis");
+assert.ok(yesNoResult.analysis.specialized.includes("不是统计概率"),"yes/no output does not misrepresent a score as probability");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
 
