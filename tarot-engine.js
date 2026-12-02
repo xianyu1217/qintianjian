@@ -435,7 +435,7 @@ function specializedReading(q,result,spreadId){
  if(intent.choice||options.length){
   const a=result.filter(x=>/方案A|选择A|A方案|路径A/.test(x.position));
   const b=result.filter(x=>/方案B|选择B|B方案|路径B/.test(x.position));
-  const score=list=>list.reduce((n,x)=>n+signalScore(x),0);
+  const score=list=>list.length?list.reduce((n,x)=>n+signalScore(x),0)/list.length:0;
   if(a.length||b.length){
    const sa=score(a),sb=score(b);
    const verdict=sa===sb?"两方案信号接近，不能只凭牌面分胜负":sa>sb?"方案A当前牌面支持度较高，但仍须核对其成本与风险":"方案B当前牌面支持度较高，但仍须核对其成本与风险";
