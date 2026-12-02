@@ -22,6 +22,9 @@ assert.ok(html.includes("grid-template-columns:112px minmax(0,1fr)"),"horizontal
 assert.ok(script.includes("external:r.external") && script.includes("analysis:r.analysis"),"history preserves full interpretation");
 assert.ok(script.includes("cdn.jsdelivr.net/gh/seven102161/elaine-tarot-cards"),"primary card image CDN exists");
 const engine=require("./tarot-engine.js");
+assert.ok(script.includes("外部影响与现实条件")&&script.includes("解读边界与注意事项"),"full reading displays external context and cautions");
+assert.ok(script.includes("总体牌面结构")&&script.includes("r.analysis.majorArcana"),"full reading displays spread-wide card structure");
+assert.ok(script.includes("外部影响："+ "(r.external||"")"),"copy export includes external context");
 const catalogue=engine.getSpreads();
 assert.ok(catalogue.apple && catalogue.apple.name==="吃苹果牌阵","吃苹果牌阵 is registered");
 assert.equal(catalogue.apple.positions.length,7,"吃苹果牌阵 has seven positions");
