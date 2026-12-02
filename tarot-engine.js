@@ -252,24 +252,6 @@ function positionRole(position,guide){
  if(/现状|当前|目前|状态|处境|基础|准备情况|准备程度/.test(t))return "现状";
  return "主题";
 }
-function positionContext(role,position,question,topic){
- const q="「"+question+"」";
- const map={
-  "阶段":"这一张不是脱离主问题的独立预测，而是回答"+q+"在「"+position+"」这个阶段会出现什么主题；只描述该阶段需要留意的倾向，不把它当成精确日期或必然事件。",
-  "结果":"这一位置直接检视"+q+"可能走向哪里。它描述的是当前条件延续时的趋势，仍会受到前面牌位指出的现实条件与行动影响。",
-  "行动":"这一位置回答"+q+"接下来最值得采取什么行动。重点是把牌义转成可执行步骤，而不是把它误读成结果保证。",
-  "阻碍":"这一位置回答"+q+"最容易卡在哪里、付出什么代价。它指出需要处理的具体风险，不等于事情注定失败。",
-  "支持":"这一位置回答"+q+"有哪些条件、资源或优势可以利用。要区分已经拥有的支持与仍需主动争取的机会。",
-  "原因":"这一位置追问"+q+"背后的成因或未被看见的动机。它提供反思线索，不代表未经核实的猜测就是事实。",
-  "他人":"这一位置把"+q+"放到他人的现实表现中观察。牌面只能提示可留意的行为模式，不能替对方读心；应以实际言行和直接沟通核实。",
-  "外部":"这一位置回答"+q+"会受到哪些外部环境、制度流程、群体或客观条件影响。它不自动代表利好或利空，要结合牌义判断环境提供的是支持、限制还是变化。",
-  "选项":"这一位置专门评估"+q+"中的「"+position+"」这条路径，重点看它可能带来的收益、代价与适配程度，不替你自动做决定。",
-  "内在":"这一位置回答"+q+"在内心感受、认知或需求层面的表现。它说明内在因素怎样影响主问题，但不能单独代替外部结果。",
-  "现状":"这一位置回答"+q+"目前实际处于什么状态，区分已有基础、真实进展与主观期待。",
-  "主题":"这一位置从「"+position+"」这个具体角度回答"+q+"；请把牌义限定在本位置的小问题内理解，不要把它泛化成对整件事的笼统吉凶。"
- };
- return map[role]||map["主题"];
-}
 function positionApplication(role,question,position,cardMeaning){
  const frames={
   "现状":"结合主问题，这张牌说明当前已经形成的基础或真实处境是：",
@@ -292,7 +274,6 @@ function cardDetail(card,reversed,topic,question,position,guide){
  const core=minorCore(card,reversed);
  const lens=card.arcana==="小阿尔卡那"&&card.context?
   (topic==="love"?"感情落点："+card.context.love+"。":topic==="work"?"事业落点："+card.context.work+"。":topic==="money"?"现实落点："+card.context.money+"。":topic==="study"?"学习落点：关注方法、练习、反馈与持续投入。":""):"";
- const context=positionContext(role,position,question,topic);
  let check="";
  if(role==="他人")check="现实核对：观察对方是否持续主动、言行是否一致、是否愿意落实具体安排；不要只凭猜测判断内心。";
  else if(role==="结果"||role==="阶段")check="现实核对：把这一趋势与时间范围、现有条件和后续实际变化对照，不把象征性牌意当成确定预言。";
@@ -389,8 +370,6 @@ function draw(question,spread,selection){
  const majorLine=majors>=Math.ceil(result.length/2)?"大阿尔卡那占比较高，主题更偏向重要阶段、价值选择或较长期的成长课题。":
   majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
- const adjacent=[];
- const first=result[0],last=result[result.length-1];
  const direct=buildDirectAnswer(q,result,spread);
  const conclusion=direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
