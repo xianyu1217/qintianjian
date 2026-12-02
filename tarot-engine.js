@@ -240,7 +240,7 @@ function cardDetail(card,reversed,topic,position,guide,index,total,previous,next
 function outcomeTone(card){
  const name=card.card||card.name,rev=card.reversed;
  const positive=["恋人","太阳","星星","世界","圣杯王牌","圣杯二","圣杯三","圣杯十","圣杯骑士","权杖四","权杖六","星币王牌","星币三","星币九","星币十"];
- const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯七","圣杯八","恶魔","高塔","月亮","倒吊人"];
+ const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯八","恶魔","高塔","月亮","倒吊人"];
  let n=positive.includes(name)?1:difficult.includes(name)?-1:0;
  if(rev)n=n===1?0:n===-1?-1:0;
  return n;
