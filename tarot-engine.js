@@ -282,7 +282,7 @@ function cardDetail(card,reversed,topic,question,position,guide){
  else if(role==="行动")check="落地方式：把建议拆成一项近期能执行、能观察结果的小行动。";
  else if(role==="选项")check="比较标准：把收益与代价放在同一尺度上比较，并核对是否符合你的长期需求。";
  else check="落地核对：对照已经发生的事实，分清确定信息、个人感受与尚待验证的推测。";
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置如何回答主问题】"+context+"\n"+positionApplication(role,question,position,core)+(lens?" "+lens:"")+"\n"+check;
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置如何回答主问题】"+positionApplication(role,question,position,core)+(lens?" "+lens:"")+"\n"+check;
 }
 function outcomeTone(card){
  const name=card.card||card.name,rev=card.reversed;
