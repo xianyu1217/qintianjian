@@ -2,82 +2,892 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10">
-<title>钦天鉴 QINTIANJIAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>钦天鉴 QINTIANJIAN｜多体系术数研究中心</title>
+
 <style>
+:root {
+  --bg:#090909;
+  --panel:#11110f;
+  --gold:#c8a96b;
+  --gold2:#f0d9a1;
+  --text:#eee8dc;
+  --muted:#928b7d;
+  --border:rgba(200,169,107,.24);
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#0b0d10;color:#eee9df;font-family:Arial,"PingFang SC",sans-serif}
-header{padding:22px 7%;border-bottom:1px solid #55452c;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;color:#d6b779;letter-spacing:5px}
-.logo small{display:block;font-size:10px;letter-spacing:3px;margin-top:7px}
-nav a{color:#c6bda9;text-decoration:none;margin-left:22px;font-size:13px}
-.hero{padding:85px 8% 75px;text-align:center;background:radial-gradient(ellipse,#292014,#0b0d10 70%)}
-.label{color:#c8a96e;letter-spacing:4px;font-size:11px}
-h1{font-size:clamp(40px,8vw,75px);letter-spacing:12px;line-height:1.5;margin:25px 0}
-h1 span{color:#d2ad6e}
-.hero p{color:#aaa;line-height:2;max-width:600px;margin:20px auto}
-.btn{display:inline-block;background:#c8a96e;color:#17130c;padding:14px 28px;text-decoration:none;margin-top:20px}
-section{padding:65px 7%}
-.title{text-align:center;font-size:30px;letter-spacing:5px;margin-bottom:12px}
-.sub{text-align:center;color:#999;font-size:13px;margin-bottom:40px}
-.filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.filters button{background:transparent;border:1px solid #665438;color:#c8a96e;padding:10px 18px}
-.filters button.active{background:#c8a96e;color:#17130c}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.card{background:#14171a;border:1px solid #373027;padding:25px 20px;min-height:175px;cursor:pointer;transition:.2s}
-.card:hover{border-color:#c8a96e;transform:translateY(-4px)}
-.card small{color:#c8a96e;letter-spacing:2px}
-.card h3{font-size:21px;font-weight:400;letter-spacing:3px}
-.card p{font-size:12px;color:#999;line-height:1.8}
-.about{background:#121518;text-align:center;line-height:2;color:#aaa}
-footer{text-align:center;padding:30px;color:#777;border-top:1px solid #453923;font-size:12px}
-.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:20px}
-.modal-box{background:#17191c;border:1px solid #c8a96e;padding:35px;max-width:450px;width:100%;text-align:center}
-.modal-box h2{color:#d5b474}
-.modal-box p{color:#aaa;line-height:2;font-size:14px}
-.close{background:#c8a96e;border:0;padding:12px 25px}
-@media(max-width:700px){
-header{padding:18px;flex-wrap:wrap;gap:15px}
-nav{width:100%;display:flex;justify-content:space-between}
-nav a{margin:0;font-size:12px}
-.hero{padding:65px 20px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{padding:17px 12px;min-height:165px}
-.card h3{font-size:18px}
-section{padding:50px 18px}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at top,rgba(160,120,55,.12),transparent 55%),
+    #090909;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",
+  "Microsoft YaHei",sans-serif;
+}
+
+button,input,textarea,select{font:inherit}
+
+header{
+  padding:24px 20px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+
+.logo{
+  font-family:Georgia,serif;
+  font-size:34px;
+  letter-spacing:8px;
+  color:var(--gold2);
+}
+
+.subtitle{
+  margin-top:9px;
+  font-size:11px;
+  letter-spacing:4px;
+  color:var(--muted);
+}
+
+nav{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  padding:16px 10px;
+  flex-wrap:wrap;
+}
+
+.nav-btn{
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--border);
+  padding:10px 17px;
+  border-radius:30px;
+  cursor:pointer;
+}
+
+.nav-btn.active{
+  background:var(--gold);
+  color:#17130b;
+}
+
+.container{
+  width:min(1100px,92%);
+  margin:35px auto;
+}
+
+.hero{
+  text-align:center;
+  padding:35px 10px 50px;
+}
+
+.hero h1{
+  font-size:30px;
+  font-weight:400;
+  letter-spacing:5px;
+  color:var(--gold2);
+}
+
+.hero p{
+  color:var(--muted);
+  line-height:2;
+  font-size:13px;
+}
+
+.section-title{
+  color:var(--gold2);
+  letter-spacing:3px;
+  font-size:22px;
+  margin-bottom:10px;
+}
+
+.section-desc{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+  margin-bottom:25px;
+}
+
+.center-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+}
+
+.center-card{
+  padding:30px 24px;
+  border:1px solid var(--border);
+  background:linear-gradient(145deg,#171510,#0e0e0d);
+  border-radius:12px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.center-card:hover{
+  border-color:var(--gold);
+  transform:translateY(-3px);
+}
+
+.number{
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:3px;
+}
+
+.center-card h2{
+  font-weight:400;
+  color:var(--gold2);
+  font-size:23px;
+  margin:20px 0 12px;
+}
+
+.center-card p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:2;
+}
+
+.tags{
+  color:var(--gold);
+  font-size:12px;
+  line-height:2.2;
+  margin-top:20px;
+}
+
+.enter{
+  display:inline-block;
+  margin-top:24px;
+  padding:10px 22px;
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  border-radius:30px;
+  font-size:12px;
+}
+
+.panel{
+  display:none;
+  margin-top:25px;
+  padding:25px;
+  border:1px solid var(--border);
+  background:rgba(17,17,15,.95);
+  border-radius:12px;
+}
+
+.panel.show{display:block}
+
+.panel h2{
+  color:var(--gold2);
+  font-weight:400;
+  letter-spacing:3px;
+}
+
+.mode-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:20px 0;
+}
+
+.mode{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:18px;
+  cursor:pointer;
+  color:var(--text);
+  background:#111;
+  text-align:left;
+}
+
+.mode.active{
+  border-color:var(--gold);
+  background:rgba(200,169,107,.12);
+}
+
+.mode strong{
+  color:var(--gold2);
+  display:block;
+  margin-bottom:8px;
+}
+
+.mode small{
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.system-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:20px 0;
+}
+
+.system{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  cursor:pointer;
+  background:#10100e;
+}
+
+.system:has(input:checked){
+  border-color:var(--gold);
+  background:rgba(200,169,107,.10);
+}
+
+.system input{
+  accent-color:var(--gold);
+  width:17px;
+  height:17px;
+}
+
+.system span{
+  color:var(--gold2);
+  font-size:14px;
+}
+
+.field{
+  margin:20px 0;
+}
+
+.field label{
+  display:block;
+  color:var(--gold);
+  font-size:13px;
+  margin-bottom:9px;
+}
+
+.field input,.field textarea,.field select{
+  width:100%;
+  padding:13px;
+  background:#090909;
+  border:1px solid var(--border);
+  border-radius:6px;
+  color:var(--text);
+  outline:none;
+}
+
+.field textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.field input:focus,.field textarea:focus{
+  border-color:var(--gold);
+}
+
+.primary{
+  width:100%;
+  padding:15px;
+  background:linear-gradient(100deg,#b08c4d,#e1c58c);
+  color:#17130b;
+  border:0;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:15px;
+}
+
+.secondary{
+  padding:10px 18px;
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.report{
+  display:none;
+  margin-top:25px;
+  padding:25px;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  background:#10100e;
+}
+
+.report.show{display:block}
+
+.report h3{
+  color:var(--gold2);
+  font-weight:400;
+  letter-spacing:2px;
+}
+
+.report-section{
+  border-bottom:1px solid var(--border);
+  padding:17px 0;
+}
+
+.report-section h4{
+  color:var(--gold);
+  font-size:14px;
+}
+
+.report-section p{
+  color:#c5bdae;
+  font-size:13px;
+  line-height:2;
+}
+
+.notice{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+  margin-top:20px;
+}
+
+.back{
+  color:var(--gold);
+  background:none;
+  border:0;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+
+footer{
+  text-align:center;
+  padding:40px 15px;
+  color:#6d665a;
+  font-size:11px;
+  border-top:1px solid var(--border);
+  margin-top:70px;
+  letter-spacing:2px;
+}
+
+@media(max-width:650px){
+  .center-grid{grid-template-columns:1fr}
+  .system-grid{grid-template-columns:1fr}
+  .mode-grid{grid-template-columns:1fr}
+  .hero h1{font-size:24px}
+  .logo{font-size:29px}
+  .panel{padding:18px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">钦天鉴<small>QINTIANJIAN</small></div>
-<nav>
-<a href="#systems">研究体系</a>
-<a href="#about">平台介绍</a>
-</nav>
+  <div class="logo">钦 天 鉴</div>
+  <div class="subtitle">QINTIANJIAN · METAPHYSICAL RESEARCH</div>
 </header>
 
-<div class="hero">
-<div class="label">TRADITION · ASTRONOMY · WISDOM</div>
-<h1>观天察时<br><span>知象明理</span></h1>
-<p>以传统历法为基础，以多体系术数为研究方向，融合东方易学与中西占星，打造专业的综合术数研究平台。</p>
-<a class="btn" href="#systems">探索研究体系　→</a>
+<nav>
+  <button class="nav-btn active" onclick="showHome()">首页</button>
+  <button class="nav-btn" onclick="openCenter('divination')">五术占研</button>
+  <button class="nav-btn" onclick="openCenter('natal')">六术命理</button>
+</nav>
+
+<main class="container">
+
+<section id="home">
+
+  <div class="hero">
+    <h1>以术观象 · 以理研命</h1>
+    <p>
+      独立推演 · 多体系验证 · 证据交叉 · 逻辑审计<br>
+      建立严谨、独立、可追溯的多体系术数研究平台
+    </p>
+  </div>
+
+  <div class="center-grid">
+
+    <div class="center-card" onclick="openCenter('divination')">
+      <div class="number">01 / DIVINATION</div>
+      <h2>五术交叉占研中心</h2>
+      <p>针对具体事件进行独立占测与多体系交叉研究。</p>
+      <div class="tags">
+        塔罗 · 六爻 · 雷诺曼<br>
+        占星骰子 · 梅花易数
+      </div>
+      <div class="enter">进入研究中心 →</div>
+
+    </div>
+
+    <div class="center-card" onclick="openCenter('natal')">
+      <div class="number">02 / NATAL STUDY</div>
+      <h2>六术命理交叉研究中心</h2>
+      <p>从先天命格到大运流年，研究人生不同领域的发展轨迹。</p>
+      <div class="tags">
+        八字 · 紫微斗数 · 政余术数<br>
+        西方占星 · 印度占星 · 古典占星
+      </div>
+      <div class="enter">进入研究中心 →</div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- 五术中心 -->
+
+<section id="divination" class="panel">
+
+<button class="back" onclick="showHome()">← 返回首页</button>
+
+<h2>五术交叉占研中心</h2>
+<p class="section-desc">
+针对具体事件进行占测。每种术数独立推演，交叉研究仅在本中心内部进行。
+</p>
+
+<div class="field">
+<label>占测主题</label>
+<select id="divTopic">
+<option>感情婚恋</option>
+<option>事业发展</option>
+<option>财富投资</option>
+<option>学业考试</option>
+<option>购车买房</option>
+<option>人际关系</option>
+<option>失物寻物</option>
+<option>出行旅行</option>
+<option>其他事项</option>
+</select>
 </div>
 
-<section id="systems">
-<div class="title">研究体系</div>
-<div class="sub">MULTI-SYSTEM RESEARCH</div>
-<div class="filters">
-<button class="active" onclick="filter('全部',this)">全部</button>
-<button onclick="filter('东方术数',this)">东方术数</button>
-<button onclick="filter('占星体系',this)">占星体系</button>
-<button onclick="filter('其他工具',this)">其他工具</button>
+<div class="field">
+<label>具体占测问题</label>
+<textarea id="divQuestion" placeholder="请清楚描述你想研究的具体问题……"></textarea>
 </div>
-<div class="grid" id="grid">
-<div class="card" data-type="东方术数" onclick="show('六爻排盘','六爻起卦、装卦、六亲六神、世应、动变及卦象分析。')"><small>01 / LIU YAO</small><h3>六爻排盘</h3><p>起卦 · 装卦 · 卦象研究</p></div>
-<div class="card" data-type="东方术数" onclick="show('八字命理','四柱八字、十神、格局、大运、流年及命理研究。')"><small>02 / BAZI</small><h3>八字命理</h3><p>四柱 · 十神 · 大运流年</p></div>
-<div class="card" data-type="东方术数" onclick="show('紫微斗数','十二宫位、星曜组合、四化飞星及大限流年。')"><small>03 / ZI WEI</small><h3>紫微斗数</h3><p>十二宫 · 星曜 · 四化</p></div>
-<div class="card" data-type="占星体系" onclick="show('西方占星','本命盘、行星、宫位、相位、行运及推运。')"><small>04 / WESTERN</small><h3>西方占星</h3><p>本命盘 · 行运 · 推运</p></div>
-<div class="card" data-type="占星体系" onclick="show('印度占星','Jyotish、D1命盘、宫主星、分盘及大运系统。')"><small>05 / JYOTISH</small><h3>印度占星</h3><p>D1 · 分盘 · Vimshottari</p></div>
-<div class="card" data-type="占星体系" onclick="show('古典占星','行星尊贵、接纳、时主、推运及古典预测技法。')"><small>06 / CLASSICAL</small><h3>古典占星</h3><p>尊贵
+
+<div class="field">
+<label>选择分析模式</label>
+</div>
+
+<div class="mode-grid">
+<button class="mode active" id="divSingle" onclick="setMode('divination','single')">
+<strong>单术独立分析</strong>
+<small>只使用所选的一种术数，独立推演并生成完整报告。</small>
+</button>
+
+<button class="mode" id="divCross" onclick="setMode('divination','cross')">
+<strong>多术交叉分析</strong>
+<small>自主选择两种或以上体系，先独立推演，再进行交叉验证。</small>
+</button>
+</div>
+
+<div class="field">
+<label>选择研究体系</label>
+</div>
+
+<div class="system-grid" id="divSystems"></div>
+
+<button class="primary" onclick="generateReport('divination')">
+开始五术研究
+</button>
+
+<div id="divReport" class="report"></div>
+
+</section>
+
+
+<!-- 六术中心 -->
+
+<section id="natal" class="panel">
+
+<button class="back" onclick="showHome()">← 返回首页</button>
+
+<h2>六术命理交叉研究中心</h2>
+
+<p class="section-desc">
+从出生资料建立命理研究基础。各命理体系独立排盘、独立判断，交叉验证只在本中心内部进行。
+</p>
+
+<div class="field">
+<label>出生日期</label>
+<input id="birthDate" type="date">
+</div>
+
+<div class="field">
+<label>出生时间</label>
+<input id="birthTime" type="time">
+</div>
+
+<div class="field">
+<label>出生地点</label>
+<input id="birthPlace" placeholder="例如：中国北京市">
+</div>
+
+<div class="field">
+<label>性别</label>
+<select id="birthGender">
+<option value="">请选择</option>
+<option>男</option>
+<option>女</option>
+<option>其他</option>
+</select>
+</div>
+
+<div class="field">
+<label>研究主题</label>
+<select id="natalTopic">
+<option>综合命格</option>
+<option>婚姻感情</option>
+<option>事业发展</option>
+<option>财富财运</option>
+<option>学业考试</option>
+<option>健康趋势</option>
+<option>迁移出行</option>
+<option>大运流年</option>
+<option>未来时间窗口</option>
+</select>
+</div>
+
+<div class="field">
+<label>补充研究问题</label>
+<textarea id="natalQuestion" placeholder="例如：未来几年事业、财富与婚恋的发展情况……"></textarea>
+</div>
+
+<div class="field">
+<label>选择分析模式</label>
+</div>
+
+<div class="mode-grid">
+<button class="mode active" id="natalSingle" onclick="setMode('natal','single')">
+<strong>单术独立分析</strong>
+<small>只调用一种命理体系，独立排盘与判断。</small>
+</button>
+
+<button class="mode" id="natalCross" onclick="setMode('natal','cross')">
+<strong>多术交叉研究</strong>
+<small>自主选择两种或以上命理体系，进行独立排盘与交叉审计。</small>
+</button>
+</div>
+
+<div class="field">
+<label>选择命理体系</label>
+</div>
+
+<div class="system-grid" id="natalSystems"></div>
+
+<button class="primary" onclick="generateReport('natal')">
+开始六术命理研究
+</button>
+
+<div id="natalReport" class="report"></div>
+
+</section>
+
+</main>
+
+<footer>
+QINTIANJIAN · 钦天鉴<br><br>
+独立推演 · 多维研究 · 交叉验证
+</footer>
+
+<script src="./liuyao-calendar.js/liuyao-calendar.js"></script>
+<script src="./liuyao-paipan.js"></script>
+<script src="./liuyao-bagong.js"></script>
+<script>
+
+const systems = {
+  divination:[
+    "塔罗",
+    "六爻",
+    "雷诺曼",
+    "占星骰子",
+    "梅花易数"
+  ],
+  natal:[
+    "八字",
+    "紫微斗数",
+    "政余术数",
+    "西方占星",
+    "印度占星",
+    "古典占星"
+  ]
+};
+
+const modes={
+  divination:"single",
+  natal:"single"
+};
+
+function renderSystems(type){
+
+  const box=document.getElementById(
+    type==="divination"?"divSystems":"natalSystems"
+  );
+
+  box.innerHTML="";
+
+  systems[type].forEach((name,index)=>{
+
+    const label=document.createElement("label");
+    label.className="system";
+
+    label.innerHTML=`
+      <input type="checkbox"
+      name="${type}System"
+      value="${name}"
+      ${index===0?"checked":""}>
+      <span>${name}</span>
+    `;
+
+    box.appendChild(label);
+
+    // 单术模式选择新体系时，自动取消默认或其他已选体系。
+    const input = label.querySelector("input");
+    input.addEventListener("change", () => {
+      if (input.checked && modes[type] === "single") {
+        box.querySelectorAll('input[type="checkbox"]').forEach(item => {
+          if (item !== input) item.checked = false;
+        });
+      }
+    });
+
+  });
+
+}
+
+function setMode(type,mode){
+
+  modes[type]=mode;
+
+  const prefix=type==="divination"?"div":"natal";
+
+  document.getElementById(prefix+"Single")
+    .classList.toggle("active",mode==="single");
+
+  document.getElementById(prefix+"Cross")
+    .classList.toggle("active",mode==="cross");
+
+  const checkboxes=document.querySelectorAll(
+    `input[name="${type}System"]`
+  );
+
+  if(mode==="single"){
+
+    checkboxes.forEach((item,index)=>{
+      item.checked=index===0;
+    });
+
+  }
+
+}
+
+function openCenter(type){
+
+  document.getElementById("home").style.display="none";
+
+  document.getElementById("divination").classList.remove("show");
+  document.getElementById("natal").classList.remove("show");
+
+  document.getElementById(type).classList.add("show");
+
+  document.querySelectorAll(".nav-btn").forEach(
+    b=>b.classList.remove("active")
+  );
+
+  window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function showHome(){
+
+  document.getElementById("home").style.display="block";
+
+  document.getElementById("divination").classList.remove("show");
+  document.getElementById("natal").classList.remove("show");
+
+  document.querySelectorAll(".nav-btn")[0]
+    .classList.add("active");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function generateReport(type){
+
+  const selected=[...document.querySelectorAll(
+    `input[name="${type}System"]:checked`
+  )].map(x=>x.value);
+
+  const mode=modes[type];
+
+  if(selected.length===0){
+    alert("请至少选择一种研究体系。");
+    return;
+  }
+
+  if(mode==="single"&&selected.length!==1){
+    alert("单术模式只能选择一种体系。");
+    return;
+  }
+
+  if(mode==="cross"&&selected.length<2){
+    alert("交叉研究至少需要选择两种体系。");
+    return;
+  }
+
+  // 塔罗单术：进入独立78张牌引擎页面，并带入当前问题。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="塔罗"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){
+      alert("请填写具体占测问题。");
+      return;
+    }
+    location.href="./tarot/?question="+encodeURIComponent(questionText);
+    return;
+  }
+
+  // 六爻单术：进入真实六爻排盘工具，并带入当前问题。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="六爻"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){
+      alert("请填写具体占测问题。");
+      return;
+    }
+    const topicText=document.getElementById("divTopic").value;
+    location.href="./liuyao/?question="+encodeURIComponent(questionText)+"&topic="+encodeURIComponent(topicText);
+    return;
+  }
+
+  let question="";
+  let details="";
+
+  if(type==="divination"){
+
+    question=document.getElementById("divQuestion").value.trim();
+
+    if(!question){
+      alert("请填写具体占测问题。");
+      return;
+    }
+
+    details=`
+      <p>研究主题：${escapeHTML(document.getElementById("divTopic").value)}</p>
+      <p>研究问题：${escapeHTML(question)}</p>
+    `;
+
+  }else{
+
+    const date=document.getElementById("birthDate").value;
+    const time=document.getElementById("birthTime").value;
+    const place=document.getElementById("birthPlace").value.trim();
+    const gender=document.getElementById("birthGender").value;
+
+    if(!date||!time||!place||!gender){
+      alert("请完整填写出生日期、时间、地点和性别。");
+      return;
+    }
+
+    question=document.getElementById("natalQuestion").value.trim();
+
+    details=`
+      <p>出生日期：${escapeHTML(date)}</p>
+      <p>出生时间：${escapeHTML(time)}</p>
+      <p>出生地点：${escapeHTML(place)}</p>
+      <p>性别：${escapeHTML(gender)}</p>
+      <p>研究主题：${escapeHTML(document.getElementById("natalTopic").value)}</p>
+      <p>补充问题：${escapeHTML(question||"综合研究")}</p>
+    `;
+
+  }
+
+  const report=document.getElementById(
+    type==="divination"?"divReport":"natalReport"
+  );
+
+  const title=type==="divination"
+    ?"五术占研报告"
+    :"六术命理研究报告";
+
+  const modeName=mode==="single"
+    ?"单术独立分析"
+    :"多术交叉分析";
+
+  let systemSections=selected.map(name=>`
+    <div class="report-section">
+      <h4>${escapeHTML(name)}｜独立推演</h4>
+      <p>
+        此处将展示${escapeHTML(name)}体系的独立排盘、
+        原始判断、核心依据、关键因素与时间分析。
+      </p>
+    </div>
+  `).join("");
+
+  let crossSection=mode==="cross"?`
+    <div class="report-section">
+      <h4>体系共识与交叉验证</h4>
+      <p>逐一比对不同体系的共同指向，标明各项判断对应的原始证据。</p>
+    </div>
+
+    <div class="report-section">
+      <h4>差异与冲突审计</h4>
+      <p>保留各体系之间的不同判断，分析差异来源，不强行统一结论。</p>
+    </div>
+
+    <div class="report-section">
+      <h4>综合时间窗口</h4>
+      <p>整理各体系提供的时间信息，区分共同窗口与单体系提示。</p>
+    </div>
+  `:"";
+
+  report.innerHTML=`
+    <h3>${title}</h3>
+
+    <div class="report-section">
+      <h4>一、研究基本资料</h4>
+      ${details}
+      <p>分析模式：${modeName}</p>
+      <p>所选体系：${selected.map(escapeHTML).join("、")}</p>
+    </div>
+
+    <div class="report-section">
+      <h4>二、独立体系分析</h4>
+      ${systemSections}
+    </div>
+
+    ${crossSection}
+
+    <div class="report-section">
+      <h4>最终综合判断</h4>
+      <p>此处生成基于各体系原始推演结果的最终研究结论。</p>
+    </div>
+
+    <div class="notice">
+      当前版本为前端页面原型。真正的排盘、抽牌、历法计算、
+      交叉判断和AI报告生成，需要接入对应的计算引擎与后端服务。
+      本页面不会将示意内容伪装成真实推演结果。
+    </div>
+  `;
+
+  report.classList.add("show");
+
+  report.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+}
+
+function escapeHTML(value){
+
+  return String(value).replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
+  });
+
+}
+
+renderSystems("divination");
+renderSystems("natal");
+
+</script>
+
+</body>
+</html>
+if (typeof window !== "undefined") {
+  window.LIUYAO_PAIPAN = LIUYAO_PAIPAN;
+}
