@@ -305,11 +305,27 @@ function positionApplication(role,question,position,cardMeaning){
  };
  return (frames[role]||frames["主题"])+cardMeaning;
 }
+function questionSpecificLens(q,topic,card,role){
+ const text=q+" "+card.name;
+ if(/买车|购车|提车|车贷|汽车/.test(q))return "【购车问题落点】结合"+role+"位，重点看购车预算与现金流、车况与维修成本、贷款利率和保险税费、交付手续及购买时机。牌面只提供象征性提醒，实际决定须以检测报告、合同、报价和可承受月供为准。";
+ if(/买房|购房|房贷|租房|搬家/.test(q))return "【居住与房产落点】结合"+role+"位，检查总成本、合同条款、资金安排、地点与长期适配，不把牌面当作价格或交易结果预测。";
+ if(/复合|挽回|前任/.test(q))return "【复合问题落点】结合"+role+"位，区分怀念与真实修复意愿，重点核对分开原因是否解决、双方是否主动沟通、行为是否持续改变；不以牌面断言对方内心。";
+ if(/桃花|脱单|恋爱|对象|伴侣|结婚|婚姻/.test(q))return "【恋爱发展落点】结合"+role+"位，关注认识新人的现实渠道、互动主动性、价值观匹配、关系节奏与承诺落实，不把吸引力等同于稳定关系。";
+ if(/面试|求职|找工作|offer|录用/.test(q))return "【求职面试落点】结合"+role+"位，核对岗位匹配、简历证据、面试表达、招聘流程、薪酬条件和备选机会；结果以正式通知为准。";
+ if(/跳槽|辞职|离职|升职|晋升/.test(q))return "【职业变动落点】结合"+role+"位，比较职责发展、收入福利、团队管理、试用期风险和现金储备，避免只凭短期情绪决定。";
+ if(/考试|成绩|通过|考证|录取|升学/.test(q))return "【考试学业落点】结合"+role+"位，重点核对知识掌握、错题反馈、模拟成绩、复习时间与考试规则；牌面不能替代真实学习数据。";
+ if(/投资|股票|基金|理财|收益/.test(q))return "【投资理财落点】结合"+role+"位，检查风险承受能力、资金期限、分散程度、费用和信息来源；牌面不构成投资建议，也不预测收益。";
+ if(/联系我|回消息|回复|消息/.test(q))return "【消息互动落点】结合"+role+"位，观察现实联系渠道、对话是否持续、是否有具体回应；不把牌面解释成对方必然会联系。";
+ if(topic==="work")return "【事业问题落点】结合"+role+"位，核对目标、岗位要求、能力证据、团队资源、执行节奏与可衡量成果。";
+ if(topic==="money")return "【财务问题落点】结合"+role+"位，核对现金流、预算、合同、隐性成本与风险承受能力。";
+ return "";
+}
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
  const core=minorCore(card,reversed);
- const lens=card.arcana==="小阿尔卡那"&&card.context?
+ const lens=card.context?
   (topic==="love"?"感情落点："+card.context.love+"。":topic==="work"?"事业落点："+card.context.work+"。":topic==="money"?"现实落点："+card.context.money+"。":topic==="study"?"学习落点：关注方法、练习、反馈与持续投入。":""):"";
+ const specificLens=questionSpecificLens(question,topic,card,role);
  let check="";
  if(role==="他人")check="现实核对：观察对方是否持续主动、言行是否一致、是否愿意落实具体安排；不要只凭猜测判断内心。";
  else if(role==="结果"||role==="阶段")check="现实核对：把这一趋势与时间范围、现有条件和后续实际变化对照，不把象征性牌意当成确定预言。";
@@ -318,7 +334,7 @@ function cardDetail(card,reversed,topic,question,position,guide){
  else if(role==="行动")check="落地方式：把建议拆成一项近期能执行、能观察结果的小行动。";
  else if(role==="选项")check="比较标准：把收益与代价放在同一尺度上比较，并核对是否符合你的长期需求。";
  else check="落地核对：对照已经发生的事实，分清确定信息、个人感受与尚待验证的推测。";
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置如何回答主问题】"+positionApplication(role,question,position,core)+(lens?" "+lens:"")+"\n"+check;
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置如何回答主问题】"+positionApplication(role,question,position,core)+(lens?" "+lens:"")+(specificLens?"\n"+specificLens:"")+"\n"+check;
 }
 function outcomeTone(card){
  const name=card.card||card.name,rev=card.reversed;
@@ -435,6 +451,18 @@ function specializedReading(q,result,spreadId){
   const relationship=result.filter(x=>/关系|感情|吸引|亲密|沟通|复合|对方/.test(x.position+" "+x.positionGuide));
   const action=result.filter(x=>x.positionRole==="行动");
   sections.push("【关系分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
+ }
+ if(/买车|购车|提车|车贷|汽车/.test(q)){
+  const costs=result.filter(x=>/阻碍|风险|外部|现状/.test(x.positionRole));
+  const supports=result.filter(x=>x.positionRole==="支持");
+  const actions=result.filter(x=>x.positionRole==="行动");
+  sections.push("【购车专项分析】预算与现金流：优先核对首付、月供、保险、税费、维修和停车等全周期成本。牌面风险线索："+(costs.map(x=>x.position+"—"+x.card).join("、")||"本牌阵没有独立风险位，需另行核实车况与合同")+"。可用支持："+(supports.map(x=>x.position+"—"+x.card).join("、")||"未设置独立支持位")+"。下一步："+(actions.map(x=>x.meaning).join("；")||"先取得书面报价、独立验车结果和贷款总成本，再决定是否下订")+"。牌面不能替代车辆检测、合同审阅或财务测算。");
+ }
+ if(/面试|求职|找工作|offer|录用/.test(q)){
+  sections.push("【求职面试专项分析】重点将牌位信号对应到岗位匹配、能力证据、沟通表现、招聘流程与薪酬条件。任何录用判断都应以正式书面通知为准；建议准备可量化的项目案例，并同步保留其他机会。");
+ }
+ if(/考试|成绩|通过|考证|录取|升学/.test(q)){
+  sections.push("【考试学业专项分析】把牌面提示落实到知识掌握、错题类型、模拟成绩、复习时间和考试规则。结果判断以持续的练习数据和官方要求为依据，不把象征性趋势当成通过保证。");
  }
  if(spreadId==="apple"){
   const pick=patterns=>result.filter(x=>patterns.test(x.position)).map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("；");
