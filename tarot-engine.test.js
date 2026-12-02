@@ -10,6 +10,8 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.equal(new Set(result.cards.map(x=>x.cardId)).size,count,spread+" no duplicate draw");
  assert.ok(result.conclusion.length>150,spread+" detailed synthesis");
  assert.ok(result.analysis && result.analysis.positionAnalysis.length>50,spread+" structured analysis");
+ assert.ok(result.cards.every(c=>c.detail&&c.detail.length>250),spread+" deep card-by-card interpretation");
+ assert.ok(result.cards.every(c=>typeof c.reversed==="boolean"),spread+" explicit orientation flag");
  assert.ok(result.external.length>10,spread+" external context");
  assert.ok(result.advice.length>20,spread+" actionable advice");
 }
@@ -23,6 +25,7 @@ for(const [id,definition] of Object.entries(spreadLibrary)){
  assert.ok(definition.positions.every(p=>p[0]&&p[1]),id+" every position explained");
  assert.ok(result.cards.every(c=>c.positionGuide&&c.positionGuide.length>0),id+" draw returns position interpretation");
  assert.ok(result.analysis && result.analysis.suitCounts && result.analysis.crossLinks,id+" returns card pattern analysis");
+ assert.ok(result.cards.every(c=>c.detail.includes("正逆位细读")&&c.detail.includes("与前后牌的连贯关系")),id+" has nuanced polarity and sequence analysis");
 }
 assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
 assert.equal(tarot.classify("我什么时候能找到工作"),"work");
