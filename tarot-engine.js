@@ -237,6 +237,42 @@ function reversalNote(card){
  const ctx=card.context;
  return "逆位仍保留"+suit+"（"+ctx.theme+"）的核心主题，并非自动变成坏结果。结合牌本身的逆位含义，优先检查该主题是否受阻、失衡、延迟、表达不畅，或需要从内部重新调整；不能只用“相反意思”替代细读。";
 }
+function resolvePositionGuide(position,guide,spreadId){
+ if(!/本位置聚焦/.test(guide||""))return guide;
+ const role=positionRole(position,guide);
+ const specific={
+  "整体倾向":"结合主问题判断整体发展倾向：这张牌主要支持、限制或改变结果的哪个方面？需要哪些现实条件配合？",
+  "支持条件":"结合主问题找出真正有帮助的条件、资源或机会，并判断它们是否已经具备、能否实际使用。",
+  "风险与建议":"结合主问题识别最需要防范的风险，并从牌义中提炼一项能降低风险的现实做法。",
+  "今日主题":"结合主问题观察今天最值得关注的核心主题，以及它会怎样影响今天的安排。",
+  "今日挑战":"结合主问题识别今天最容易遇到的阻力、情绪触发点或需要提前准备的地方。",
+  "今日行动":"结合主问题确定今天最值得优先完成的一项行动，并说明行动时应注意什么。",
+  "本周主题":"结合主问题判断本周的总体重点，以及本周安排应围绕什么展开。",
+  "本月主题":"结合主问题判断本月的总体发展重点，并辨认最需要投入精力的领域。",
+  "事业/学业":"结合主问题观察事业或学业方面的进展、机会、压力及其对整体结果的影响。",
+  "感情/人际":"结合主问题观察感情或人际互动中的实际表现、关系需求与相处状态。",
+  "财务":"结合主问题检查财务资源、现金流、支出压力和现实承受能力。",
+  "健康/状态":"结合主问题观察精力、压力和生活状态；牌面不能用于诊断疾病或替代医疗建议。",
+  "家庭":"结合主问题观察家庭互动、责任分配、支持与边界。",
+  "周末":"结合主问题观察周末阶段的重点变化，以及适合安排或避免的事项。"
+ };
+ if(specific[position])return specific[position];
+ let focus={
+  "现状":"检查主问题目前已经发生的事实、现有基础和真实进展，区分事实与期待。",
+  "原因":"追查主问题背后的成因、动机或长期形成的模式，并区分推测与可核实事实。",
+  "内在":"观察主问题涉及的情绪、需求、信念或判断方式，以及它们如何影响选择。",
+  "他人":"观察主问题中他人可见的言行、互动和投入程度；不把牌面当作读心结论。",
+  "外部":"检查主问题受到的环境、制度、群体或客观条件影响。",
+  "支持":"辨认主问题中可利用的资源、机会、能力或支持，并确认其可行性。",
+  "阻碍":"找出主问题最需要处理的障碍、风险、成本或限制。",
+  "行动":"确定解决主问题时最值得优先采取的行动，并转化为可执行步骤。",
+  "结果":"判断主问题在当前条件延续时可能呈现的结果趋势及其前提。",
+  "阶段":"观察主问题在「"+position+"」阶段的变化重点，不把阶段提示当作精确预言。",
+  "选项":"评估主问题中「"+position+"」这条选择路径的收益、代价和适配程度。",
+  "主题":"聚焦主问题中「"+position+"」这一具体方面，说明它当前的表现、现实条件，以及它对整体问题的影响。"
+ };
+ return focus[role]||focus["主题"];
+}
 function positionRole(position,guide){
  const t=position+" "+guide;
  if(/时间|过去|上一阶段|上一年|前期|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
@@ -354,7 +390,7 @@ function draw(question,spread,selection){
  const raw=cards.map((card,i)=>({card,i,reversed:Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1}));
  const result=raw.map((item,i)=>{
   const {card,reversed}=item;
-  return {position:positions[spread][i][0],positionGuide:spreads[spread].positions[i][1],positionRole:positionRole(positions[spread][i][0],spreads[spread].positions[i][1]),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,positions[spread][i][0],spreads[spread].positions[i][1])};
+  return {position:positions[spread][i][0],positionGuide:spreads[spread].positions[i][1],positionRole:positionRole(positions[spread][i][0],spreads[spread].positions[i][1]),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
