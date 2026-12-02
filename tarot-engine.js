@@ -310,6 +310,18 @@ function buildDirectAnswer(q,result,spreadId){
  if(outcomes.length){
   const key=outcomes[outcomes.length-1],t=tone(key);
   answer="最直接的结果信号来自「"+key.position+"」的"+key.card+"（"+key.orientation+"）："+key.meaning+"。因此，对主问题的判断是：当前牌面给出的是这一方向的趋势，而不是无条件保证；"+(t>0?"条件具备时较有推进空间。":t<0?"目前需要先处理阻力，结果不宜乐观定论。":"结果仍取决于现实条件，不能只凭这一张牌断言成败。");
+ }else if(yesNo){
+  const score=tagged.reduce((sum,x)=>sum+tone(x),0);
+  const ups=tagged.filter(x=>tone(x)>0),downs=tagged.filter(x=>tone(x)<0);
+  const tendency=score>=2?"整体偏肯定，牌面中支持进展的信号较多，但仍需落实现实条件。":
+   score===1?"偏向有机会，但不是稳稳会成；需要主动创造条件，并处理牌面指出的阻力。":
+   score===0&&ups.length&&downs.length?"机会与阻力并存，暂时不能直接判定成败，关键看阻力位能否得到处理。":
+   score===0?"牌面没有形成明确的是/否倾向，现阶段更适合核实条件后再判断。":
+   score===-1?"偏向暂时不顺，仍有转圜空间，但不宜把结果想得过于乐观。":
+   "整体偏否定或延迟，当前条件不足，建议先处理关键问题再推进。";
+  answer="这副「"+spread.name+"」没有独立结果位，以下是根据整组牌的倾向性判断，不是确定预言："+tendency;
+  if(ups.length)answer+="\n支持信号："+ups.map(x=>x.position+"的"+x.card).join("、")+"。";
+  if(downs.length)answer+="\n阻力信号："+downs.map(x=>x.position+"的"+x.card).join("、")+"。";
  }else if(spreadId==="yesno"){
   const key=tagged[0],t=tone(key);
   answer="「整体倾向」由"+key.card+"（"+key.orientation+"）给出："+key.meaning+"。"+(t>0?"牌面倾向偏肯定，但仍要满足后续条件。":t<0?"牌面倾向偏否定或延迟，现阶段不宜贸然推进。":"这张牌没有给出明确的简单肯定或否定，更需要结合支持条件和风险位判断。");
