@@ -534,6 +534,35 @@ function specializedReading(q,result,spreadId){
  }
  return sections.join("\n\n");
 }
+function crossReading(result){
+ const out=[];
+ const suitCount={};
+ const rankCount={};
+ result.forEach(x=>{
+  if(x.suit)suitCount[x.suit]=(suitCount[x.suit]||0)+1;
+  const rank=x.card.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+  if(rank!==x.card)rankCount[rank]=(rankCount[rank]||0)+1;
+ });
+ const dominant=Object.entries(suitCount).sort((a,b)=>b[1]-a[1])[0];
+ if(dominant&&dominant[1]>=2){
+  const lens={权杖:"行动、动力与推进",圣杯:"情绪、关系与回应",宝剑:"沟通、判断与冲突",星币:"现实条件、资源与长期积累"};
+  out.push("花色集中："+dominant[0]+"出现"+dominant[1]+"张，"+lens[dominant[0]]+"是本次反复出现的主轴。它说明这类因素值得优先检查，但不能覆盖其他牌位各自的答案。");
+ }
+ const repeats=Object.entries(rankCount).filter(x=>x[1]>=2);
+ if(repeats.length)out.push("数字/宫廷阶段重复："+repeats.map(x=>x[0]+"出现"+x[1]+"张").join("、")+"。重复通常会放大相应阶段主题，例如起步、权衡、冲突、积累或成熟；需结合各自花色和位置判断，不能只按数字下结论。");
+ const majors=result.filter(x=>x.arcana==="大阿尔卡那");
+ if(majors.length>=2)out.push("大阿尔卡那集中："+majors.map(x=>x.card+(x.reversed?"（逆）":"（正）")).join("、")+"。这些牌提示问题涉及较重要的阶段课题或价值选择，宜先处理根本模式，再看日常层面的推进。");
+ const support=result.filter(x=>x.positionRole==="支持");
+ const obstacle=result.filter(x=>x.positionRole==="阻碍");
+ if(support.length&&obstacle.length)out.push("支持与阻碍对照：支持位"+support.map(x=>x.card).join("、")+"指出可用资源；阻碍位"+obstacle.map(x=>x.card).join("、")+"指出需要处理的成本。两者并存不等于互相抵消，关键在于支持资源能否真正解决阻碍。");
+ const related=result.filter(x=>["他人","行动","结果"].includes(x.positionRole));
+ if(related.length>=2){
+  const rev=related.filter(x=>x.reversed),upr=related.filter(x=>!x.reversed);
+  if(rev.length&&upr.length)out.push("关键位置正逆位张力："+upr.map(x=>x.position+"为"+x.card).join("、")+"；"+rev.map(x=>x.position+"为"+x.card).join("、")+"。这表示不同层面可能不同步，例如意愿与行动、机会与落实之间存在落差；需要以现实行动验证。");
+ }
+ if(!out.length)out.push("本次没有明显的重复花色、数字或位置张力。各张牌应以自己的牌位问题为主，不必为了制造故事而强行串联。");
+ return out;
+}
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
@@ -573,7 +602,7 @@ function draw(question,spread,selection){
  const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
- const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:[]};
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
