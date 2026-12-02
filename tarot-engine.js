@@ -182,15 +182,36 @@ function draw(question, spread, selection){
    meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
- let conclusion="【牌阵主题】"+spreads[spread].desc+"\\n\\n"+result.map((x,i)=>(i+1)+". "+x.position+"：抽到「"+x.card+"·"+x.orientation+"」。"+x.meaning+"\\n位置解读："+x.positionGuide).join("\\n\\n")+"\\n\\n综合来看，请把牌面当作观察角度，结合现实信息验证，不将单张牌义当作确定事实。";
  const reversedCount=result.filter(x=>x.orientation==="逆位").length;
+ const suitCounts=Object.fromEntries(Object.keys(suits).map(s=>[s,result.filter(c=>c.card.startsWith(s)).length]));
+ const dominantSuit=Object.entries(suitCounts).sort((x,y)=>y[1]-x[1])[0];
+ const courtCount=result.filter(c=>/侍从|骑士|皇后|国王/.test(c.card)).length;
+ const themeLine=dominantSuit&&dominantSuit[1]>0
+  ? "牌面主调偏向"+dominantSuit[0]+"（"+suits[dominantSuit[0]].theme+"），说明这次问题更值得从"+suits[dominantSuit[0]].theme+"这一侧切入。"
+  : "大阿尔卡那占比较高，重点在阶段选择、价值观或较长期的变化。";
+ const balanceLine=reversedCount===0?"本次没有逆位，表达相对直接；仍需看牌位之间是否互相支持。":
+  "本次有"+reversedCount+"张逆位。逆位不是简单的坏牌，更适合检查延迟、内耗、表达受阻或需要重新调整的部分。";
+ const majorLine=majors>=Math.ceil(result.length/2)?"大阿尔卡那较多，主题可能牵涉重要选择、长期课题或人生阶段变化。":
+  majors===0?"小阿尔卡那为主，焦点更偏向日常行动、沟通、现实安排和可调整的细节。":
+  "大、小阿尔卡那并存：既有较大的主题，也有可以通过日常行动处理的具体环节。";
+ const positionAnalysis=result.map((x,i)=>(i+1)+"｜"+x.position+"：抽到"+x.card+"（"+x.orientation+"）。"+x.meaning+"\n本位置重点："+x.positionGuide+"\n观察要点：核对这张牌与前后位置的呼应，不要脱离问题单独套牌义。").join("\n\n");
+ const crossLinks=[];
+ if(result.length>=3){
+  const first=result[0],last=result[result.length-1];
+  crossLinks.push("开头与结尾：从「"+first.card+"」到「"+last.card+"」，说明当前关注点与可采取的行动之间，需要把"+first.keywords+"转化为"+last.keywords+"。");
+ }
+ if(reversedCount>=2)crossLinks.push("多张逆位同时出现，建议先处理信息不清、犹豫或执行节奏问题，不宜急着把它理解成外部阻挠。");
+ if(majors>=3)crossLinks.push("多张大阿尔卡那提示这是值得认真复盘的主题，但并不表示结果无法改变。");
+ if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push(dominantSuit[0]+"元素明显集中："+suits[dominantSuit[0]].theme+"是整组牌的主线，其他领域暂时不是重点。");
+ if(courtCount>=2)crossLinks.push("人物牌较多，现实中的沟通对象、角色分工或不同的处事风格可能值得留意；不能据此断定某个人的身份或内心。");
+ const conclusion="【先说结论】"+result[0].meaning+"\n\n【整组牌的主线】"+themeLine+" "+majorLine+" "+balanceLine+"\n\n【逐张详细解读】\n"+positionAnalysis+"\n\n【牌与牌之间的联系】\n"+(crossLinks.length?crossLinks.join("\n\n"):"目前没有明显的重复结构，建议按牌位顺序理解，不强行拼凑隐藏剧情。")+"\n\n【综合判断】这组牌呈现的是一条需要结合现实条件推进的线索，而不是已经写定的结果。重点观察牌阵中反复出现的主题，并用实际互动、明确的信息和可验证的进展来确认。";
  const caution=majors>=3?"大阿尔卡那牌较多，说明问题可能牵涉重要选择或阶段变化。它强调这件事值得认真面对，但不代表结果已经注定。":
   reversedCount>0?"牌阵中有正位与逆位并存。逆位不等于坏结果，更适合用来检查哪些环节需要调整、哪些信息还不清楚。":
-  "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当成结果保证。";
- const advice=result[result.length-1];
- const action="行动建议以「"+advice.card+"·"+advice.orientation+"」为重点："+advice.meaning+" 建议先选一件本周能完成的小事付诸行动，再根据实际反馈调整。";
- const outside=result.filter((x,i)=>/外部|对方|阻力|挑战|风险|误会|环境/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning).join("\n\n")||"这组牌没有单独设置外部环境位置，不能仅凭牌面确认具体外因；请结合可核实的现实信息判断。";
- return {question:q,spread,topic,cards:result,conclusion,caution,external:outside||"牌面没有提供足够信息确认具体外部原因，不凭空猜测。",advice:action,drawnAt:new Date().toISOString()};
+  "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当作结果保证。";
+ const adviceCard=result[result.length-1];
+ const action="行动建议以「"+adviceCard.card+"·"+adviceCard.orientation+"」为重点："+adviceCard.meaning+"\n\n可执行步骤：1）把最重要的疑问写成一个可以核实的问题；2）优先完成一件本周能落实的小行动；3）观察现实反馈，再决定是否调整方向。";
+ const outside=result.filter((x,i)=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n现实核对："+x.positionGuide).join("\n\n")||"这组牌没有单独设置外部环境位置，不能仅凭牌面确认具体外因；请结合可核实的现实信息判断。";
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis,crossLinks}; return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
 const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads))};
