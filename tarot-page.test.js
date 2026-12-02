@@ -8,11 +8,13 @@ assert.ok(script.includes("QINTIANJIAN_TAROT.getSpreads()[selectedSpread].positi
 assert.ok(script.includes("function searchSpreads()"),"spread search exists");
 assert.ok(script.includes("function spreadCategory(id)"),"spread categories exist");
 assert.ok(script.includes("function handleImageError(img)"),"card image fallback exists");
+assert.ok(script.includes("data-card-number") && script.includes("fan-number"),"manual fan cards display stable number labels");
 assert.ok(script.includes("touchstart") && script.includes("touchmove") && script.includes("touchend"),"touch drag from fan to slot exists");
 assert.ok(script.includes("drag-over"),"drop target highlight exists");
 assert.ok(script.includes("function openHistory(i)"),"complete reading history can be reopened");
 assert.ok(script.includes("c.reversed?\" reversed\":\"\""),"reversed card art rotates");
 assert.ok(script.includes("c.detail||c.meaning"),"detailed interpretation appears beside card image");
+assert.ok(script.includes("data-card-number"),"manual card backs have numbered identifiers");
 assert.ok(script.includes("(c.detail||\"\")"),"copied report includes full per-card detail");
 assert.ok(html.includes("grid-template-columns:112px minmax(0,1fr)"),"horizontal image-first reading layout exists");
 assert.ok(script.includes("external:r.external") && script.includes("analysis:r.analysis"),"history preserves full interpretation");
