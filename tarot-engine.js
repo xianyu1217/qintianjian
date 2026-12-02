@@ -436,6 +436,14 @@ function specializedReading(q,result,spreadId){
   const action=result.filter(x=>x.positionRole==="行动");
   sections.push("【关系分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
  }
+ if(spreadId==="apple"){
+  const pick=patterns=>result.filter(x=>patterns.test(x.position)).map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("；");
+  sections.push("【吃苹果牌阵专项综合】亲密需求与吸引："+pick(/亲密需求|吸引与欲望/)+"。表达与边界："+pick(/表达方式|舒适度与边界|沟通与信任/)+"。潜在顾虑："+pick(/潜在顾虑/)+"。改善方向："+pick(/改善亲密体验/)+"。本牌阵优先检查双方明确、自愿、持续的同意，以及沟通、避孕和性健康安排；牌面不能证明对方的欲望、身体状况或性经历。");
+ }
+ if(spreadId==="nextPartner"){
+  const profile=result.map(x=>x.position+"："+x.card+"（"+x.orientation+"）—"+x.meaning).join("；");
+  sections.push("【下一任伴侣画像专项综合】以下按牌位逐项形成象征性画像："+profile+"。整体应把性格与价值观、现实生活状态、相遇渠道和关系潜力分开观察；外形与职业仅作象征线索，不作身份识别或确定预言。现实中优先验证持续行动、尊重边界、价值观匹配和关系准备度。");
+ }
  if(intent.choice||options.length){
   const a=result.filter(x=>/方案A|选择A|A方案|路径A/.test(x.position));
   const b=result.filter(x=>/方案B|选择B|B方案|路径B/.test(x.position));
