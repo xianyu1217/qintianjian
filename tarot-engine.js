@@ -145,10 +145,12 @@ function randomInt(max){
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
- if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会/.test(q))return "love";
+ if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情/.test(q))return "love";
+ if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
+ if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
  if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
  if(/钱|财|收入|工资|投资|买车|购车|买房|贷款|预算|消费/.test(q))return "money";
- if(/考试|学习|论文|课程|证书/.test(q))return "study";
+ if(/考试|学习|论文|课程|证书|备考/.test(q))return "study";
  return "general";
 }
 function domainLens(card,topic){
@@ -158,6 +160,8 @@ function domainLens(card,topic){
   if(topic==="work")return "事业与工作层面："+ctx.work+"。";
   if(topic==="money")return "金钱与现实层面："+ctx.money+"。";
   if(topic==="study")return "学习层面：关注理解、练习、方法与持续投入。";
+  if(topic==="family")return "家庭关系层面："+ctx.love+"；同时关注责任分配、代际沟通与边界。";
+  if(topic==="travel")return "出行层面：关注计划、预算、交通安排、证件与备用方案。";
   return "这张牌的核心领域是"+ctx.theme+"。";
  }
  const lenses={
@@ -165,6 +169,8 @@ function domainLens(card,topic){
   work:"放在事业问题中，优先观察目标是否清晰、能力与岗位是否匹配、流程资源是否到位，以及执行是否持续。",
   money:"放在财务问题中，优先核实预算、现金流、合同条款、隐性成本与风险承受能力。",
   study:"放在学习问题中，优先检查基础掌握、复习方法、练习反馈与时间分配。",
+  family:"放在家庭问题中，优先观察沟通方式、责任分配、长期相处模式与个人边界。",
+  travel:"放在出行问题中，优先核实行程、交通住宿、预算、证件和备用安排。",
   general:"结合你的具体问题，区分已经发生的事实、个人感受、尚未确认的推测，以及你能够采取的行动。"
  };
  return lenses[topic]||lenses.general;
