@@ -79,6 +79,12 @@ const deep=tarot.draw("我该如何判断这段关系的真实发展？","love",
 assert.ok(deep.cards.every(c=>c.detail.includes("【本位置的牌面解读】")&&c.detail.includes("牌义核心：")&&c.detail.includes("现实核验：")),"each card includes applied interpretation and reality check");
 assert.ok(deep.cards.every(c=>c.detail.length>260),"each card interpretation has substantive detail");
 assert.ok(!deep.conclusion.includes("专属判断已结合对应牌位单独给出"),"no empty specialized-answer placeholder");
+\n
+const cross=tarot.draw("我该如何处理目前的感情问题？","love",[
+ {cardId:"m1-0",reversed:false},{cardId:"m1-1",reversed:true},{cardId:"M6",reversed:false},{cardId:"m2-4",reversed:true},{cardId:"M14",reversed:false}
+]);
+assert.ok(cross.analysis.crossLinks.length>0,"cross-check analysis is generated");
+assert.ok(cross.analysis.polarity&&cross.analysis.majorTheme,"overall structure includes polarity and major arcana themes");
 \nassert.throws(()=>tarot.draw("","three"),/请先填写/);
 assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
 
