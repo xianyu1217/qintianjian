@@ -484,7 +484,7 @@ function draw(question,spread,selection){
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
  const direct=buildDirectAnswer(q,result,spread);
  const specialized=specializedReading(q,result,spread);
- const conclusion=direct+(specialized?"\n\n"+specialized:"");
+ const conclusion=(specialized?specialized+"\n\n":"")+direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
