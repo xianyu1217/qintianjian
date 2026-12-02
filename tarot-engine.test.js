@@ -16,6 +16,8 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.ok(result.advice.length>20,spread+" actionable advice");
 }
 const spreadLibrary=tarot.getSpreads();
+const minorDraws=deck.filter(c=>c.arcana==="小阿尔卡那").map(c=>tarot.draw("细化小阿尔卡那牌义","one",[{cardId:c.id,reversed:false}]).cards[0].meaning);
+assert.equal(new Set(minorDraws).size,56,"all minor arcana cards have differentiated suit-rank meanings");
 assert.ok(Object.keys(spreadLibrary).length>=65,"large searchable spread library");
 for(const [id,definition] of Object.entries(spreadLibrary)){
  const result=tarot.draw("测试问题："+definition.name,id);
