@@ -8,6 +8,8 @@ assert.ok(script.includes("QINTIANJIAN_TAROT.getSpreads()[selectedSpread].positi
 assert.ok(script.includes("function searchSpreads()"),"spread search exists");
 assert.ok(script.includes("function spreadCategory(id)"),"spread categories exist");
 assert.ok(script.includes("function handleImageError(img)"),"card image fallback exists");
+assert.ok(script.includes("touchstart") && script.includes("touchmove") && script.includes("touchend"),"touch drag from fan to slot exists");
+assert.ok(script.includes("drag-over"),"drop target highlight exists");
 assert.ok(script.includes("cdn.jsdelivr.net/gh/seven102161/elaine-tarot-cards"),"primary card image CDN exists");
 const engine=require("./tarot-engine.js");
 const catalogue=engine.getSpreads();
@@ -15,4 +17,4 @@ assert.ok(catalogue.apple && catalogue.apple.name==="吃苹果牌阵","吃苹果
 assert.equal(catalogue.apple.positions.length,7,"吃苹果牌阵 has seven positions");
 assert.ok(catalogue.nextPartner && catalogue.nextPartner.name==="下一任伴侣全景画像","next partner profile spread is registered");
 assert.equal(catalogue.nextPartner.positions.length,11,"next partner spread has eleven positions");
-console.log("Tarot page checks passed: script syntax, searchable catalogue, filters and dynamic manual slots.");
+console.log("Tarot page checks passed: script syntax, searchable catalogue, filters, dynamic slots and touch drag.");
