@@ -8,11 +8,11 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  const result=tarot.draw("未来三个月我的感情发展如何？",spread);
  assert.equal(result.cards.length,count,spread+" card count");
  assert.equal(new Set(result.cards.map(x=>x.cardId)).size,count,spread+" no duplicate draw");
- assert.ok(result.conclusion.includes("【直接答案】")&&result.conclusion.includes("【三张牌分别说明】")&&result.conclusion.includes("【建议】"),spread+" answer-first synthesis");
+ assert.ok(result.conclusion.includes("【主问题的直接回答】")&&result.conclusion.includes("【关键依据】")&&result.conclusion.includes("【行动重点】"),spread+" answer-first synthesis");
  assert.ok(result.analysis && result.analysis.positionAnalysis.length>20,spread+" structured analysis");
- assert.ok(result.cards.every(c=>c.detail&&typeof c.detail==="string"&&c.detail.length>0),spread+" concise card-by-card interpretation");
+ assert.ok(result.cards.every(c=>c.detail.includes("【主问题】")&&c.detail.includes("【本位置小问题】")&&c.detail.includes("【本牌在这里的回答】")),spread+" main question and sub-question interpretation");
  assert.ok(result.cards.every(c=>typeof c.reversed==="boolean"),spread+" explicit orientation flag");
- assert.ok(result.external.length>10,spread+" external context");
+ assert.ok(result.external.length>10,spread+" external context compatibility");
  assert.ok(result.advice.length>20,spread+" actionable advice");
 }
 const spreadLibrary=tarot.getSpreads();
@@ -26,8 +26,8 @@ for(const [id,definition] of Object.entries(spreadLibrary)){
  assert.ok(definition.desc.length>8,id+" spread description");
  assert.ok(definition.positions.every(p=>p[0]&&p[1]),id+" every position explained");
  assert.ok(result.cards.every(c=>c.positionGuide&&c.positionGuide.length>0),id+" draw returns position interpretation");
- assert.ok(result.analysis && result.analysis.suitCounts && result.analysis.crossLinks,id+" returns card pattern analysis");
- assert.ok(result.cards.every(c=>typeof c.detail==="string"&&c.detail.length>0),id+" has nuanced polarity and sequence analysis");
+ assert.ok(result.analysis && result.analysis.suitCounts && Array.isArray(result.analysis.crossLinks) && result.analysis.crossLinks.length===0,id+" no adjacent-card linking");
+ assert.ok(result.cards.every(c=>c.detail.includes("【主问题】"+result.question)&&c.detail.includes("【本位置小问题】"+c.position)),id+" interprets each spread sub-question against main question");
 }
 assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
 assert.equal(tarot.classify("我什么时候能找到工作"),"work");
@@ -39,4 +39,4 @@ const manual=tarot.draw("手动选牌测试","three",[{cardId:"M0",reversed:fals
 assert.deepEqual(manual.cards.map(x=>x.cardId),["M0","M1","M2"]);
 assert.deepEqual(manual.cards.map(x=>x.orientation),["正位","逆位","正位"]);
 assert.throws(()=>tarot.draw("重复选牌","three",[{cardId:"M0"},{cardId:"M0"},{cardId:"M2"}]),/不能重复/);
-console.log("Tarot tests passed: 78 cards, 0 baseline spreads plus full catalogue, duplicate prevention, question categories and validation.");
+const yesno=tarot.draw("我能不能顺利通过这次面试？","yesno");\nassert.ok(yesno.conclusion.includes("整体倾向"),"yes/no spread gives a focused tendency");\nconst year=tarot.draw("我今年整体发展如何？","year");\nassert.ok(year.cards.length===13&&year.cards.every(c=>c.detail.includes("我今年整体发展如何")),"annual spread keeps the main question in every monthly sub-question");\nconsole.log("Tarot tests passed: 78 cards, all spread positions, main/sub-question interpretation, no adjacent links, manual selection and validation.");
