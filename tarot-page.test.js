@@ -13,6 +13,8 @@ assert.ok(script.includes("touchstart") && script.includes("touchmove") && scrip
 assert.ok(script.includes("drag-over"),"drop target highlight exists");
 assert.ok(script.includes("function openHistory(i)"),"complete reading history can be reopened");
 assert.ok(script.includes("c.reversed?\" reversed\":\"\""),"reversed card art rotates");
+assert.ok(script.includes("对应小问题的解读")&&script.includes("主问题："),"reading UI shows the main question and each position sub-question");
+assert.ok(!script.includes("外部环境与影响")&&!script.includes("牌面结构统计")&&!script.includes("逐位衔接"),"reading UI removes generic noise and adjacent-card linking");
 assert.ok(script.includes("c.detail||c.meaning"),"detailed interpretation appears beside card image");
 assert.ok(script.includes("data-card-number"),"manual card backs have numbered identifiers");
 assert.ok(script.includes("(c.detail||\"\")"),"copied report includes full per-card detail");
