@@ -27,7 +27,7 @@ for(const [id,definition] of Object.entries(spreadLibrary)){
  assert.ok(definition.positions.every(p=>p[0]&&p[1]),id+" every position explained");
  assert.ok(result.cards.every(c=>c.positionGuide&&c.positionGuide.length>0),id+" draw returns position interpretation");
  assert.ok(result.analysis && result.analysis.suitCounts && Array.isArray(result.analysis.crossLinks) && result.analysis.crossLinks.length===0,id+" no adjacent-card linking");
- assert.ok(result.cards.every(c=>c.detail.includes("【主问题】"+result.question)&&c.detail.includes("【本位置小问题】"+c.position)),id+" interprets each spread sub-question against main question");
+ assert.ok(result.cards.every(c=>c.detail.includes("【主问题】"+result.question)&&c.detail.includes("【本位置小问题】"+c.position)&&typeof c.positionRole==="string"),id+" interprets each spread sub-question against main question");
 }
 assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
 assert.equal(tarot.classify("我什么时候能找到工作"),"work");
