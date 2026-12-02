@@ -38,6 +38,14 @@ const partner=tarot.draw("下一任伴侣大概是什么样？","nextPartner");
 assert.equal(partner.cards.find(c=>/相遇/.test(c.position)).positionRole,"支持","meeting-scene position recognized");
 assert.equal(partner.cards.find(c=>c.position==="关系中的挑战").positionRole,"阻碍","relationship challenge recognized");
 assert.equal(partner.cards.find(c=>c.position==="关系发展潜力").positionRole,"结果","relationship potential recognized");
+
+const apple=tarot.draw("如何改善双方的亲密沟通与体验？","apple");
+assert.ok(apple.conclusion.includes("【吃苹果牌阵专项综合】"),"apple spread produces dedicated synthesis");
+assert.ok(apple.analysis.specialized.includes("明确、自愿、持续的同意"),"apple synthesis prioritizes consent and safety");
+const nextPartner=tarot.draw("下一任伴侣大概是什么样？","nextPartner");
+assert.ok(nextPartner.conclusion.includes("【下一任伴侣画像专项综合】"),"next partner spread produces a complete profile synthesis");
+assert.ok(nextPartner.analysis.specialized.includes("相遇渠道与场景"),"next partner synthesis includes meeting context");
+
 const ex=tarot.draw("前任现在会不会联系我？","ex");
 assert.equal(ex.cards.find(c=>/对方/.test(c.position)).positionRole,"他人","other-person behavior position recognized");
 const repair=tarot.draw("这段关系还适合继续修复吗？","reconciliation");
