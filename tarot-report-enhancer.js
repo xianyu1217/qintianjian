@@ -52,7 +52,7 @@ function plainCardMeaning(c,topic){
  const domain=s[topic]||s.core;
  const orientation=c.reversed?"逆位":"正位";
  const reversal=c.reversed?"逆位让这张牌的主题更可能表现为受阻、过度、延迟，或暂时没有顺利表达出来。":"正位表示这张牌的主题比较容易在现实互动或行动中表现出来，但不代表事情毫无困难。";
- return r+"放在"+domain+"这个层面看，重点是"+s.core+"。"+reversal;
+ const specific=c.rawMeaning||c.meaning||""; return r+"具体到这张"+c.card+"，"+specific+" 放在"+domain+"这个层面看，重点是"+s.core+"。"+reversal;
 }
 function roleFor(c){return c.positionRole||"主题";}
 function cardNarrative(c,q,topic){
