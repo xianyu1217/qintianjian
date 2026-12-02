@@ -307,7 +307,7 @@ function positionApplication(role,question,position,cardMeaning){
 }
 function questionSpecificLens(q,topic,card,role){
  const text=q+" "+card.name;
- if(/买车|购车|提车|车贷|汽车/.test(q))return "【购车问题落点】结合"+role+"位，重点看购车预算与现金流、车况与维修成本、贷款利率和保险税费、交付手续及购买时机。牌面只提供象征性提醒，实际决定须以检测报告、合同、报价和可承受月供为准。";
+ if(/买.{0,3}车|购车|提车|车贷|汽车/.test(q))return "【购车问题落点】结合"+role+"位，重点看购车预算与现金流、车况与维修成本、贷款利率和保险税费、交付手续及购买时机。牌面只提供象征性提醒，实际决定须以检测报告、合同、报价和可承受月供为准。";
  if(/买房|购房|房贷|租房|搬家/.test(q))return "【居住与房产落点】结合"+role+"位，检查总成本、合同条款、资金安排、地点与长期适配，不把牌面当作价格或交易结果预测。";
  if(/复合|挽回|前任/.test(q))return "【复合问题落点】结合"+role+"位，区分怀念与真实修复意愿，重点核对分开原因是否解决、双方是否主动沟通、行为是否持续改变；不以牌面断言对方内心。";
  if(/桃花|脱单|恋爱|对象|伴侣|结婚|婚姻/.test(q))return "【恋爱发展落点】结合"+role+"位，关注认识新人的现实渠道、互动主动性、价值观匹配、关系节奏与承诺落实，不把吸引力等同于稳定关系。";
@@ -452,7 +452,7 @@ function specializedReading(q,result,spreadId){
   const action=result.filter(x=>x.positionRole==="行动");
   sections.push("【关系分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
  }
- if(/买车|购车|提车|车贷|汽车/.test(q)){
+ if(/买.{0,3}车|购车|提车|车贷|汽车/.test(q)){
   const costs=result.filter(x=>/阻碍|风险|外部|现状/.test(x.positionRole));
   const supports=result.filter(x=>x.positionRole==="支持");
   const actions=result.filter(x=>x.positionRole==="行动");
