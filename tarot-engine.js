@@ -234,9 +234,10 @@ function reversalNote(card){
 function positionRole(position,guide){
  const t=position+" "+guide;
  if(/时间|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
+ if(/选择A|选择B|方案A|方案B|路径/.test(t))return "选项";
  if(/结果|趋势|发展潜力|走向|未来|长期影响|最终|可能结果|关系成长方向/.test(t))return "结果";
- if(/建议|行动|策略|第一步|改善|修复方式|应对|怎么做|行动重点|行动目标/.test(t))return "行动";
  if(/阻碍|挑战|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱|障碍|限制/.test(t))return "阻碍";
+ if(/行动|建议|策略|第一步|改善|修复方式|应对|怎么做|行动重点|行动目标/.test(t))return "行动";
  if(/机会|助力|资源|优势|支持|有利条件|吸引点|渠道|来源/.test(t))return "支持";
  if(/原因|根源|源头|动机|起点|背后|隐藏|未注意|未表达/.test(t))return "原因";
  if(/对方|朋友的|家人的|第三方|决策者|目标用户|竞争环境/.test(t))return "他人";
