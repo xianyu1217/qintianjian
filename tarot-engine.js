@@ -56,8 +56,8 @@ Object.entries(suits).forEach(([suit,ctx],si)=>{
   deck.push({
    id:"m"+si+"-"+ri,name,arcana:"小阿尔卡那",suit,element:ctx.element,number:r[0],
    keywords:ctx.theme+"；"+r[1],
-   upright:rankSuitNames[ri]+"在"+ctx.theme+"方面体现为："+(ri===0?"新的契机或资源开始出现。":ri<4?"需要建立基础、协调选择并逐步推进。":ri<10?"面对现实考验、调整方法并持续投入。":"以成熟沟通和实际行动处理。"),
-   reversed:rankSuitNames[ri]+"在"+ctx.theme+"方面可能体现为："+(ri<4?"机会尚未成熟、准备不足或选择不清。":ri<10?"压力、反复、节奏失衡或需要重新评估。":"表达、判断、责任分配或行动方式需要调整。"),
+   upright:prefix+" 放在"+ctx.theme+"领域，重点表现为"+ctx.love+"；"+ctx.work+"。结合具体问题选择最贴近的一层理解。",
+   reversed:rev+" 放在"+ctx.theme+"领域，可能表现为"+ctx.love+"方面的迟疑、失衡或表达受阻；也要检查"+ctx.work+"是否存在准备不足或节奏问题。",
    context:ctx
   });
  });
