@@ -145,27 +145,81 @@ function randomInt(max){
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
- if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧/.test(q))return "love";
- if(/工作|事业|求职|面试|升职|跳槽|同事|职场/.test(q))return "work";
- if(/钱|财|收入|工资|投资|买车|购车|买房|贷款|预算/.test(q))return "money";
+ if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会/.test(q))return "love";
+ if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
+ if(/钱|财|收入|工资|投资|买车|购车|买房|贷款|预算|消费/.test(q))return "money";
+ if(/考试|学习|论文|课程|证书/.test(q))return "study";
  return "general";
 }
-function meaning(card, reversed, topic){
- const base=reversed?card.reversed:card.upright;
+function domainLens(card,topic){
  const ctx=card.context;
- let domain="";
  if(ctx){
-  domain=topic==="love"?"感情方面："+ctx.love+"。":topic==="work"?"工作方面："+ctx.work+"。":topic==="money"?"金钱与现实方面："+ctx.money+"。":"这张牌主要提醒你关注："+ctx.theme+"。";
- }else{
-  domain=topic==="love"?"放在感情问题里，重点观察双方的真实意愿、互动和关系是否对等。":
-   topic==="work"?"放在工作问题里，重点观察目标、执行条件、团队配合和现实机会。":
-   topic==="money"?"放在金钱问题里，重点观察预算、风险、合同和长期承受能力。":
-   "结合你的问题，重点观察当前选择、外部变化和自己能够采取的行动。";
+  if(topic==="love")return "感情与关系层面："+ctx.love+"。";
+  if(topic==="work")return "事业与工作层面："+ctx.work+"。";
+  if(topic==="money")return "金钱与现实层面："+ctx.money+"。";
+  if(topic==="study")return "学习层面：关注理解、练习、方法与持续投入。";
+  return "这张牌的核心领域是"+ctx.theme+"。";
  }
- return base+" "+domain;
+ const lenses={
+  love:"放在感情问题中，优先观察双方实际互动、表达是否一致、关系是否对等，以及彼此是否尊重边界。",
+  work:"放在事业问题中，优先观察目标是否清晰、能力与岗位是否匹配、流程资源是否到位，以及执行是否持续。",
+  money:"放在财务问题中，优先核实预算、现金流、合同条款、隐性成本与风险承受能力。",
+  study:"放在学习问题中，优先检查基础掌握、复习方法、练习反馈与时间分配。",
+  general:"结合你的具体问题，区分已经发生的事实、个人感受、尚未确认的推测，以及你能够采取的行动。"
+ };
+ return lenses[topic]||lenses.general;
 }
-function draw(question, spread, selection){
- const q=(question||"").trim(); if(!q)throw new Error("请先填写具体问题。");
+function rankLens(card){
+ if(card.arcana==="大阿尔卡那")return "大阿尔卡那层面：这张牌更像一个阶段主题、关键选择或需要认真面对的成长课题；它强调主题的重要性，不等于结果无法改变。";
+ const name=card.name;
+ const rank=name.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+ const stages={
+  "王牌":"起点与种子：机会、意愿或资源刚刚出现，重点是辨认它是否真实可用，并把想法落到第一步。",
+  "二":"权衡与互动：出现选择、配合或平衡问题，关键在于比较条件、沟通立场并作出明确安排。",
+  "三":"发展与协作：事情开始向外扩展，合作、学习或初步成果成为重点，也需要检验基础是否扎实。",
+  "四":"稳定与结构：关注安全感、秩序和既有安排；稳定可以提供支持，也可能变成停滞。",
+  "五":"摩擦与考验：分歧、竞争或压力显现，重点不是简单判输赢，而是看冲突暴露了什么问题。",
+  "六":"调整与过渡：局面有机会改善或进入过渡阶段，需留意支持是否真实、旧问题是否处理完。",
+  "七":"评估与坚持：需要检验策略、耐心和投入产出，不宜因短期波动仓促放弃，也不应盲目硬撑。",
+  "八":"执行与节奏：行动、练习、沟通或进度是核心，关键在持续推进并避免分散精力。",
+  "九":"积累与临界点：已有经验或成果正在累积，同时要照顾耐心、边界与疲劳。",
+  "十":"结果与责任：某个阶段来到高点或负担累积处，需要看清责任、代价和如何收尾。",
+  "侍从":"消息与学习：新信息、试探、好奇心或初步尝试出现；先验证消息质量，不急于当成承诺。",
+  "骑士":"行动与推进：行动者、推进速度或变化节奏突出；观察行动是否稳定，是否与言语一致。",
+  "皇后":"滋养与感受：关注照顾、接纳、创造力和情绪需求；检查付出是否有来有往。",
+  "国王":"成熟与掌控：关注责任、判断、资源管理和稳定执行；同时留意控制欲或僵化。"
+ };
+ return stages[rank]||"小阿尔卡那层面：把这张牌放回日常选择、互动与现实条件中理解。";
+}
+function meaning(card,reversed,topic){
+ const base=reversed?card.reversed:card.upright;
+ return base+" "+domainLens(card,topic);
+}
+function reversalNote(card){
+ const n=card.name;
+ if(card.arcana==="大阿尔卡那")return "逆位不应机械解释成正位的反面。应优先结合这张大牌自身的逆位牌义，检查该主题是否被内化、延迟、过度发挥、回避，或正在经历调整；具体取哪一层，要由牌位和问题决定。";
+ const suit=card.suit;
+ const ctx=card.context;
+ return "逆位仍保留"+suit+"（"+ctx.theme+"）的核心主题，并非自动变成坏结果。结合牌本身的逆位含义，优先检查该主题是否受阻、失衡、延迟、表达不畅，或需要从内部重新调整；不能只用“相反意思”替代细读。";
+}
+function cardDetail(card,reversed,topic,position,guide,index,total,previous,next){
+ const orientation=reversed?"逆位":"正位";
+ const core=reversed?card.reversed:card.upright;
+ const stage=rankLens(card);
+ const lens=domainLens(card,topic);
+ const pos="在「"+position+"」这个位置，它回答的不是所有事情，而是："+guide;
+ const polarity=reversed?reversalNote(card):"正位按牌本身的建设性表达来读，但不代表毫无阻力；仍需留意牌义中提到的条件、责任和代价。";
+ const sequence=previous
+  ?"承接上一张「"+previous.card+"」（"+previous.orientation+"）：上一位置呈现"+previous.position+"的线索，而本牌把注意力推进到"+position+"。这是一种牌位之间的阅读顺序，不等于现实中已经发生因果。"
+  :"作为开篇牌，它先确立整组牌的观察起点；后续牌应当用来补充、限定或修正它，而不是只围绕第一张牌下结论。";
+ const forward=next
+  ?"向下一张「"+next.card+"」（"+next.orientation+"）过渡：本牌提出的主题，需要结合下一位置「"+next.position+"」继续检验。若两张牌看似相反，应保留这种张力，分别看它们回答的不同层面。"
+  :"作为最后一张牌，它更适合被视为收束、提醒或行动落点，而不是对未来的绝对保证。";
+ const real="现实核对：找一件可观察、可询问或可记录的具体事实来验证这层解释；若现实证据不支持，不要为了符合牌面而忽略事实。";
+ return "【牌意核心】"+core+"\n【数字／人物阶段】"+stage+"\n【放入问题领域】"+lens+"\n【结合当前牌位】"+pos+"\n【正逆位细读】"+polarity+"\n【与前后牌的连贯关系】"+sequence+" "+forward+"\n【现实验证】"+real;
+}
+function draw(question,spread,selection){
+ const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
  const topic=classify(q);let cards;
  if(Array.isArray(selection)){
@@ -175,43 +229,47 @@ function draw(question, spread, selection){
   cards=ids.map(id=>deck.find(c=>c.id===id));
   if(cards.some(c=>!c))throw new Error("选中的牌不存在，请重新洗牌。");
  }else cards=shuffle(deck).slice(0,positions[spread].length);
- const result=cards.map((card,i)=>{
-  const reversed=Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1;
-  return {position:positions[spread][i],positionGuide:spreads[spread].positions[i][1],card:card.name,cardId:card.id,arcana:card.arcana,
-   orientation:reversed?"逆位":"正位",keywords:card.keywords,
-   meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright};
+ const raw=cards.map((card,i)=>({card,i,reversed:Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1}));
+ const result=raw.map((item,i)=>{
+  const {card,reversed}=item,previous=i?{card:raw[i-1].card.name,orientation:raw[i-1].reversed?"逆位":"正位",position:positions[spread][i-1][0]}:null,next=i<raw.length-1?{card:raw[i+1].card.name,orientation:raw[i+1].reversed?"逆位":"正位",position:positions[spread][i+1][0]}:null;
+  return {position:positions[spread][i][0],positionGuide:spreads[spread].positions[i][1],card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,positions[spread][i][0],spreads[spread].positions[i][1],i,raw.length,previous,next)};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
- const reversedCount=result.filter(x=>x.orientation==="逆位").length;
- const suitCounts=Object.fromEntries(Object.keys(suits).map(s=>[s,result.filter(c=>c.card.startsWith(s)).length]));
+ const reversedCount=result.filter(x=>x.reversed).length;
+ const suitCounts=Object.fromEntries(Object.keys(suits).map(s=>[s,result.filter(c=>c.suit===s).length]));
  const dominantSuit=Object.entries(suitCounts).sort((x,y)=>y[1]-x[1])[0];
  const courtCount=result.filter(c=>/侍从|骑士|皇后|国王/.test(c.card)).length;
  const themeLine=dominantSuit&&dominantSuit[1]>0
-  ? "牌面主调偏向"+dominantSuit[0]+"（"+suits[dominantSuit[0]].theme+"），说明这次问题更值得从"+suits[dominantSuit[0]].theme+"这一侧切入。"
-  : "大阿尔卡那占比较高，重点在阶段选择、价值观或较长期的变化。";
- const balanceLine=reversedCount===0?"本次没有逆位，表达相对直接；仍需看牌位之间是否互相支持。":
-  "本次有"+reversedCount+"张逆位。逆位不是简单的坏牌，更适合检查延迟、内耗、表达受阻或需要重新调整的部分。";
- const majorLine=majors>=Math.ceil(result.length/2)?"大阿尔卡那较多，主题可能牵涉重要选择、长期课题或人生阶段变化。":
-  majors===0?"小阿尔卡那为主，焦点更偏向日常行动、沟通、现实安排和可调整的细节。":
-  "大、小阿尔卡那并存：既有较大的主题，也有可以通过日常行动处理的具体环节。";
- const positionAnalysis=result.map((x,i)=>(i+1)+"｜"+x.position+"：抽到"+x.card+"（"+x.orientation+"）。"+x.meaning+"\n本位置重点："+x.positionGuide+"\n观察要点：核对这张牌与前后位置的呼应，不要脱离问题单独套牌义。").join("\n\n");
- const crossLinks=[];
- if(result.length>=3){
-  const first=result[0],last=result[result.length-1];
-  crossLinks.push("开头与结尾：从「"+first.card+"」到「"+last.card+"」，说明当前关注点与可采取的行动之间，需要把"+first.keywords+"转化为"+last.keywords+"。");
+  ?"元素主线偏向"+dominantSuit[0]+"（"+suits[dominantSuit[0]].theme+"）。这表示该领域在本次牌面中出现较多，值得优先关注，但不能因此忽略其他牌位。"
+  :"本次没有某一小阿尔卡那花色占主导，应以各牌位自身含义和大阿尔卡那主题为主。";
+ const polarityLine=reversedCount===0?"本次全为正位。正位并不等于事情毫无阻力，仍要看牌义中的条件和牌位提出的现实要求。":
+  reversedCount===result.length?"本次全为逆位。不要把它直接判成坏结果；更适合检查问题是否集中在内部态度、延迟、资源受阻或旧模式尚未调整。":
+  "本次正逆位并存。正位与逆位不是简单的好坏对立，也不互相抵消；要分别理解每张牌自身的表达，再看它们在不同牌位上形成的张力。";
+ const majorLine=majors>=Math.ceil(result.length/2)?"大阿尔卡那占比较高，主题更偏向重要阶段、价值选择或较长期的成长课题。":
+  majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
+  "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
+ const adjacent=[];
+ for(let i=0;i<result.length-1;i++){
+  const x=result[i],y=result[i+1];
+  let link="第"+(i+1)+"张「"+x.position+"」的"+x.card+"（"+x.orientation+"）呈现"+x.keywords+"；第"+(i+2)+"张「"+y.position+"」的"+y.card+"（"+y.orientation+"）转向"+y.keywords+"。连起来看，牌阵把阅读从前一位置的关注点推进到后一位置的关注点。";
+  if(x.suit&&x.suit===y.suit)link+="两张同属"+x.suit+"，说明"+suits[x.suit].theme+"这一领域连续出现，属于值得重视的重复主题。";
+  if(x.orientation!==y.orientation)link+="两张正逆位不同，不代表彼此抵消；可理解为同一过程中的表达方式或推进条件并不一致。";
+  adjacent.push(link);
  }
- if(reversedCount>=2)crossLinks.push("多张逆位同时出现，建议先处理信息不清、犹豫或执行节奏问题，不宜急着把它理解成外部阻挠。");
- if(majors>=3)crossLinks.push("多张大阿尔卡那提示这是值得认真复盘的主题，但并不表示结果无法改变。");
- if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push(dominantSuit[0]+"元素明显集中："+suits[dominantSuit[0]].theme+"是整组牌的主线，其他领域暂时不是重点。");
- if(courtCount>=2)crossLinks.push("人物牌较多，现实中的沟通对象、角色分工或不同的处事风格可能值得留意；不能据此断定某个人的身份或内心。");
- const conclusion="【先说结论】"+result[0].meaning+"\n\n【整组牌的主线】"+themeLine+" "+majorLine+" "+balanceLine+"\n\n【逐张详细解读】\n"+positionAnalysis+"\n\n【牌与牌之间的联系】\n"+(crossLinks.length?crossLinks.join("\n\n"):"目前没有明显的重复结构，建议按牌位顺序理解，不强行拼凑隐藏剧情。")+"\n\n【综合判断】这组牌呈现的是一条需要结合现实条件推进的线索，而不是已经写定的结果。重点观察牌阵中反复出现的主题，并用实际互动、明确的信息和可验证的进展来确认。";
- const caution=majors>=3?"大阿尔卡那牌较多，说明问题可能牵涉重要选择或阶段变化。它强调这件事值得认真面对，但不代表结果已经注定。":
-  reversedCount>0?"牌阵中有正位与逆位并存。逆位不等于坏结果，更适合用来检查哪些环节需要调整、哪些信息还不清楚。":
-  "牌面整体呈现较直接的表达方式，但仍需结合现实条件和每张牌所在的位置，不把抽牌当作结果保证。";
+ const crossLinks=[];
+ crossLinks.push("【逐位衔接】\n"+adjacent.join("\n\n"));
+ if(reversedCount>=2)crossLinks.push("【逆位集中处】有"+reversedCount+"张逆位。应逐张尊重其具体逆位牌义，优先检查哪些环节延迟、受阻、内耗或需要重新沟通；不能仅凭逆位数量断言失败。");
+ if(majors>=3)crossLinks.push("【大牌主线】出现"+majors+"张大阿尔卡那，提示这组问题带有阶段性或价值选择意味。大牌提高主题的重要性，不提供不可更改的命运结论。");
+ if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push("【花色集中】"+dominantSuit[0]+"出现"+dominantSuit[1]+"张，"+suits[dominantSuit[0]].theme+"构成重复线索；其余花色和牌位仍需一起看。");
+ if(courtCount>=2)crossLinks.push("【人物牌】人物牌出现"+courtCount+"张，可能强调互动角色、成熟度、沟通方式或责任分配。它不能证明某张牌对应现实中的特定人物，也不能读取他人隐私。");
+ const first=result[0],last=result[result.length-1];
+ const conclusion="【核心结论】\n"+first.card+"落在「"+first.position+"」位置，首先提示："+first.meaning+"\n\n【整组牌的总体倾向】\n"+themeLine+"\n"+majorLine+"\n"+polarityLine+"\n\n【逐张详细解读】\n"+result.map((x,i)=>(i+1)+"｜"+x.position+"： "+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")+"\n\n【牌与牌之间的连贯解读】\n"+adjacent.join("\n\n")+"\n\n【综合判断】\n整组牌应当作为一个结构阅读：前面的位置提出现状或问题，中段牌补充条件、互动与阻碍，后段牌指出发展方向或可执行的提醒。最后落点是「"+last.card+"」在「"+last.position+"」的位置所给出的线索："+last.meaning+"。这是一种象征性分析，不是现实结果保证；请用可观察的事实检验每个关键判断。";
+ const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const adviceCard=result[result.length-1];
- const action="行动建议以「"+adviceCard.card+"·"+adviceCard.orientation+"」为重点："+adviceCard.meaning+"\n\n可执行步骤：1）把最重要的疑问写成一个可以核实的问题；2）优先完成一件本周能落实的小行动；3）观察现实反馈，再决定是否调整方向。";
- const outside=result.filter((x,i)=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n现实核对："+x.positionGuide).join("\n\n")||"这组牌没有单独设置外部环境位置，不能仅凭牌面确认具体外因；请结合可核实的现实信息判断。";
- const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis,crossLinks}; return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
+ const action="行动重点以「"+adviceCard.card+"·"+adviceCard.orientation+"」为切入："+adviceCard.meaning+"\n\n建议按顺序落实：1）写下当前最需要确认的事实；2）选一个风险较低、可在近期执行的行动；3）设定复盘时间，观察行动后的真实反馈；4）如果现实信息与牌面推测不一致，以现实证据和自身安全、边界为先。";
+ const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:adjacent};
+ return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
 const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads))};
