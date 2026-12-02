@@ -232,20 +232,23 @@ function reversalNote(card){
  return "逆位仍保留"+suit+"（"+ctx.theme+"）的核心主题，并非自动变成坏结果。结合牌本身的逆位含义，优先检查该主题是否受阻、失衡、延迟、表达不畅，或需要从内部重新调整；不能只用“相反意思”替代细读。";
 }
 function cardDetail(card,reversed,topic,position,guide,index,total,previous,next){
- const orientation=reversed?"逆位":"正位";
  const core=minorCore(card,reversed);
- const stage=rankLens(card);
- const lens=domainLens(card,topic);
- const pos="在「"+position+"」这个位置，它回答的不是所有事情，而是："+guide;
- const polarity=reversed?reversalNote(card):"正位按牌本身的建设性表达来读，但不代表毫无阻力；仍需留意牌义中提到的条件、责任和代价。";
- const sequence=previous
-  ?"承接上一张「"+previous.card+"」（"+previous.orientation+"）：上一位置呈现"+previous.position+"的线索，而本牌把注意力推进到"+position+"。这是一种牌位之间的阅读顺序，不等于现实中已经发生因果。"
-  :"作为开篇牌，它先确立整组牌的观察起点；后续牌应当用来补充、限定或修正它，而不是只围绕第一张牌下结论。";
- const forward=next
-  ?"向下一张「"+next.card+"」（"+next.orientation+"）过渡：本牌提出的主题，需要结合下一位置「"+next.position+"」继续检验。若两张牌看似相反，应保留这种张力，分别看它们回答的不同层面。"
-  :"作为最后一张牌，它更适合被视为收束、提醒或行动落点，而不是对未来的绝对保证。";
- const real="现实核对：找一件可观察、可询问或可记录的具体事实来验证这层解释；若现实证据不支持，不要为了符合牌面而忽略事实。";
- return "【牌意核心】"+core+"\n【数字／人物阶段】"+stage+"\n【放入问题领域】"+lens+"\n【结合当前牌位】"+pos+"\n【正逆位细读】"+polarity+"\n【与前后牌的连贯关系】"+sequence+" "+forward+"\n【现实验证】"+real;
+ const link=previous?"承接"+previous.card+"（"+previous.orientation+"）：前一位置的线索延伸到本位置。":"本组牌的起点。";
+ const forward=next?"下一张"+next.card+"（"+next.orientation+"）会补充或修正这一判断。":"本组牌的收束位置。";
+ return "【牌意】"+core+"\n【本位置回答】"+position+"："+guide+"\n【对应问题】"+domainLens(card,topic)+"\n【牌间衔接】"+link+forward;
+}
+function answerFirst(question,spreadId,result){
+ const spread=spreads[spreadId],q=question;
+ const re=/结果|答案|倾向|发展潜力|最终|是否|决策关键|建议行动|行动策略|改善方向|突破路径|识别与行动/;
+ let idx=spread.positions.findIndex(p=>re.test(p[0]));if(idx<0)idx=result.length-1;
+ const key=result[idx];
+ const evidence=key.card+"（"+key.orientation+"）在「"+key.position+"」位："+key.meaning;
+ if(/什么时候|何时|几月|多久|时间/.test(q))return "时间判断：牌面不能可靠锁定具体日期；当前节奏线索是"+evidence;
+ if(/为什么|原因|怎么回事|为何/.test(q))return "主要原因：重点落在「"+key.position+"」——"+evidence;
+ if(/他|她|对方|前任|某人/.test(q)&&/想法|怎么想|态度|喜欢|爱不爱|感受|心里/.test(q))return "关于对方：牌面不能确认他人的真实内心，只能看互动线索；"+evidence;
+ if(/要不要|该不该|是否应该|怎么做|怎么办/.test(q))return "行动答案："+key.meaning+" 先落实一项低风险、可验证的行动。";
+ if(/会不会|能不能|可不可以|是否|有没有|能否/.test(q))return "结果倾向："+evidence+" 这是当前牌面倾向，不是现实保证。";
+ return "核心回答："+evidence;
 }
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
@@ -297,10 +300,19 @@ function draw(question,spread,selection){
  if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push("【花色集中】"+dominantSuit[0]+"出现"+dominantSuit[1]+"张，"+suits[dominantSuit[0]].theme+"构成重复线索；其余花色和牌位仍需一起看。");
  if(courtCount>=2)crossLinks.push("【人物牌】人物牌出现"+courtCount+"张，可能强调互动角色、成熟度、沟通方式或责任分配。它不能证明某张牌对应现实中的特定人物，也不能读取他人隐私。");
  const first=result[0],last=result[result.length-1];
- const conclusion="【核心结论】\n"+first.card+"落在「"+first.position+"」位置，首先提示："+first.meaning+"\n\n【整组牌的总体倾向】\n"+themeLine+"\n"+majorLine+"\n"+polarityLine+"\n\n【逐张详细解读】\n"+result.map((x,i)=>(i+1)+"｜"+x.position+"： "+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")+"\n\n【牌与牌之间的连贯解读】\n"+adjacent.join("\n\n")+"\n\n【综合判断】\n整组牌应当依照牌阵设计的具体位置来阅读：每张牌只回答自己的位置问题，再把相邻位置、重复花色、大小阿尔卡那与正逆位差异放在一起交叉验证。牌位排列不必然等于时间顺序，除非该牌阵明确设置了过去、现在、未来等时间位置。最后落点是「"+last.card+"」在「"+last.position+"」的位置所给出的线索："+last.meaning+"。这是一种象征性分析，不是现实结果保证；请用可观察的事实检验每个关键判断。";
+ const direct=answerFirst(q,spread,result);
+ const re=/结果|答案|倾向|发展潜力|最终|是否|决策关键|建议行动|行动策略|改善方向|突破路径|识别与行动/;
+ let keyIndex=spreads[spread].positions.findIndex(p=>re.test(p[0]));if(keyIndex<0)keyIndex=result.length-1;
+ const key=result[keyIndex];
+ const support=result.filter((x,i)=>i!==keyIndex).slice(0,2);
+ const conflict=result.filter(x=>x.reversed);
+ const conclusion="【直接回答】"+direct+"\n\n【关键依据】"+key.card+"（"+key.orientation+"）对应「"+key.position+"」；"+key.meaning+
+  (support.length?"\n辅助牌："+support.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("；"):"")+
+  (conflict.length?"\n逆位提示："+conflict.map(x=>x.card).join("、")+"，相关环节需留意受阻或延迟。":"")+
+  "\n\n【一句话结论】"+(key.reversed?"目前有阻碍或条件未齐，先处理卡点，不宜视为确定结果。":"主线是："+key.meaning+"；请用现实进展验证。");
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
- const adviceCard=result[result.length-1];
- const action="行动重点以「"+adviceCard.card+"·"+adviceCard.orientation+"」为切入："+adviceCard.meaning+"\n\n建议按顺序落实：1）写下当前最需要确认的事实；2）选一个风险较低、可在近期执行的行动；3）设定复盘时间，观察行动后的真实反馈；4）如果现实信息与牌面推测不一致，以现实证据和自身安全、边界为先。";
+ const adviceCard=key;
+ const action="优先处理「"+adviceCard.position+"」："+adviceCard.meaning+"\n先做一项可验证的小行动，再按现实反馈调整。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:adjacent};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
