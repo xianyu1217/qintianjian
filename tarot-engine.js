@@ -334,8 +334,6 @@ function draw(question,spread,selection){
   "增加真实社交与见面机会；判断对方是否认真，重点看持续行动、主动联系和实际安排。":
   "先处理最明显的阻碍，采取一项可验证的行动，再根据现实反馈调整。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
- const adviceCard=key;
- const action="优先处理「"+adviceCard.position+"」："+adviceCard.meaning+"\n先做一项可验证的小行动，再按现实反馈调整。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:adjacent};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
