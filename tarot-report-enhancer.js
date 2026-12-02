@@ -91,7 +91,11 @@ function buildReport(r){
  const evidence=primary.length?primary:cards;
  const positives=evidence.filter(c=>tone(c)>0).length,negatives=evidence.filter(c=>tone(c)<0).length;
  let verdict="";
- if(flags.time)verdict="这次牌面更适合判断事情推进的节奏，而不是给出一个精确日期。";
+ if(flags.time){
+  const paceCards=cards.filter(c=>["阶段","结果","支持","他人"].includes(roleFor(c)));
+  const pace=paceCards.map(c=>{const s=getSuit(c.card);return c.position+"的"+c.card+"提示"+(s==="权杖"||s==="宝剑"?"推进节奏偏快，但容易受行动和沟通影响":s==="星币"?"现实条件需要逐步落实，节奏偏慢":s==="圣杯"?"互动和回应逐渐形成，需要一点时间":/命运之轮|战车|太阳|魔术师/.test(c.card)?"可能出现转折或进展窗口":/倒吊人|隐士|月亮|节制/.test(c.card)?"暂时需要等待、观察或调整":"暂时看不出明确时间节奏");});
+  verdict="这次牌面更适合判断事情推进的节奏，而不是给出一个精确日期。"+(pace.length?"从相关位置看："+pace.join("；")+"。":"牌阵没有明确的时间阶段位，因此不宜硬推具体月份。")+"建议把接下来一段时间作为观察窗口，重点看现实互动是否增加、机会是否出现。";
+ }
  else if(flags.yes){
   verdict=positives>negatives?"整体倾向偏向可以，但不是自动发生，仍要看现实条件和后续行动。":negatives>positives?"整体倾向暂时不太顺，或需要延后。不是完全没有转机，但眼下的阻力不能忽略。":"目前机会和阻力并存，牌面没有形成明确的肯定或否定。关键要看阻碍能否解决，以及相关的人是否真正采取行动。";
  }else if(flags.love){
@@ -112,7 +116,7 @@ function buildReport(r){
  const obstacleLine=obstacles.length?"需要留意的是："+obstacles.map(c=>c.position+"出现"+c.card).join("、")+"。":"牌阵没有单独的阻碍位，仍要留意逐位解读中提到的现实限制。";
  const actionLine=actions.length?"接下来最值得做的是："+actions.map(c=>c.meaning).join("；"):"这副牌没有独立行动位。建议先从最能核实的一件现实事项着手，不要只等待事情自然变化。";
  const otherLine=others.length?"涉及对方的牌位："+others.map(c=>c.position+"为"+c.card+"（"+c.orientation+"）").join("、")+"。这只能作为互动线索，不能证明对方心里怎么想。":"";
- const headline=flags.yes?(positives>negatives?"偏向可以，但有条件":negatives>positives?"暂时偏难，先处理阻力":"机会与阻力并存"):(flags.love?"先看关系是否有真实行动":flags.time?"重点看推进节奏":flags.car?"关键在预算和手续是否落实":flags.work?"机会要靠准备和实际表现争取":flags.study?"关键在准备质量和薄弱环节": "先看当前状况与可改变的因素");
+ const headline=flags.time&&flags.love?"桃花发展看机会窗口与主动接触":flags.yes?(positives>negatives?"偏向可以，但有条件":negatives>positives?"暂时偏难，先处理阻力":"机会与阻力并存"):(flags.love?"先看关系是否有真实行动":flags.time?"重点看推进节奏":flags.car?"关键在预算和手续是否落实":flags.work?"机会要靠准备和实际表现争取":flags.study?"关键在准备质量和薄弱环节": "先看当前状况与可改变的因素");
  const summary=[verdict,supportLine,obstacleLine,otherLine,actionLine].filter(Boolean).join("\n\n");
  const reportTitle="这次牌面想告诉你的重点";
  const perCard=cards.map(c=>({...c,detail:cardNarrative(c,q,r.topic),meaning:plainCardMeaning(c,r.topic)}));
