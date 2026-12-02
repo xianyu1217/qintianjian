@@ -222,7 +222,7 @@ function minorCore(card,reversed){
   12:"需求表达失衡、过度照顾或情绪被压住，需要同时照顾自己与他人。",
   13:"判断过于僵化、控制欲或责任回避影响结果，重新检视权力与责任。"
  };
- return core+" 逆位细节："+(reversal[idx]||"这项主题可能受阻或需要重新调整。");
+ return card.reversed+" 逆位补充："+(reversal[idx]||"这项主题可能受阻或需要重新调整。");
 }
 function reversalNote(card){
  const n=card.name;
@@ -240,7 +240,6 @@ function positionRole(position,guide){
  if(/机会|助力|资源|优势|支持|有利条件|吸引点|渠道|来源/.test(t))return "支持";
  if(/原因|根源|源头|动机|起点|背后|隐藏|未注意|未表达/.test(t))return "原因";
  if(/对方|朋友的|家人的|第三方|决策者|目标用户|竞争环境/.test(t))return "他人";
- if(/选择A|选择B|方案A|方案B|路径/.test(t))return "选项";
  if(/情绪|感受|心态|思维|认知|信念|内在需求|真实诉求/.test(t))return "内在";
  if(/现状|当前|目前|状态|处境|基础|准备情况|准备程度/.test(t))return "现状";
  return "主题";
