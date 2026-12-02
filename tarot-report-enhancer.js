@@ -104,7 +104,7 @@ function buildReport(r){
   verdict="这组牌反映备考状态和薄弱环节。能否达到目标，要结合模拟成绩、错题率和剩余准备时间来判断。";
  }else if(results.length){
   const x=results[results.length-1];
-  verdict="最直接的结果提示来自「"+x.position」的"+x.card+"（"+x.orientation+"）。"+(tone(x)>0?"牌面相对积极，事情有继续推进的空间。":tone(x)<0?"牌面提醒目前存在明显阻力，结果不宜过度乐观。":"结果仍有不确定性，需要结合其他位置和现实条件判断。");
+  verdict="最直接的结果提示来自「"+x.position+"」的"+x.card+"（"+x.orientation+"）。"+(tone(x)>0?"牌面相对积极，事情有继续推进的空间。":tone(x)<0?"牌面提醒目前存在明显阻力，结果不宜过度乐观。":"结果仍有不确定性，需要结合其他位置和现实条件判断。");
  }else{
   verdict="这副牌没有单独的最终结果位，因此重点是看清目前的状态、影响因素和下一步。不要把建议牌当成结果牌。";
  }
