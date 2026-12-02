@@ -391,7 +391,7 @@ function draw(question,spread,selection){
  const raw=cards.map((card,i)=>({card,i,reversed:Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1}));
  const result=raw.map((item,i)=>{
   const {card,reversed}=item;
-  const position=positions[spread][i][0];
+  const position=positions[spread][i];
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
   return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)};
  });
