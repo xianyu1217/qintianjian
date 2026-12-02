@@ -270,6 +270,23 @@ function positionContext(role,position,question,topic){
  };
  return map[role]||map["主题"];
 }
+function positionApplication(role,question,position,cardMeaning){
+ const frames={
+  "现状":"结合主问题，这张牌说明当前已经形成的基础或真实处境是：",
+  "原因":"结合主问题，这张牌提示值得追查的成因或隐性因素是：",
+  "内在":"结合主问题，这张牌指出内在感受、需求或判断方式可能正在影响事情的地方是：",
+  "他人":"结合主问题，这张牌只能提示对方在互动中可能呈现的行为线索：请用实际言行核实，不把它当成读心结论。牌义落点是：",
+  "外部":"结合主问题，这张牌指出外部环境、制度或客观条件可能带来的影响是：",
+  "支持":"结合主问题，这张牌指出可利用的资源、机会或有利条件是：",
+  "阻碍":"结合主问题，这张牌指出最需要正视的阻力或代价是：",
+  "行动":"结合主问题，这张牌给出的行动重点是：",
+  "结果":"结合主问题，这张牌对结果位给出的趋势提示是：",
+  "阶段":"结合主问题，这张牌描述「"+position+"」阶段更可能出现的主题是：",
+  "选项":"结合主问题，这张牌对「"+position+"」这条选择路径的提示是：",
+  "主题":"结合主问题，这张牌从「"+position+"」这个小问题切入，具体提示是："
+ };
+ return (frames[role]||frames["主题"])+cardMeaning;
+}
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
  const core=minorCore(card,reversed);
