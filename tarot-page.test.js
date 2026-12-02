@@ -7,4 +7,7 @@ for(const id of ["spreadSearch","spreadFilter","spreadCount","spreadList","sprea
 assert.ok(script.includes("QINTIANJIAN_TAROT.getSpreads()[selectedSpread].positions.length"),"manual slots use selected spread length");
 assert.ok(script.includes("function searchSpreads()"),"spread search exists");
 assert.ok(script.includes("function spreadCategory(id)"),"spread categories exist");
+assert.ok(script.includes("function handleImageError(img)"),"card image fallback exists");
+assert.ok(script.includes("cdn.jsdelivr.net/gh/seven102161/elaine-tarot-cards"),"primary card image CDN exists");
+const engine=require("./tarot-engine.js");
 console.log("Tarot page checks passed: script syntax, searchable catalogue, filters and dynamic manual slots.");
