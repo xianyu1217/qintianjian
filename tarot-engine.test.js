@@ -32,6 +32,8 @@ for(const [id,definition] of Object.entries(spreadLibrary)){
 assert.equal(tarot.classify("我什么时候能谈恋爱"),"love");
 assert.equal(tarot.classify("我什么时候能找到工作"),"work");
 assert.equal(tarot.classify("我什么时候能买车"),"money");
+assert.equal(tarot.classify("我和父母的关系怎么改善"),"family");
+assert.equal(tarot.classify("这次旅行是否顺利"),"travel");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
 
