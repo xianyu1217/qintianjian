@@ -376,6 +376,76 @@ function buildDirectAnswer(q,result,spreadId){
  const advice=actions.length?actions.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"这副牌阵没有单独的行动建议位。优先根据阻碍位处理现实问题，并用支持位确认可用资源；不要把象征性提示代替现实决策。";
  return "【主问题的直接回答】"+answer+"\n\n【关键依据】"+(evidence.length?evidence.join("；"):"各张牌分别回答下方牌阵位置的小问题，请结合每个位置说明理解主问题。")+"\n\n【行动重点】"+advice;
 }
+
+function questionIntent(q){
+ const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成/.test(q);
+ const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系/.test(q);
+ const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
+ return {time,yesno,love,choice};
+}
+function timingBand(card){
+ const name=card.card||"";
+ if(/权杖|宝剑/.test(name)||/骑士|八/.test(name))return {band:"较快",basis:"行动、消息或变化节奏较快的象征"};
+ if(/星币/.test(name)||/四|七|九|十/.test(name))return {band:"较慢",basis:"现实条件、资源积累或稳定过程需要时间"};
+ if(/圣杯/.test(name))return {band:"渐进",basis:"情绪、关系互动或回应逐步形成"};
+ if(/命运之轮|战车|太阳|魔术师/.test(name))return {band:"转折窗口",basis:"局势变化、主动推进或信息明朗的象征"};
+ if(/倒吊人|隐士|月亮|节制/.test(name))return {band:"等待观察",basis:"暂停、信息未明或需要调整节奏的象征"};
+ return {band:"暂不明确",basis:"单凭此牌不宜压缩成具体日期"};
+}
+function signalScore(card){
+ const text=(card.meaning||"")+" "+(card.rawMeaning||"")+" "+(card.keywords||"");
+ const positive=/机会|支持|改善|推进|稳定|完成|成果|清晰|主动|合作|成长|落实|认可|恢复|满足|成功|成熟|可靠|连接/.test(text)?1:0;
+ const negative=/阻碍|风险|冲突|延迟|失衡|失望|焦虑|隐瞒|混乱|压力|疲惫|停滞|不成熟|回避|失去|分离|束缚|失败|困难/.test(text)?1:0;
+ let score=positive-negative;
+ if(card.reversed)score=score>0?0:score<0?-1:0;
+ return Math.max(-1,Math.min(1,score));
+}
+function specializedReading(q,result,spreadId){
+ const intent=questionIntent(q),sections=[];
+ const outcome=result.filter(x=>x.positionRole==="结果");
+ const support=result.filter(x=>x.positionRole==="支持");
+ const obstacles=result.filter(x=>x.positionRole==="阻碍");
+ const stages=result.filter(x=>x.positionRole==="阶段");
+ const options=result.filter(x=>x.positionRole==="选项");
+ if(intent.yesno){
+  const evidence=outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole));
+  const scores=evidence.map(signalScore),sum=scores.reduce((a,b)=>a+b,0);
+  const positives=scores.filter(x=>x>0).length,negatives=scores.filter(x=>x<0).length;
+  let tendency="暂时无法明确判定";
+  if(sum>=2&&positives>negatives)tendency="偏向肯定，但有条件";
+  else if(sum<=-2&&negatives>positives)tendency="偏向否定或延迟";
+  else if(positives>negatives)tendency="略偏肯定，仍需观察关键条件";
+  else if(negatives>positives)tendency="略偏否定，先处理阻力";
+  else if(positives&&negatives)tendency="机会与阻力并存，取决于阻力能否解决";
+  const confidence=evidence.length>=4&&Math.abs(sum)>=2?"中等":evidence.length>=2?"有限":"较低";
+  sections.push("【是非判断专属结论】"+tendency+"。判断依据："+(outcome.length?"优先参考结果位":"本牌阵没有独立结果位，综合现状、支持与阻碍牌")+"；支持信号"+positives+"项，限制信号"+negatives+"项。判断强度："+confidence+"。这不是统计概率，需用现实条件验证。");
+ }
+ if(intent.time){
+  const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期/.test(x.position+" "+x.positionGuide));
+  const rows=timed.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（"+t.basis+"）";});
+  sections.push("【时间判断专属结论】"+(rows.length?rows.join("；"):"当前牌阵没有明确的时间阶段位，不能仅凭建议牌推算日期。")+"。时间判断只给象征性节奏，不换算成确定月份或保证发生日；若要缩小范围，需要先明确观察周期，并结合现实进度复核。");
+ }
+ if(intent.love){
+  const other=result.filter(x=>x.positionRole==="他人");
+  const relationship=result.filter(x=>/关系|感情|吸引|亲密|沟通|复合|对方/.test(x.position+" "+x.positionGuide));
+  const action=result.filter(x=>x.positionRole==="行动");
+  sections.push("【感情分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
+ }
+ if(intent.choice||options.length){
+  const a=result.filter(x=>/方案A|选择A|A方案|路径A/.test(x.position));
+  const b=result.filter(x=>/方案B|选择B|B方案|路径B/.test(x.position));
+  const score=list=>list.reduce((n,x)=>n+signalScore(x),0);
+  if(a.length||b.length){
+   const sa=score(a),sb=score(b);
+   const verdict=sa===sb?"两方案信号接近，不能只凭牌面分胜负":sa>sb?"方案A当前牌面支持度较高，但仍须核对其成本与风险":"方案B当前牌面支持度较高，但仍须核对其成本与风险";
+   sections.push("【方案比较专属结论】"+verdict+"。A方案牌位："+(a.map(x=>x.position+"—"+x.card).join("、")||"未设置")+"；B方案牌位："+(b.map(x=>x.position+"—"+x.card).join("、")||"未设置")+"。比较分值仅为牌义线索整理，不是成功概率；最终应同时比较收益、成本、风险、可逆性及是否符合主问题目标。");
+  }else{
+   sections.push("【方案比较专属结论】本牌阵未提供可明确分组的A/B独立牌位，因此不强行评出胜者。请以各选项的收益、代价、风险和长期适配度为同一比较尺度。");
+  }
+ }
+ return sections.join("\n\n");
+}
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
@@ -409,12 +479,12 @@ function draw(question,spread,selection){
   majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
  const direct=buildDirectAnswer(q,result,spread);
- const conclusion=direct;
+ const specialized=specializedReading(q,result,spread);\n const conclusion=direct+(specialized?\"\\n\\n\"+specialized:\"\");
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
- const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:[]};
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:[]};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
