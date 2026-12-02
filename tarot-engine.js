@@ -239,14 +239,15 @@ function reversalNote(card){
 }
 function positionRole(position,guide){
  const t=position+" "+guide;
- if(/时间|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
+ if(/时间|过去|上一阶段|上一年|前期|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
  if(/选择A|选择B|方案A|方案B|路径/.test(t))return "选项";
  if(/结果|趋势|发展潜力|走向|未来|长期影响|最终|可能结果|关系成长方向/.test(t))return "结果";
- if(/阻碍|挑战|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱|障碍|限制/.test(t))return "阻碍";
+ if(/阻碍|挑战|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱|障碍|限制|外部压力|外部限制/.test(t))return "阻碍";
+ if(/外部环境|市场环境|竞争环境|组织因素|合作环境|家庭\/工作影响/.test(t))return "外部";
  if(/行动|建议|策略|第一步|改善|修复方式|应对|怎么做|行动重点|行动目标/.test(t))return "行动";
  if(/机会|助力|资源|优势|支持|有利条件|吸引点|渠道|来源/.test(t))return "支持";
  if(/原因|根源|源头|动机|起点|背后|隐藏|未注意|未表达/.test(t))return "原因";
- if(/对方|朋友的|家人的|第三方|决策者|目标用户|竞争环境/.test(t))return "他人";
+ if(/对方|朋友的|家人的|第三方|决策者|目标用户/.test(t))return "他人";
  if(/情绪|感受|心态|思维|认知|信念|内在需求|真实诉求/.test(t))return "内在";
  if(/现状|当前|目前|状态|处境|基础|准备情况|准备程度/.test(t))return "现状";
  return "主题";
@@ -261,6 +262,7 @@ function positionContext(role,position,question,topic){
   "支持":"这一位置回答"+q+"有哪些条件、资源或优势可以利用。要区分已经拥有的支持与仍需主动争取的机会。",
   "原因":"这一位置追问"+q+"背后的成因或未被看见的动机。它提供反思线索，不代表未经核实的猜测就是事实。",
   "他人":"这一位置把"+q+"放到他人的现实表现中观察。牌面只能提示可留意的行为模式，不能替对方读心；应以实际言行和直接沟通核实。",
+  "外部":"这一位置回答"+q+"会受到哪些外部环境、制度流程、群体或客观条件影响。它不自动代表利好或利空，要结合牌义判断环境提供的是支持、限制还是变化。",
   "选项":"这一位置专门评估"+q+"中的「"+position+"」这条路径，重点看它可能带来的收益、代价与适配程度，不替你自动做决定。",
   "内在":"这一位置回答"+q+"在内心感受、认知或需求层面的表现。它说明内在因素怎样影响主问题，但不能单独代替外部结果。",
   "现状":"这一位置回答"+q+"目前实际处于什么状态，区分已有基础、真实进展与主观期待。",
@@ -299,6 +301,7 @@ function buildDirectAnswer(q,result,spreadId){
  const supports=tagged.filter(x=>x.role==="支持");
  const obstacles=tagged.filter(x=>x.role==="阻碍");
  const actions=tagged.filter(x=>x.role==="行动");
+ const external=tagged.filter(x=>x.role==="外部");
  const stages=tagged.filter(x=>x.role==="阶段");
  const current=tagged.find(x=>x.role==="现状"||x.role==="主题")||tagged[0];
  const yesNo=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是/.test(q);
@@ -323,6 +326,7 @@ function buildDirectAnswer(q,result,spreadId){
  if(supports.length)evidence.push("有利条件："+supports.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(obstacles.length)evidence.push("主要阻力："+obstacles.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(actions.length)evidence.push("行动重点："+actions.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
+ if(external.length)evidence.push("外部条件："+external.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  const advice=actions.length?actions.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"这副牌阵没有单独的行动建议位。优先根据阻碍位处理现实问题，并用支持位确认可用资源；不要把象征性提示代替现实决策。";
  return "【主问题的直接回答】"+answer+"\n\n【关键依据】"+(evidence.length?evidence.join("；"):"各张牌分别回答下方牌阵位置的小问题，请结合每个位置说明理解主问题。")+"\n\n【行动重点】"+advice;
 }
@@ -340,7 +344,7 @@ function draw(question,spread,selection){
  const raw=cards.map((card,i)=>({card,i,reversed:Array.isArray(selection)?!!(typeof selection[i]==="string"?false:selection[i].reversed):randomInt(2)===1}));
  const result=raw.map((item,i)=>{
   const {card,reversed}=item;
-  return {position:positions[spread][i][0],positionGuide:spreads[spread].positions[i][1],card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,positions[spread][i][0],spreads[spread].positions[i][1])};
+  return {position:positions[spread][i][0],positionGuide:spreads[spread].positions[i][1],positionRole:positionRole(positions[spread][i][0],spreads[spread].positions[i][1]),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,positions[spread][i][0],spreads[spread].positions[i][1])};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
