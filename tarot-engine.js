@@ -280,9 +280,14 @@ function draw(question,spread,selection){
  const adjacent=[];
  for(let i=0;i<result.length-1;i++){
   const x=result[i],y=result[i+1];
-  let link="第"+(i+1)+"张「"+x.position+"」的"+x.card+"（"+x.orientation+"）呈现"+x.keywords+"；第"+(i+2)+"张「"+y.position+"」的"+y.card+"（"+y.orientation+"）转向"+y.keywords+"。连起来看，牌阵把阅读从前一位置的关注点推进到后一位置的关注点。";
-  if(x.suit&&x.suit===y.suit)link+="两张同属"+x.suit+"，说明"+suits[x.suit].theme+"这一领域连续出现，属于值得重视的重复主题。";
-  if(x.orientation!==y.orientation)link+="两张正逆位不同，不代表彼此抵消；可理解为同一过程中的表达方式或推进条件并不一致。";
+  let link="第"+(i+1)+"张「"+x.position+"」的"+x.card+"（"+x.orientation+"）落在"+x.positionGuide+"；第"+(i+2)+"张「"+y.position+"」的"+y.card+"（"+y.orientation+"）落在"+y.positionGuide+"。连读时，先把两张牌各自限定在自己的牌位问题内，再观察它们如何互相补充、限制或提出不同侧面；牌序本身不自动代表时间先后或因果。";
+  if(x.suit&&x.suit===y.suit)link+="两张同属"+x.suit+"，"+suits[x.suit].theme+"连续出现，构成较强的重复主题。可优先检查这一领域是否是问题核心，但不能因此把其他牌义排除。";
+  else if(x.suit&&y.suit)link+="两张分别落在"+x.suit+"与"+y.suit+"，对应"+suits[x.suit].theme+"与"+suits[y.suit].theme+"。这更像两个不同层面需要同时处理，而不是简单判定其中一方正确。";
+  if(x.arcana==="大阿尔卡那"&&y.arcana==="小阿尔卡那")link+="前一张大阿尔卡那提出较大的阶段主题，后一张小阿尔卡那把主题落到具体互动或现实执行层面；重点是看后者如何回应前者。";
+  else if(x.arcana==="小阿尔卡那"&&y.arcana==="大阿尔卡那")link+="前一张小阿尔卡那呈现具体处境，后一张大阿尔卡那把视角拉回更大的选择或成长主题；不要只用大牌覆盖具体事实。";
+  else if(x.arcana==="大阿尔卡那"&&y.arcana==="大阿尔卡那")link+="两张大阿尔卡那相邻，说明两个较大的主题同时参与问题；应分别尊重两个牌位，不强行合并成单一事件。";
+  if(x.orientation!==y.orientation)link+="一正一逆的组合保留了内在张力：可能是某个层面具备条件、另一个层面仍有阻滞，也可能是两张牌描述不同对象或阶段。必须以各自牌位为准，不能直接抵消或简单判吉凶。";
+  else link+="两张正逆位方向一致，但这只说明表达方向相近，不代表结果必然发生；仍需核对牌义和现实条件。";
   adjacent.push(link);
  }
  const crossLinks=[];
@@ -292,7 +297,7 @@ function draw(question,spread,selection){
  if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push("【花色集中】"+dominantSuit[0]+"出现"+dominantSuit[1]+"张，"+suits[dominantSuit[0]].theme+"构成重复线索；其余花色和牌位仍需一起看。");
  if(courtCount>=2)crossLinks.push("【人物牌】人物牌出现"+courtCount+"张，可能强调互动角色、成熟度、沟通方式或责任分配。它不能证明某张牌对应现实中的特定人物，也不能读取他人隐私。");
  const first=result[0],last=result[result.length-1];
- const conclusion="【核心结论】\n"+first.card+"落在「"+first.position+"」位置，首先提示："+first.meaning+"\n\n【整组牌的总体倾向】\n"+themeLine+"\n"+majorLine+"\n"+polarityLine+"\n\n【逐张详细解读】\n"+result.map((x,i)=>(i+1)+"｜"+x.position+"： "+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")+"\n\n【牌与牌之间的连贯解读】\n"+adjacent.join("\n\n")+"\n\n【综合判断】\n整组牌应当作为一个结构阅读：前面的位置提出现状或问题，中段牌补充条件、互动与阻碍，后段牌指出发展方向或可执行的提醒。最后落点是「"+last.card+"」在「"+last.position+"」的位置所给出的线索："+last.meaning+"。这是一种象征性分析，不是现实结果保证；请用可观察的事实检验每个关键判断。";
+ const conclusion="【核心结论】\n"+first.card+"落在「"+first.position+"」位置，首先提示："+first.meaning+"\n\n【整组牌的总体倾向】\n"+themeLine+"\n"+majorLine+"\n"+polarityLine+"\n\n【逐张详细解读】\n"+result.map((x,i)=>(i+1)+"｜"+x.position+"： "+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")+"\n\n【牌与牌之间的连贯解读】\n"+adjacent.join("\n\n")+"\n\n【综合判断】\n整组牌应当依照牌阵设计的具体位置来阅读：每张牌只回答自己的位置问题，再把相邻位置、重复花色、大小阿尔卡那与正逆位差异放在一起交叉验证。牌位排列不必然等于时间顺序，除非该牌阵明确设置了过去、现在、未来等时间位置。最后落点是「"+last.card+"」在「"+last.position+"」的位置所给出的线索："+last.meaning+"。这是一种象征性分析，不是现实结果保证；请用可观察的事实检验每个关键判断。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const adviceCard=result[result.length-1];
  const action="行动重点以「"+adviceCard.card+"·"+adviceCard.orientation+"」为切入："+adviceCard.meaning+"\n\n建议按顺序落实：1）写下当前最需要确认的事实；2）选一个风险较低、可在近期执行的行动；3）设定复盘时间，观察行动后的真实反馈；4）如果现实信息与牌面推测不一致，以现实证据和自身安全、边界为先。";
