@@ -233,22 +233,49 @@ function reversalNote(card){
 }
 function cardDetail(card,reversed,topic,position,guide,index,total,previous,next){
  const core=minorCore(card,reversed);
- const link=previous?"承接"+previous.card+"（"+previous.orientation+"）：前一位置的线索延伸到本位置。":"本组牌的起点。";
- const forward=next?"下一张"+next.card+"（"+next.orientation+"）会补充或修正这一判断。":"本组牌的收束位置。";
- return "【牌意】"+core+"\n【本位置回答】"+position+"："+guide+"\n【对应问题】"+domainLens(card,topic)+"\n【牌间衔接】"+link+forward;
+ const lens=card.arcana==="小阿尔卡那"&&card.context?
+  (topic==="love"?"感情落点："+card.context.love+"。":topic==="work"?"工作落点："+card.context.work+"。":topic==="money"?"现实落点："+card.context.money+"。":""):"";
+ return core+(lens?" "+lens:"");
 }
-function answerFirst(question,spreadId,result){
- const spread=spreads[spreadId],q=question;
- const re=/结果|答案|倾向|发展潜力|最终|是否|决策关键|建议行动|行动策略|改善方向|突破路径|识别与行动/;
- let idx=spread.positions.findIndex(p=>re.test(p[0]));if(idx<0)idx=result.length-1;
- const key=result[idx];
- const evidence=key.card+"（"+key.orientation+"）在「"+key.position+"」位："+key.meaning;
- if(/什么时候|何时|几月|多久|时间/.test(q))return "时间判断：牌面不能可靠锁定具体日期；当前节奏线索是"+evidence;
- if(/为什么|原因|怎么回事|为何/.test(q))return "主要原因：重点落在「"+key.position+"」——"+evidence;
- if(/他|她|对方|前任|某人/.test(q)&&/想法|怎么想|态度|喜欢|爱不爱|感受|心里/.test(q))return "关于对方：牌面不能确认他人的真实内心，只能看互动线索；"+evidence;
- if(/要不要|该不该|是否应该|怎么做|怎么办/.test(q))return "行动答案："+key.meaning+" 先落实一项低风险、可验证的行动。";
- if(/会不会|能不能|可不可以|是否|有没有|能否/.test(q))return "结果倾向："+evidence+" 这是当前牌面倾向，不是现实保证。";
- return "核心回答："+evidence;
+function outcomeTone(card){
+ const name=card.name,rev=card.reversed;
+ const positive=["恋人","太阳","星星","世界","圣杯王牌","圣杯二","圣杯三","圣杯十","圣杯骑士","权杖四","权杖六","星币王牌","星币三","星币九","星币十"];
+ const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯七","圣杯八","恶魔","高塔","月亮","倒吊人"];
+ let n=positive.includes(name)?1:difficult.includes(name)?-1:0;
+ if(rev)n=n===1?0:n===-1?-1:0;
+ return n;
+}
+function buildDirectAnswer(q,result,spreadId){
+ const time=/三个月|3个月|一个月|两个月|半年|未来.*月|近期|短期/.test(q);
+ const isLove=/感情|恋爱|桃花|脱单|对象|暧昧|结婚|复合/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗/.test(q);
+ const signals=result.map(outcomeTone),score=signals.reduce((a,b)=>a+b,0);
+ const positive=result.filter((x,i)=>signals[i]>0),negative=result.filter((x,i)=>signals[i]<0);
+ let verdict;
+ if(score>=2)verdict="整体偏有利，出现实质进展的机会较明显。";
+ else if(score===1)verdict="有机会，但需要条件配合，过程不会完全顺畅。";
+ else if(score===0)verdict="结果尚不明朗，牌面显示机会与顾虑并存，不能直接判定能成。";
+ else if(score===-1)verdict="目前偏不顺，短期内更像有机会但难以稳定落实。";
+ else verdict="短期阻力较明显，暂时不宜期待事情自然顺利落地。";
+ if(isLove&&/脱单|恋爱|对象|桃花/.test(q)&&time){
+  if(score>=2)verdict="三个月内有较明显的恋爱机会，若主动增加认识与见面的机会，关系有望推进。";
+  else if(score===1)verdict="三个月内有机会认识人或发展暧昧，但能否正式脱单取决于双方是否持续投入。";
+  else if(score===0)verdict="三个月内可能有接触或桃花，但关系能否明确仍不稳定，不能直接断定会脱单。";
+  else verdict="三个月内脱单的阻力偏大，更像先处理顾虑、筛选对象或调整相处方式，正式确定关系的信号不足。";
+ }
+ if(yesno&&!isLove)verdict=verdict.replace("整体偏有利","倾向可以").replace("有机会，但需要条件配合","偏向可以，但有条件").replace("结果尚不明朗","暂时无法明确判断").replace("目前偏不顺","倾向暂时不行").replace("短期阻力较明显","目前偏向不行");
+ const key=result[result.length-1];
+ const reasons=[];
+ if(positive.length)reasons.push("支持进展："+positive.map(x=>x.card+(x.reversed?"逆位":"正位")).join("、"));
+ if(negative.length)reasons.push("主要阻力："+negative.map(x=>x.card+(x.reversed?"逆位":"正位")).join("、"));
+ const positions=result.map((x,i)=>"第"+(i+1)+"张「"+x.position+"」"+x.card+"（"+x.orientation+"）："+x.meaning);
+ const synthesis=isLove?
+  "这组牌要看的是：有没有真实认识与互动、彼此是否明确表达、能否持续见面并投入。只有好感或想象，不等于关系成立。":
+  "判断重点是牌面显示的机会是否具备现实条件，以及后续行动能否持续落实。";
+ const action=isLove?
+  "建议把重心放在增加真实社交、接受合适邀约、主动创造见面机会；遇到暧昧时看行动是否持续，不要只凭聊天热度判断。":
+  "建议先处理牌面指出的主要阻力，再用现实反馈检验方向。";
+ return "【直接答案】"+verdict+"\n\n【三张牌分别说明】\n"+positions.join("\n")+"\n\n【综合判断】"+synthesis+(reasons.length?"\n"+reasons.join("；"):"")+"\n\n【建议】"+action;
 }
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
@@ -300,16 +327,12 @@ function draw(question,spread,selection){
  if(dominantSuit&&dominantSuit[1]>=Math.ceil(result.length/2))crossLinks.push("【花色集中】"+dominantSuit[0]+"出现"+dominantSuit[1]+"张，"+suits[dominantSuit[0]].theme+"构成重复线索；其余花色和牌位仍需一起看。");
  if(courtCount>=2)crossLinks.push("【人物牌】人物牌出现"+courtCount+"张，可能强调互动角色、成熟度、沟通方式或责任分配。它不能证明某张牌对应现实中的特定人物，也不能读取他人隐私。");
  const first=result[0],last=result[result.length-1];
- const direct=answerFirst(q,spread,result);
- const re=/结果|答案|倾向|发展潜力|最终|是否|决策关键|建议行动|行动策略|改善方向|突破路径|识别与行动/;
- let keyIndex=spreads[spread].positions.findIndex(p=>re.test(p[0]));if(keyIndex<0)keyIndex=result.length-1;
- const key=result[keyIndex];
- const support=result.filter((x,i)=>i!==keyIndex).slice(0,2);
- const conflict=result.filter(x=>x.reversed);
- const conclusion="【直接回答】"+direct+"\n\n【关键依据】"+key.card+"（"+key.orientation+"）对应「"+key.position+"」；"+key.meaning+
-  (support.length?"\n辅助牌："+support.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("；"):"")+
-  (conflict.length?"\n逆位提示："+conflict.map(x=>x.card).join("、")+"，相关环节需留意受阻或延迟。":"")+
-  "\n\n【一句话结论】"+(key.reversed?"目前有阻碍或条件未齐，先处理卡点，不宜视为确定结果。":"主线是："+key.meaning+"；请用现实进展验证。");
+ const direct=buildDirectAnswer(q,result,spread);
+ const conclusion=direct;
+ const adviceCard=result[result.length-1];
+ const action=/感情|恋爱|桃花|脱单|对象|暧昧/.test(q)?
+  "增加真实社交与见面机会；判断对方是否认真，重点看持续行动、主动联系和实际安排。":
+  "先处理最明显的阻碍，采取一项可验证的行动，再根据现实反馈调整。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const adviceCard=key;
  const action="优先处理「"+adviceCard.position+"」："+adviceCard.meaning+"\n先做一项可验证的小行动，再按现实反馈调整。";
