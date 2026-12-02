@@ -237,7 +237,7 @@ function positionRole(position,guide){
  if(/结果|趋势|发展潜力|走向|未来|长期影响|最终|可能结果|关系成长方向/.test(t))return "结果";
  if(/建议|行动|策略|第一步|改善|修复方式|应对|怎么做|行动重点|行动目标/.test(t))return "行动";
  if(/阻碍|挑战|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱|障碍|限制/.test(t))return "阻碍";
- if(/机会|助力|资源|优势|支持|有利条件|吸引点/.test(t))return "支持";
+ if(/机会|助力|资源|优势|支持|有利条件|吸引点|渠道|来源/.test(t))return "支持";
  if(/原因|根源|源头|动机|起点|背后|隐藏|未注意|未表达/.test(t))return "原因";
  if(/对方|朋友的|家人的|第三方|决策者|目标用户|竞争环境/.test(t))return "他人";
  if(/选择A|选择B|方案A|方案B|路径/.test(t))return "选项";
@@ -317,9 +317,8 @@ function buildDirectAnswer(q,result,spreadId){
  if(supports.length)evidence.push("有利条件："+supports.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(obstacles.length)evidence.push("主要阻力："+obstacles.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(actions.length)evidence.push("行动重点："+actions.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
- const details=tagged.map(x=>"「"+x.position+"」由"+x.card+"（"+x.orientation+"）回答："+x.meaning);
  const advice=actions.length?actions.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"这副牌阵没有单独的行动建议位。优先根据阻碍位处理现实问题，并用支持位确认可用资源；不要把象征性提示代替现实决策。";
- return "【主问题的直接回答】"+answer+"\n\n【各位置共同指向】"+(evidence.length?evidence.join("；"):"本牌阵主要通过各位置的具体问题呈现主线。")+"\n\n【逐位小问题】\n"+details.join("\n")+"\n\n【行动重点】"+advice;
+ return "【主问题的直接回答】"+answer+"\n\n【关键依据】"+(evidence.length?evidence.join("；"):"各张牌分别回答下方牌阵位置的小问题，请结合每个位置说明理解主问题。")+"\n\n【行动重点】"+advice;
 }
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
@@ -355,13 +354,11 @@ function draw(question,spread,selection){
  const first=result[0],last=result[result.length-1];
  const direct=buildDirectAnswer(q,result,spread);
  const conclusion=direct;
- const adviceCard=result[result.length-1];
- const action=/感情|恋爱|桃花|脱单|对象|暧昧/.test(q)?
-  "增加真实社交与见面机会；判断对方是否认真，重点看持续行动、主动联系和实际安排。":
-  "先处理最明显的阻碍，采取一项可验证的行动，再根据现实反馈调整。";
+ const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
+ const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
- const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:adjacent};
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n"),crossLinks:[]};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
