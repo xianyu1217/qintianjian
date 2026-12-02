@@ -10,7 +10,7 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.equal(new Set(result.cards.map(x=>x.cardId)).size,count,spread+" no duplicate draw");
  assert.ok(result.conclusion.includes("【主问题的直接回答】")&&result.conclusion.includes("【关键依据】")&&result.conclusion.includes("【行动重点】"),spread+" answer-first synthesis");
  assert.ok(result.analysis && result.analysis.positionAnalysis.length>20,spread+" structured analysis");
- assert.ok(result.cards.every(c=>c.detail.includes("【主问题】")&&c.detail.includes("【本位置小问题】")&&c.detail.includes("【本牌在这里的回答】")),spread+" main question and sub-question interpretation");
+ assert.ok(result.cards.every(c=>c.detail.includes("【主问题】")&&c.detail.includes("【本位置小问题】")&&c.detail.includes("【本位置如何回答主问题】")),spread+" main question and sub-question interpretation");
  assert.ok(result.cards.every(c=>typeof c.reversed==="boolean"),spread+" explicit orientation flag");
  assert.ok(result.external.length>10,spread+" external context compatibility");
  assert.ok(result.advice.length>20,spread+" actionable advice");
