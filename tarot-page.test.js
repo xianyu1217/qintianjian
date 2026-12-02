@@ -13,6 +13,7 @@ assert.ok(script.includes("drag-over"),"drop target highlight exists");
 assert.ok(script.includes("function openHistory(i)"),"complete reading history can be reopened");
 assert.ok(script.includes("c.reversed?\" reversed\":\"\""),"reversed card art rotates");
 assert.ok(script.includes("c.detail||c.meaning"),"detailed interpretation appears beside card image");
+assert.ok(script.includes("(c.detail||\"\")"),"copied report includes full per-card detail");
 assert.ok(html.includes("grid-template-columns:112px minmax(0,1fr)"),"horizontal image-first reading layout exists");
 assert.ok(script.includes("external:r.external") && script.includes("analysis:r.analysis"),"history preserves full interpretation");
 assert.ok(script.includes("cdn.jsdelivr.net/gh/seven102161/elaine-tarot-cards"),"primary card image CDN exists");
