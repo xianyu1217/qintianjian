@@ -15,7 +15,17 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.ok(result.external.length>10,spread+" external context compatibility");
  assert.ok(result.advice.length>20,spread+" actionable advice");
 }
-const spreadLibrary=tarot.getSpreads();
+
+const car=tarot.draw("我12月份能买到车吗？","five");
+assert.ok(car.conclusion.includes("【购车专项分析】"),"car purchase question receives dedicated synthesis");
+assert.ok(car.cards.every(c=>c.detail.includes("【购车问题落点】"),"each car reading card uses the car-specific lens");
+const reconciliation=tarot.draw("前任会不会回来复合？","love");
+assert.ok(reconciliation.cards.every(c=>c.detail.includes("【复合问题落点】"),"reconciliation cards distinguish repair from nostalgia");
+const interview=tarot.draw("我这次面试能拿到offer吗？","career");
+assert.ok(interview.conclusion.includes("【求职面试专项分析】"),"job interview receives dedicated synthesis");
+const exam=tarot.draw("这次考试能通过吗？","study");
+assert.ok(exam.conclusion.includes("【考试学业专项分析】"),"exam question receives dedicated synthesis");
+\nconst spreadLibrary=tarot.getSpreads();
 const minorDraws=deck.filter(c=>c.arcana==="小阿尔卡那").map(c=>tarot.draw("细化小阿尔卡那牌义","one",[{cardId:c.id,reversed:false}]).cards[0].meaning);
 assert.equal(new Set(minorDraws).size,56,"all minor arcana cards have differentiated suit-rank meanings");
 assert.ok(Object.keys(spreadLibrary).length>=65,"large searchable spread library");
