@@ -338,10 +338,14 @@ function buildDirectAnswer(q,result,spreadId){
  const external=tagged.filter(x=>x.role==="外部");
  const stages=tagged.filter(x=>x.role==="阶段");
  const current=tagged.find(x=>x.role==="现状"||x.role==="主题")||tagged[0];
- const yesNo=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是/.test(q);
+ const intent=questionIntent(q);
+ const yesNo=intent.yesno;
+ const hasSpecialized=intent.yesno||intent.time||intent.choice||intent.love;
  const tone=x=>outcomeTone(x);
  let answer="";
- if(outcomes.length){
+ if(hasSpecialized){
+  answer="主问题的专属判断已结合对应牌位单独给出；这里汇总支持、阻碍、外部条件与行动位置，避免重复给出第二个结论。";
+ }else if(outcomes.length){
   const key=outcomes[outcomes.length-1],t=tone(key);
   answer="最直接的结果信号来自「"+key.position+"」的"+key.card+"（"+key.orientation+"）："+key.meaning+"。因此，对主问题的判断是：当前牌面给出的是这一方向的趋势，而不是无条件保证；"+(t>0?"条件具备时较有推进空间。":t<0?"目前需要先处理阻力，结果不宜乐观定论。":"结果仍取决于现实条件，不能只凭这一张牌断言成败。");
  }else if(spreadId==="yesno"){
@@ -430,7 +434,7 @@ function specializedReading(q,result,spreadId){
   const other=result.filter(x=>x.positionRole==="他人");
   const relationship=result.filter(x=>/关系|感情|吸引|亲密|沟通|复合|对方/.test(x.position+" "+x.positionGuide));
   const action=result.filter(x=>x.positionRole==="行动");
-  sections.push("【感情分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
+  sections.push("【关系分析专属结论】"+(other.length?"对方相关牌位提示的是可观察的互动线索："+other.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、")+"。":"本牌阵没有独立的对方行为位，不据此推断对方内心。")+(relationship.length?"关系层面的关键位置："+relationship.map(x=>x.position+"—"+x.card).join("、")+"。":"")+" 感情判断须区分好感、主动行动、关系承诺与实际投入；牌面不能替代直接沟通。"+(action.length?"可执行重点："+action.map(x=>x.meaning).join("；"):""));
  }
  if(intent.choice||options.length){
   const a=result.filter(x=>/方案A|选择A|A方案|路径A/.test(x.position));
