@@ -72,7 +72,14 @@ assert.ok(choiceResult.conclusion.includes("【方案比较专属结论】"),"ch
 const yesNoResult=tarot.draw("我三个月内能不能脱单？","three");
 assert.ok(yesNoResult.conclusion.includes("【是非判断专属结论】"),"yes/no questions receive dedicated decision analysis");
 assert.ok(yesNoResult.analysis.specialized.includes("不是统计概率"),"yes/no output does not misrepresent a score as probability");
-assert.throws(()=>tarot.draw("","three"),/请先填写/);
+
+const deep=tarot.draw("我该如何判断这段关系的真实发展？","love",[
+ {cardId:"M6",reversed:true},{cardId:"m1-5",reversed:false},{cardId:"m2-2",reversed:true},{cardId:"m3-4",reversed:false},{cardId:"M14",reversed:false}
+]);
+assert.ok(deep.cards.every(c=>c.detail.includes("【本位置的牌面解读】")&&c.detail.includes("牌义核心：")&&c.detail.includes("现实核验：")),"each card includes applied interpretation and reality check");
+assert.ok(deep.cards.every(c=>c.detail.length>260),"each card interpretation has substantive detail");
+assert.ok(!deep.conclusion.includes("专属判断已结合对应牌位单独给出"),"no empty specialized-answer placeholder");
+\nassert.throws(()=>tarot.draw("","three"),/请先填写/);
 assert.throws(()=>tarot.draw("测试","unknown"),/有效的牌阵/);
 
 const manual=tarot.draw("手动选牌测试","three",[{cardId:"M0",reversed:false},{cardId:"M1",reversed:true},{cardId:"M2",reversed:false}]);
