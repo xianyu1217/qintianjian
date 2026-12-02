@@ -351,7 +351,8 @@ function draw(question,spread,selection){
  const majorLine=majors>=Math.ceil(result.length/2)?"大阿尔卡那占比较高，主题更偏向重要阶段、价值选择或较长期的成长课题。":
   majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
- const adjacent=[];\n const first=result[0],last=result[result.length-1];
+ const adjacent=[];
+ const first=result[0],last=result[result.length-1];
  const direct=buildDirectAnswer(q,result,spread);
  const conclusion=direct;
  const adviceCard=result[result.length-1];
