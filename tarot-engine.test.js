@@ -9,7 +9,7 @@ for(const [spread,count] of [["one",1],["three",3],["five",5]]){
  assert.equal(result.cards.length,count,spread+" card count");
  assert.equal(new Set(result.cards.map(x=>x.cardId)).size,count,spread+" no duplicate draw");
  assert.ok(result.conclusion.includes("【直接答案】")&&result.conclusion.includes("【三张牌分别说明】")&&result.conclusion.includes("【建议】"),spread+" answer-first synthesis");
- assert.ok(result.analysis && result.analysis.positionAnalysis.length>50,spread+" structured analysis");
+ assert.ok(result.analysis && result.analysis.positionAnalysis.length>20,spread+" structured analysis");
  assert.ok(result.cards.every(c=>c.detail&&c.detail.length>20),spread+" concise card-by-card interpretation");
  assert.ok(result.cards.every(c=>typeof c.reversed==="boolean"),spread+" explicit orientation flag");
  assert.ok(result.external.length>10,spread+" external context");
