@@ -161,6 +161,8 @@ const mixedYesNo=tarot.draw("我能不能顺利完成这件事？","yesno",[
 assert.ok(typeof mixedYesNo.analysis.specialized==="string"&&mixedYesNo.analysis.specialized.length>0,"yes/no questions produce a dedicated judgment section");
 assert.ok(typeof mixedYesNo.conclusion==="string"&&mixedYesNo.conclusion.length>0,"yes/no questions receive a direct answer");
 
+const personalityOneCard=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"m0-1",reversed:true}]);
+assert.ok(personalityOneCard.conclusion.includes("逆位时"),"single-card personality question must use personality-specific reversed answer");
 const majorReversalPersonality=deck.filter(c=>c.arcana==="大阿尔卡那");
 for(const c of majorReversalPersonality){
  const up=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:false}]).cards[0].detail;
