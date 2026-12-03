@@ -622,7 +622,7 @@ function crossReading(result){
  const supportCards=result.filter(x=>x.positionRole==="支持");
  const obstacleCards=result.filter(x=>x.positionRole==="阻碍");
  const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
- const direction=x=>outcomeTone(x);
+ const direction=x=>x.positionRole==="阻碍"?-Math.abs(outcomeTone(x))*0.5:outcomeTone(x);
  const pair=(left,right,label)=>{
   if(!left.length||!right.length)return;
   const a=left[left.length-1],b=right[0],sa=direction(a),sb=direction(b);
