@@ -658,7 +658,15 @@ questionIntent=function(q){
 };
 const originalPositionRoleHuman=positionRole;
 positionRole=function(position,guide){
- const t=(position||"")+" "+(guide||"");
+ const p=position||"",t=p+" "+(guide||"");
+ if(/^(你的状态|你目前的状态|当前状态)$/.test(p))return "现状";
+ if(/^(你的表达|尚未说清的需求)$/.test(p))return "内在";
+ if(/^(对方的表现|对方表现|对方的恋爱表达)$/.test(p))return "他人";
+ if(/^(关系基础)$/.test(p))return "现状";
+ if(/^(外部环境)$/.test(p))return "外部";
+ if(/^(关键阻碍|阻碍认识新人的因素|关系中的挑战|主要挑战)$/.test(p))return "阻碍";
+ if(/^(潜在机会|社交机会来源|容易吸引的互动类型|对你的吸引点)$/.test(p))return "支持";
+ if(/^(建议行动|主动拓展建议|修复建议|发展建议|识别与行动建议)$/.test(p))return "行动";
  if(/误会来源|形成原因|深层原因|根本原因|原因|成因|来源|根源|动机|为什么/.test(t))return "原因";
  return originalPositionRoleHuman(position,guide);
 };
