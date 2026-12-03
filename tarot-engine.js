@@ -447,7 +447,7 @@ function buildDirectAnswer(q,result,spreadId){
 
 function questionIntent(q){
  const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
- const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|可否|行不行|.*吗[？?！!。]?$/.test(q);
  const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系/.test(q);
  const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
  return {time,yesno,love,choice};
