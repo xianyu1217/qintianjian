@@ -613,7 +613,7 @@ function cardDetail(card,reversed,topic,question,position,guide){
   role==="行动"?"落实方式：把这张牌的提醒转成一个近期能执行并检查结果的动作。":
   role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
   "核验重点：把已发生的事实、个人感受和仍待证实的推测分开。";
- return "【你问的事情】"+question+"\n【这张牌负责回答的小问题】"+position+"："+guide+"\n【"+card.name+"·"+(reversed?"逆位":"正位")+"在这里的具体意思】"+reading+"\n【现实核对】"+verification;
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+"\n【现实核对】"+verification;
 }
 function buildNarrativeSynthesis(question,result,spreadId){
  const spread=spreads[spreadId];
