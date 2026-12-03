@@ -1079,6 +1079,13 @@ function buildDirectAnswer(q,result,spreadId){
   return parts.join(" ");
  }
  if(intent.yesno){
+  if(intent.love&&/喜欢|爱我|对我有感觉|在意我/.test(q)){
+   const key=outcomes[0]||rows.find(x=>!["行动","内在"].includes(x.role))||rows[0];
+   if(!key)return "目前还看不出明确的好感信号，需要结合真实互动判断。";
+   const t=score(key);
+   const reading=relationshipCardAnswer(key.cardObj,key.reversed,key.role);
+   return (t>0?"牌面偏向有好感或吸引。":t<0?"目前看不出稳定、明确的好感。":"好感信号不够明确，还不能直接认定喜欢。")+" "+reading;
+  }
   const key=outcomes.length?outcomes[outcomes.length-1]:null;
   if(key){
    const t=score(key);
