@@ -170,12 +170,16 @@ for(const c of majorReversalPersonality){
  assert.notEqual(up,rev,c.name+" reversed personality must be interpreted distinctly");
  assert.ok(/逆位时/.test(rev),c.name+" reversed personality includes a specific imbalance");
 }
+const minorReversedPersonalityDetails=[];
 for(const c of minor){
  const up=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:false}]).cards[0].detail;
  const rev=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:true}]).cards[0].detail;
  assert.notEqual(up,rev,c.name+" minor reversed personality must differ from upright");
  assert.ok(/逆位时/.test(rev),c.name+" minor reversed personality explains its imbalance");
+ minorReversedPersonalityDetails.push(rev);
 }
+assert.equal(new Set(minorReversedPersonalityDetails).size,56,"each minor card has its own reversed personality description");
+assert.ok(personalityOneCard.conclusion.includes("逆位时"),"single-card personality conclusion includes the reversed interpretation");
 
 const reversedScenarioTopics=[
  ["love","我和对方的关系接下来怎样？","love"],
