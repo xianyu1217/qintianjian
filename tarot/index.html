@@ -81,7 +81,7 @@ function render(r,fromHistory=false){
  const block=(title,body)=>body?'<div class="block"><h3>'+esc(title)+'</h3><p style="white-space:pre-line">'+esc(body)+'</p></div>':'';
  const cross=Array.isArray(a.crossLinks)?a.crossLinks.join("\n\n"):a.crossLinks||"";
  const specialized=a.specialized||"";
- const synthesis=[a.theme,a.majorTheme,a.polarity].filter(Boolean).join("\n\n");
+ const synthesis=[a.synthesis,a.theme,a.majorTheme,a.polarity].filter(Boolean).join("\n\n");
  $("result").innerHTML='<h2>完整塔罗解读报告</h2><p class="notice">主问题：'+esc(r.question)+'｜'+esc(spread.name)+'｜'+(r.drawMethod==="manual"?"人工抽取":"自动抽取")+'</p>'+
  block("一、先回答你的主问题",r.conclusion)+
  '<div class="block"><h3>二、逐张牌的具体解读</h3><p>'+esc(spread.desc)+'</p></div><div class="cards">'+cards+'</div>'+
