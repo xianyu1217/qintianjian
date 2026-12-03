@@ -145,7 +145,7 @@ function randomInt(max){
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
- if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情/.test(q))return "love";
+ if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
  if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
  if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
  if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
@@ -664,10 +664,10 @@ positionRole=function(position,guide){
  if(/可能结果|发展潜力|成长方向|最终|长期影响|短期影响|后续趋势|未来走向|采取行动后的可能趋势|选择带来的主要收益/.test(p))return "结果";
  if(/外部|市场环境|竞争环境|组织因素|家庭\/工作影响|现实条件|交通与住宿/.test(p))return "外部";
  if(/对方|另一方|第三方|朋友的现实表现|家人的表现|决策者关注点/.test(p))return "他人";
- if(/挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误会来源|误解|信任受损|信息不对称|缺口|问题根源|核心源头|触发情境/.test(p))return "阻碍";
+ if(/误会来源|核心源头|问题根源|深层原因|分开的核心问题|想转型的真实原因|愿望背后的动机|原因|根源|动机|起因|过去影响/.test(p))return "原因";
+ if(/挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误解|信任受损|信息不对称|缺口|触发情境/.test(p))return "阻碍";
  if(/行动|建议|策略|改善|修复|应对|第一步|下一步|推进|提升|突破路径|整合|落地实践|准备方法|自我支持|建立健康关系|稳妥行动|冲刺建议|新一岁行动|主动拓展|识别与行动|完成作品的下一步|可获得的指引/.test(p))return "行动";
  if(/机会|助力|支持|资源|优势|渠道|场景|吸引点|吸引的互动|有利条件|有利资源|可用支持|可用助力|新的灵感来源|阶段成果|已有成果|已有资源|可依靠的支持|关系与支持/.test(p))return "支持";
- if(/原因|根源|动机|起因|核心源头|分开的核心问题|想转型的真实原因|愿望背后的动机|过去影响/.test(p))return "原因";
  if(/内在|需求|感受|情绪|认知|信念|态度|期待|欲望|想法|表达|边界|自我|价值观|亲密需求|思维|心理|隐藏的感受|真正想要|真正需要|如何看待自己|准备度/.test(p))return "内在";
  if(/现状|状态|处境|基础|准备情况|准备程度|当前|目前|临场状态|核心提示|整体倾向|今日主题|本周主题|本月主题|本季度主题|年度总主题|作品核心主题|问题核心|已有基础|现实呈现|表面状况|真实状况/.test(p))return "现状";
  const t=(guide||"").replace(/支持或限制|支持、限制|具体表现、支持或限制/g,"");
@@ -943,8 +943,8 @@ function obstacleCardAnswer(card,reversed,topic,question,position){
   const map={"隐士":"一方需要空间，另一方可能把沉默理解成冷淡，容易形成距离。","月亮":"双方容易猜测对方心思，真正的问题没有摊开讲，误会会越积越多。","皇帝":"容易出现谁说了算的问题，一方太强势，另一方就不愿表达。","恶魔":"吸引和依赖可能很强，但占有、控制或反复拉扯会消耗关系。","高塔":"积累的不满容易突然爆发，争执时要避免说出无法收回的话。","正义":"双方对公平、责任和付出的标准可能不同，需要把期待讲清楚。","权杖十":"一方承担太多，关系变成负担，必须重新分配责任。"};
   return map[name]||(card.suit==="宝剑"?"沟通容易变成争辩，彼此都想证明自己是对的。":card.suit==="圣杯"?"情绪需求不同，容易出现一方期待很多、另一方回应不足。":card.suit==="权杖"?"节奏和脾气不合，容易急着推进或互不相让。":"现实安排、时间和投入不够平衡。");
  }
- if(topic==="money")return "真正的障碍是"+plainCardCore(card,reversed)+"；先把预算、现金流、贷款和后续养车成本算清楚。";
- if(topic==="work")return "目前卡住工作进展的是"+plainCardCore(card,reversed)+"；需要确认职责、资源和决策流程。";
+ if(topic==="money")return plainCardCore(card,reversed)+"；购车前把预算、现金流、贷款和后续养车成本算清楚。";
+ if(topic==="work")return plainCardCore(card,reversed)+"；再确认职责、资源和决策流程。";
  return plainCardCore(card,reversed);
 }
 function actionCardAnswer(card,reversed,topic,question,position){
@@ -1001,7 +1001,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  if(role==="现状"||role==="内在"||role==="主题")return "目前的情况是："+core;
  if(role==="他人")return "相关人员目前可能表现为："+core+" 判断时以对方实际言行和正式回应为准。";
  if(role==="外部")return "外部条件方面："+core;
- if(role==="支持")return "这张牌提示的机会是："+core;
+ if(role==="支持")return core;
  if(role==="阻碍")return obstacleCardAnswer(card,reversed,topic,q,pos);
  if(role==="行动")return actionCardAnswer(card,reversed,topic,q,pos);
  if(role==="结果")return "照目前条件发展，结果倾向于："+core;
@@ -1061,7 +1061,7 @@ function buildDirectAnswer(q,result,spreadId){
   const love=rows.find(x=>/对方的恋爱表达/.test(x.position));
   const meeting=rows.find(x=>/相遇渠道/.test(x.position));
   const challenge=rows.find(x=>/关系中的挑战/.test(x.position));
-  return "下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断")+(appearance?"；外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"")+(work?"；工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"")+(meeting?"；更可能的相遇场景："+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position):"")+(love?"；感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"")+(challenge?"；相处时要留意："+profileCardAnswer(challenge.cardObj,challenge.reversed,challenge.position):"");
+  return ["下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断"),appearance?"外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"",work?"工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"",meeting?"相遇场景："+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position):"",love?"感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"",challenge?"相处中要留意："+profileCardAnswer(challenge.cardObj,challenge.reversed,challenge.position):""].filter(Boolean).join("。")+"。";
  }
  if(intent.love&&!intent.yesno){
   const self=rows.find(x=>/你的状态|你的表达/.test(x.position))||rows.find(x=>x.role==="内在"||x.role==="现状");
