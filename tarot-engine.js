@@ -832,7 +832,7 @@ function plainCardCore(card,reversed){
 }
 function profileCardAnswer(card,reversed,position){
  const name=card.name;
- if(/整体人物气质|性格与价值观/.test(position))return personalityAnswer(card,reversed);
+ if(/整体人物气质|性格与价值观|你当前散发的状态/.test(position))return personalityAnswer(card,reversed);
  if(/外在形象/.test(position)){
   const major={"魔术师":"给人的外在感觉比较机灵，谈吐好，懂得打理自己。","皇后":"外形气质偏柔和，有亲和力，比较注重穿着和生活品质。","皇帝":"整体看起来成熟稳重，穿着和举止偏简洁、正式。","太阳":"气质明朗，笑容或表达比较有感染力，容易给人阳光的印象。","隐士":"风格低调，不爱过分打扮，给人安静、清爽的感觉。","战车":"行动利落，穿着偏实用或有运动感，气场比较干脆。","正义":"外表整洁、有分寸，给人理性、干净、讲究细节的印象。","星星":"气质清新，有自己的审美，给人温和、舒服的感觉。","恶魔":"比较有吸引力，风格可能鲜明，也懂得展现个人魅力。"};
   if(major[name])return major[name];
@@ -960,12 +960,12 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
- if(/你的表达|你的状态/.test(pos))return relationshipSelfAnswer(card,reversed);
- if(/对方的表现|对方表现|对方的恋爱表达/.test(pos)){
+ if(intent.love&&/你的表达|你的状态/.test(pos))return relationshipSelfAnswer(card,reversed);
+ if(intent.love&&/对方的表现|对方表现|对方的恋爱表达/.test(pos)){
   const answer=relationshipCardAnswer(card,reversed,role);
   return reversed?answer+" 目前这种态度不容易稳定地表现出来，先看实际行动。":answer;
  }
- if(/误会来源|尚未说清的需求|关系基础|主要挑战/.test(pos)){
+ if(intent.love&&/误会来源|尚未说清的需求|关系基础|主要挑战/.test(pos)){
   if(/关系基础/.test(pos))return card.name==="权杖十"?"你们之间有连接，但相处中已经有些负担，可能一方觉得投入太多。":card.name==="宝剑三"?"你们之间可能有过失望或伤害，旧问题还没有完全过去。":card.name==="隐士"?"你们之间有一定联系，但彼此还不够靠近，关系里有距离感。":"你们之间的基础主要是"+core;
   if(/尚未说清的需求/.test(pos))return card.suit==="圣杯"?"需要把情绪和在意的地方说出来，别只等对方自己察觉。":card.suit==="宝剑"?"需要把事实、误会和真实想法讲清楚，避免用沉默代替沟通。":card.suit==="权杖"?"需要明确双方希望的互动频率和推进节奏。":"需要谈清楚现实投入、时间安排和彼此能承担的责任。";
   return causeCardAnswer(card,reversed,q);
@@ -1158,7 +1158,8 @@ function draw(question,spread,selection){
  const synthesis=buildNarrativeSynthesis(q,result,spread);
  const conclusion=direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
- const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
+ const intent=questionIntent(q);
+ const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.time?"这副牌没有时间位置，不建议仅凭这组牌硬报月份；可以换用专门的时间牌阵再看。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理「"+result.filter(x=>positionRole(x.position,x.positionGuide)==="阻碍").map(x=>x.position).join("、")+"」指出的问题，再利用已有机会推进。":"把牌面指出的重点落实成一项近期能执行、能核对结果的行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
