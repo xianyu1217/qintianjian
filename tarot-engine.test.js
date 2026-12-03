@@ -9,8 +9,8 @@ assert.ok(Object.keys(spreads).length>=65,"spread catalogue");
 for(const [id,spread] of Object.entries(spreads)){
  const r=tarot.draw("我想了解"+spread.name+"的情况",id);
  assert.equal(r.cards.length,spread.positions.length,id+" exact card count");
- assert.ok(r.report&&r.report.headline&&r.report.verdict,id+" complete plain-language report");
- assert.ok(r.conclusion.length>100,id+" direct summary");
+ assert.ok(r.report&&r.report.headline&&r.report.verdict&&r.report.overall&&r.report.crossAnalysis,id+" complete structured plain-language report");
+ assert.ok(r.conclusion.length>100&&r.conclusion.includes("主问题的直接回答")&&r.conclusion.includes("整组牌的综合判断"),id+" direct answer and synthesis");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>100),id+" each card has a full explanation");
  assert.ok(r.cards.every(c=>c.detail.includes(c.card)&&c.detail.includes(c.position)),id+" card interpretation uses card and position");
 }
@@ -28,12 +28,12 @@ const questions=[
 for(const [q,s] of questions){
  const r=tarot.draw(q,s);
  assert.ok(r.report&&r.conclusion.includes("这次牌面想告诉你的重点"),q+" direct report");
- assert.ok(r.cards.every(c=>c.detail.includes("你问的是")&&c.detail.includes(q)),q+" question-aware card details");
+ assert.ok(r.cards.every(c=>c.detail.includes("你问的是")&&c.detail.includes(q)&&c.detail.includes("本位置小问题")),q+" question- and position-aware card details");
 }
 const manual=tarot.draw("我该如何处理目前的感情问题？","love",[
  {cardId:"M6",reversed:true},{cardId:"m1-5",reversed:false},{cardId:"m2-2",reversed:true},{cardId:"m3-4",reversed:false},{cardId:"M14",reversed:false}
 ]);
 assert.equal(manual.cards.length,5,"manual card selection still works");
-assert.ok(manual.report.actionLine,"manual selection includes action guidance");
+assert.ok(manual.report.actionLine,"manual selection includes action guidance");\nassert.ok(manual.report.positionAnalysis&&manual.report.crossAnalysis,"manual selection includes full position and cross-card analysis");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 console.log("Tarot natural-language report tests passed.");
