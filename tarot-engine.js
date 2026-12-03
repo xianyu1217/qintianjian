@@ -862,6 +862,14 @@ function profileCardAnswer(card,reversed,position){
  if(/识别与行动建议/.test(position))return "真正相处时，建议观察对方是否言行一致、是否尊重你的边界，以及遇到问题时愿不愿意沟通。";
  return plainCardCore(card,reversed);
 }
+function relationshipSelfAnswer(card,reversed){
+ const major={"恋人":"你对这段关系有期待，也在认真考虑彼此是否合适。","隐士":"你现在比较谨慎，倾向先观察，不愿意贸然投入。","力量":"你在克制自己的情绪，不想显得太主动，但心里并非完全不在意。","月亮":"你容易因为对方的反应而多想，心里缺少确定感。","皇帝":"你希望关系有明确态度和边界，不喜欢被动等待。","女祭司":"你把很多感受藏在心里，表面平静，实际上一直在观察。","太阳":"你对这段关系的态度比较积极，希望相处能坦诚、愉快。","节制":"你愿意磨合，也希望关系慢慢稳定下来。"};
+ if(major[card.name])return major[card.name];
+ const suit={"圣杯":"你比较在意这段关系，也希望得到情绪回应。","权杖":"你对关系还有热情，希望互动能往前走，但容易着急看到结果。","宝剑":"你会先观察和分析，表面克制，心里其实有顾虑。","星币":"你希望关系稳定，重视对方有没有实际投入。"};
+ let answer=suit[card.suit]||"你对这段关系有自己的期待，也在观察对方的态度。";
+ if(reversed)answer+=" 只是现在容易犹豫或把情绪压在心里。";
+ return answer;
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"";
  if(isPersonalityQuestion(q,position,guide)&&(role==="主题"||role==="现状"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
@@ -870,7 +878,8 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  if(profile)return profileCardAnswer(card,reversed,position);
  const relationship=/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q);
  if(relationship){
-  if(["他人","现状","主题","内在","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
+  if(role==="内在")return relationshipSelfAnswer(card,reversed);
+  if(["他人","现状","主题","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
   if(role==="原因"){
    const reason={
     "隐士":"对方最近更想把注意力放回自己身上，主动沟通的意愿下降，所以显得冷淡。",
@@ -894,6 +903,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
    return reason[card.name]||(card.suit==="宝剑"?"问题多半出在沟通不畅，心里有话没说开。":card.suit==="圣杯"?"情绪受到影响，有感受却没有好好表达。":card.suit==="权杖"?"互动热度下降，或双方节奏不一致。":"现实安排、时间精力或投入程度发生了变化。");
   }
   if(role==="阻碍")return "这段关系的压力在于，"+core;
+  if(/关系基础/.test(position))return "你们之间有一定连接，但"+(card.name==="权杖十"?"相处中已经有些负担，可能一方觉得投入太多。":card.name==="宝剑三"?"曾经的失望或伤害还没有完全过去。":card.name==="隐士"?"彼此还不够靠近，关系里有距离感。":relationshipCardAnswer(card,reversed,role));
   if(role==="行动"){
    const advice={"星星":"先别逼着关系马上有答案，保持自然互动，同时把注意力放回自己的生活。","愚人":"可以轻松地重新开启话题，但别急着定义关系。","节制":"放慢节奏，等双方平静时再谈，不要在情绪上头时争答案。","正义":"把自己的想法和底线说清楚，也听听对方的真实打算。","隐士":"先给彼此一点空间，想清楚自己真正需要什么，再决定是否联系。"};
    return advice[card.name]||(reversed?"先停下反复试探，等情绪平稳后再沟通。":"找合适时机坦诚说一次，之后看对方有没有实际回应。");
@@ -937,7 +947,7 @@ function buildDirectAnswer(q,result,spreadId){
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
  if(intent.personality){
-  const target=rows.filter(x=>isPersonalityQuestion(q,x.position,x.positionGuide));
+  const target=rows.filter(x=>/性格|个性|为人|脾气|人品/.test(x.position+" "+x.positionGuide));
   const chosen=target.length?target:[rows[0]];
   return "这个人给人的整体感觉是："+chosen.slice(0,3).map(x=>personalityAnswer(x.cardObj,x.reversed)).join(" ");
  }
@@ -965,10 +975,9 @@ function buildDirectAnswer(q,result,spreadId){
   const other=rows.find(x=>x.role==="他人");
   const basis=rows.find(x=>/关系基础/.test(x.position));
   const challenge=rows.find(x=>x.role==="阻碍");
-  const p=present?relationshipCardAnswer(present.cardObj,present.reversed,present.role):"你的态度还需要结合实际互动判断。";
+  const p=present?relationshipSelfAnswer(present.cardObj,present.reversed):"你这边仍在观察关系是否值得投入。";
   const o=other?relationshipCardAnswer(other.cardObj,other.reversed,other.role):"对方的态度目前还不够明确。";
-  const b=basis?relationshipCardAnswer(basis.cardObj,basis.reversed,basis.role):"";
-  return (b?"你们之间的关系基础是："+b+"。":"目前这段关系还在相互了解和磨合。")+"你这边"+p+"对方"+o;
+  return "目前这段关系还在相互了解和磨合。你这边"+p+"对方"+o;
  }
  if(intent.yesno){
   const key=outcomes.length?outcomes[0]:rows.find(x=>!["行动","内在"].includes(x.role))||rows[0];
