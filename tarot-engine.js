@@ -563,6 +563,85 @@ function crossReading(result){
  if(!out.length)out.push("本次没有明显的重复花色、数字或位置张力。各张牌应以自己的牌位问题为主，不必为了制造故事而强行串联。");
  return out;
 }
+
+/* Report quality layer v2: card-specific application and coherent whole-spread synthesis. */
+function appliedCardReading(card,reversed,topic,question,position,guide,role){
+ const core=minorCore(card,reversed);
+ const rank=card.arcana==="大阿尔卡那"?"大阿尔卡那阶段课题":card.name.replace(card.suit,"");
+ const suitLens={
+  "权杖":{love:"这张牌把重点放在吸引力、主动性和关系推进上；热度是否持续，要看有没有稳定行动。",work:"重点是主动争取、执行速度和项目推动；有冲劲不等于已经形成成果。",money:"重点是赚钱动力、消费冲动和资源投入；需要区分值得争取的机会与一时兴起。",study:"重点是学习动力、目标感和开始行动；真正拉开差距的是能否坚持练习。"},
+  "圣杯":{love:"这张牌强调感受、好感、情绪回应和亲密需求；要分清一时心动与持续投入。",work:"重点是团队氛围、人际合作和工作满意度；情绪体验会影响判断，但不能替代绩效事实。",money:"重点是安全感、人情支出和情绪消费；别为了缓解情绪作出超预算决定。",study:"重点是兴趣、情绪状态和自我接纳；状态起伏时更需要稳定的学习节奏。"},
+  "宝剑":{love:"这张牌强调沟通、判断、误会和边界；真正需要核对的是说了什么、做了什么，而非猜测。",work:"重点是信息、谈判、规则和决策；先厘清事实与责任，再决定如何推进。",money:"重点是合同、条款、数据和风险判断；任何口头承诺都应落实到书面细节。",study:"重点是理解、逻辑、记忆和答题策略；找到具体知识漏洞比盲目增加时长更有效。"},
+  "星币":{love:"这张牌强调现实投入、时间安排、稳定性和长期承诺；感情是否可靠要看行动能否持续。",work:"重点是技能、工作质量、资源和可衡量成果；慢一些不代表没有进展，关键看积累。",money:"重点是现金流、预算、资产和长期成本；能不能买得起，不只看眼前能否付款。",study:"重点是基础、重复练习、复盘和成果积累；稳定训练比临时冲刺更重要。"}
+ };
+ const roleLens={
+  "现状":"因此这张牌描述的是事情已经呈现出来的状态，不是未来结局。要先确认它对应的事实是否已经发生。",
+  "原因":"因此它更像在指出事情为什么形成现在的局面；它提供的是值得核对的原因线索，不等于已经证明某个人的动机。",
+  "内在":"因此它反映的是你在这件事里的需求、顾虑或判断习惯；重点是看这些感受如何影响你的选择。",
+  "他人":"因此它只能提示对方在互动中可能呈现的行为方式；判断对方态度要看持续主动、实际回应和是否兑现安排。",
+  "外部":"因此它把焦点放在环境、制度、资源或客观条件上；要分清哪些限制真实存在，哪些只是担心。",
+  "支持":"因此它指出可以利用的机会或资源；关键不是它看起来多好，而是你能否实际接触并使用它。",
+  "阻碍":"因此它指出最容易拖慢事情的具体问题；这张牌要求先处理代价或风险，而不是只盯着有利的一面。",
+  "行动":"因此它不是在描述结果，而是在告诉你下一步该怎么做；优先把建议变成一件近期能完成、能验证的行动。",
+  "结果":"因此它描述的是现有条件继续发展时的趋势；如果你或外部环境改变，结果也会跟着改变。",
+  "阶段":"因此它只描述这个阶段的主题和节奏，不代表整个过程都会如此，也不能直接换算成准确日期。",
+  "选项":"因此它代表这条选择路径的体验、收益或代价；必须与另一选项用同一标准比较。",
+  "主题":"因此它指出主问题中这个具体方面最值得注意的地方，不能脱离牌位单独套用通用牌义。"
+ };
+ const domain=suitLens[card.suit]?.[topic] ||
+  (topic==="love"?"放在感情问题里，重点区分好感、互动、投入和承诺，不能把其中一项直接当成全部。":
+   topic==="work"?"放在事业问题里，重点核对岗位要求、能力证据、团队资源和实际执行结果。":
+   topic==="money"?"放在财务问题里，重点核对现金流、总成本、合同和风险承受能力。":
+   topic==="study"?"放在学习问题里，重点核对知识掌握、练习反馈、复习方法和时间分配。":
+   "放回你的具体问题里，重点看这张牌所代表的变化是否已经在现实中出现，以及它会怎样影响下一步。");
+ const rankLensText=card.arcana==="大阿尔卡那"
+  ?"它属于大阿尔卡那，说明这张牌谈的不只是一个小插曲，而是"+card.keywords+"所代表的较核心课题。"
+  :"它是"+card.suit+"的"+rank+"，因此牌义落在"+card.context.theme+"这一领域；不能只按数字或花色判断，还要看它在本牌位承担的任务。";
+ const orientationText=reversed
+  ?"逆位具体看法："+(card.arcana==="大阿尔卡那"?card.reversed:core)+"。这不是简单的“正位反面”，而是这张牌的主题在当前牌位可能受阻、过度、延迟、内化或表达失衡；应以本位置和现实迹象决定哪一层最贴切。"
+  :"正位具体看法："+(card.arcana==="大阿尔卡那"?card.upright:core)+"。正位表示这项主题较容易表现出来，但不代表事情自动成功，也不代表没有成本。";
+ const qFocus=questionSpecificLens(question,topic,card,role);
+ return rankLensText+" "+domain+" "+roleLens[role]+" "+orientationText+(qFocus?" "+qFocus:"");
+}
+function cardDetail(card,reversed,topic,question,position,guide){
+ const role=positionRole(position,guide);
+ const reading=appliedCardReading(card,reversed,topic,question,position,guide,role);
+ const verification=role==="他人"?"核验重点：只看对方真实、持续的言行，不用牌面代替沟通。":
+  role==="结果"||role==="阶段"?"核验重点：把趋势与问题设定的时间范围、现有条件和后续变化对照。":
+  role==="阻碍"?"核验重点：确认风险是否已经出现、影响有多大，以及能否提前降低。":
+  role==="支持"?"核验重点：确认资源是否真实存在、能否调用、还缺什么条件。":
+  role==="行动"?"落实方式：把这张牌的提醒转成一个近期能执行并检查结果的动作。":
+  role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
+  "核验重点：把已发生的事实、个人感受和仍待证实的推测分开。";
+ return "【你问的事情】"+question+"\n【这张牌负责回答的小问题】"+position+"："+guide+"\n【"+card.name+"·"+(reversed?"逆位":"正位")+"在这里的具体意思】"+reading+"\n【现实核对】"+verification;
+}
+function buildNarrativeSynthesis(question,result,spreadId){
+ const spread=spreads[spreadId];
+ const byRole=role=>result.filter(x=>x.positionRole===role);
+ const first=result[0],last=result[result.length-1];
+ const outcomes=byRole("结果"),supports=byRole("支持"),obstacles=byRole("阻碍"),actions=byRole("行动"),causes=byRole("原因"),others=byRole("他人"),stages=byRole("阶段");
+ const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
+ const lines=[];
+ lines.push("这副"+spread.name+"不是把牌义简单相加，而是分别回答「"+question+"」中的不同环节。");
+ if(causes.length)lines.push("先看事情为什么会这样："+causes.map(x=>describe(x)+"，提示"+x.meaning).join("；")+"。");
+ if(first)lines.push("当前最核心的起点是"+describe(first)+"。"+first.meaning);
+ if(others.length)lines.push("涉及他人的部分，"+others.map(x=>describe(x)+"，可观察的线索是"+x.meaning).join("；")+"。这些只能作为互动线索，不能当成读心结论。");
+ if(obstacles.length)lines.push("真正拖慢进展的地方是"+obstacles.map(x=>describe(x)+"，它对应的困难是"+x.meaning).join("；")+"。这部分不能被其他好牌抵消，必须单独处理。");
+ if(supports.length)lines.push("牌面同时给出的可用条件是"+supports.map(x=>describe(x)+"，它能提供"+x.meaning).join("；")+"。这些支持只有落实到现实资源或具体行动，才会真正改变局面。");
+ if(outcomes.length)lines.push("结果判断要以结果位为主："+outcomes.map(x=>describe(x)+"，显示"+x.meaning).join("；")+"。因此结局不是脱离条件的保证，而是当前条件延续时的倾向。");
+ else if(stages.length)lines.push("这组牌更适合按阶段理解："+stages.map(x=>describe(x)+"，对应"+x.meaning).join("；")+"。阶段之间可能有变化，不应把前期信号直接当成最终结局。");
+ if(actions.length)lines.push("真正值得先做的是："+actions.map(x=>x.meaning).join("；")+"。");
+ if(!outcomes.length&&!stages.length)lines.push("由于这个牌阵没有独立结果位，不能把建议牌或阻碍牌冒充最终结果；本次更可靠的用途是看清现状、条件和下一步。");
+ const positive=result.filter(x=>!x.reversed),reversed=result.filter(x=>x.reversed);
+ if(positive.length&&reversed.length){
+  const tension=positive.filter(x=>["他人","行动","结果","支持"].includes(x.positionRole));
+  const blocked=reversed.filter(x=>["他人","行动","结果","支持"].includes(x.positionRole));
+  if(tension.length&&blocked.length)lines.push("正逆位的关键落差在于："+tension.map(describe).join("、")+"呈现较外显的推动或条件，而"+blocked.map(describe).join("、")+"提示相应环节尚未顺畅。它更像是“有机会/有想法，但落实程度不一致”，而不是简单的一半好、一半坏。");
+ }
+ lines.push("综合判断："+(outcomes.length?outcomes.map(x=>x.meaning).join("；"):obstacles.length?"眼下应先解决"+obstacles.map(x=>x.position).join("、")+"所指出的问题，再利用"+(supports.map(x=>x.position).join("、")||"现实中可确认的资源")+"推动事情。":"这组牌更强调把当前信号落实为可验证的行动，再根据现实反馈判断走向。"));
+ return lines.join("\n\n");
+}
+
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
@@ -597,12 +676,12 @@ function draw(question,spread,selection){
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
  const direct=buildDirectAnswer(q,result,spread);
  const specialized=specializedReading(q,result,spread);
- const conclusion=(specialized?specialized+"\n\n":"")+direct;
+ const synthesis=buildNarrativeSynthesis(q,result,spread);\n const conclusion=(specialized?specialized+"\\n\\n":"")+direct+"\\n\\n【整组牌的连贯解读】\\n"+synthesis;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"本牌阵没有单独的行动建议位。先处理阻碍位指出的问题，并确认支持位中的资源是否真实可用，再采取一项可验证的小行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
- const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
+ const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
  return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice:action,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
