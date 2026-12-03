@@ -781,7 +781,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   if(role==="结果")return relationshipCardAnswer(card,reversed,role);
   if(role==="行动")return reversed?"先别反复追问或用情绪逼回应，给彼此一点空间；等情绪平稳后，把你真正介意的事情说清楚。":"可以主动沟通一次，但表达要具体，不要连续试探；看对方是否愿意接话并落实行动。";
   if(role==="阻碍")return "目前最卡关系的地方是："+(card.suit==="宝剑"?"沟通、防备或没有说开的矛盾。":card.suit==="圣杯"?"情绪受伤、期待落差或缺少回应。":card.suit==="权杖"?"脾气、冲动或双方节奏不一致。":"现实安排、时间精力或投入不对等。");
-  if(role==="现状")return relationshipCardAnswer(card,reversed,role);
+  if(role==="现状"||role==="主题"||role==="支持"||role==="内在")return relationshipCardAnswer(card,reversed,role);
   return core;
  }
  const lead={
@@ -810,7 +810,7 @@ function buildDirectAnswer(q,result,spreadId){
  if(intent.why){
   const basis=causes.length?causes:[...obstacles,...others,...rows.filter(x=>x.role==="现状")].slice(0,3);
   const key=basis[0];
-  return key?"这件事主要是"+humanCardAnswer(key.cardObj,key.reversed,classify(q),q,key.position,key.positionGuide,key.role):"目前更像是几个现实因素叠在一起，先要把关键矛盾说清楚。";
+  return key?"主要原因是："+humanCardAnswer(key.cardObj,key.reversed,classify(q),q,key.position,key.positionGuide,key.role):"目前更像是几个现实因素叠在一起，先要把关键矛盾说清楚。";
  }
  if(intent.how){
   const basis=actions.length?actions:obstacles;
@@ -820,7 +820,21 @@ function buildDirectAnswer(q,result,spreadId){
   const timing=stages.length?stages:outcomes;
   return timing.length?"时间上看，"+timing.map(x=>x.position+"是"+timingBand(x).band+"的节奏").join("；")+"。牌面给的是快慢趋势，不足以负责任地断到具体某一天。":"这副牌没有专门的时间位置，不能硬报月份。";
  }
- if(intent.yesno||intent.love){
+ if(intent.love&&!intent.yesno){
+  const present=rows.find(x=>x.role==="现状"||x.role==="主题"||x.role==="内在");
+  const other=rows.filter(x=>x.role==="他人");
+  const challenge=rows.filter(x=>x.role==="阻碍");
+  const outcome=rows.filter(x=>x.role==="结果");
+  const advice=rows.filter(x=>x.role==="行动");
+  const parts=[];
+  if(present)parts.push(relationshipCardAnswer(present.cardObj,present.reversed,present.role));
+  if(other.length)parts.push("对方这边："+other.map(x=>relationshipCardAnswer(x.cardObj,x.reversed,x.role)).join(" "));
+  if(challenge.length)parts.push("目前的问题在于："+challenge.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role)).join(" "));
+  if(outcome.length)parts.push("照这样发展："+outcome.map(x=>relationshipCardAnswer(x.cardObj,x.reversed,x.role)).join(" "));
+  if(advice.length)parts.push("建议："+advice.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role)).join(" "));
+  return parts.join(" ")||"这段关系目前还需要更多实际互动来判断，不能只凭单一信号下结论。";
+ }
+ if(intent.yesno){
   const key=outcomes.length?outcomes[0]:rows.find(x=>!["行动","内在"].includes(x.role))||rows[0];
   if(!key)return "这次牌面信息不足，暂时不宜下定论。";
   const tone=outcomeTone(key);
