@@ -654,7 +654,7 @@ const originalPositionRoleDirect=positionRole;
 positionRole=function(position,guide){
  const t=(position||"")+" "+(guide||"");
  if(/误会来源|形成原因|深层原因|根本原因|原因|成因|来源|根源|动机|为什么/.test(t))return "原因";
- return originalPositionRole(position,guide);
+ return originalPositionRoleDirect(position,guide);
 };
 /* Direct-answer interpretation layer: answer the question, not the glossary. */
 function isPersonalityQuestion(q,position,guide){
