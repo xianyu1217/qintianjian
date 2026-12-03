@@ -96,7 +96,7 @@ assert.ok(!interview.conclusion.includes("目前的情况是：目前的情况�
 const family=tarot.draw("我和家人的矛盾怎么改善？","family",[
  {cardId:"M14",reversed:false},{cardId:"M4",reversed:false},{cardId:"m2-5",reversed:false},{cardId:"M18",reversed:false},{cardId:"M8",reversed:false},{cardId:"M6",reversed:false}
 ]);
-assert.ok(family.conclusion.includes("家务")&&family.conclusion.includes("责任"),"family conflict advice gives a practical discussion point");
+assert.ok(family.conclusion.includes("家务")&&family.conclusion.includes("谁负责"),"family conflict advice gives a practical discussion point");
 const travel=tarot.draw("这次旅行能顺利吗？","travel",[
  {cardId:"M7",reversed:false},{cardId:"m3-1",reversed:false},{cardId:"M19",reversed:false},{cardId:"M18",reversed:false},{cardId:"M14",reversed:false}
 ]);
