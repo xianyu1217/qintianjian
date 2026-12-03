@@ -1179,7 +1179,7 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.personality){
   const chosen=rows.filter(x=>/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(x.position+" "+x.positionGuide));
   const targets=(chosen.length?chosen:rows.slice(0,1)).slice(0,3);
-  return "这个人给人的感觉是："+targets.map(x=>personalityAnswer(x.cardObj,x.reversed).replace(/[。；;]+$/,"")).join("；")+"。";
+  return "这个人的整体感觉是："+targets.map(x=>personalityAnswer(x.cardObj,x.reversed).replace(/[。；;]+$/,"")).join("；")+"。";
  }
  if(intent.profile){
   const find=rx=>rows.find(x=>rx.test(x.position));
