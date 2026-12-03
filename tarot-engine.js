@@ -1506,7 +1506,8 @@ function buildNarrativeSynthesis(question,result,spreadId){
  if(!parts.length)parts.push("这组牌的重点是："+rows.slice(0,3).map(read).join(" "));
  return parts.join("\n\n");
 }
-specializedReading=function(){return "";};
+// Keep the dedicated yes/no, timing, relationship and choice analysis active.
+// The earlier empty override suppressed all specialized judgment sections.
 
 
 /* Reader-style report layer: answer the question in ordinary spoken Chinese. */
