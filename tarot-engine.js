@@ -724,7 +724,7 @@ function personalityAnswer(card,reversed){
 }
 function relationshipCardAnswer(card,reversed,role){
  const major={
- "恋人":"对你有吸引，也有进一步靠近的可能；但这张牌更强调彼此选择，还不能直接当成稳定承诺。",
+ "恋人":"有好感，也有进一步靠近的可能；但这张牌更强调彼此选择，还不能直接当成稳定承诺。",
  "太阳":"对你的态度比较正面，愿意相处，关系有升温的空间。",
  "星星":"心里有期待，也可能欣赏你，但行动偏慢，容易停在想象和观望。",
  "隐士":"目前主动性不强，更愿意自己待着，或刻意拉开一点距离。",
@@ -1240,7 +1240,7 @@ buildDirectAnswer=function(q,result,spreadId){
    if(other){
     const n=outcomeTone({card:other.card,reversed:other.reversed});
     const feeling=relationshipCardAnswer(other.cardObj,other.reversed,other.role);
-    return (n>0?"牌面偏向对你有好感，也有靠近的意愿。":n<0?"牌面暂时看不出稳定的好感，对方更像在退缩或保留。":"对方的好感信号不够明确，不能直接断定喜欢。")+" "+feeling;
+    return n>0?(feeling.includes("有好感")?feeling:"牌面偏向有好感。"+feeling):n<0?"目前看不出稳定的好感，对方更像在退缩或保留。"+feeling:"对方的好感信号不够明确，不能直接断定喜欢。"+feeling;
    }
   }
   const reason=causes[0],block=obstacles[0],support=supports[0];
