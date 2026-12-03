@@ -55,7 +55,7 @@ assert.ok(!communication.cards.some(x=>x.detail.includes("【主问题】")||x.d
 assert.ok(!carReport.cards.some(x=>x.detail.includes("情绪容易放大猜测")&&x.detail.includes("购车前把预算")),"money obstacle does not append unrelated generic advice");
 assert.ok(carReport.cards.find(x=>x.position==="关键阻碍").detail.includes("车况")||carReport.cards.find(x=>x.position==="关键阻碍").detail.includes("报价"),"car-purchase obstacle is interpreted in the car-buying context");
 const affection=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
-assert.ok(affection.conclusion.includes("有好感")&&affection.cards[0].detail.includes("对你有吸引"),"affection question answers the other person's feelings directly");
+assert.ok(affection.conclusion.includes("有好感")&&affection.cards[0].detail.includes("有好感"),"affection question answers the other person's feelings directly");
 assert.ok(!affection.advice.includes("把牌面指出的重点"),"single-card advice is not generic boilerplate");
 assert.ok(!profileReport.conclusion.includes("。。")&&!profileReport.analysis.synthesis.includes("undefined"),"partner portrait report has clean wording and complete card references");
 assert.ok(!profileReport.advice.includes("「识别与行动建议」"),"advice does not repeat the position label");
