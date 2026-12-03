@@ -162,14 +162,14 @@ function answerFor(q,cards,spread){
  if(f.cold){
   const why=cards.filter(c=>["原因","阻碍","他人","外部","现状","内在"].includes(roleOf(c)));
   lead="针对你问的「为什么突然冷淡」，这组牌要重点区分对方的互动变化、关系中的压力、沟通问题和你自己的感受。"+(why.length?"最值得核对的线索来自"+why.map(c=>"「"+c.position+"」的"+c.card).join("、")+"。":"本牌阵没有单独的原因位，因此不能把某一张牌直接当作原因定论。")+"牌面不能证明对方心里怎么想，现实中要看对方是否持续回避、是否愿意解释，以及是否仍为关系投入。";
+ }else if(f.time){
+  lead="关于时间，这组牌更适合看推进节奏和阶段条件，而不是凭一张牌编出确定日期。"+(stages.length?stages.map(c=>"「"+c.position+"」的"+c.card+"提示"+(suitOf(c)==="权杖"||suitOf(c)==="宝剑"?"行动或信息推进较快":suitOf(c)==="星币"?"现实条件需要逐步落实":suitOf(c)==="圣杯"?"互动与回应逐渐形成":"这一阶段需要观察")+"。").join(" "):"牌阵没有明确的时间阶段位，不宜硬推具体月份。");
  }else if(f.yes){
   const key=results.length?results[results.length-1]:current;
   lead="对「"+q+"」的直接回答：";
   if(results.length)lead+="结果位「"+key.position+"」的"+key.card+"（"+orientationText(key)+"）是最直接的趋势依据。"+cardCore(key);
   else lead+="这副「"+spread.name+"」没有独立结果位，不能把建议牌或阻碍牌冒充最终答案。当前核心牌是「"+key.position+"」的"+key.card+"（"+orientationText(key)+"），提示"+cardCore(key);
   lead+=" 这不是确定预言，最终仍取决于牌面指出的现实条件是否具备。";
- }else if(f.time){
-  lead="关于时间，这组牌更适合看推进节奏和阶段条件，而不是凭一张牌编出确定日期。"+(stages.length?stages.map(c=>"「"+c.position+"」的"+c.card+"提示"+(suitOf(c)==="权杖"||suitOf(c)==="宝剑"?"行动或信息推进较快":suitOf(c)==="星币"?"现实条件需要逐步落实":suitOf(c)==="圣杯"?"互动与回应逐渐形成":"这一阶段需要观察")+"。").join(" "):"牌阵没有明确的时间阶段位，不宜硬推具体月份。");
  }else if(f.choice){
   lead="这次选择不能只比较哪张牌看起来更好，要把每条路径的收益、代价、风险和长期适配度放在一起。";
  }else if(f.love){
@@ -200,7 +200,8 @@ function makeReport(r){
  const others=details.filter(c=>roleOf(c)==="他人");
  const actions=details.filter(c=>["行动","建议"].includes(roleOf(c)));
  const resultCards=details.filter(c=>roleOf(c)==="结果");
- const overall="这副「"+spread.name+"」共有"+details.length+"个位置。每张牌先回答自己的位置问题，再共同解释「"+q+"」。"+suitSummary(details)+(resultCards.length?" 结果趋势主要看"+resultCards.map(c=>"「"+c.position+"」"+c.card).join("、")+"，其余牌分别解释条件、原因、阻力或行动。":" 本牌阵没有独立结果位，因此结论以当前状态、条件和行动建议为主，不强行给出牌阵没有提供的确定结果。");
+ const positionFlow=details.map(c=>"「"+c.position+"」抽到"+c.card+"（"+orientationText(c)+"），对应的重点是："+cardCore(c)).join("；");
+ const overall="这副「"+spread.name+"」共有"+details.length+"个位置。每张牌先回答自己的位置小问题，再共同解释主问题「"+q+"」。"+positionFlow+"。"+suitSummary(details)+(resultCards.length?" 结果趋势主要看"+resultCards.map(c=>"「"+c.position+"」"+c.card).join("、")+"，其他位置分别补充原因、条件、阻力和行动。":" 本牌阵没有独立结果位，因此结论以当前状态、条件和行动建议为主，不强行给出牌阵没有提供的确定结果。");
  const actionLine=actions.length?actions.map(c=>"「"+c.position+"」抽到"+c.card+"："+cardCore(c)+" 建议把它落实为一项近期可执行的行动。").join("\n\n"):"本牌阵没有单独的行动建议位。先处理阻碍位置指出的问题，再确认支持位置的资源是否真实可用，最后选择一项能在现实中验证的小行动。";
  const caution="塔罗提供的是象征性分析，不是对未来或他人内心的事实保证。正位不等于毫无阻力，逆位也不等于必然失败；当不同位置出现冲突时，应区分它们分别描述的层面，并用现实行动核验。涉及健康、法律、投资和重大财务事项时，应以专业意见和可核实资料为准。";
  const headline=f.cold?"重点查清冷淡背后的互动变化与现实原因":f.time?"重点看时间节奏与阶段条件":f.yes?"直接回答主问题，同时说明成立条件":f.choice?"比较不同选择的收益、代价与适配度":f.love?"重点看感情互动、投入与关系发展":f.car?"重点核对购车条件与全周期成本":f.work?"重点看机会、准备和现实流程":f.study?"重点看学习基础、准备质量与薄弱环节":"先回答主问题，再逐位解释牌阵中的具体小问题";
