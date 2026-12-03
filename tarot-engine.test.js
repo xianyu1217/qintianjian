@@ -72,3 +72,17 @@ assert.ok(/好感|吸引|不明确|不够/.test(attraction.conclusion),"direct a
 const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner");
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
 assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
+
+const exam=tarot.draw("我能顺利通过这次考试吗？","study",[
+ {cardId:"M19",reversed:false},
+ {cardId:"m2-4",reversed:false},
+ {cardId:"m3-8",reversed:false},
+ {cardId:"M17",reversed:false},
+ {cardId:"m1-5",reversed:false}
+]);
+assert.ok(exam.conclusion.includes("考试倾向于能通过"),"exam questions receive a direct pass/fail direction");
+assert.ok(exam.cards.find(x=>x.position==="薄弱环节").detail.includes("基础知识")||exam.cards.find(x=>x.position==="薄弱环节").detail.includes("审题"),"study obstacle is interpreted as an academic weakness");
+assert.ok(exam.cards.find(x=>x.position==="外部助力").detail.includes("教材")||exam.cards.find(x=>x.position==="外部助力").detail.includes("老师"),"study support is interpreted as learning resources");
+assert.ok(!exam.cards.some(x=>/金钱|收入|资产|自我价值感/.test(x.detail)),"study reports do not drift into finance meanings");
+assert.equal(new Set(exam.advice.split("\\n")).size,exam.advice.split("\\n").length,"repeated study advice is deduplicated");
+assert.ok(!partner.analysis.synthesis.includes("\\n"),"partner synthesis uses real line breaks rather than literal slash-n text");
