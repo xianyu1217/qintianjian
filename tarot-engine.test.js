@@ -288,7 +288,7 @@ for(const [name,values] of Object.entries(judgmentTable)){
  assert.ok(values.upright>=-1&&values.upright<=1&&values.reversed>=-1&&values.reversed<=1,name+" scores stay within bounded symbolic range");
 }
 const roleLogic=tarot.draw("我能不能顺利完成这件事？","yesno",[
- {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
+ {cardId:"M19",reversed:false},{cardId:"M17",reversed:false},{cardId:"M14",reversed:false}
 ]);
 assert.ok(roleLogic.conclusion.includes("结果位是主判断"),"outcome position is primary and support/obstacle positions modify it");
 assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("牌位因果链")),"cross-reading explains the causal order of spread positions");
