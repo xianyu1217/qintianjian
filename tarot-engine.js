@@ -1279,6 +1279,10 @@ function scenarioExpansion(card,reversed,topic,question,position,guide,role){
   };
   second=reversals[topicKey]||reversals.general;
  }
+ if(matched){
+  first=matched[1];second=matched[2];
+  if(reversed)second+=" 逆位时还要留意这类情况是否反复发生，或一直没有得到实际回应。";
+ }
  const prefix=/对方|他人|家人|相关人员/.test(pos)?"放到对方的实际表现里看，":/行动|建议|改善|冲刺/.test(pos)?"落实到行动上，":/阻碍|风险|挑战|薄弱|潜在变数/.test(pos)?"问题可能会在日常细节里显出来：":"放到现实生活里，";
  return prefix+first+" "+second;
 }
