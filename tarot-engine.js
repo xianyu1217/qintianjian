@@ -466,7 +466,11 @@ function questionIntent(q){
  const yesno=/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|可否|行不行|.*吗[？?！!。]?$/.test(q);
  const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系/.test(q);
  const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
- return {time,yesno,love,choice};
+ const personality=/性格|个性|为人|脾气|气质|人品|性格特质|人物画像|是什么样的人/.test(q);
+ const profile=/下一任|未来伴侣|正缘|未来对象|伴侣画像|对象画像/.test(q);
+ const why=/为什么|为何|原因是什么|怎么会/.test(q);
+ const how=/怎么做|如何|怎样|怎么改善|如何改善|怎么准备|如何准备|怎么办/.test(q);
+ return {time,yesno,love,choice,personality,profile,why,how};
 }
 function timingBand(card){
  const name=card.card||"";
@@ -1326,7 +1330,7 @@ function scenarioExpansion(card,reversed,topic,question,position,guide,role){
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
- if(intent.personality&&/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(pos+" "+(guide||"")))return personalityAnswer(card,reversed);
+ if(intent.personality)return personalityAnswer(card,reversed);
  if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q))return relationshipCardAnswer(card,reversed,role)+(reversed?" 但这份好感或靠近意愿目前不够稳定，先看实际行动。":"");
  if(intent.profile||/整体人物气质|你当前散发的状态|外在形象|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力|识别与行动建议/.test(pos)){
   const answer=profileCardAnswer(card,reversed,pos);
