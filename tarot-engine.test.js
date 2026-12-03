@@ -135,3 +135,24 @@ for(const c of scenarioDeck){
  const s=tarot.draw("我想了解这件事的情况","one",[{cardId:c.id,reversed:false}]);
  assert.ok(s.cards[0].detail.includes("放到现实")||s.cards[0].detail.includes("现实生活")||s.cards[0].detail.includes("问题可能")||s.cards[0].detail.includes("落实到行动"),c.name+" receives a scenario expansion");
 }
+
+
+const reversedMinor=minor.map(c=>tarot.draw("这张牌在我的问题中意味着什么？","one",[{cardId:c.id,reversed:true}]).cards[0].meaning);
+assert.equal(new Set(reversedMinor).size,56,"all 56 minor arcana have card-specific reversed interpretations");
+for(const c of minor){
+ const up=tarot.draw("这张牌在我的问题中意味着什么？","one",[{cardId:c.id,reversed:false}]).cards[0];
+ const rev=tarot.draw("这张牌在我的问题中意味着什么？","one",[{cardId:c.id,reversed:true}]).cards[0];
+ assert.notEqual(up.meaning,rev.meaning,c.name+" upright and reversed meanings must differ");
+ assert.ok(rev.meaning.length>20,c.name+" reversed meaning is substantive");
+}
+const timeCards=deck.map(c=>tarot.draw("我什么时候能看到结果？","timeline",
+ [{cardId:c.id,reversed:false},{cardId:"M19",reversed:false},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false}]).analysis.specialized);
+assert.ok(timeCards.every(x=>typeof x==="string"&&x.includes("时间判断专属结论")),"timing judgment is generated consistently for all 78 cards");
+const reversedTiming=tarot.draw("我什么时候能看到结果？","timeline",[
+ {cardId:"M19",reversed:true},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false},{cardId:"M7",reversed:false}
+]);
+assert.ok(reversedTiming.analysis.specialized.includes("延迟或不稳定"),"reversed timing cards explicitly modify the timing pace");
+const mixedYesNo=tarot.draw("这件事能顺利完成吗？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
+]);
+assert.ok(/偏向肯定|偏向否定|无法明确|机会与阻力/.test(mixedYesNo.analysis.specialized),"yes/no report states a direction and uncertainty boundary");
