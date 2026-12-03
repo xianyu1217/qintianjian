@@ -395,6 +395,7 @@ const outcomeJudgmentTable=(()=>{
  Object.entries(minor).forEach(([suit,values])=>ranks.forEach((rank,i)=>table[suit+rank]={upright:values[0][i],reversed:values[1][i]}));
  return table;
 })();
+if(Object.keys(outcomeJudgmentTable).length!==78||Object.values(outcomeJudgmentTable).some(x=>!Number.isFinite(x.upright)||!Number.isFinite(x.reversed)))throw new Error("78张牌判断表不完整");
 function outcomeTone(card){
  const name=card.card||card.name;
  const row=outcomeJudgmentTable[name];
@@ -616,6 +617,35 @@ function crossReading(result){
   const line=(label,list)=>list.length?label+"："+list.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、"):"";
   const chain=[line("事情的起点",current),line("可借助的条件",supportsForChain),line("真正卡住的地方",blocksForChain),line("可以改变局面的动作",actionsForChain),line("牌阵给出的结果方向",outcomesForChain)].filter(Boolean);
   out.push("牌位因果链："+chain.join("；")+"。综合时先看现状如何形成，再看外部与支持条件能否处理阻碍，最后才判断结果；行动位不是结果保证，而是改变局势的切入点。");
+ }
+ const resultCards=result.filter(x=>x.positionRole==="结果");
+ const supportCards=result.filter(x=>x.positionRole==="支持");
+ const obstacleCards=result.filter(x=>x.positionRole==="阻碍");
+ const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
+ const direction=x=>outcomeTone(x);
+ const pair=(left,right,label)=>{
+  if(!left.length||!right.length)return;
+  const a=left[left.length-1],b=right[0],sa=direction(a),sb=direction(b);
+  let text="";
+  if(sa>=0.16&&sb>=0.16)text=label+"彼此呼应："+describe(a)+"给出较积极的主趋势，"+describe(b)+"也提供正向条件，说明机会与可用条件较一致；仍要看条件能否落实。";
+  else if(sa<=-0.16&&sb>=0.16)text=label+"出现落差："+describe(a)+"仍提示结果偏弱或受阻，但"+describe(b)+"提供了可以争取的支持；支持能减轻困难，却不能直接把结果改写成必成。";
+  else if(sa>=0.16&&sb<=-0.16)text=label+"出现落差："+describe(a)+"显示仍有推进机会，但"+describe(b)+"指出会拖慢或削弱结果的风险；应先处理风险，再判断机会能否兑现。";
+  else if(sa<=-0.16&&sb<=-0.16)text=label+"共同指向压力："+describe(a)+"与"+describe(b)+"都没有给出顺畅信号，当前更适合先解决现实卡点，不宜急着推进。";
+  else text=label+"暂时没有形成强烈同向信号："+describe(a)+"与"+describe(b)+"的结果倾向偏中性或带条件，应以两张牌各自的具体牌位解释为主。";
+  out.push(text);
+ };
+ pair(resultCards,supportCards,"结果位与支持位");
+ pair(resultCards,obstacleCards,"结果位与阻碍位");
+ if(resultCards.length&&supportCards.length&&obstacleCards.length){
+  const r=direction(resultCards[resultCards.length-1]),s=supportCards.reduce((n,x)=>n+direction(x),0)/supportCards.length,o=obstacleCards.reduce((n,x)=>n+direction(x),0)/obstacleCards.length;
+  if(r>0.15&&s>0.15&&o< -0.15)out.push("三方综合判断：结果方向偏积极，支持条件也在，但阻碍牌的压力仍然存在。这不是“好牌抵消坏牌”，而是有机会、也有成本；成功关键在于能否实际化解阻碍。");
+  else if(r< -0.15&&s>0.15&&o> -0.15)out.push("三方综合判断：虽然存在支持资源，但结果位仍偏弱，说明资源尚未转化成足够的实际进展；先检查支持条件是否真实可用，以及目标是否需要调整。");
+ }
+ const currentCards=result.filter(x=>x.positionRole==="现状");
+ if(currentCards.length&&resultCards.length){
+  const a=currentCards[0],b=resultCards[resultCards.length-1],sa=direction(a),sb=direction(b);
+  if(sa<=-0.16&&sb>=0.16)out.push("现状与结果之间存在改善空间："+describe(a)+"显示当前处境并不轻松，但"+describe(b)+"给出较积极的后续方向；这通常意味着结果需要通过后续行动或条件变化才能实现。");
+  else if(sa>=0.16&&sb<=-0.16)out.push("现状与结果之间存在转弱风险："+describe(a)+"说明目前仍有可用基础，但"+describe(b)+"提示若按当前方式继续，后续可能遇到阻力；不要把眼下顺利当成最终保证。");
  }
  const related=result.filter(x=>["他人","行动","结果"].includes(x.positionRole));
  if(related.length>=2){
@@ -2031,7 +2061,7 @@ personalityAnswer=function(card,reversed){
  return upright+" "+(detail||"逆位时，这些特质可能发挥失衡，表现为过度防备、犹豫或不容易稳定表达；要结合具体行为判断。");
 };
 
-const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads))};
+const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
