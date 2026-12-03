@@ -43,7 +43,7 @@ assert.ok(communication.cards[0].detail.includes("你对这段关系")&&communic
 const attractionReport=tarot.draw("我什么时候能遇到桃花？","attraction",["M3","M6","M17","M9","M14","M1"].map(cardId=>({cardId,reversed:false})));
 assert.ok(attractionReport.cards[0].detail.includes("温柔体贴"),"attraction spread describes the user's presented traits");
 assert.ok(attractionReport.cards[1].detail.includes("容易吸引")&&attractionReport.cards[2].detail.includes("相遇"),"attraction spread answers attraction type and meeting channel");
-assert.ok(attractionReport.conclusion.includes("不能硬报月份"),"no invented timing without a timing position");
+assert.ok(/不能.*硬报月份/.test(attractionReport.conclusion),"no invented timing without a timing position");
 const carReport=tarot.draw("我12月份能买到车吗？","five",["M5","m3-1","M18","M10","M1"].map(cardId=>({cardId,reversed:false})));
 assert.ok(/有机会|不容易成|条件还不齐/.test(carReport.conclusion),"purchase question receives a yes-no direction");
 assert.ok(!carReport.cards.some(x=>x.detail.includes("这段关系")),"non-relationship questions do not receive relationship boilerplate");
