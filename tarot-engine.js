@@ -400,7 +400,23 @@ function buildDirectAnswer(q,result,spreadId){
  const hasSpecialized=intent.yesno||intent.time||intent.choice||intent.love;
  const tone=x=>outcomeTone(x);
  let answer="";
- if(hasSpecialized){
+ if(yesNo && !outcomes.length){
+  const scored=tagged.filter(x=>!["行动","内在","他人"].includes(x.role));
+  const evidence=scored.length?scored:tagged;
+  const ups=evidence.filter(x=>tone(x)>0),downs=evidence.filter(x=>tone(x)<0);
+  const score=evidence.reduce((sum,x)=>sum+tone(x),0);
+  let verdict;
+  if(score>=2&&ups.length>downs.length)verdict="偏向肯定，牌面支持较明显，但仍要满足现实条件。";
+  else if(score>0)verdict="略偏肯定，有机会推进，但还不能视为稳成。";
+  else if(score<=-2&&downs.length>ups.length)verdict="偏向否定或延迟，当前条件并不理想。";
+  else if(score<0)verdict="略偏否定，建议先处理阻力，不宜急着认定会成。";
+  else if(ups.length&&downs.length)verdict="机会与阻力并存，目前不能简单回答能或不能，关键看阻力能否解决。";
+  else verdict="暂时无法明确判定，现有牌面没有形成足够清晰的肯定或否定信号。";
+  answer="对你的问题，牌面判断是："+verdict;
+  if(ups.length)answer+=" 支持这一结果的牌是："+ups.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
+  if(downs.length)answer+=" 需要留意的阻力是："+downs.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
+  if(actions.length)answer+=" 要提高成功条件，优先落实："+actions.map(x=>x.position+"的"+x.card).join("、")+"。";
+ }else if(hasSpecialized){
   const primary=outcomes.length?outcomes:tagged.filter(x=>![ "行动","内在"].includes(x.role));
   const focus=primary.length?primary:tagged;
   answer="本次不是只看单张牌的吉凶，而是把每张牌放回它负责的小问题中判断："+focus.map(x=>"「"+x.position+"」"+x.card+"（"+x.orientation+"）").join("；")+"。";
@@ -462,12 +478,8 @@ function timingBand(card){
  return {band:"暂不明确",basis:"单凭此牌不宜压缩成具体日期"};
 }
 function signalScore(card){
- const text=(card.meaning||"")+" "+(card.rawMeaning||"")+" "+(card.keywords||"");
- const positive=/机会|支持|改善|推进|稳定|完成|成果|清晰|主动|合作|成长|落实|认可|恢复|满足|成功|成熟|可靠|连接/.test(text)?1:0;
- const negative=/阻碍|风险|冲突|延迟|失衡|失望|焦虑|隐瞒|混乱|压力|疲惫|停滞|不成熟|回避|失去|分离|束缚|失败|困难/.test(text)?1:0;
- let score=positive-negative;
- if(card.reversed)score=score>0?0:score<0?-1:0;
- return Math.max(-1,Math.min(1,score));
+ // Use the card-specific 78-card judgment table; do not infer polarity by keyword counting.
+ return outcomeTone(card);
 }
 function specializedReading(q,result,spreadId){
  const intent=questionIntent(q),sections=[];
