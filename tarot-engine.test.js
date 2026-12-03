@@ -99,6 +99,11 @@ const moneyTiming=tarot.draw("我什么时候能存够买车的钱？","five",[
  {cardId:"M1",reversed:false},{cardId:"m3-4",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M21",reversed:false}
 ]);
 assert.ok(moneyTiming.conclusion.includes("现金流")||moneyTiming.cards.some(x=>/预算|资金|成本/.test(x.detail)),"financial timing remains tied to the asked money question");
+for(const question of ["哪天能收到通知？","我几周内能落实这件事？","这件事多久以后会有结果？","我几月份能开始新工作？"]){
+ const timed=tarot.draw(question,"one",[{cardId:"M19",reversed:false}]);
+ assert.ok(timed.conclusion.includes("时间上看"),question+" must be recognized as a timing question");
+ assert.ok(/大致约|大致先观察|大致接近|大致原本/.test(timed.conclusion),question+" must receive a qualified timing window");
+}
 
 console.log("Tarot natural-language report tests passed.");
 
