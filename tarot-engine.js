@@ -643,6 +643,13 @@ function buildNarrativeSynthesis(question,result,spreadId){
 }
 
 
+questionIntent=function(q){
+ const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成|喜欢我吗|爱不爱|在意我吗|对我有感觉吗|想我吗|想复合吗|能成功吗|能通过吗/.test(q);
+ const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我/.test(q);
+ const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
+ return {time,yesno,love,choice};
+};
 /* Direct-answer interpretation layer: answer the question, not the glossary. */
 function isPersonalityQuestion(q,position,guide){
  return /性格|个性|为人|脾气|气质|人品|性格特点|是什么样的人|人物画像|性格与价值观/.test((q||"")+" "+(position||"")+" "+(guide||""));
