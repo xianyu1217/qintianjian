@@ -100,7 +100,7 @@ function contextualize(c,q,topic){
  else if(/投资|股票|基金|理财|收益/.test(q))application="具体到投资理财，要检查风险承受能力、资金期限、分散程度、费用和信息来源；牌面不构成投资建议。";
  else if(/联系我|回消息|回复|消息/.test(q))application="具体到消息互动，要观察现实联系渠道、对话是否持续、回应是否明确，不把牌面当作对方必然联系的保证。";
  else application=domain;
- return "你问的是「"+q+"」。第"+(c.index+1)+"位「"+c.position+"」对应的小问题是："+roleQuestion(c)+"\n\n"+roleLead[role]+" "+core+"\n\n"+(suitLens[suit]||"")+orientation+"\n"+(application||"");
+ return "你问的是「"+q+"」。第"+(c.index+1)+"位「"+c.position+"」抽到"+c.card+"（"+orientationText(c)+"），对应的小问题是："+roleQuestion(c)+"\n\n"+roleLead[role]+" "+core+"\n\n"+(suitLens[suit]||"")+orientation+"\n"+(application||"");
 }
 function cardDetail(c,q,topic,i){
  const body=contextualize(c,q,topic);
