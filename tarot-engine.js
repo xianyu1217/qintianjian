@@ -991,7 +991,13 @@ function studyCardAnswer(card,reversed,position){
   "冲刺建议":{"太阳":"稳住已经掌握的内容，安排一次完整模拟考，按错题补缺。","正义":"严格按考试时间做题，逐项核对答题要求、步骤和细节。","节制":"合理分配复习与休息，不要熬夜堆时间；每天回顾错题。","隐士":"减少无效社交和频繁换资料，集中处理最不熟的章节。","力量":"保持节奏，不因一两次练习失常就否定自己。","魔术师":"马上开始做题并复盘，把会的知识转化成答题步骤。"}
  };
  if(majors[position]&&majors[position][name])answer=majors[position][name];
- if(!answer)answer="先做一套限时练习，按失分原因整理错题；优先补高频、易拿分的考点。";
+ if(!answer){
+  if(/当前基础/.test(position))answer="目前已有一定积累，但要通过模拟题确认真实掌握程度。";
+  else if(/准备方法/.test(position))answer="按考试大纲拆分复习任务，每完成一个知识点就做题检验，不要只看笔记。";
+  else if(/薄弱环节/.test(position))answer="重点检查反复出错的题型，分清是知识不会、方法不熟，还是粗心失分。";
+  else if(/外部助力/.test(position))answer="优先利用考试大纲、可靠教材、老师答疑和高质量模拟题，别同时铺开太多资料。";
+  else answer="先做一套限时练习，按失分原因整理错题；优先补高频、易拿分的考点。";
+ }
  if(reversed)answer+=" 逆位提醒你目前的准备或发挥可能不够稳定，尤其要避免临时改变计划、忽略基础或被紧张影响。";
  return answer;
 }
@@ -1256,6 +1262,10 @@ buildDirectAnswer=function(q,result,spreadId){
   else if(up.length)verdict="略偏向能成，仍要主动把机会落实。";
   else if(down.length)verdict="略偏向不成，先处理眼前的问题再说。";
   else verdict="目前牌面没有形成明确的是非倾向，先核实现实条件。";
+  if(classify(q)==="study"){
+   verdict=verdict.replace(/整体偏向能成|略偏向能成|结果偏向能成/g,"考试倾向于能通过")
+    .replace(/整体偏向不容易成|略偏向不成|结果偏向暂时不成/g,"考试倾向于暂时难以通过");
+  }
   if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q)){
    const other=others[0]||outcomes[0]||rows[0];
    if(other){
