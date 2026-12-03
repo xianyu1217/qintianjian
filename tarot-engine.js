@@ -642,6 +642,165 @@ function buildNarrativeSynthesis(question,result,spreadId){
  return lines.join("\n\n");
 }
 
+
+/* Direct-answer interpretation layer: answer the question, not the glossary. */
+function isPersonalityQuestion(q,position,guide){
+ return /性格|个性|为人|脾气|气质|人品|性格特点|是什么样的人|人物画像|性格与价值观/.test((q||"")+" "+(position||"")+" "+(guide||""));
+}
+function personalityAnswer(card,reversed){
+ const major={
+ "愚人":"性格开朗随性，好奇心强，喜欢自由和新鲜感；有时不够谨慎，容易先做再想。",
+ "魔术师":"头脑灵活、反应快，表达和沟通能力较强，知道怎样争取机会；有时比较会包装自己。",
+ "女祭司":"安静内敛、观察力强，不轻易表达真实想法；慢热、有主见，也容易显得有距离感。",
+ "皇后":"温柔体贴、感受力强，懂得照顾别人，重视舒适和关系；有时容易心软或过度付出。",
+ "皇帝":"理性强势、有责任感，做事讲原则和秩序，喜欢掌握主动权；有时固执、控制欲较强。",
+ "教皇":"稳重传统、讲规矩，重视承诺和社会评价；做事谨慎，不太喜欢冒险或打破惯例。",
+ "恋人":"亲和力强，重视感情和人与人之间的连接，审美与价值观意识较强；有时犹豫，容易受关系影响。",
+ "战车":"目标感强、好胜心强，行动果断，不喜欢被别人左右；有时急于求成或显得强硬。",
+ "力量":"外表温和，内在有韧性，情绪控制力和包容力较好；不喜欢正面冲突，但并不软弱。",
+ "隐士":"独立、内敛、喜欢独处和思考，不轻易依赖别人；慢热，表达感情比较克制。",
+ "命运之轮":"适应力强，接受变化，性格有灵活和随遇而安的一面；有时不够稳定，容易随环境改变。",
+ "正义":"理性、公平、重逻辑，判断事情有自己的标准；有时显得冷静疏离，不太会表达柔软的一面。",
+ "倒吊人":"有耐心，愿意换角度思考，不太随波逐流；有时犹豫、被动，容易把决定拖得太久。",
+ "死神":"个性鲜明，敢于结束不合适的事，遇到变化时有决断力；不喜欢拖泥带水，偶尔显得冷硬。",
+ "节制":"温和、好相处，懂得协调和照顾双方感受；不喜欢极端冲突，有时会为了维持和谐而压抑自己。",
+ "恶魔":"有吸引力、欲望明确，行动和情绪都比较强烈；占有欲、控制欲或执着的一面也可能较明显。",
+ "高塔":"直率、有冲劲，不喜欢虚伪和表面功夫；情绪或表达有时比较激烈，容易突然翻脸或推翻旧安排。",
+ "星星":"温柔友善、乐观，有理想感，也愿意鼓励别人；有时过于理想化，容易对人抱有期待。",
+ "月亮":"敏感细腻、直觉强，情绪感受丰富；容易多想、缺乏安全感，心情有时不太稳定。",
+ "太阳":"热情开朗、坦率大方，感染力强，喜欢分享和表达；有时比较直接，也希望得到关注和认可。",
+ "审判":"有反思能力，重视原则和人生方向，经历事情后容易成长；有时对自己和别人要求偏高。",
+ "世界":"成熟稳重、眼界较开阔，做事有整体观，独立性强；有时显得自足，不容易让别人走进内心。"
+ };
+ let base=major[card.name];
+ if(!base){
+  const suit=card.suit,rank=card.name.replace(suit,"");
+  const court={
+   "侍从":"好奇心强、愿意学习，表达比较直接，带一点孩子气；有时经验不足、想法容易变化。",
+   "骑士":"行动力强、主动热情，喜欢追求目标和新鲜感；有时急躁、冲动，持续性需要观察。",
+   "皇后":"温柔细腻、共情力强，懂得照顾人，也重视自己的感受；有时敏感或容易操心。",
+   "国王":"成熟、有责任感，做事有计划，能承担和管理事情；有时固执、讲控制或不善示弱。"
+  };
+  if(court[rank])base=court[rank];
+  else{
+   const traits={
+    "权杖":"热情外向、行动积极，喜欢主动争取，做事有冲劲；有时急于求成。",
+    "圣杯":"温柔感性、重感情，善解人意，比较在意别人的感受；有时敏感、容易心软。",
+    "宝剑":"理性聪明、观察力强，表达直接，判断事情看重逻辑；有时防备心强、说话偏冷。",
+    "星币":"务实稳重、有耐心，重视安全感和实际成果；慢热，不太喜欢冒险。"
+   };
+   base=traits[suit]||"个性有自己的主见，具体表现需要结合现实相处判断。";
+   if(/二/.test(rank))base+=" 做决定时会权衡，也比较在意关系或环境是否平衡。";
+   if(/三|八/.test(rank))base+=" 愿意学习、沟通和与人合作。";
+   if(/四|九|十/.test(rank))base+=" 重视稳定和安全感，做事倾向先求稳。";
+   if(/五|七/.test(rank))base+=" 有竞争意识和防备心，遇到压力时不容易轻易让步。";
+  }
+ }
+ if(reversed)base+=" 逆位说明这些特点可能表现得不够平衡，例如过度敏感、固执、退缩或行动反复；要结合实际相处判断。";
+ return base;
+}
+function cardAnswer(card,reversed,topic,question,position,guide,role){
+ if(isPersonalityQuestion(question,position,guide))return personalityAnswer(card,reversed);
+ const q=question||"";
+ const core=minorCore(card,reversed);
+ const relationship=/喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|联系我|冷淡|关系|想我/.test(q);
+ let text=core;
+ if(relationship){
+  if(card.arcana==="大阿尔卡那"){
+   const map={
+    "恋人":"有明显的吸引或关系选择意味，但是否认真发展，要看双方是否愿意作出明确选择。",
+    "太阳":"互动倾向较坦率、积极，关系有升温空间。",
+    "星星":"有好感或期待，但节奏偏慢，容易停留在希望和想象中。",
+    "隐士":"对方表现偏内敛或疏离，需要空间，不太会主动表达。",
+    "月亮":"态度不够明朗，可能有顾虑、误会或情绪反复，暂时不宜下定论。",
+    "恶魔":"吸引力和牵挂较强，但也可能夹杂占有、依赖或不健康的拉扯。",
+    "高塔":"关系容易出现突然变化或冲突，旧有相处方式难以维持。",
+    "节制":"倾向慢慢磨合，关系需要沟通和时间，不适合逼迫进度。",
+    "皇帝":"态度较克制，重视掌控和现实条件，不一定主动表达柔软情绪。",
+    "女祭司":"有保留，不愿把想法全部说出来，宜观察实际行动。"
+   };
+   text=map[card.name]||text;
+  }else if(card.suit==="圣杯")text="感情和情绪回应是重点，通常代表有感受、在意或愿意建立情感连接；仍要看对方是否持续回应。"+(reversed?"逆位更像情绪不稳定、退缩或表达受阻。":"");
+  else if(card.suit==="权杖")text="吸引力、热情或主动接近的动力较明显，但热度能否持续还要看后续行动。"+(reversed?"逆位提示冲动、忽冷忽热或热情难以落实。":"");
+  else if(card.suit==="宝剑")text="理智和防备心占上风，沟通可能偏少、偏冷，或双方有误会；不宜直接把沉默理解成喜欢。"+(reversed?"逆位还可能表示回避沟通或想法混乱。":"");
+  else if(card.suit==="星币")text="更看重现实和稳定，感情表达通常较慢，可能通过实际帮助和持续陪伴表达，而不是说很多甜言蜜语。"+(reversed?"逆位提示投入不足、现实顾虑或行动迟缓。":"");
+ }
+ const roleLead={
+  "现状":"目前的实际情况是：","原因":"事情之所以这样，主要线索是：","内在":"你内心真正受影响的部分是：",
+  "他人":"对方目前表现出来的状态更像是：","外部":"外部环境带来的影响是：","支持":"对你有利的条件是：",
+  "阻碍":"目前最主要的障碍是：","行动":"你现在最应该做的是：","结果":"照目前条件发展，结果更偏向：",
+  "阶段":"这个阶段更可能出现的是：","选项":"这条选择路径更可能带来的是：","主题":"这个位置实际回答的是："
+ };
+ if(role==="结果"&&reversed)text="事情暂时不容易按预期发展，可能出现延迟、反复或条件不足；需要先处理阻力。";
+ if(role==="行动")text=reversed?"先停下反复试探或冲动推进，补齐信息、明确边界，再采取行动。":text;
+ return (roleLead[role]||"这张牌对应的实际情况是：")+text;
+}
+appliedCardReading=function(card,reversed,topic,question,position,guide,role){
+ return cardAnswer(card,reversed,topic,question,position,guide,role);
+};
+cardDetail=function(card,reversed,topic,question,position,guide){
+ const role=positionRole(position,guide);
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【直接回答】"+cardAnswer(card,reversed,topic,question,position,guide,role);
+};
+buildDirectAnswer=function(q,result,spreadId){
+ const tagged=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const outcomes=tagged.filter(x=>x.role==="结果");
+ const supports=tagged.filter(x=>x.role==="支持");
+ const obstacles=tagged.filter(x=>x.role==="阻碍");
+ const actions=tagged.filter(x=>x.role==="行动");
+ const causes=tagged.filter(x=>x.role==="原因");
+ const other=tagged.filter(x=>x.role==="他人");
+ const intent=questionIntent(q);
+ const personality=tagged.filter(x=>isPersonalityQuestion(q,x.position,x.positionGuide));
+ let answer="";
+ if(personality.length||isPersonalityQuestion(q)){
+  const picks=personality.length?personality:tagged;
+  answer="这个人的性格整体是："+picks.slice(0,4).map(x=>personalityAnswer(deck.find(c=>c.id===x.cardId)||{name:x.card,suit:x.suit},x.reversed)).join(" ");
+ }else if(intent.yesno){
+  const basis=outcomes.length?outcomes:tagged.filter(x=>!["行动","内在"].includes(x.role));
+  const scores=basis.map(signalScore),sum=scores.reduce((a,b)=>a+b,0);
+  const up=scores.filter(x=>x>0).length,down=scores.filter(x=>x<0).length;
+  const verdict=sum>=2&&up>down?"倾向于能成，但需要把有利条件落实。":sum<=-2&&down>up?"目前倾向于不顺或延迟，短期内不宜抱太高期待。":up>down?"偏向有机会，但还不稳定，需要主动推进。":down>up?"偏向暂时不行，关键阻力还没有解决。":up&&down?"机会和阻力并存，结果取决于能否解决主要问题。":"牌面没有明显偏向，暂时不能给出肯定或否定。";
+  answer=verdict;
+ }else if(intent.time){
+  const timeCards=tagged.filter(x=>x.role==="阶段"||x.role==="结果");
+  answer=timeCards.length?"时间节奏："+timeCards.map(x=>x.position+"偏向"+timingBand(x).band).join("；")+"。牌面只能看节奏，不能可靠换算成具体日期。":"这组牌没有明确时间位，无法从当前牌阵负责任地给出具体月份。";
+ }else if(causes.length){
+  answer="这件事发生的主要原因是："+causes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
+ }else if(outcomes.length){
+  answer="直接结论："+outcomes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
+ }else{
+  const current=tagged.find(x=>x.role==="现状"||x.role==="主题")||tagged[0];
+  answer="目前的核心情况是："+cardAnswer(deck.find(c=>c.id===current.cardId),current.reversed,current.topic,q,current.position,current.positionGuide,current.role);
+ }
+ const evidence=[];
+ if(causes.length)evidence.push("原因："+causes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
+ if(other.length)evidence.push("对方表现："+other.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
+ if(obstacles.length)evidence.push("主要阻碍："+obstacles.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
+ if(supports.length)evidence.push("有利条件："+supports.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
+ if(actions.length)evidence.push("建议："+actions.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
+ return "【直接回答】"+answer+(evidence.length?"\n\n【为什么这样判断】"+evidence.join("\n"):"");
+};
+buildNarrativeSynthesis=function(question,result,spreadId){
+ const rows=result.map(x=>({ ...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const sentence=rows.map(x=>x.position+"： "+cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,question,x.position,x.positionGuide,x.role));
+ const outcomes=rows.filter(x=>x.role==="结果"),obstacles=rows.filter(x=>x.role==="阻碍"),supports=rows.filter(x=>x.role==="支持"),actions=rows.filter(x=>x.role==="行动");
+ let ending=outcomes.length?"最终走向以结果位为主："+outcomes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,question,x.position,x.positionGuide,x.role)).join("；"):"这组牌没有单独的最终结果位，不能把建议或阻碍当成结局。";
+ if(obstacles.length)ending+=" 目前最需要解决的是："+obstacles.map(x=>x.position).join("、")+"。";
+ if(supports.length)ending+=" 可利用的条件是："+supports.map(x=>x.position).join("、")+"。";
+ if(actions.length)ending+=" 下一步优先："+actions.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,question,x.position,x.positionGuide,x.role)).join("；");
+ return "这组牌分别回答了问题的不同部分：\n"+sentence.join("\n")+"\n\n综合起来："+ending;
+};
+specializedReading=function(q,result,spreadId){
+ const out=[];
+ if(isPersonalityQuestion(q))out.push("性格判断："+result.map(x=>personalityAnswer(deck.find(c=>c.id===x.cardId)||{name:x.card,suit:x.suit},x.reversed)).join(" "));
+ if(/冷淡|不理我|不联系|回消息|联系我/.test(q))out.push("重点观察对方是否主动开启对话、是否持续回应、是否愿意安排见面或落实承诺；单次回复不能代表稳定态度。");
+ if(/买.{0,3}车|购车|提车|车贷|汽车/.test(q))out.push("购车判断还要核实车况、落地总价、保险税费、贷款总成本和月供承受能力，不要只看能否付首付。");
+ if(/面试|求职|找工作|offer|录用/.test(q))out.push("求职判断重点核对岗位匹配、面试反馈和招聘流程；是否录用以正式通知为准。");
+ if(/考试|成绩|通过|考证|录取|升学/.test(q))out.push("考试判断应结合模拟成绩、错题率和复习进度核验，牌面不能替代真实学习数据。");
+ return out.join("\n\n");
+};
+
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
