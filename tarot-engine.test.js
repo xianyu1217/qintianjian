@@ -72,6 +72,13 @@ assert.ok(/好感|吸引|不明确|不够/.test(attraction.conclusion),"direct a
 const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner",["M0","M1","M3","M4","M5","M6","M7","M8","M9","M10","M11"].map(cardId=>({cardId,reversed:false})));
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
 assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
+const portraitPositions=["整体人物气质","外在形象与风格","工作与生活状态","感情经历与准备度","对你的吸引点","相遇渠道与场景","关系中的挑战","关系发展潜力"];
+for(const position of portraitPositions){
+ const card=partner.cards.find(x=>x.position===position);
+ assert.ok(card&&card.detail.length>50&&/例如|现实中/.test(card.detail),position+" receives a concrete, position-specific life scenario");
+}
+assert.ok(partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("朋友聚会")||partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("工作合作")||partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("课程培训"),"partner meeting scene gives realistic channels");
+assert.ok(partner.cards.find(x=>x.position==="关系中的挑战").detail.includes("联系频率")||partner.cards.find(x=>x.position==="关系中的挑战").detail.includes("情绪表达"),"partner portrait describes concrete relationship friction");
 
 const exam=tarot.draw("我能顺利通过这次考试吗？","study",[
  {cardId:"M19",reversed:false},
