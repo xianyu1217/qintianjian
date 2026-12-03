@@ -1574,7 +1574,7 @@ buildDirectAnswer=function(q,result,spreadId){
   const details=basisRows.map(x=>{const timing=timingBand(x);return x.position+"的"+x.card+"提示"+timing.band+"（大致"+timing.window+"），"+read(x);});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const overall=windows.length===1?windows[0]:windows.join("或");
-  return "时间上看，不能凭这组牌硬报具体月份，但可以先看节奏：目前较可能落在"+overall+"。"+details.join("；")+"。如果问的是明确期限（例如某月前能否完成），还要把手续、对方回应、预算或准备进度等现实条件一起核对；这属于象征性时间范围，不是保证发生的日期。";
+  return "时间上看，不能凭这组牌硬报月份或具体日期，但可以先看节奏：目前较可能落在"+overall+"。"+details.join("；")+"。如果问的是明确期限（例如某月前能否完成），还要把手续、对方回应、预算或准备进度等现实条件一起核对；这属于象征性时间范围，不是保证发生的日期。";
  }
  if(intent.choice&&options.length){
   return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x).replace(/^(方案A的优势在于：|选择方案A需要承担的代价是：|方案B可能带来的好处或需要付出的代价是：)/,"")).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
@@ -1848,7 +1848,7 @@ timingBand=function(x){
  const windows={
   "较快":"约1—4周","渐进":"约1—3个月","较慢":"约3—6个月，或需要更长准备",
   "等待观察":"先观察2—8周，再根据新信息判断","停滞":"短期内不宜催进，先解决卡点后重新评估",
-  "反复":"可能经历数轮反复，约1—3个月后更容易看清","突发变化":"可能在未来数周出现变化，但时间点不稳定",
+  "反复":"可能经历数轮反复，约1—3个月后更容易看清","反复选择":"需要经过比较和取舍，约1—3个月后更容易看清","突发变化":"可能在未来数周出现变化，但时间点不稳定",
   "阶段结束":"接近一个阶段的收尾，重点看手续或最后条件","回望过去":"旧事/旧机会可能先被重新处理，之后才有新进展",
   "协调安排":"约数周至2个月，取决于时间与资源能否协调","稳定缓慢":"约2—6个月，以持续积累为主",
   "转折窗口":"约1—3个月内出现一个变化节点",
