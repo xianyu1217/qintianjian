@@ -732,7 +732,7 @@ function relationshipCardAnswer(card,reversed,role){
   return s;
  }
  const rank=card.name.replace(card.suit||"","");
- const suit={
+ let suit={
   "圣杯":"感情层面有回应，比较容易产生好感或情绪牵连。",
   "权杖":"有吸引力，也可能有一时的热情，但热度能不能持续还要看行动。",
   "宝剑":"理智和防备心比较重，沟通容易变少，态度显得冷。",
