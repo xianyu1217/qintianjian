@@ -758,7 +758,7 @@ function relationshipCardAnswer(card,reversed,role){
  return suit+(rankText?" "+rankText:"");
 }
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
- if(isPersonalityQuestion(question,position,guide))return personalityAnswer(card,reversed);
+ if(isPersonalityQuestion(question,position,guide)&&(role==="主题"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
  const q=question||"";
  const core=minorCore(card,reversed);
  if(/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q)){
@@ -804,7 +804,7 @@ function buildDirectAnswer(q,result,spreadId){
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
  if(intent.personality){
   const target=rows.filter(x=>isPersonalityQuestion(q,x.position,x.positionGuide));
-  const chosen=target.length?target:rows;
+  const chosen=target.length?target:[rows[0]];
   return "这个人给人的整体感觉是："+chosen.slice(0,3).map(x=>personalityAnswer(x.cardObj,x.reversed)).join(" ");
  }
  if(intent.why){
