@@ -943,7 +943,7 @@ function obstacleCardAnswer(card,reversed,topic,question,position){
   const map={"隐士":"一方需要空间，另一方可能把沉默理解成冷淡，容易形成距离。","月亮":"双方容易猜测对方心思，真正的问题没有摊开讲，误会会越积越多。","皇帝":"容易出现谁说了算的问题，一方太强势，另一方就不愿表达。","恶魔":"吸引和依赖可能很强，但占有、控制或反复拉扯会消耗关系。","高塔":"积累的不满容易突然爆发，争执时要避免说出无法收回的话。","正义":"双方对公平、责任和付出的标准可能不同，需要把期待讲清楚。","权杖十":"一方承担太多，关系变成负担，必须重新分配责任。"};
   return map[name]||(card.suit==="宝剑"?"沟通容易变成争辩，彼此都想证明自己是对的。":card.suit==="圣杯"?"情绪需求不同，容易出现一方期待很多、另一方回应不足。":card.suit==="权杖"?"节奏和脾气不合，容易急着推进或互不相让。":"现实安排、时间和投入不够平衡。");
  }
- if(topic==="money")return plainCardCore(card,reversed)+"；购车前把预算、现金流、贷款和后续养车成本算清楚。";
+ if(topic==="money")return plainCardCore(card,reversed).replace(/[。；;]+$/,"")+"；购车前把预算、现金流、贷款和后续养车成本算清楚。";
  if(topic==="work")return plainCardCore(card,reversed)+"；再确认职责、资源和决策流程。";
  return plainCardCore(card,reversed);
 }
@@ -1018,7 +1018,7 @@ function buildDirectAnswer(q,result,spreadId){
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
- const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role);
+ const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"");
  const score=x=>{
   let n=outcomeTone({card:x.card,reversed:x.reversed});
   if(n===0){
@@ -1061,7 +1061,8 @@ function buildDirectAnswer(q,result,spreadId){
   const love=rows.find(x=>/对方的恋爱表达/.test(x.position));
   const meeting=rows.find(x=>/相遇渠道/.test(x.position));
   const challenge=rows.find(x=>/关系中的挑战/.test(x.position));
-  return ["下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断"),appearance?"外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"",work?"工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"",meeting?"相遇场景："+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position):"",love?"感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"",challenge?"相处中要留意："+profileCardAnswer(challenge.cardObj,challenge.reversed,challenge.position):""].filter(Boolean).join("。")+"。";
+  const clean=s=>s.replace(/[。；;]+$/,"");
+  return ["下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断"),appearance?"外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"",work?"工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"",meeting?"相遇场景："+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position):"",love?"感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"",challenge?"相处中要留意："+profileCardAnswer(challenge.cardObj,challenge.reversed,challenge.position):""].filter(Boolean).map(clean).join("；")+"。";
  }
  if(intent.love&&!intent.yesno){
   const self=rows.find(x=>/你的状态|你的表达/.test(x.position))||rows.find(x=>x.role==="内在"||x.role==="现状");
@@ -1100,7 +1101,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
  const intent=questionIntent(question);
  if(intent.personality)return "";
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
- const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role);
+ const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"");
  if(intent.profile){
   const traits=rows.find(x=>/性格与价值观/.test(x.position));
   const appearance=rows.find(x=>/外在形象/.test(x.position));
