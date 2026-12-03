@@ -667,7 +667,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
 questionIntent=function(q){
  const primaryTopic=classify(q);
  return {
-  time:/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q),
+  time:/什么时候|何时|哪天|几号|几日|几月|几周|几天|几个月|多久|多长时间|多长|时间点|时间范围|什么时候左右|多久以后|何时开始|何时结束|何时出现|什么时候能|几月份/.test(q),
   yesno:/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
