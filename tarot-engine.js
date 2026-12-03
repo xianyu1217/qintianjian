@@ -830,12 +830,37 @@ function plainCardCore(card,reversed){
  ];
  return reversedStage[idx]||"这件事暂时受阻，需要重新调整做法。";
 }
+function profileCardAnswer(card,reversed,position){
+ const name=card.name;
+ if(/整体人物气质|性格与价值观/.test(position))return personalityAnswer(card,reversed);
+ if(/外在形象/.test(position)){
+  const major={"魔术师":"给人的外在感觉比较机灵，谈吐好，懂得打理自己。","皇后":"外形气质偏柔和，有亲和力，比较注重穿着和生活品质。","皇帝":"整体看起来成熟稳重，穿着和举止偏简洁、正式。","太阳":"气质明朗，笑容或表达比较有感染力，容易给人阳光的印象。","隐士":"风格低调，不爱过分打扮，给人安静、清爽的感觉。","战车":"行动利落，穿着偏实用或有运动感，气场比较干脆。","正义":"外表整洁、有分寸，给人理性、干净、讲究细节的印象。","星星":"气质清新，有自己的审美，给人温和、舒服的感觉。","恶魔":"比较有吸引力，风格可能鲜明，也懂得展现个人魅力。"};
+  if(major[name])return major[name];
+  return ({"权杖":"外在比较有活力，穿衣风格可能偏鲜明、休闲或运动。","圣杯":"气质温和，给人好接近的感觉，风格偏柔和。","宝剑":"外表干净利落，风格简洁，给人聪明、清冷的感觉。","星币":"穿着务实得体，不追求夸张，整体看起来稳妥。"}[card.suit]||"外在风格比较自然，给人的感觉不浮夸。");
+ }
+ if(/工作与生活状态/.test(position)){
+  const major={"皇帝":"工作上有责任心，重视秩序和掌控，可能承担管理或决策职责。","教皇":"工作生活比较稳定，重视制度、资历和长期发展。","魔术师":"靠沟通、技能或多方面能力谋发展，适应力不错。","隐士":"工作偏专业、研究或独立完成任务，不喜欢太多无效社交。","战车":"事业心较强，目标明确，愿意为发展主动争取机会。","命运之轮":"工作变化可能较多，职业路径不一定固定，适应变化是优势。","世界":"整体生活比较独立，做事有规划，重视阶段成果。"};
+  if(major[name])return major[name];
+  return ({"权杖":"工作节奏偏快，喜欢有挑战、有发挥空间的事情。","圣杯":"比较看重工作氛围和人际关系，适合与人沟通、服务或创意类环境。","宝剑":"靠脑力、分析、沟通或专业判断吃饭，做事讲效率。","星币":"务实稳定，重视收入和长期积累，做事一步一步来。"}[card.suit]||"生活状态偏稳，做事有自己的节奏。");
+ }
+ if(/感情经历与准备度|对方的恋爱表达/.test(position))return relationshipCardAnswer(card,reversed,"他人");
+ if(/对你的吸引点/.test(position))return "你容易被对方的"+personalityAnswer(card,reversed)+"这一面吸引。";
+ if(/相遇渠道与场景/.test(position)){
+  const major={"战车":"容易在出行、工作任务、运动活动或需要主动行动的场景认识。","命运之轮":"相遇带有偶然性，可能是临时活动、朋友牵线或生活安排变化时认识。","魔术师":"容易通过工作沟通、学习、网络交流或共同项目认识。","教皇":"更像经由熟人介绍、正式活动、课程或有组织的场合认识。","太阳":"朋友聚会、活动、庆祝场合或户外活动是值得留意的渠道。","隐士":"可能在学习、专业交流或较安静的场景认识。"};
+  if(major[name])return major[name];
+  return ({"权杖":"多留意活动、运动、出行、工作项目等需要走出去的场合。","圣杯":"多留意朋友聚会、聚餐、庆祝活动和熟人社交。","宝剑":"多留意线上交流、学习培训、短途出行或信息沟通带来的认识机会。","星币":"多留意工作场所、课程、日常办事或长期固定活动中的熟面孔。"}[card.suit]||"相遇更可能来自日常社交和熟人圈。");
+ }
+ if(/关系中的挑战/.test(position))return "相处时需要留意："+plainCardCore(card,reversed);
+ if(/关系发展潜力/.test(position))return relationshipCardAnswer(card,reversed,"结果");
+ if(/识别与行动建议/.test(position))return "真正相处时，重点看："+plainCardCore(card,reversed);
+ return plainCardCore(card,reversed);
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"";
  if(isPersonalityQuestion(q,position,guide)&&(role==="主题"||role==="现状"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
  const core=plainCardCore(card,reversed);
  const profile=/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q);
- if(profile)return core;
+ if(profile)return profileCardAnswer(card,reversed,position);
  const relationship=/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q);
  if(relationship){
   if(["他人","现状","主题","内在","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
@@ -924,10 +949,13 @@ function buildDirectAnswer(q,result,spreadId){
  if(intent.love&&!intent.yesno){
   const present=rows.find(x=>x.role==="现状"||x.role==="主题"||x.role==="内在");
   const other=rows.find(x=>x.role==="他人");
-  const parts=[];
-  if(present)parts.push("你这边："+relationshipCardAnswer(present.cardObj,present.reversed,present.role));
-  if(other)parts.push("对方："+relationshipCardAnswer(other.cardObj,other.reversed,other.role));
-  return parts.join(" ")||"这段关系目前还需要更多实际互动来判断，不能只凭单一信号下结论。";
+  const basis=rows.find(x=>/关系基础/.test(x.position));
+  const challenge=rows.find(x=>x.role==="阻碍");
+  const p=present?relationshipCardAnswer(present.cardObj,present.reversed,present.role):"你这边的态度还需要结合实际互动判断。";
+  const o=other?relationshipCardAnswer(other.cardObj,other.reversed,other.role):"对方的态度目前还不够明确。";
+  const b=basis?relationshipCardAnswer(basis.cardObj,basis.reversed,basis.role):"";
+  const c=challenge?plainCardCore(challenge.cardObj,challenge.reversed):"";
+  return "这段关系目前"+(b?b:"有一定互动基础。")+"你这边"+p+"对方"+o+(c?"，但相处中容易卡在"+c:"")+"。";
  }
  if(intent.yesno){
   const key=outcomes.length?outcomes[0]:rows.find(x=>!["行动","内在"].includes(x.role))||rows[0];
