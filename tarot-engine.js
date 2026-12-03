@@ -786,7 +786,7 @@ buildDirectAnswer=function(q,result,spreadId){
  if(obstacles.length)evidence.push("主要阻碍："+obstacles.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
  if(supports.length)evidence.push("有利条件："+supports.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
  if(actions.length)evidence.push("建议："+actions.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；"));
- return "【直接回答】"+answer+(evidence.length?"\n\n【为什么这样判断】"+evidence.join("\n"):"");
+ return "【主问题的直接回答】"+answer+(evidence.length?"\n\n【为什么这样判断】"+evidence.join("\n"):"");
 };
 buildNarrativeSynthesis=function(question,result,spreadId){
  const rows=result.map(x=>({ ...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
