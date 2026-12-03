@@ -378,13 +378,51 @@ function cardDetail(card,reversed,topic,question,position,guide){
  const applied=appliedCardReading(card,reversed,topic,question,position,guide,role);
  return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置的牌面解读】"+applied+(lens?"\n补充领域提示："+lens:"")+(specificLens?"\n"+specificLens:"")+"\n"+check;
 }
+/* 78-card outcome judgment table. Scores express the direction of the card in a
+   yes/no reading, not a probability. Upright and reversed values are explicit. */
+const outcomeJudgmentTable=(()=>{
+ const majorUp=[0.15,0.85,0.05,0.9,0.55,0.45,0.9,0.9,0.55,0.05,0.55,0.15,-0.45,-0.35,0.55,-0.9,-0.95,0.8,-0.45,1,0.55,0.95];
+ const majorRev=[-0.35,0.1,-0.25,0.25,-0.2,-0.2,-0.35,-0.35,-0.2,-0.2,-0.45,-0.35,-0.7,-0.65,-0.35,-0.55,-0.7,0.1,-0.2,0.35,-0.35,0.25];
+ const minor={
+  "权杖":[[0.7,0.05,0.65,0.35,-0.65,0.5,-0.25,0.8,0.35,0.1,0.3,0.75,0.65,0.75],[-0.2,-0.25,0.1,-0.1,-0.35,0.05,-0.45,0.15,-0.2,-0.5,-0.2,-0.35,-0.15,-0.2]],
+  "圣杯":[[0.75,0.9,0.75,0.5,-0.65,0.55,-0.2,0.45,0.35,0.9,0.35,0.55,0.75,0.8],[-0.2,0.15,0.1,-0.15,-0.35,0.05,-0.35,-0.25,-0.25,0.2,-0.25,-0.2,-0.2,-0.15]],
+  "宝剑":[[0.1,-0.2,-0.35,-0.45,-0.85,0.15,-0.45,0.45,-0.85,-0.95,-0.2,-0.1,0.25,0.45],[-0.15,-0.25,-0.1,0.05,0.1,0.2,0.05,-0.2,0.2,0.15,0.05,0.1,-0.1,-0.15]],
+  "星币":[[0.85,0.45,0.8,0.75,-0.6,0.8,0.05,0.7,0.9,0.95,0.3,0.6,0.75,0.95],[-0.15,-0.25,0.05,-0.1,-0.35,0.15,-0.25,-0.15,-0.1,0.05,-0.2,-0.15,-0.15,-0.05]]
+ };
+ const ranks=["王牌","二","三","四","五","六","七","八","九","十","侍从","骑士","皇后","国王"];
+ const table={};
+ majors.forEach((x,i)=>table[x[0]]={upright:majorUp[i],reversed:majorRev[i]});
+ Object.entries(minor).forEach(([suit,values])=>ranks.forEach((rank,i)=>table[suit+rank]={upright:values[0][i],reversed:values[1][i]}));
+ return table;
+})();
 function outcomeTone(card){
- const name=card.card||card.name,rev=card.reversed;
- const positive=["恋人","太阳","星星","世界","圣杯王牌","圣杯二","圣杯三","圣杯十","圣杯骑士","权杖四","权杖六","星币王牌","星币三","星币九","星币十","权杖王牌","权杖三","权杖八","权杖九","星币六","星币八"];
- const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯八","恶魔","高塔","月亮","倒吊人","宝剑五","宝剑七","星币五","权杖五","权杖十"];
- let n=positive.includes(name)?1:difficult.includes(name)?-1:0;
- if(rev)n=n===1?0:n===-1?-1:0;
- return n;
+ const name=card.card||card.name;
+ const row=outcomeJudgmentTable[name];
+ if(!row)return 0;
+ return row[card.reversed?"reversed":"upright"];
+}
+function yesNoJudgment(cards){
+ const rows=cards.map(x=>({...x,role:x.role||x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const eligible=rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role));
+ const hasOutcome=eligible.some(x=>x.role==="结果");
+ const selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项"].includes(x.role)):eligible;
+ const weight={结果:1.8,支持:0.85,阻碍:-0.9,现状:0.55,外部:0.5,阶段:0.55,选项:0.65,主题:0.35};
+ const evidence=selected.map(x=>({card:x,score:outcomeTone(x),weight:weight[x.role]||0.3,contribution:outcomeTone(x)*(weight[x.role]||0.3)}));
+ const denominator=evidence.reduce((n,x)=>n+Math.abs(x.weight),0)||1;
+ const net=evidence.reduce((n,x)=>n+x.contribution,0)/denominator;
+ const positive=evidence.filter(x=>x.contribution>0),negative=evidence.filter(x=>x.contribution<0);
+ const resultEvidence=evidence.filter(x=>x.card.role==="结果");
+ let verdict;
+ if(net>=0.38)verdict="偏向肯定，牌面支持较明显，但仍取决于现实条件能否落实";
+ else if(net>=0.16)verdict="略偏肯定，有推进机会，但目前还不能视为稳成";
+ else if(net<=-0.38)verdict="偏向否定或延迟，当前条件与目标之间存在明显阻力";
+ else if(net<=-0.16)verdict="略偏否定，先处理关键阻力，不宜急着认定会成";
+ else if(positive.length&&negative.length)verdict="机会与阻力并存，结果取决于支持条件能否真正化解主要障碍";
+ else verdict="牌面倾向较中性，暂时不足以给出明确的肯定或否定";
+ const independent=new Set(evidence.map(x=>x.card.role)).size;
+ const consistency=Math.max(positive.length,negative.length)/(evidence.length||1);
+ const confidence=(resultEvidence.length&&independent>=3&&Math.abs(net)>=0.2&&consistency>=0.6)?"中等":(evidence.length>=3&&Math.abs(net)>=0.3)?"有限":"较低";
+ return {net,verdict,confidence,evidence,positive,negative,hasOutcome};
 }
 function buildDirectAnswer(q,result,spreadId){
  const spread=spreads[spreadId];
@@ -401,22 +439,14 @@ function buildDirectAnswer(q,result,spreadId){
  const hasSpecialized=intent.yesno||intent.time||intent.choice||intent.love;
  const tone=x=>outcomeTone(x);
  let answer="";
- if(yesNo && !outcomes.length){
-  const scored=tagged.filter(x=>!["行动","内在","他人"].includes(x.role));
-  const evidence=scored.length?scored:tagged;
-  const ups=evidence.filter(x=>tone(x)>0),downs=evidence.filter(x=>tone(x)<0);
-  const score=evidence.reduce((sum,x)=>sum+tone(x),0);
-  let verdict;
-  if(score>=2&&ups.length>downs.length)verdict="偏向肯定，牌面支持较明显，但仍要满足现实条件。";
-  else if(score>0)verdict="略偏肯定，有机会推进，但还不能视为稳成。";
-  else if(score<=-2&&downs.length>ups.length)verdict="偏向否定或延迟，当前条件并不理想。";
-  else if(score<0)verdict="略偏否定，建议先处理阻力，不宜急着认定会成。";
-  else if(ups.length&&downs.length)verdict="机会与阻力并存，目前不能简单回答能或不能，关键看阻力能否解决。";
-  else verdict="暂时无法明确判定，现有牌面没有形成足够清晰的肯定或否定信号。";
-  answer="对你的问题，牌面判断是："+verdict;
-  if(ups.length)answer+=" 支持这一结果的牌是："+ups.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
-  if(downs.length)answer+=" 需要留意的阻力是："+downs.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
-  if(actions.length)answer+=" 要提高成功条件，优先落实："+actions.map(x=>x.position+"的"+x.card).join("、")+"。";
+ if(yesNo){
+  const judgment=yesNoJudgment(tagged);
+  answer="对你的问题，牌面判断是："+judgment.verdict+"。";
+  if(judgment.hasOutcome)answer+="结果位优先给出主判断，再由支持位与阻碍位修正："+tagged.filter(x=>["结果","支持","阻碍"].includes(x.role)).map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
+  else answer+="本牌阵没有独立结果位，因此综合现状、外部条件、支持与阻碍判断："+judgment.evidence.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）").join("、")+"。";
+  if(judgment.positive.length)answer+=" 有利信号来自："+judgment.positive.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(judgment.negative.length)answer+=" 需要处理的限制来自："+judgment.negative.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(actions.length)answer+=" 真正能改变结果的行动重点是："+actions.map(x=>x.position+"的"+x.card).join("、")+"。";
  }else if(hasSpecialized){
   const primary=outcomes.length?outcomes:tagged.filter(x=>![ "行动","内在"].includes(x.role));
   const focus=primary.length?primary:tagged;
@@ -495,17 +525,12 @@ function specializedReading(q,result,spreadId){
  const stages=result.filter(x=>x.positionRole==="阶段");
  const options=result.filter(x=>x.positionRole==="选项");
  if(intent.yesno){
-  const evidence=outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole));
-  const scores=evidence.map(signalScore),sum=scores.reduce((a,b)=>a+b,0);
-  const positives=scores.filter(x=>x>0).length,negatives=scores.filter(x=>x<0).length;
-  let tendency="暂时无法明确判定";
-  if(sum>=2&&positives>negatives)tendency="偏向肯定，但有条件";
-  else if(sum<=-2&&negatives>positives)tendency="偏向否定或延迟";
-  else if(positives>negatives)tendency="略偏肯定，仍需观察关键条件";
-  else if(negatives>positives)tendency="略偏否定，先处理阻力";
-  else if(positives&&negatives)tendency="机会与阻力并存，取决于阻力能否解决";
-  const confidence=evidence.length>=4&&Math.abs(sum)>=2?"中等":evidence.length>=2?"有限":"较低";
-  sections.push("【是非判断专属结论】"+tendency+"。判断依据："+(outcome.length?"优先参考结果位":"本牌阵没有独立结果位，综合现状、支持与阻碍牌")+"；支持信号"+positives+"项，限制信号"+negatives+"项。判断强度："+confidence+"。这不是统计概率，需用现实条件验证。");
+  const judgment=yesNoJudgment(result);
+  const evidence=judgment.evidence;
+  const outcomeCards=evidence.filter(x=>x.card.role==="结果");
+  const supportCards=evidence.filter(x=>x.card.role==="支持");
+  const obstacleCards=evidence.filter(x=>x.card.role==="阻碍");
+  sections.push("【是非判断专属结论】"+judgment.verdict+"。"+(judgment.hasOutcome?"结果位是主依据，支持位用于确认可用条件，阻碍位用于判断代价与延迟；":"本牌阵没有独立结果位，按现状、外部、支持与阻碍位置综合判断；")+"结果位："+(outcomeCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"无")+"；有利线索："+(supportCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"；阻碍线索："+(obstacleCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"。判断强度："+judgment.confidence+"。这不是统计概率，需用现实条件验证。");
  }
  if(intent.time){
   const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
@@ -575,6 +600,16 @@ function crossReading(result){
  const support=result.filter(x=>x.positionRole==="支持");
  const obstacle=result.filter(x=>x.positionRole==="阻碍");
  if(support.length&&obstacle.length)out.push("支持与阻碍对照：支持位"+support.map(x=>x.card).join("、")+"指出可用资源；阻碍位"+obstacle.map(x=>x.card).join("、")+"指出需要处理的成本。两者并存不等于互相抵消，关键在于支持资源能否真正解决阻碍。");
+ const current=result.filter(x=>["现状","主题","原因"].includes(x.positionRole));
+ const supportsForChain=result.filter(x=>["支持","外部"].includes(x.positionRole));
+ const blocksForChain=result.filter(x=>x.positionRole==="阻碍");
+ const actionsForChain=result.filter(x=>x.positionRole==="行动");
+ const outcomesForChain=result.filter(x=>x.positionRole==="结果");
+ if(current.length||supportsForChain.length||blocksForChain.length||actionsForChain.length||outcomesForChain.length){
+  const line=(label,list)=>list.length?label+"："+list.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、"):"";
+  const chain=[line("事情的起点",current),line("可借助的条件",supportsForChain),line("真正卡住的地方",blocksForChain),line("可以改变局面的动作",actionsForChain),line("牌阵给出的结果方向",outcomesForChain)].filter(Boolean);
+  out.push("牌位因果链："+chain.join("；")+"。综合时先看现状如何形成，再看外部与支持条件能否处理阻碍，最后才判断结果；行动位不是结果保证，而是改变局势的切入点。");
+ }
  const related=result.filter(x=>["他人","行动","结果"].includes(x.positionRole));
  if(related.length>=2){
   const rev=related.filter(x=>x.reversed),upr=related.filter(x=>!x.reversed);
