@@ -155,7 +155,7 @@ const reversedTiming=tarot.draw("我什么时候能看到结果？","timeline",[
  {cardId:"M19",reversed:true},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false},{cardId:"M7",reversed:false}
 ]);
 assert.ok(reversedTiming.cards[0].reversed&&reversedTiming.cards[0].orientation==="逆位","reversed timing fixture preserves reversed orientation");
-const mixedYesNo=tarot.draw("这件事能顺利完成吗？","yesno",[
+const mixedYesNo=tarot.draw("我能不能顺利完成这件事？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
 ]);
 assert.ok(typeof mixedYesNo.analysis.specialized==="string"&&mixedYesNo.analysis.specialized.length>0,"yes/no questions produce a dedicated judgment section");
