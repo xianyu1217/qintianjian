@@ -40,7 +40,7 @@ assert.throws(()=>tarot.draw("","three"),/请先填写/);
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
-assert.ok(personality.conclusion.includes("温柔体贴")&&personality.conclusion.includes("性格整体"),"personality questions return concrete traits");
+assert.ok(personality.conclusion.includes("温柔体贴")&&personality.conclusion.includes("整体感觉"),"personality questions return concrete traits");
 assert.ok(!personality.cards[0].detail.includes("牌义核心"),"card details do not recite glossary labels");
 const whyCold=tarot.draw("她最近为什么突然对我冷淡？","communication",["M0","M1","M2","M3","M4"].map(cardId=>({cardId,reversed:false})));
 assert.ok(whyCold.conclusion.length>20&&whyCold.cards.some(x=>x.position.includes("误会来源")&&x.detail.length>12),"why questions explain causes in plain language");
