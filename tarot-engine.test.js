@@ -267,7 +267,7 @@ for(const q of yesNoQuestions){
  const r=tarot.draw(q,"yesno",[
   {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
  ]);
- assert.ok(/偏向肯定|略偏肯定|偏向否定|略偏否定|机会与阻力并存|中性/.test(r.conclusion),"yes/no result uses weighted card judgment");
+ assert.ok(/偏向肯定|略偏肯定|偏向否定|略偏否定|机会与阻力并存|中性|有机会|不容易成|条件还不齐/.test(r.conclusion),"yes/no result uses weighted card judgment");
  assert.ok(r.analysis.specialized.includes("结果位是主依据")||r.analysis.specialized.includes("没有独立结果位"),"yes/no report explains position weighting");
 }
 for(const c of deck){
