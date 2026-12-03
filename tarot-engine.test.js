@@ -79,6 +79,10 @@ for(const position of portraitPositions){
 }
 assert.ok(partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("朋友聚会")||partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("工作合作")||partner.cards.find(x=>x.position==="相遇渠道与场景").detail.includes("课程培训"),"partner meeting scene gives realistic channels");
 assert.ok(partner.cards.find(x=>x.position==="关系中的挑战").detail.includes("联系频率")||partner.cards.find(x=>x.position==="关系中的挑战").detail.includes("情绪表达"),"partner portrait describes concrete relationship friction");
+const portraitSun=tarot.draw("下一任伴侣大概是什么样？","nextPartner",["M19","M9","M4","M1","M6","M8","M10","M14","M17","M20","M21"].map(cardId=>({cardId,reversed:false})));
+assert.ok(partner.cards.find(x=>x.position==="整体人物气质").detail.includes("独立慢热"),"Hermit portrait adds a card-specific character cue");
+assert.ok(portraitSun.cards.find(x=>x.position==="整体人物气质").detail.includes("开朗直接"),"Sun portrait adds a different card-specific character cue");
+assert.ok(!partner.cards.find(x=>x.position==="整体人物气质").detail.includes("开朗直接"),"portrait scenes do not reuse the same card-specific description");
 
 const exam=tarot.draw("我能顺利通过这次考试吗？","study",[
  {cardId:"M19",reversed:false},
