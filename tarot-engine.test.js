@@ -281,8 +281,18 @@ for(const c of deck){
  assert.ok(r.analysis.specialized.includes(c.name)||r.conclusion.includes(c.name),c.name+" upright participates in a 78-card yes/no judgment");
  assert.ok(rr.analysis.specialized.includes(c.name)||rr.conclusion.includes(c.name),c.name+" reversed participates in a 78-card yes/no judgment");
 }
+const judgmentTable=tarot.getJudgmentTable();
+assert.equal(Object.keys(judgmentTable).length,78,"all 78 tarot cards have explicit yes/no values");
+for(const [name,values] of Object.entries(judgmentTable)){
+ assert.ok(Number.isFinite(values.upright)&&Number.isFinite(values.reversed),name+" has separate upright and reversed values");
+ assert.ok(values.upright>=-1&&values.upright<=1&&values.reversed>=-1&&values.reversed<=1,name+" scores stay within bounded symbolic range");
+}
 const roleLogic=tarot.draw("我能不能顺利完成这件事？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
 ]);
 assert.ok(roleLogic.conclusion.includes("结果位是主判断"),"outcome position is primary and support/obstacle positions modify it");
 assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("牌位因果链")),"cross-reading explains the causal order of spread positions");
+assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("结果位与支持位")),"cross-reading compares outcome and support cards");
+assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("结果位与阻碍位")),"cross-reading compares outcome and obstacle cards");
+assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("三方综合判断")),"cross-reading synthesizes outcome, support and obstacle together");
+
