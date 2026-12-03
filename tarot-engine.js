@@ -984,8 +984,8 @@ function buildNarrativeSynthesis(question,result,spreadId){
   const work=rows.find(x=>/工作与生活状态/.test(x.position));
   const meeting=rows.find(x=>/相遇渠道/.test(x.position));
   if(traits)parts.push("性格上，"+personalityAnswer(traits.cardObj,traits.reversed));
-  if(work)parts.push("生活状态方面，"+minorCore(work.cardObj,work.reversed));
-  if(meeting)parts.push("相遇更可能和"+minorCore(meeting.cardObj,meeting.reversed)+"这类场景有关。");
+  if(work)parts.push("工作和生活方面，"+profileCardAnswer(work.cardObj,work.reversed,work.position));
+  if(meeting)parts.push("相遇渠道上，"+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position));
   return parts.join("\n\n");
  }
  if(causes.length)parts.push("事情的起因："+causes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
