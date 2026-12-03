@@ -1009,6 +1009,10 @@ function domainPositionAnswer(card,reversed,topic,position){
   travel:{"权杖":"行程节奏、行动安排和临时变动","圣杯":"同行者感受、旅行体验和相处氛围","宝剑":"交通信息、证件、预订细节和沟通确认","星币":"预算、住宿、交通成本和实际准备"}
  };
  const detail=suitText[topic]&&suitText[topic][suit]||"现实安排和执行细节";
+ if(/方案A的优势/.test(position))return "方案A的优势在于："+plainCardCore(card,reversed);
+ if(/方案A的代价/.test(position))return "选择方案A需要承担的代价是："+plainCardCore(card,reversed);
+ if(/方案B的优势与代价/.test(position))return "方案B可能带来的好处或需要付出的代价是："+plainCardCore(card,reversed);
+ if(/决策关键/.test(position))return "决定前优先核实成本、时间、长期影响和退出条件；选择后续可执行、风险可承受的方案。";
  if(topic==="work"){
   const major={"皇帝":"目前更适合有明确职责、稳定制度和成长路径的工作环境。","魔术师":"你的优势在于沟通、学习新技能和整合资源，面试时要用具体成果证明能力。","战车":"事业目标感较强，适合主动争取机会，但要确认岗位要求与自己的节奏匹配。","太阳":"整体工作状态偏积极，适合展示成果、争取认可和承担更有发挥空间的任务。","隐士":"专业能力和独立解决问题是优势，适合重视经验、研究或专注度的岗位。","命运之轮":"工作机会或团队安排可能变化，保持弹性并及时跟进消息。","高塔":"当前岗位或计划可能不够稳定，重要决定前要核实组织、职责和合同情况。","月亮":"岗位信息或对方承诺可能不够清楚，先问清职责、薪酬和考核方式。","倒吊人":"进展可能偏慢，暂时需要补经验或调整求职策略。"};
   if(major[name]&&/当前职业状态|机会与助力|行动策略/.test(position))return major[name];
@@ -1026,6 +1030,9 @@ function domainPositionAnswer(card,reversed,topic,position){
   if(/改善方向/.test(position))return "先选一件最具体、最容易改变的事谈清楚，例如家务、费用或联系频率；明确谁负责、做到什么程度，并约定之后再检查，不要一次翻出所有旧问题。";
  }
  if(topic==="travel"){
+  const travelMajor={"太阳":"出行条件整体较有利，适合按计划推进，但仍要确认交通和预订细节。","月亮":"行程信息可能不完整，特别留意天气、交通和预订变更，出发前逐项核实。","命运之轮":"途中可能有临时变化，保持弹性并准备替代安排。","战车":"适合目标明确、路线清楚的行程，但要预留交通衔接时间。","高塔":"需要防突发变动或预订出问题，重要环节最好准备备用方案。"};
+  if(/有利条件/.test(position)&&travelMajor[name])return travelMajor[name];
+  if(/潜在变数/.test(position)&&travelMajor[name])return travelMajor[name];
   if(/出行目的/.test(position))return "这次出行的重点是"+detail+"；先确定最重要的目的，再决定行程，不要把安排排得过满。";
   if(/准备情况/.test(position))return "出发前重点核实"+detail+"，把证件、预订凭证、交通衔接和预算逐项确认。";
   if(/有利条件/.test(position))return "有利之处在于"+detail+"；提前确认同行安排和关键预订，行程会更顺。";
