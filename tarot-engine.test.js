@@ -46,4 +46,4 @@ const attraction=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:fa
 assert.ok(/偏向|倾向|机会/.test(attraction.conclusion),"direct affection questions receive a verdict");
 const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner");
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
-assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
+console.log("PERSONALITY_SLOT_DEBUG",personalitySlot&&personalitySlot.position,personalitySlot&&personalitySlot.detail); assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
