@@ -78,6 +78,25 @@ const relationshipTopicStillWorks=tarot.draw("我和伴侣的感情接下来会�
 ]);
 assert.equal(relationshipTopicStillWorks.topic,"love","explicit relationship questions retain relationship interpretation");
 
+const timingThree=tarot.draw("我什么时候能收到录用通知？","three",[
+ {cardId:"M1",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false}
+]);
+assert.ok(/时间上看/.test(timingThree.conclusion)&&/约1—4周|约1—3个月|约3—6个月/.test(timingThree.conclusion),"ordinary three-card spread gives an approximate time window");
+assert.ok(!/没有专门的时间位置，不能负责任地硬报月份/.test(timingThree.conclusion),"ordinary spread no longer refuses all timing guidance");
+const timingSpread=tarot.draw("我什么时候适合推进这件事？","timing",[
+ {cardId:"M1",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false}
+]);
+assert.ok(timingSpread.conclusion.includes("目前准备度")&&timingSpread.conclusion.includes("时机信号"),"timing spread interprets its dedicated time positions");
+assert.ok(timingSpread.conclusion.includes("约"),"timing spread provides an approximate window");
+const reversedTimingWindow=tarot.draw("我什么时候能看到结果？","timeline",[
+ {cardId:"M19",reversed:true},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false},{cardId:"M7",reversed:false}
+]);
+assert.ok(reversedTimingWindow.conclusion.includes("延迟或不稳定")&&reversedTimingWindow.conclusion.includes("约"),"reversed cards adjust the timing window instead of copying upright timing");
+const moneyTiming=tarot.draw("我什么时候能存够买车的钱？","five",[
+ {cardId:"M1",reversed:false},{cardId:"m3-4",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M21",reversed:false}
+]);
+assert.ok(moneyTiming.conclusion.includes("现金流")||moneyTiming.cards.some(x=>/预算|资金|成本/.test(x.detail)),"financial timing remains tied to the asked money question");
+
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
