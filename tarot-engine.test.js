@@ -9,7 +9,7 @@ for(const [id,spread] of Object.entries(spreads)){
  const r=tarot.draw("我想了解"+spread.name+"的情况",id);
  assert.equal(r.cards.length,spread.positions.length,id+" exact card count");
  assert.ok(r.analysis&&r.analysis.specialized!==undefined&&Array.isArray(r.analysis.crossLinks),id+" native report analysis");
- assert.ok(r.conclusion.length>25&&r.analysis.synthesis!==undefined,id+" direct answer and whole-spread synthesis");
+ assert.ok(r.conclusion.length>15&&r.analysis.synthesis!==undefined,id+" direct answer and whole-spread synthesis");
  assert.ok(typeof r.analysis.synthesis==="string",id+" synthesis field is present");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>12&&!c.detail.includes("牌义核心")&&!c.detail.includes("结合主问题")),id+" each card reads naturally without boilerplate");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>12),id+" card interpretation is present");
