@@ -888,7 +888,6 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
     "战车":"对方有自己的安排和目标，暂时把精力放在别的事情上，不愿被关系牵着走。",
     "节制":"对方想把情绪和关系节奏放慢，避免冲突扩大。"
    };
-   const rank=card.name.replace(card.suit||,"");
    if(card.name==="权杖十"||card.name==="星币十")return "对方最近可能有现实压力或责任要处理，精力被工作、家庭或生活安排分走，暂时顾不上维持之前的互动。";
    if(card.name==="圣杯四")return "对方对目前的互动有些疲惫，热情下降，想先把注意力放回自己身上。";
    if(card.name==="宝剑二")return "对方在回避一个需要表态的问题，可能还没想好怎么回应，所以先选择沉默。";
