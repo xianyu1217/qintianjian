@@ -67,6 +67,12 @@ assert.equal(financeTopicPriority.topic,"money","explicit money question takes p
 assert.ok(!financeTopicPriority.analysis.specialized.includes("关系分析专属结论"),"finance question must not receive a relationship-only conclusion");
 assert.ok(!financeTopicPriority.conclusion.includes("对方："),"finance conclusion must not switch to partner-reading language");
 assert.ok(!financeTopicPriority.cards.some(x=>/约会|暧昧|恋爱|好感/.test(x.detail)),"finance card details must not inherit romance scenarios");
+const workObjectTopic=tarot.draw("我想了解对象最近的工作发展情况。","career",[
+ {cardId:"M1",reversed:false},{cardId:"M4",reversed:false},{cardId:"m0-7",reversed:false},{cardId:"M18",reversed:false},{cardId:"M8",reversed:false}
+]);
+assert.equal(workObjectTopic.topic,"work","work question takes priority over ambiguous word 对象");
+assert.ok(!workObjectTopic.analysis.specialized.includes("关系分析专属结论"),"work question must not receive a relationship-only conclusion");
+assert.ok(!workObjectTopic.cards.some(x=>/约会|暧昧|恋爱|好感/.test(x.detail)),"work card details must not inherit romance scenarios");
 const relationshipTopicStillWorks=tarot.draw("我和伴侣的感情接下来会怎样？","love",[
  {cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M2",reversed:false},{cardId:"M17",reversed:false}
 ]);
