@@ -261,3 +261,27 @@ for(const [topic,question,spread] of reversedScenarioTopics){
   assert.ok(report.cards[0].cardId===c.id&&report.cards[0].detail.includes("逆位"),c.name+" reversed "+topic+" reading must explain the reversed situation");
  }
 }
+
+const yesNoQuestions=["我能不能顺利完成这件事？","我能买到这辆车吗？","这份工作能拿到offer吗？"];
+for(const q of yesNoQuestions){
+ const r=tarot.draw(q,"yesno",[
+  {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
+ ]);
+ assert.ok(/偏向肯定|略偏肯定|偏向否定|略偏否定|机会与阻力并存|中性/.test(r.conclusion),"yes/no result uses weighted card judgment");
+ assert.ok(r.analysis.specialized.includes("结果位是主依据")||r.analysis.specialized.includes("没有独立结果位"),"yes/no report explains position weighting");
+}
+for(const c of deck){
+ const r=tarot.draw("我能不能顺利完成这件事？","yesno",[
+  {cardId:c.id,reversed:false},{cardId:"M19",reversed:false},{cardId:"M14",reversed:false}
+ ]);
+ const rr=tarot.draw("我能不能顺利完成这件事？","yesno",[
+  {cardId:c.id,reversed:true},{cardId:"M19",reversed:false},{cardId:"M14",reversed:false}
+ ]);
+ assert.ok(r.analysis.specialized.includes(c.name)||r.conclusion.includes(c.name),c.name+" upright participates in a 78-card yes/no judgment");
+ assert.ok(rr.analysis.specialized.includes(c.name)||rr.conclusion.includes(c.name),c.name+" reversed participates in a 78-card yes/no judgment");
+}
+const roleLogic=tarot.draw("我能不能顺利完成这件事？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
+]);
+assert.ok(roleLogic.conclusion.includes("结果位优先"),"outcome position is primary and support/obstacle positions modify it");
+assert.ok(roleLogic.analysis.cross.some(x=>x.includes("牌位因果链")),"cross-reading explains the causal order of spread positions");
