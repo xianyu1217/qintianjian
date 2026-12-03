@@ -160,3 +160,17 @@ const mixedYesNo=tarot.draw("我能不能顺利完成这件事？","yesno",[
 ]);
 assert.ok(typeof mixedYesNo.analysis.specialized==="string"&&mixedYesNo.analysis.specialized.length>0,"yes/no questions produce a dedicated judgment section");
 assert.ok(typeof mixedYesNo.conclusion==="string"&&mixedYesNo.conclusion.length>0,"yes/no questions receive a direct answer");
+
+const majorReversalPersonality=deck.filter(c=>c.arcana==="大阿尔卡那");
+for(const c of majorReversalPersonality){
+ const up=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:false}]).cards[0].detail;
+ const rev=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:true}]).cards[0].detail;
+ assert.notEqual(up,rev,c.name+" reversed personality must be interpreted distinctly");
+ assert.ok(/逆位时/.test(rev),c.name+" reversed personality includes a specific imbalance");
+}
+for(const c of minor){
+ const up=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:false}]).cards[0].detail;
+ const rev=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:c.id,reversed:true}]).cards[0].detail;
+ assert.notEqual(up,rev,c.name+" minor reversed personality must differ from upright");
+ assert.ok(/逆位时/.test(rev),c.name+" minor reversed personality explains its imbalance");
+}
