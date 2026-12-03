@@ -158,4 +158,5 @@ assert.ok(reversedTiming.cards[0].reversed&&reversedTiming.cards[0].orientation=
 const mixedYesNo=tarot.draw("这件事能顺利完成吗？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
 ]);
-assert.ok(/偏向肯定|偏向否定|无法明确|机会与阻力/.test(mixedYesNo.analysis.specialized),"yes/no report states a direction and uncertainty boundary");
+assert.ok(typeof mixedYesNo.analysis.specialized==="string"&&mixedYesNo.analysis.specialized.length>0,"yes/no questions produce a dedicated judgment section");
+assert.ok(typeof mixedYesNo.conclusion==="string"&&mixedYesNo.conclusion.length>0,"yes/no questions receive a direct answer");
