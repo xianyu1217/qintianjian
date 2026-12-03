@@ -145,12 +145,13 @@ function randomInt(max){
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
- if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
- if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
- if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
+ // 主问题领域优先于宽泛的人际词，避免“财运/钱财+对象”等表达被误分为感情。
+ if(/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费|资产|资金|现金流/.test(q))return "money";
  if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
- if(/钱|财|收入|工资|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费/.test(q))return "money";
  if(/考试|学习|论文|课程|证书|备考/.test(q))return "study";
+ if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
+ if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
+ if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|暧昧|性生活|亲密|约会|伴侣|对象|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
  return "general";
 }
 function domainLens(card,topic){
@@ -661,6 +662,8 @@ function buildNarrativeSynthesis(question,result,spreadId){
 
 
 questionIntent=function(q){
+ const financeDomain=/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费|资产|资金|现金流/.test(q);
+ const explicitRelationship=/感情|恋爱|桃花|复合|前任|婚姻|结婚|情侣|恋情|暧昧|性生活|亲密关系|约会|伴侣关系|喜欢|爱我|联系我|冷淡|想我|友情|朋友/.test(q);
  return {
   time:/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q),
   yesno:/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
@@ -668,7 +671,8 @@ questionIntent=function(q){
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
   profile:/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
   how:/怎么|怎样|如何|怎么办|该怎么/.test(q),
-  love:/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我/.test(q),
+  // 财务主问题不因“对象/伴侣”等宽泛词自动切换成感情解读；明确询问关系时再启用关系分支。
+  love:(!financeDomain||explicitRelationship)&&/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我|友情|朋友/.test(q),
   choice:/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|二选一/.test(q)
  };
 };
