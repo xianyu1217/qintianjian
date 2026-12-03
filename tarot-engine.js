@@ -1285,7 +1285,7 @@ buildDirectAnswer=function(q,result,spreadId){
   return "时间上看："+stages.map(x=>x.position+"落在"+timingBand(x).band+"，"+read(x)).join("；")+"。这是节奏判断，不是保证发生的日期。";
  }
  if(intent.choice&&options.length){
-  return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x)).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
+  return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x).replace(/^(方案A的优势在于：|选择方案A需要承担的代价是：|方案B可能带来的好处或需要付出的代价是：)/,"")).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
  }
  if(intent.yesno){
   const evidence=outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role));
