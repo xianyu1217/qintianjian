@@ -1007,7 +1007,17 @@ function buildDirectAnswer(q,result,spreadId){
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
  const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role);
- const score=x=>outcomeTone({card:x.card,reversed:x.reversed});
+ const score=x=>{
+  let n=outcomeTone({card:x.card,reversed:x.reversed});
+  if(n===0){
+   if(["命运之轮","魔术师","皇帝","太阳","世界","战车","力量","星星","节制","正义","星币王牌","星币六","星币八"].includes(x.card))n=1;
+   else if(["月亮","高塔","恶魔","宝剑三","宝剑九","宝剑十","圣杯五","圣杯八","星币五","权杖十"].includes(x.card))n=-1;
+  }
+  if(x.reversed&&n>0)n=0;
+  if(x.role==="支持"&&n===0&&!x.reversed)n=1;
+  if(x.role==="阻碍"&&n===0&&!x.reversed)n=-1;
+  return n;
+ };
  if(intent.personality){
   const target=rows.filter(x=>/性格|个性|为人|脾气|人品/.test(x.position+" "+x.positionGuide));
   const chosen=target.length?target:[rows[0]];
@@ -1037,7 +1047,9 @@ function buildDirectAnswer(q,result,spreadId){
   const appearance=rows.find(x=>/外在形象/.test(x.position));
   const work=rows.find(x=>/工作与生活状态/.test(x.position));
   const love=rows.find(x=>/对方的恋爱表达/.test(x.position));
-  return "下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断")+(appearance?"；外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"")+(work?"；工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"")+(love?"；感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"");
+  const meeting=rows.find(x=>/相遇渠道/.test(x.position));
+  const challenge=rows.find(x=>/关系中的挑战/.test(x.position));
+  return "下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断")+(appearance?"；外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"")+(work?"；工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"")+(meeting?"；更可能的相遇场景："+profileCardAnswer(meeting.cardObj,meeting.reversed,meeting.position):"")+(love?"；感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"")+(challenge?"；相处时要留意："+profileCardAnswer(challenge.cardObj,challenge.reversed,challenge.position):"");
  }
  if(intent.love&&!intent.yesno){
   const self=rows.find(x=>/你的状态|你的表达/.test(x.position))||rows.find(x=>x.role==="内在"||x.role==="现状");
@@ -1062,9 +1074,11 @@ function buildDirectAnswer(q,result,spreadId){
   }
   const up=supports.reduce((n,x)=>n+Math.max(0,score(x)),0);
   const down=obstacles.reduce((n,x)=>n+Math.max(0,-score(x)),0);
-  if(up>down)return "整体偏向有机会，但还不能算稳。机会主要在"+(supports.map(x=>x.position+"的"+x.card).join("、")||"现有资源")+"；真正需要解决的是"+(obstacles.map(x=>x.position+"的"+x.card).join("、")||"现实条件")+"。先把阻碍处理好，再推进这件事。";
-  if(down>up)return "目前偏向不容易成，或会出现延迟。主要卡在"+(obstacles.map(x=>x.position+"的"+x.card).join("、")||"现实条件")+"；即使有机会，也不足以抵消眼前的阻力。先解决关键问题，不要急着承诺或付款。";
-  return "目前有机会，但条件还不齐，眼下不能算稳。支持和阻碍同时存在，关键要看"+(obstacles.map(x=>x.position).join("、")||"现实条件")+"能否解决。";
+  const good=supports.map(read).join(" ");
+  const hard=obstacles.map(read).join(" ");
+  if(up>down)return "整体偏向有机会，但还不能算稳。真正的机会在于："+(good||"目前仍有可用资源")+"。需要先解决的是："+(hard||"把现实条件核实清楚")+"。条件落实后再推进，不要只凭一时冲动作决定。";
+  if(down>up)return "目前偏向不容易成，或会出现延迟。主要问题是："+(hard||"现实条件尚未成熟")+"。即使有机会，也不足以抵消眼前的阻力；先解决关键问题，再决定是否继续。";
+  return "目前有机会，但条件还不齐，眼下不能算稳。支持和阻碍同时存在："+(good? "有利处是"+good+"。":"")+(hard?"真正要处理的是"+hard:"关键仍在核实现实条件")+"。";
  }
  if(outcomes.length)return "照目前的发展，"+outcomes.map(read).join(" ");
  const current=rows.find(x=>["现状","主题"].includes(x.role))||rows[0];
