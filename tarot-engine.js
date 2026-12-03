@@ -536,7 +536,8 @@ function specializedReading(q,result,spreadId){
   const outcomeCards=evidence.filter(x=>x.card.role==="结果");
   const supportCards=evidence.filter(x=>x.card.role==="支持");
   const obstacleCards=evidence.filter(x=>x.card.role==="阻碍");
-  sections.push("【是非判断专属结论】"+judgment.verdict+"。"+(judgment.hasOutcome?"结果位是主依据，支持位用于确认可用条件，阻碍位用于判断代价与延迟；":"本牌阵没有独立结果位，按现状、外部、支持与阻碍位置综合判断；")+"结果位："+(outcomeCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"无")+"；有利线索："+(supportCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"；阻碍线索："+(obstacleCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"。判断强度："+judgment.confidence+"。这不是统计概率，需用现实条件验证。");
+  const evidenceLine=evidence.map(x=>x.card.position+"位"+x.card.card+"（"+x.card.orientation+"，"+(x.contribution>0?"提供正向支持":x.contribution<0?"提示限制或代价":"保持中性")+(x.card.role==="结果"?",主结果权重":x.card.role==="支持"?",辅助支持权重":x.card.role==="阻碍"?",风险修正权重":"")+")").join("；");
+  sections.push("【是非判断专属结论】"+judgment.verdict+"。"+(judgment.hasOutcome?"结果位是主依据，支持位用于确认可用条件，阻碍位用于判断代价与延迟；":"本牌阵没有独立结果位，按现状、外部、支持与阻碍位置综合判断；")+"结果位："+(outcomeCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"无")+"；有利线索："+(supportCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"；阻碍线索："+(obstacleCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"。参与综合判断的全部牌位："+evidenceLine+"。判断强度："+judgment.confidence+"。这不是统计概率，需用现实条件验证。");
  }
  if(intent.time){
   const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
