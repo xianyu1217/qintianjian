@@ -145,8 +145,10 @@ for(const c of minor){
  assert.notEqual(up.meaning,rev.meaning,c.name+" upright and reversed meanings must differ");
  assert.ok(rev.meaning.length>20,c.name+" reversed meaning is substantive");
 }
-const timeCards=deck.map(c=>tarot.draw("我什么时候能看到结果？","timeline",
- [{cardId:c.id,reversed:false},{cardId:"M19",reversed:false},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false}]).analysis.specialized);
+const timeCards=deck.map(c=>{
+ const ids=[c.id,...deck.filter(x=>x.id!==c.id).slice(0,3).map(x=>x.id)];
+ return tarot.draw("我什么时候能看到结果？","timeline",ids.map(cardId=>({cardId,reversed:false}))).analysis.specialized;
+});
 assert.ok(timeCards.every(x=>typeof x==="string"&&x.includes("时间判断专属结论")),"timing judgment is generated consistently for all 78 cards");
 const reversedTiming=tarot.draw("我什么时候能看到结果？","timeline",[
  {cardId:"M19",reversed:true},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false},{cardId:"M7",reversed:false}
