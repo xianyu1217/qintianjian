@@ -650,6 +650,7 @@ questionIntent=function(q){
   yesno:/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
+  profile:/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
   how:/怎么做|怎么办|如何处理|怎么改善|该怎么/.test(q),
   love:/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我/.test(q),
   choice:/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|二选一/.test(q)
@@ -812,6 +813,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  if(isPersonalityQuestion(question,position,guide)&&(role==="主题"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
  const q=question||"";
  const core=minorCore(card,reversed);
+ if(/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q))return core;
  if(/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q)){
   if(role==="他人")return relationshipCardAnswer(card,reversed,role);
   if(role==="原因"){
@@ -830,8 +832,11 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
    return reason[card.name]||(card.suit==="宝剑"?"更像是沟通不畅、心里有话没说开，或对某件事仍有意见。":card.suit==="圣杯"?"更像情绪受到影响，心里有感受但没有好好表达。":card.suit==="权杖"?"更像热情下降或注意力转移，互动动力没有之前强。":"更像现实安排、精力或投入程度发生变化。");
   }
   if(role==="结果")return relationshipCardAnswer(card,reversed,role);
-  if(role==="行动")return reversed?"先别反复追问或用情绪逼回应，给彼此一点空间；等情绪平稳后，把你真正介意的事情说清楚。":"可以主动沟通一次，但表达要具体，不要连续试探；看对方是否愿意接话并落实行动。";
-  if(role==="阻碍")return "目前最卡关系的地方是："+(card.suit==="宝剑"?"沟通、防备或没有说开的矛盾。":card.suit==="圣杯"?"情绪受伤、期待落差或缺少回应。":card.suit==="权杖"?"脾气、冲动或双方节奏不一致。":"现实安排、时间精力或投入不对等。");
+  if(role==="行动"){
+   const majorAction={"星星":"别急着逼出结果，先恢复自然、轻松的互动；把希望放在真实回应上。","愚人":"可以从轻松的话题重新开启互动，但不要急着给关系下定义。","节制":"把节奏放慢，选双方都平静的时候谈清楚，不要在情绪上头时争答案。","正义":"把你的真实想法和底线说清楚，也听听对方的实际打算。","隐士":"先给彼此空间，想清楚自己真正需要什么，再决定是否联系。"};
+   return majorAction[card.name]||(reversed?"先暂停反复试探，想清楚自己真正介意的事，再找合适时机沟通。":"用一次坦诚、具体的沟通代替反复猜测，重点看对方后续有没有行动。");
+  }
+  if(role==="阻碍")return "这段关系真正的压力在于："+core;
   if(role==="现状"||role==="主题"||role==="支持"||role==="内在")return relationshipCardAnswer(card,reversed,role);
   return core;
  }
@@ -871,18 +876,18 @@ function buildDirectAnswer(q,result,spreadId){
   const timing=stages.length?stages:outcomes;
   return timing.length?"时间上看，"+timing.map(x=>x.position+"是"+timingBand(x).band+"的节奏").join("；")+"。牌面给的是快慢趋势，不足以负责任地断到具体某一天。":"这副牌没有专门的时间位置，不能硬报月份。";
  }
+ if(intent.profile){
+  const overall=rows.find(x=>/整体人物气质|性格与价值观/.test(x.position));
+  const traits=rows.filter(x=>/性格与价值观/.test(x.position));
+  const pick=traits[0]||overall||rows[0];
+  return "从这组牌看，下一任的整体气质是："+personalityAnswer(pick.cardObj,pick.reversed);
+ }
  if(intent.love&&!intent.yesno){
   const present=rows.find(x=>x.role==="现状"||x.role==="主题"||x.role==="内在");
-  const other=rows.filter(x=>x.role==="他人");
-  const challenge=rows.filter(x=>x.role==="阻碍");
-  const outcome=rows.filter(x=>x.role==="结果");
-  const advice=rows.filter(x=>x.role==="行动");
+  const other=rows.find(x=>x.role==="他人");
   const parts=[];
-  if(present)parts.push(relationshipCardAnswer(present.cardObj,present.reversed,present.role));
-  if(other.length)parts.push("对方这边："+other.map(x=>relationshipCardAnswer(x.cardObj,x.reversed,x.role)).join(" "));
-  if(challenge.length)parts.push("目前的问题在于："+challenge.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role)).join(" "));
-  if(outcome.length)parts.push("照这样发展："+outcome.map(x=>relationshipCardAnswer(x.cardObj,x.reversed,x.role)).join(" "));
-  if(advice.length)parts.push("建议："+advice.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role)).join(" "));
+  if(present)parts.push("你这边："+relationshipCardAnswer(present.cardObj,present.reversed,present.role));
+  if(other)parts.push("对方："+relationshipCardAnswer(other.cardObj,other.reversed,other.role));
   return parts.join(" ")||"这段关系目前还需要更多实际互动来判断，不能只凭单一信号下结论。";
  }
  if(intent.yesno){
@@ -901,20 +906,29 @@ function buildDirectAnswer(q,result,spreadId){
  return current?humanCardAnswer(current.cardObj,current.reversed,current.topic||classify(q),q,current.position,current.positionGuide,current.role):"这次牌面没有形成足够明确的判断。";
 }
 function buildNarrativeSynthesis(question,result,spreadId){
- if(questionIntent(question).personality)return "";
+ const intent=questionIntent(question);
+ if(intent.personality)return "";
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
  const by=role=>rows.filter(x=>x.role===role);
- const causes=by("原因"),current=by("现状"),others=by("他人"),obstacles=by("阻碍"),supports=by("支持"),outcomes=by("结果"),actions=by("行动"),stages=by("阶段");
- const sentence=[];
- if(causes.length)sentence.push(causes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(current.length)sentence.push(current.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(others.length)sentence.push(others.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(obstacles.length)sentence.push(obstacles.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(supports.length)sentence.push(supports.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(outcomes.length)sentence.push("所以事情最后更可能落在："+outcomes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- else if(stages.length)sentence.push(stages.map(x=>x.position+"是"+humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join("；"));
- if(actions.length)sentence.push("实际处理上，"+actions.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- return sentence.join("\n\n");
+ const causes=by("原因"),others=by("他人"),obstacles=by("阻碍"),supports=by("支持"),outcomes=by("结果"),actions=by("行动"),stages=by("阶段");
+ const parts=[];
+ if(intent.profile){
+  const traits=rows.find(x=>/性格与价值观/.test(x.position));
+  const work=rows.find(x=>/工作与生活状态/.test(x.position));
+  const meeting=rows.find(x=>/相遇渠道/.test(x.position));
+  if(traits)parts.push("性格上，"+personalityAnswer(traits.cardObj,traits.reversed));
+  if(work)parts.push("生活状态方面，"+minorCore(work.cardObj,work.reversed));
+  if(meeting)parts.push("相遇更可能和"+minorCore(meeting.cardObj,meeting.reversed)+"这类场景有关。");
+  return parts.join("\n\n");
+ }
+ if(causes.length)parts.push("事情的起因："+causes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(others.length)parts.push("对方的表现："+others.map(x=>relationshipCardAnswer(x.cardObj,x.reversed,x.role)).join(" "));
+ if(obstacles.length)parts.push("真正的难处："+obstacles.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(supports.length)parts.push("能帮上忙的地方："+supports.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(outcomes.length)parts.push("后续走向："+outcomes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ else if(stages.length)parts.push(stages.map(x=>x.position+"："+humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join("；"));
+ if(actions.length)parts.push("建议："+actions.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ return parts.join("\n\n");
 }
 specializedReading=function(){return "";};
 
