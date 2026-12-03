@@ -34,6 +34,7 @@ const manual=tarot.draw("我该如何处理目前的感情问题？","love",[
  {cardId:"M6",reversed:true},{cardId:"m1-5",reversed:false},{cardId:"m2-2",reversed:true},{cardId:"m3-4",reversed:false},{cardId:"M14",reversed:false}
 ]);
 assert.equal(manual.cards.length,5,"manual card selection still works");
-assert.ok(manual.report.actionLine,"manual selection includes action guidance");\nassert.ok(manual.report.positionAnalysis&&manual.report.crossAnalysis,"manual selection includes full position and cross-card analysis");
+assert.ok(manual.report.actionLine,"manual selection includes action guidance");
+assert.ok(manual.report.positionAnalysis&&manual.report.crossAnalysis,"manual selection includes full position and cross-card analysis");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 console.log("Tarot natural-language report tests passed.");
