@@ -1620,8 +1620,12 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.yesno){
   const judgment=yesNoJudgment(rows);
   let verdict=judgment.verdict;
-  if(classify(q)==="money"&&judgment.net>0.1&&judgment.net<0.38)
-   verdict="有机会，但眼下还不稳，能不能落实主要看预算、贷款、合同与后续成本等现实条件能否满足。";
+  if(classify(q)==="money")
+   verdict=judgment.net>0.15
+    ?"有机会，但能不能买成仍取决于预算、贷款审批、车况、合同和后续养车成本是否全部落实。"
+    :judgment.net< -0.15
+     ?"目前不容易成，主要问题在现实条件或风险尚未解决；先核实预算、贷款、车况与合同，不要急着交定金。"
+     :"目前条件还不齐，牌面没有形成明确的买成信号；先把预算、贷款和车辆信息核实清楚，再看是否出现可执行的机会。";
   if(classify(q)==="study"){
    verdict=verdict.replace(/偏向肯定/g,"考试倾向于能通过").replace(/略偏肯定/g,"考试略偏向通过").replace(/偏向否定/g,"考试倾向于暂时难以通过").replace(/略偏否定/g,"考试略偏向暂时难以通过");
   }
