@@ -645,10 +645,16 @@ function buildNarrativeSynthesis(question,result,spreadId){
 
 questionIntent=function(q){
  const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
- const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成|喜欢我吗|爱不爱|在意我吗|对我有感觉吗|想我吗|想复合吗|能成功吗|能通过吗/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成|喜欢我吗|爱不爱|在意我吗|对我有感觉吗|想我吗|想复合吗|能成功吗|能通过吗|要不要|该不该|值不值得|适不适合|吗[？?]?$/.test(q);
  const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我/.test(q);
  const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
  return {time,yesno,love,choice};
+};
+const originalPositionRoleDirect=positionRole;
+positionRole=function(position,guide){
+ const t=(position||"")+" "+(guide||"");
+ if(/误会来源|形成原因|深层原因|根本原因|原因|成因|来源|根源|动机|为什么/.test(t))return "原因";
+ return originalPositionRole(position,guide);
 };
 /* Direct-answer interpretation layer: answer the question, not the glossary. */
 function isPersonalityQuestion(q,position,guide){
@@ -772,8 +778,14 @@ buildDirectAnswer=function(q,result,spreadId){
  }else if(intent.time){
   const timeCards=tagged.filter(x=>x.role==="阶段"||x.role==="结果");
   answer=timeCards.length?"时间节奏："+timeCards.map(x=>x.position+"偏向"+timingBand(x).band).join("；")+"。牌面只能看节奏，不能可靠换算成具体日期。":"这组牌没有明确时间位，无法从当前牌阵负责任地给出具体月份。";
- }else if(causes.length){
-  answer="这件事发生的主要原因是："+causes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
+ }else if(/什么感觉|真实想法|怎么看我|对我什么态度|对我的看法|对我有意思/.test(q)){
+  const feelingCards=other.length?other:tagged.filter(x=>!["行动","阻碍"].includes(x.role)).slice(0,3);
+  answer="对方目前呈现出来的态度更像是："+feelingCards.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
+ }else if(actions.length&&/怎么做|怎么办|如何处理|该怎么|怎么改善/.test(q)){
+  answer="最适合你的做法是："+actions.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
+ }else if(causes.length||/为什么|为何|原因|怎么回事|怎么会/.test(q)){
+  const reasonCards=causes.length?causes:tagged.filter(x=>["阻碍","内在","他人","现状"].includes(x.role)).slice(0,3);
+  answer="这件事发生的主要原因或关键诱因是："+reasonCards.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
  }else if(outcomes.length){
   answer="直接结论："+outcomes.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,q,x.position,x.positionGuide,x.role)).join("；");
  }else{
