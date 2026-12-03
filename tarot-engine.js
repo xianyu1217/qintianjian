@@ -809,8 +809,8 @@ function buildDirectAnswer(q,result,spreadId){
  }
  if(intent.why){
   const basis=causes.length?causes:[...obstacles,...others,...rows.filter(x=>x.role==="现状")].slice(0,3);
-  const text=basis.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(q),q,x.position,x.positionGuide,x.role)).join(" ");
-  return "这件事不是单一原因造成的。牌面看下来，"+(text||"目前更像是几个现实因素叠在一起，先要把关键矛盾说清楚。");
+  const key=basis[0];
+  return key?"这件事主要是"+humanCardAnswer(key.cardObj,key.reversed,classify(q),q,key.position,key.positionGuide,key.role):"目前更像是几个现实因素叠在一起，先要把关键矛盾说清楚。";
  }
  if(intent.how){
   const basis=actions.length?actions:obstacles;
@@ -829,27 +829,27 @@ function buildDirectAnswer(q,result,spreadId){
    const reading=relationshipCardAnswer(key.cardObj,key.reversed,key.role);
    verdict=/恋人|太阳|圣杯|权杖/.test(key.card)?"有好感或吸引的可能，"+reading:"目前看不出明确、稳定的喜欢，"+reading;
   }else verdict=tone>0?"这件事偏向能成，但还要看现实条件能否跟上。":tone<0?"目前偏向不成或有明显延迟，不建议按理想情况安排。":"有机会，但条件还不齐，眼下不能算稳。";
-  const reason=[...causes,...obstacles,...supports].slice(0,3).map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(q),q,x.position,x.positionGuide,x.role));
-  return verdict+(reason.length?" "+reason.join(" "):"");
+  return verdict;
  }
  if(outcomes.length)return "照目前的发展，"+outcomes.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(q),q,x.position,x.positionGuide,x.role)).join(" ");
  const current=rows.find(x=>["现状","主题"].includes(x.role))||rows[0];
  return current?humanCardAnswer(current.cardObj,current.reversed,current.topic||classify(q),q,current.position,current.positionGuide,current.role):"这次牌面没有形成足够明确的判断。";
 }
 function buildNarrativeSynthesis(question,result,spreadId){
+ if(questionIntent(question).personality)return "";
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
  const by=role=>rows.filter(x=>x.role===role);
  const causes=by("原因"),current=by("现状"),others=by("他人"),obstacles=by("阻碍"),supports=by("支持"),outcomes=by("结果"),actions=by("行动"),stages=by("阶段");
  const sentence=[];
- if(causes.length)sentence.push(causes.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(current.length)sentence.push(current.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(others.length)sentence.push(others.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(obstacles.length)sentence.push(obstacles.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(supports.length)sentence.push(supports.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(outcomes.length)sentence.push("后面的走向是："+outcomes.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- else if(stages.length)sentence.push(stages.map(x=>x.position+"："+humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- if(actions.length)sentence.push("处理上，"+actions.map(x=>humanCardAnswer(x.cardObj,x.reversed,x.topic||classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
- return sentence.join("\n\n")||"这组牌没有明显的单一发展线索，逐张牌的判断应以各自牌位为准。";
+ if(causes.length)sentence.push(causes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(current.length)sentence.push(current.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(others.length)sentence.push(others.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(obstacles.length)sentence.push(obstacles.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(supports.length)sentence.push(supports.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ if(outcomes.length)sentence.push("所以事情最后更可能落在："+outcomes.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ else if(stages.length)sentence.push(stages.map(x=>x.position+"是"+humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join("；"));
+ if(actions.length)sentence.push("实际处理上，"+actions.map(x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role)).join(" "));
+ return sentence.join("\n\n");
 }
 specializedReading=function(){return "";};
 
