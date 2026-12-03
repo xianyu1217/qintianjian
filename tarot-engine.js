@@ -708,7 +708,6 @@ function personalityAnswer(card,reversed){
    "星币":"务实稳重，慢热，有耐心，重视安全感和实际生活。"
   }[card.suit]||"有自己的想法，做事有个人原则。");
  }
- if(reversed)s+=" 这些特点可能表现得不够稳定，容易走向敏感、退缩、固执或冲动的一面。";
  return s;
 }
 function relationshipCardAnswer(card,reversed,role){
@@ -805,49 +804,73 @@ function relationshipCardAnswer(card,reversed,role){
   };
   answer=map[card.suit]?.[rank]||minorCore(card,reversed);
  }
- if(reversed)answer+=" 但逆位说明这份态度目前不够顺畅，可能有退缩、顾虑，或说得少、做得也不够。";
  if(role==="结果"&&reversed)answer+=" 因此短期内不宜期待关系马上有明显进展。";
  return answer;
 }
+function plainCardCore(card,reversed){
+ if(card.arcana==="大阿尔卡那")return reversed?card.reversed:card.upright;
+ const rank=card.name.replace(card.suit,"");
+ const idx=rankSuitNames.indexOf(rank);
+ if(!reversed)return minorSpecific[card.suit]?.[idx]||card.upright;
+ return card.reversed||"这件事暂时受阻，需要重新调整做法。";
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
- if(isPersonalityQuestion(question,position,guide)&&(role==="主题"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
  const q=question||"";
- const core=minorCore(card,reversed);
- if(/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q))return core;
- if(/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q)){
-  if(role==="他人")return relationshipCardAnswer(card,reversed,role);
+ if(isPersonalityQuestion(q,position,guide)&&(role==="主题"||role==="现状"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
+ const core=plainCardCore(card,reversed);
+ const profile=/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q);
+ if(profile)return core;
+ const relationship=/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q);
+ if(relationship){
+  if(["他人","现状","主题","内在","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
   if(role==="原因"){
    const reason={
-    "隐士":"对方最近更想把注意力放回自己身上，主动沟通的意愿下降，所以表现得冷淡。",
-    "月亮":"这次冷淡更像是心里有顾虑或事情没说开，情绪和猜测影响了互动。",
-    "宝剑三":"之前的言语或某件事可能让对方不舒服，失望没有处理好，才慢慢拉开距离。",
+    "隐士":"对方最近更想把注意力放回自己身上，主动沟通的意愿下降，所以显得冷淡。",
+    "月亮":"心里有顾虑，或有些事情没有说开，情绪和猜测影响了互动。",
+    "宝剑三":"之前的言语或某件事可能让对方失望，心里的疙瘩没有解开。",
     "宝剑二":"双方都在等对方先开口，问题没有摊开讲，关系就这样僵住了。",
     "倒吊人":"对方暂时选择搁置关系，不想马上处理或作出决定。",
-    "恶魔":"关系里可能有依赖、占有或反复拉扯，彼此相处变得有压力。",
-    "高塔":"之前可能发生过让对方失望或不舒服的事，原来的相处模式被打破。",
+    "恶魔":"关系里可能有依赖、占有或反复拉扯，相处压力逐渐增加。",
+    "高塔":"之前可能发生过让对方失望的事，原来的相处方式被打破。",
     "死神":"对方对这段关系的想法正在变化，不愿再按以前的方式相处。",
     "皇帝":"对方有意控制距离和主动权，不太愿意先低头或示弱。",
     "正义":"对方在重新衡量这段关系是否公平、是否值得继续投入。"
    };
-   return reason[card.name]||(card.suit==="宝剑"?"更像是沟通不畅、心里有话没说开，或对某件事仍有意见。":card.suit==="圣杯"?"更像情绪受到影响，心里有感受但没有好好表达。":card.suit==="权杖"?"更像热情下降或注意力转移，互动动力没有之前强。":"更像现实安排、精力或投入程度发生变化。");
+   return reason[card.name]||(card.suit==="宝剑"?"问题多半出在沟通不畅，心里有话没说开。":card.suit==="圣杯"?"情绪受到影响，有感受却没有好好表达。":card.suit==="权杖"?"互动热度下降，或双方节奏不一致。":"现实安排、时间精力或投入程度发生了变化。");
   }
-  if(role==="结果")return relationshipCardAnswer(card,reversed,role);
+  if(role==="阻碍")return "这段关系的压力在于，"+core;
   if(role==="行动"){
-   const majorAction={"星星":"别急着逼出结果，先恢复自然、轻松的互动；把希望放在真实回应上。","愚人":"可以从轻松的话题重新开启互动，但不要急着给关系下定义。","节制":"把节奏放慢，选双方都平静的时候谈清楚，不要在情绪上头时争答案。","正义":"把你的真实想法和底线说清楚，也听听对方的实际打算。","隐士":"先给彼此空间，想清楚自己真正需要什么，再决定是否联系。"};
-   return majorAction[card.name]||(reversed?"先暂停反复试探，想清楚自己真正介意的事，再找合适时机沟通。":"用一次坦诚、具体的沟通代替反复猜测，重点看对方后续有没有行动。");
+   const advice={"星星":"先别逼着关系马上有答案，保持自然互动，同时把注意力放回自己的生活。","愚人":"可以轻松地重新开启话题，但别急着定义关系。","节制":"放慢节奏，等双方平静时再谈，不要在情绪上头时争答案。","正义":"把自己的想法和底线说清楚，也听听对方的真实打算。","隐士":"先给彼此一点空间，想清楚自己真正需要什么，再决定是否联系。"};
+   return advice[card.name]||(reversed?"先停下反复试探，等情绪平稳后再沟通。":"找合适时机坦诚说一次，之后看对方有没有实际回应。");
   }
-  if(role==="阻碍")return "这段关系真正的压力在于："+core;
-  if(role==="现状"||role==="主题"||role==="支持"||role==="内在")return relationshipCardAnswer(card,reversed,role);
+  if(role==="阶段")return core;
   return core;
  }
  const lead={
-  "现状":"眼下的情况是，","原因":"事情之所以发展成这样，主要在于","内在":"你真正放不下或在意的是，","他人":"对方表现出来的状态是，","外部":"外部条件上，","支持":"这件事有利的一面在于，","阻碍":"真正卡住事情的是，","行动":"接下来更合适的做法是，","结果":"照目前的情况发展，","阶段":"到了这个阶段，","选项":"选择这条路，","主题":"这件事的重点在于，"
+  "现状":"目前的实际情况是，",
+  "原因":"事情形成现在这个局面，主要是因为",
+  "内在":"你这边更像是，",
+  "他人":"对方目前表现出来的是，",
+  "外部":"外部条件上，",
+  "支持":"有利的一面是，",
+  "阻碍":"真正的难处在于，",
+  "行动":"下一步适合，",
+  "结果":"照目前的条件发展，",
+  "阶段":"这个阶段更可能出现的是，",
+  "选项":"选择这条路，",
+  "主题":"这件事的重点是，"
  };
- let body=core;
- if(topic==="work"&&card.suit==="星币")body=reversed?"工作机会或成果还没有真正落实，可能卡在经验、流程或条件上。":"工作上靠专业能力和持续投入更容易见到成果，属于一步步做实的路子。";
- if(topic==="money"&&card.suit==="星币")body=reversed?"财务安排还不够稳，可能有预算缺口或隐性开销，需要重新算清楚。":"财务上重在稳扎稳打，先看现金流和长期负担，不宜只看眼前能不能承担。";
- if(topic==="study"&&card.suit==="宝剑")body=reversed?"学习中容易想得多、掌握得不扎实，应该回到错题和具体知识点。":"理解和分析能力是优势，适合用整理思路、拆解题目来提高成绩。";
- return (lead[role]||"这件事目前")+(body.charAt(0).toLowerCase()+body.slice(1));
+ if(role==="行动"){
+  if(card.arcana==="大阿尔卡那"){
+   const actions={"愚人":"先迈出一个小而具体的尝试，不要一开始就把风险压得太大。","魔术师":"主动联系、准备材料或把计划落实，别只停留在想法上。","隐士":"先停下来想清楚，不要因为着急而仓促决定。","节制":"放慢节奏，分步骤处理，避免一次把事情推得太急。","正义":"先核实事实和条件，再作决定。","力量":"耐心处理，不必硬碰硬。"};
+   if(actions[card.name])return actions[card.name];
+  }
+  return lead[role]+core;
+ }
+ if(topic==="work"&&card.suit==="星币")return lead[role]+"工作上要靠专业能力和持续投入见成果，短期内不宜只看表面机会。";
+ if(topic==="money"&&card.suit==="星币")return lead[role]+"财务上重在稳扎稳打，先看现金流和长期负担，不宜只看眼前能不能付款。";
+ if(topic==="study"&&card.suit==="宝剑")return lead[role]+"理解和分析能力是优势，适合整理思路、拆解题目，再用练习找出漏洞。";
+ return (lead[role]||"目前的情况是，")+core;
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
