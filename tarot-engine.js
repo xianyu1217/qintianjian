@@ -844,15 +844,22 @@ function profileCardAnswer(card,reversed,position){
   return ({"权杖":"工作节奏偏快，喜欢有挑战、有发挥空间的事情。","圣杯":"比较看重工作氛围和人际关系，适合与人沟通、服务或创意类环境。","宝剑":"靠脑力、分析、沟通或专业判断吃饭，做事讲效率。","星币":"务实稳定，重视收入和长期积累，做事一步一步来。"}[card.suit]||"生活状态偏稳，做事有自己的节奏。");
  }
  if(/感情经历与准备度|对方的恋爱表达/.test(position))return relationshipCardAnswer(card,reversed,"他人");
- if(/对你的吸引点/.test(position))return "你容易被对方的"+personalityAnswer(card,reversed)+"这一面吸引。";
+ if(/对你的吸引点/.test(position)){
+  const major={"恋人":"亲和力、审美和互动感","太阳":"开朗的性格和积极的生活态度","皇帝":"成熟稳重、做事有担当","魔术师":"聪明灵活、会沟通、有想法","力量":"温和但有韧劲，不轻易被困难打倒","星星":"温柔、乐观，能给人希望","隐士":"独立、有深度，不随波逐流"};
+  const quality=major[name]||({"权杖":"热情和行动力","圣杯":"温柔和共情力","宝剑":"聪明和判断力","星币":"踏实和可靠"}[card.suit]||"独特的个人气质");
+  return "你容易欣赏对方身上的"+quality+"。";
+ }
  if(/相遇渠道与场景/.test(position)){
   const major={"战车":"容易在出行、工作任务、运动活动或需要主动行动的场景认识。","命运之轮":"相遇带有偶然性，可能是临时活动、朋友牵线或生活安排变化时认识。","魔术师":"容易通过工作沟通、学习、网络交流或共同项目认识。","教皇":"更像经由熟人介绍、正式活动、课程或有组织的场合认识。","太阳":"朋友聚会、活动、庆祝场合或户外活动是值得留意的渠道。","隐士":"可能在学习、专业交流或较安静的场景认识。"};
   if(major[name])return major[name];
   return ({"权杖":"多留意活动、运动、出行、工作项目等需要走出去的场合。","圣杯":"多留意朋友聚会、聚餐、庆祝活动和熟人社交。","宝剑":"多留意线上交流、学习培训、短途出行或信息沟通带来的认识机会。","星币":"多留意工作场所、课程、日常办事或长期固定活动中的熟面孔。"}[card.suit]||"相遇更可能来自日常社交和熟人圈。");
  }
- if(/关系中的挑战/.test(position))return "相处时需要留意："+plainCardCore(card,reversed);
+ if(/关系中的挑战/.test(position)){
+  const major={"隐士":"对方需要个人空间，不一定及时表达情绪，容易让人觉得疏远。","月亮":"双方容易多想，很多话没有说开，误会会慢慢累积。","皇帝":"一方容易强势或坚持自己的方式，需要学会商量而不是控制。","恶魔":"容易出现占有、依赖或反复拉扯，关系里要守好边界。","高塔":"争执时容易说重话，旧问题一旦爆发就很难收场。","正义":"彼此对公平和责任的标准可能不同，需要把期待讲清楚。"};
+  return major[name]||"相处中需要留意："+plainCardCore(card,reversed);
+ }
  if(/关系发展潜力/.test(position))return relationshipCardAnswer(card,reversed,"结果");
- if(/识别与行动建议/.test(position))return "真正相处时，重点看："+plainCardCore(card,reversed);
+ if(/识别与行动建议/.test(position))return "真正相处时，建议观察对方是否言行一致、是否尊重你的边界，以及遇到问题时愿不愿意沟通。";
  return plainCardCore(card,reversed);
 }
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
@@ -875,8 +882,16 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
     "高塔":"之前可能发生过让对方失望的事，原来的相处方式被打破。",
     "死神":"对方对这段关系的想法正在变化，不愿再按以前的方式相处。",
     "皇帝":"对方有意控制距离和主动权，不太愿意先低头或示弱。",
-    "正义":"对方在重新衡量这段关系是否公平、是否值得继续投入。"
+    "正义":"对方在重新衡量这段关系是否公平、是否值得继续投入。",
+    "女祭司":"对方心里可能有想法，但不愿意说出来，选择先观察、保留态度。",
+    "皇后":"对方可能把注意力放在自己的生活和情绪上，也希望得到理解和照顾。",
+    "战车":"对方有自己的安排和目标，暂时把精力放在别的事情上，不愿被关系牵着走。",
+    "节制":"对方想把情绪和关系节奏放慢，避免冲突扩大。"
    };
+   const rank=card.name.replace(card.suit||,"");
+   if(card.name==="权杖十"||card.name==="星币十")return "对方最近可能有现实压力或责任要处理，精力被工作、家庭或生活安排分走，暂时顾不上维持之前的互动。";
+   if(card.name==="圣杯四")return "对方对目前的互动有些疲惫，热情下降，想先把注意力放回自己身上。";
+   if(card.name==="宝剑二")return "对方在回避一个需要表态的问题，可能还没想好怎么回应，所以先选择沉默。";
    return reason[card.name]||(card.suit==="宝剑"?"问题多半出在沟通不畅，心里有话没说开。":card.suit==="圣杯"?"情绪受到影响，有感受却没有好好表达。":card.suit==="权杖"?"互动热度下降，或双方节奏不一致。":"现实安排、时间精力或投入程度发生了变化。");
   }
   if(role==="阻碍")return "这段关系的压力在于，"+core;
@@ -951,11 +966,10 @@ function buildDirectAnswer(q,result,spreadId){
   const other=rows.find(x=>x.role==="他人");
   const basis=rows.find(x=>/关系基础/.test(x.position));
   const challenge=rows.find(x=>x.role==="阻碍");
-  const p=present?relationshipCardAnswer(present.cardObj,present.reversed,present.role):"你这边的态度还需要结合实际互动判断。";
+  const p=present?relationshipCardAnswer(present.cardObj,present.reversed,present.role):"你的态度还需要结合实际互动判断。";
   const o=other?relationshipCardAnswer(other.cardObj,other.reversed,other.role):"对方的态度目前还不够明确。";
   const b=basis?relationshipCardAnswer(basis.cardObj,basis.reversed,basis.role):"";
-  const c=challenge?plainCardCore(challenge.cardObj,challenge.reversed):"";
-  return "这段关系目前"+(b?b:"有一定互动基础。")+"你这边"+p+"对方"+o+(c?"，但相处中容易卡在"+c:"")+"。";
+  return (b?"你们之间的关系基础是："+b+"。":"目前这段关系还在相互了解和磨合。")+"你这边"+p+"对方"+o;
  }
  if(intent.yesno){
   const key=outcomes.length?outcomes[0]:rows.find(x=>!["行动","内在"].includes(x.role))||rows[0];
