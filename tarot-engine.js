@@ -975,6 +975,26 @@ function actionCardAnswer(card,reversed,topic,question,position){
  const map={"愚人":"先做一个风险可控的小尝试，不要一开始就押上全部资源。","魔术师":"主动联系相关的人、准备材料，把计划落实，不要只停留在想法上。","隐士":"先调查清楚、核实信息，再决定是否行动。","正义":"把条件、规则和责任核对清楚后再作决定。","节制":"分步骤推进，控制节奏，不要一次把事情推得太急。","力量":"耐心处理，不必硬碰硬，但要坚持自己的底线。","战车":"明确目标，主动推进，给自己设定一个具体时间点。"};
  return map[name]||(reversed?"先暂停冲动决定，补齐信息和准备，再采取下一步。":"把最重要的一步先做起来，并在完成后检查实际反馈。");
 }
+function studyCardAnswer(card,reversed,position){
+ const name=card.name,suit=card.suit;
+ const bySuit={
+  "当前基础":{"权杖":"有一定行动力和练习基础，但要留意复习是否持续。","圣杯":"熟悉或感兴趣的内容掌握较好，状态容易受情绪和信心影响。","宝剑":"理解、分析和记忆能力是重要基础，需确认能否准确表达和应用。","星币":"基础知识和实际练习较重要，稳扎稳打比临时突击更有利。"},
+  "准备方法":{"权杖":"拆成短时段集中练习，每次完成一组题，避免只安排计划却没有执行。","圣杯":"用讲给别人听、联想笔记等方式加深记忆，再配合题目检验。","宝剑":"整理知识框架和易错概念，再用限时做题训练审题、推理与表达。","星币":"按章节和考点逐项复习，做题、订正、重做形成固定循环。"},
+  "薄弱环节":{"权杖":"容易急于求快、练习节奏不稳定，或会做却粗心丢分；重点检查限时训练。","圣杯":"容易受紧张、信心或注意力波动影响，也可能缺少稳定复习。","宝剑":"容易在审题、概念辨析、逻辑推导或答案表达上失分，要检查是否答到得分点。","星币":"薄弱处可能在基础知识、计算步骤、细节记忆或知识点应用，需要回到基础补齐。"},
+  "外部助力":{"权杖":"找同学组队练习、互相抽查，能帮助保持复习动力。","圣杯":"找能鼓励你、愿意一起复习的人，保持情绪稳定和学习节奏。","宝剑":"老师答疑、标准答案和高质量题目能帮助你厘清概念与解题逻辑。","星币":"教材、考试大纲、错题本和固定学习环境是最可靠的支持。"},
+  "冲刺建议":{"权杖":"制定每天的复习目标，先攻重要考点，按时完成限时训练。","圣杯":"避免被焦虑带着走，短时复习后及时休息，再用小测验确认记忆。","宝剑":"先做限时模拟题，按失分原因整理错题，重点补审题和答题步骤。","星币":"回到高频考点和基础题，逐项检查计算、定义和容易遗漏的细节。"}
+ };
+ let answer=(bySuit[position]&&bySuit[position][suit])||"";
+ const majors={
+  "当前基础":{"太阳":"基础和理解力不错，已经掌握的内容有机会在考试中发挥出来。","世界":"整体准备比较完整，适合做最后查漏补缺。","月亮":"目前掌握情况可能不够清楚，最好用模拟题检验真实水平。","高塔":"原有准备可能有明显漏洞，需要及时调整复习重点。","战车":"目标感和冲刺动力较强，按计划执行容易取得进展。","倒吊人":"有些内容停留在理解阶段，进度偏慢，需要改变学习方法。"},
+  "薄弱环节":{"月亮":"最需要补的是自己也拿不准的知识点，别凭感觉判断会不会。","恶魔":"容易被拖延、分心或临时抱佛脚的习惯牵制。","高塔":"可能有基础漏洞或关键章节没有真正掌握。","倒吊人":"复习方式可能效率不高，花了时间却没有转化成答题能力。","宝剑五":"容易在难题上耗时，或因急于证明自己而忽略稳拿的基础分。"},
+  "冲刺建议":{"太阳":"稳住已经掌握的内容，安排一次完整模拟考，按错题补缺。","正义":"严格按考试时间做题，逐项核对答题要求、步骤和细节。","节制":"合理分配复习与休息，不要熬夜堆时间；每天回顾错题。","隐士":"减少无效社交和频繁换资料，集中处理最不熟的章节。","力量":"保持节奏，不因一两次练习失常就否定自己。","魔术师":"马上开始做题并复盘，把会的知识转化成答题步骤。"}
+ };
+ if(majors[position]&&majors[position][name])answer=majors[position][name];
+ if(!answer)answer="先做一套限时练习，按失分原因整理错题；优先补高频、易拿分的考点。";
+ if(reversed)answer+=" 逆位提醒你目前的准备或发挥可能不够稳定，尤其要避免临时改变计划、忽略基础或被紧张影响。";
+ return answer;
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
@@ -984,6 +1004,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
+ if(topic==="study"&&/当前基础|准备方法|薄弱环节|外部助力|冲刺建议/.test(pos))return studyCardAnswer(card,reversed,pos);
  if(intent.love&&/你的表达|你的状态/.test(pos))return relationshipSelfAnswer(card,reversed);
  if(intent.love&&/对方的表现|对方表现|对方的恋爱表达/.test(pos)){
   const answer=relationshipCardAnswer(card,reversed,role);
@@ -1273,7 +1294,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   if(meeting)lines.push("更容易出现交集的场合："+read(meeting));
   if(love&&challenge)lines.push("感情里会怎么相处："+read(love)+"；需要留意的是"+read(challenge));
   if(future)lines.push("关系能否走稳："+read(future));
-  return lines.join("\\n\\n");
+  return lines.join("\n\n");
  }
  if(causes.length)lines.push("事情的根子："+causes.map(read).join("；"));
  if(others.length)lines.push("对方或相关人的表现："+others.map(read).join("；"));
@@ -1323,7 +1344,7 @@ function draw(question,spread,selection){
  const conclusion=direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
- const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="money"?"先拿到完整落地报价，把首付、贷款、保险、税费和后续养车成本算在一起，再决定是否付款。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
+ const action=actionCards.length?Array.from(new Set(actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="money"?"先拿到完整落地报价，把首付、贷款、保险、税费和后续养车成本算在一起，再决定是否付款。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
