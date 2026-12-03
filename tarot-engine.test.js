@@ -69,7 +69,7 @@ const whyCold=tarot.draw("她最近为什么突然对我冷淡？","communicatio
 assert.ok(whyCold.conclusion.length>20&&whyCold.cards.some(x=>x.position.includes("误会来源")&&x.detail.length>12),"why questions explain causes in plain language");
 const attraction=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
 assert.ok(/好感|吸引|不明确|不够/.test(attraction.conclusion),"direct affection questions receive a verdict");
-const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner");
+const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner",["M0","M1","M3","M4","M5","M6","M7","M8","M9","M10","M11"].map(cardId=>({cardId,reversed:false})));
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
 assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
 
