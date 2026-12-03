@@ -406,8 +406,14 @@ function yesNoJudgment(cards){
  const eligible=rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role));
  const hasOutcome=eligible.some(x=>x.role==="结果");
  const selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项"].includes(x.role)):eligible;
- const weight={结果:1.8,支持:0.85,阻碍:-0.9,现状:0.55,外部:0.5,阶段:0.55,选项:0.65,主题:0.35};
- const evidence=selected.map(x=>({card:x,score:outcomeTone(x),weight:weight[x.role]||0.3,contribution:outcomeTone(x)*(weight[x.role]||0.3)}));
+ const weight={结果:1.8,支持:0.85,阻碍:0.9,现状:0.55,外部:0.5,阶段:0.55,选项:0.65,主题:0.35};
+ const evidence=selected.map(x=>{
+  const score=outcomeTone(x),w=weight[x.role]||0.3;
+  // A positive card in an obstacle position can show a manageable challenge,
+  // not an automatic yes; a difficult card there signals a stronger barrier.
+  const contribution=x.role==="阻碍"?(score<0?score*w:-Math.abs(score)*w*0.5):score*w;
+  return {card:x,score,weight:w,contribution};
+ });
  const denominator=evidence.reduce((n,x)=>n+Math.abs(x.weight),0)||1;
  const net=evidence.reduce((n,x)=>n+x.contribution,0)/denominator;
  const positive=evidence.filter(x=>x.contribution>0),negative=evidence.filter(x=>x.contribution<0);
@@ -1627,7 +1633,11 @@ buildDirectAnswer=function(q,result,spreadId){
      ?"目前不容易成，主要问题在现实条件或风险尚未解决；先核实预算、贷款、车况与合同，不要急着交定金。"
      :"目前条件还不齐，牌面没有形成明确的买成信号；先把预算、贷款和车辆信息核实清楚，再看是否出现可执行的机会。";
   if(classify(q)==="study"){
-   verdict=verdict.replace(/偏向肯定/g,"考试倾向于能通过").replace(/略偏肯定/g,"考试略偏向通过").replace(/偏向否定/g,"考试倾向于暂时难以通过").replace(/略偏否定/g,"考试略偏向暂时难以通过");
+   verdict=judgment.net>=0.12
+    ?"考试倾向于能通过，但优势并不代表可以放松；真正决定结果的是薄弱知识点是否补齐、模拟成绩是否稳定。"
+    :judgment.net<=-0.12
+     ?"考试倾向于暂时难以通过，当前准备或发挥风险偏高；先集中补足最薄弱的知识点，再用模拟成绩复核。"
+     :"考试结果暂时不够明朗，现有优势与薄弱环节相互牵制；需要用近期模拟成绩和错题变化判断能否通过。";
   }
   if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q)){
    const other=others[0]||outcomes[0]||rows[0];
