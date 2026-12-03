@@ -72,6 +72,7 @@ const workObjectTopic=tarot.draw("我想了解对象最近的工作发展情况�
 ]);
 assert.equal(workObjectTopic.topic,"work","work question takes priority over ambiguous word 对象");
 assert.ok(!workObjectTopic.analysis.specialized.includes("关系分析专属结论"),"work question must not receive a relationship-only conclusion");
+assert.ok(!workObjectTopic.analysis.synthesis.includes("感情")&&!workObjectTopic.analysis.synthesis.includes("关系"),"work synthesis must not drift into relationship analysis");
 assert.ok(!workObjectTopic.cards.some(x=>/约会|暧昧|恋爱|好感/.test(x.detail)),"work card details must not inherit romance scenarios");
 const relationshipTopicStillWorks=tarot.draw("我和伴侣的感情接下来会怎样？","love",[
  {cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M2",reversed:false},{cardId:"M17",reversed:false}
@@ -83,6 +84,8 @@ const timingThree=tarot.draw("我什么时候能收到录用通知？","three",[
 ]);
 assert.ok(/时间上看/.test(timingThree.conclusion)&&/约1—4周|约1—3个月|约3—6个月/.test(timingThree.conclusion),"ordinary three-card spread gives an approximate time window");
 assert.ok(!/没有专门的时间位置，不能负责任地硬报月份/.test(timingThree.conclusion),"ordinary spread no longer refuses all timing guidance");
+assert.ok(timingThree.analysis.specialized.includes("大致约")||timingThree.analysis.specialized.includes("参考范围为"),"specialized timing section must include an approximate window");
+assert.ok(timingThree.analysis.synthesis.includes("大致约"),"whole-spread synthesis must agree with the direct timing answer");
 const timingSpread=tarot.draw("我什么时候适合推进这件事？","timing",[
  {cardId:"M1",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false}
 ]);
