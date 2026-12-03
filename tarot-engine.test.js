@@ -11,7 +11,7 @@ for(const [id,spread] of Object.entries(spreads)){
  assert.ok(r.analysis&&r.analysis.specialized!==undefined&&Array.isArray(r.analysis.crossLinks),id+" native report analysis");
  assert.ok(r.conclusion.length>100&&r.conclusion.includes("主问题的直接回答"),id+" direct answer");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>100&&c.detail.includes("本位置的牌面解读")),id+" each card has a full explanation");
- assert.ok(r.cards.every(c=>c.detail.includes(c.position)&&c.detail.includes(c.card)===false),id+" card interpretation is position-grounded");
+ assert.ok(r.cards.every(c=>c.detail.includes(c.position)&&c.detail.includes(c.positionGuide)),id+" card interpretation is position-grounded");
 }
 const minor=deck.filter(c=>c.arcana==="小阿尔卡那");
 const meanings=minor.map(c=>tarot.draw("这张牌在我的问题中意味着什么？","one",[{cardId:c.id,reversed:false}]).cards[0].meaning);
