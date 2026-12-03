@@ -86,3 +86,22 @@ assert.ok(exam.cards.find(x=>x.position==="外部助力").detail.includes("教�
 assert.ok(!exam.cards.some(x=>/金钱|收入|资产|自我价值感/.test(x.detail)),"study reports do not drift into finance meanings");
 assert.equal(new Set(exam.advice.split("\n")).size,exam.advice.split("\\n").length,"repeated study advice is deduplicated");
 assert.ok(!partner.analysis.synthesis.includes("\\n"),"partner synthesis uses real line breaks rather than literal slash-n text");
+
+const interview=tarot.draw("我应该怎样准备面试？","career",[
+ {cardId:"M1",reversed:false},{cardId:"M4",reversed:false},{cardId:"m0-7",reversed:false},{cardId:"M18",reversed:false},{cardId:"M8",reversed:false}
+]);
+assert.ok(interview.conclusion.includes("自我介绍")&&interview.conclusion.includes("工作案例"),"how-to career questions answer with concrete interview actions");
+assert.ok(!interview.conclusion.includes("目前的情况是：目前的情况是："),"direct answers do not repeat introductory wording");
+const family=tarot.draw("我和家人的矛盾怎么改善？","family",[
+ {cardId:"M14",reversed:false},{cardId:"M4",reversed:false},{cardId:"m2-5",reversed:false},{cardId:"M18",reversed:false},{cardId:"M8",reversed:false},{cardId:"M6",reversed:false}
+]);
+assert.ok(family.conclusion.includes("家务")&&family.conclusion.includes("责任"),"family conflict advice gives a practical discussion point");
+const travel=tarot.draw("这次旅行能顺利吗？","travel",[
+ {cardId:"M7",reversed:false},{cardId:"m3-1",reversed:false},{cardId:"M19",reversed:false},{cardId:"M18",reversed:false},{cardId:"M14",reversed:false}
+]);
+assert.ok(travel.cards.find(x=>x.position==="潜在变数").detail.includes("天气")||travel.cards.find(x=>x.position==="潜在变数").detail.includes("交通"),"travel spread checks concrete itinerary risks");
+const decision=tarot.draw("我该选择哪份工作？","decision",[
+ {cardId:"M1",reversed:false},{cardId:"M19",reversed:false},{cardId:"M15",reversed:false},{cardId:"M18",reversed:false},{cardId:"M11",reversed:false}
+]);
+assert.ok(decision.cards.find(x=>x.position==="方案A的优势").detail.startsWith("方案A的优势在于"),"option A benefit is identified directly");
+assert.ok(!decision.conclusion.includes("方案A的优势：方案A的优势在于"),"option labels are not repeated in the conclusion");
