@@ -174,3 +174,19 @@ for(const c of minor){
  assert.notEqual(up,rev,c.name+" minor reversed personality must differ from upright");
  assert.ok(/逆位时/.test(rev),c.name+" minor reversed personality explains its imbalance");
 }
+
+const reversedScenarioTopics=[
+ ["love","我和对方的关系接下来怎样？","love"],
+ ["work","我最近的工作发展如何？","career"],
+ ["money","我12月份能买到车吗？","money"],
+ ["study","我能通过这次考试吗？","study"],
+ ["family","我和家人的矛盾怎么改善？","family"],
+ ["travel","这次旅行能顺利吗？","travel"],
+ ["general","这件事接下来会怎样？","one"]
+];
+for(const [topic,question,spread] of reversedScenarioTopics){
+ for(const c of deck){
+  const report=tarot.draw(question,spread,[{cardId:c.id,reversed:true}]);
+  assert.ok(report.cards[0].detail.includes("逆位"),c.name+" reversed "+topic+" reading must explain the reversed situation");
+ }
+}
