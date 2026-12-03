@@ -662,17 +662,16 @@ function buildNarrativeSynthesis(question,result,spreadId){
 
 
 questionIntent=function(q){
- const financeDomain=/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费|资产|资金|现金流/.test(q);
- const explicitRelationship=/感情|恋爱|桃花|复合|前任|婚姻|结婚|情侣|恋情|暧昧|性生活|亲密关系|约会|伴侣关系|喜欢|爱我|联系我|冷淡|想我|友情|朋友/.test(q);
+ const primaryTopic=classify(q);
  return {
   time:/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q),
   yesno:/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
-  profile:/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
+  // 画像与关系分支必须服从主问题领域，避免工作、财务等问题被“对象/伴侣”一词带偏。
+  profile:primaryTopic==="love"&&/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
   how:/怎么|怎样|如何|怎么办|该怎么/.test(q),
-  // 财务主问题不因“对象/伴侣”等宽泛词自动切换成感情解读；明确询问关系时再启用关系分支。
-  love:(!financeDomain||explicitRelationship)&&/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我|友情|朋友/.test(q),
+  love:primaryTopic==="love",
   choice:/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|二选一/.test(q)
  };
 };
