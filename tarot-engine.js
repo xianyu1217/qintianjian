@@ -1568,7 +1568,7 @@ buildDirectAnswer=function(q,result,spreadId){
  }
  if(intent.time){
   // 普通牌阵也提供节奏范围：优先阶段位，其次结果/相遇/机会位。
-  const timed=stages.length?stages:rows.filter(x=>/结果|未来|发展|相遇|机会|推进|时机|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
+  const timed=stages.length?stages:rows.filter(x=>/结果|未来|发展|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
   const basisRows=timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,3));
   if(!basisRows.length)return "这组牌暂时没有足够的时间线索，不能负责任地硬报月份；建议明确观察周期后再用时间牌阵复核。";
   const details=basisRows.map(x=>{const timing=timingBand(x);return x.position+"的"+x.card+"提示"+timing.band+"（大致"+timing.window+"），"+read(x);});
@@ -1857,7 +1857,6 @@ timingBand=function(x){
  };
  const window=windows[band]||"目前无法从牌面给出可靠时间范围";
  return {band,basis,window};
-};
 };
 
 
