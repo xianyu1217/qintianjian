@@ -1693,13 +1693,32 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   if(future)lines.push("关系能否走稳："+read(future));
   return lines.join("\n\n");
  }
- if(causes.length)lines.push("事情的根子："+causes.map(read).join("；"));
- if(others.length)lines.push("对方或相关人的表现："+others.map(read).join("；"));
- if(obstacles.length)lines.push("真正需要留心的地方："+obstacles.map(read).join("；"));
- if(supports.length)lines.push("能帮上忙的条件："+supports.map(read).join("；"));
- if(outcomes.length)lines.push("照目前条件往下走："+outcomes.map(read).join("；"));
- else if(stages.length)lines.push("事情的发展节奏："+stages.map(x=>x.position+"："+read(x)).join("；"));
- if(actions.length)lines.push("眼下最值得做的事："+actions.map(read).join("；"));
+ const current=pick("现状").concat(pick("主题")).slice(0,2);
+ const outside=pick("外部");
+ const selectedCards=new Set();
+ const add=(label,list,limit=2)=>{
+  const fresh=list.filter(x=>!selectedCards.has(x.cardId)).slice(0,limit);
+  if(!fresh.length)return;
+  fresh.forEach(x=>selectedCards.add(x.cardId));
+  lines.push(label+"："+fresh.map(read).join("；"));
+ };
+ // Read the spread as a chain of causes and conditions, not as a pile of unrelated keywords.
+ add("先看事情现在走到哪一步",current,2);
+ add("这背后的原因",causes,2);
+ add("外部环境与相关人的实际表现",others.concat(outside),2);
+ if(supports.length&&obstacles.length){
+  const good=supports.slice(0,2),hard=obstacles.slice(0,2);
+  good.concat(hard).forEach(x=>selectedCards.add(x.cardId));
+  lines.push("真正影响结果的是条件能否对接：有利的一面是"+good.map(read).join("；")+"；但目前卡住的地方是"+hard.map(read).join("；")+"。支持条件能否转化为实际帮助，比单纯出现好牌更重要。");
+ }else{
+  add("目前可用的支持",supports,2);
+  add("最需要处理的阻力",obstacles,2);
+ }
+ if(outcomes.length)add("按现有条件推演的结果方向",outcomes,2);
+ else if(stages.length)add("事情的发展节奏",stages,4);
+ if(actions.length)add("真正能改变局面的行动",actions,2);
+ const unassigned=rows.filter(x=>!selectedCards.has(x.cardId));
+ if(unassigned.length)lines.push("其余牌位补充："+unassigned.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）："+read(x)).join("；"));
  if(!lines.length)lines.push(rows.map(x=>x.position+"："+read(x)).join("；"));
  return lines.join("\n\n");
 };
