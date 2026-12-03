@@ -192,11 +192,12 @@ const timeCards=deck.map(c=>{
 assert.equal(timeCards.length,78,"timing regression covers every card");
 assert.ok(timeCards.every(x=>typeof x==="string"),"timing judgment returns a stable report value for every card");
 for(const c of deck){
+ const others=deck.filter(x=>x.id!==c.id).slice(0,3);
  const upright=tarot.draw("我什么时候能看到结果？","timeline",[
-  {cardId:c.id,reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M8",reversed:false}
+  {cardId:c.id,reversed:false},...others.map(x=>({cardId:x.id,reversed:false}))
  ]);
  const reversed=tarot.draw("我什么时候能看到结果？","timeline",[
-  {cardId:c.id,reversed:true},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M8",reversed:false}
+  {cardId:c.id,reversed:true},...others.map(x=>({cardId:x.id,reversed:false}))
  ]);
  assert.ok(!upright.conclusion.includes("目前无法从牌面给出可靠时间范围"),c.name+" upright timing must map to a usable window");
  assert.ok(!reversed.conclusion.includes("目前无法从牌面给出可靠时间范围"),c.name+" reversed timing must map to a usable window");
