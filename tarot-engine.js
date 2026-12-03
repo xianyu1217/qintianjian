@@ -870,79 +870,176 @@ function relationshipSelfAnswer(card,reversed){
  if(reversed)answer+=" 只是现在容易犹豫或把情绪压在心里。";
  return answer;
 }
-function humanCardAnswer(card,reversed,topic,question,position,guide,role){
- const q=question||"";
- if(isPersonalityQuestion(q,position,guide)&&(role==="主题"||role==="现状"||/性格|个性|为人|脾气|气质/.test((position||"")+" "+(guide||""))))return personalityAnswer(card,reversed);
- const core=plainCardCore(card,reversed);
- const profile=/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q);
- if(profile)return profileCardAnswer(card,reversed,position);
- const relationship=/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q);
- if(relationship){
-  if(/关系基础/.test(position))return "你们之间有一定连接，但"+(card.name==="权杖十"?"相处中已经有些负担，可能一方觉得投入太多。":card.name==="宝剑三"?"曾经的失望或伤害还没有完全过去。":card.name==="隐士"?"彼此还不够靠近，关系里有距离感。":relationshipCardAnswer(card,reversed,role));
-  if(role==="内在")return relationshipSelfAnswer(card,reversed);
-  if(["他人","现状","主题","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
-  if(role==="原因"){
-   const reason={
-    "隐士":"对方最近更想把注意力放回自己身上，主动沟通的意愿下降，所以显得冷淡。",
-    "月亮":"心里有顾虑，或有些事情没有说开，情绪和猜测影响了互动。",
-    "宝剑三":"之前的言语或某件事可能让对方失望，心里的疙瘩没有解开。",
-    "宝剑二":"双方都在等对方先开口，问题没有摊开讲，关系就这样僵住了。",
-    "倒吊人":"对方暂时选择搁置关系，不想马上处理或作出决定。",
-    "恶魔":"关系里可能有依赖、占有或反复拉扯，相处压力逐渐增加。",
-    "高塔":"之前可能发生过让对方失望的事，原来的相处方式被打破。",
-    "死神":"对方对这段关系的想法正在变化，不愿再按以前的方式相处。",
-    "皇帝":"对方有意控制距离和主动权，不太愿意先低头或示弱。",
-    "正义":"对方在重新衡量这段关系是否公平、是否值得继续投入。",
-    "女祭司":"对方心里可能有想法，但不愿意说出来，选择先观察、保留态度。",
-    "皇后":"对方可能把注意力放在自己的生活和情绪上，也希望得到理解和照顾。",
-    "战车":"对方有自己的安排和目标，暂时把精力放在别的事情上，不愿被关系牵着走。",
-    "节制":"对方想把情绪和关系节奏放慢，避免冲突扩大。"
-   };
-   if(card.name==="权杖十"||card.name==="星币十")return "对方最近可能有现实压力或责任要处理，精力被工作、家庭或生活安排分走，暂时顾不上维持之前的互动。";
-   if(card.name==="圣杯四")return "对方对目前的互动有些疲惫，热情下降，想先把注意力放回自己身上。";
-   if(card.name==="宝剑二")return "对方在回避一个需要表态的问题，可能还没想好怎么回应，所以先选择沉默。";
-   return reason[card.name]||(card.suit==="宝剑"?"问题多半出在沟通不畅，心里有话没说开。":card.suit==="圣杯"?"情绪受到影响，有感受却没有好好表达。":card.suit==="权杖"?"互动热度下降，或双方节奏不一致。":"现实安排、时间精力或投入程度发生了变化。");
-  }
-  if(role==="阻碍")return "这段关系的压力在于，"+core;
-  if(role==="行动"){
-   const advice={"星星":"先别逼着关系马上有答案，保持自然互动，同时把注意力放回自己的生活。","愚人":"可以轻松地重新开启话题，但别急着定义关系。","节制":"放慢节奏，等双方平静时再谈，不要在情绪上头时争答案。","正义":"把自己的想法和底线说清楚，也听听对方的真实打算。","隐士":"先给彼此一点空间，想清楚自己真正需要什么，再决定是否联系。"};
-   return advice[card.name]||(reversed?"先停下反复试探，等情绪平稳后再沟通。":"找合适时机坦诚说一次，之后看对方有没有实际回应。");
-  }
-  if(role==="阶段")return core;
-  return core;
- }
- const lead={
-  "现状":"目前的实际情况是，",
-  "原因":"事情形成现在这个局面，主要是因为",
-  "内在":"你这边更像是，",
-  "他人":"对方目前表现出来的是，",
-  "外部":"外部条件上，",
-  "支持":"有利的一面是，",
-  "阻碍":"真正的难处在于，",
-  "行动":"下一步适合，",
-  "结果":"照目前的条件发展，",
-  "阶段":"这个阶段更可能出现的是，",
-  "选项":"选择这条路，",
-  "主题":"这件事的重点是，"
+function causeCardAnswer(card,reversed,question){
+ const map={
+  "隐士":"对方主动退回自己的空间，最近更想独处或处理个人事情，所以减少了互动。",
+  "月亮":"对方心里有顾虑，或双方之间有没说开的事；不确定感让互动变得小心。",
+  "宝剑三":"之前的言语或某件事可能让对方失望，情绪上的疙瘩还没有过去。",
+  "宝剑二":"对方在回避一个需要表态的问题，可能还没想好怎么回应，所以先沉默。",
+  "倒吊人":"对方暂时把这段关系搁置了，不想马上处理，也没有急着推进。",
+  "恶魔":"相处里可能出现依赖、占有或反复拉扯，压力让对方想拉开一点距离。",
+  "高塔":"之前可能有争执或失望，原来的相处方式被打破，对方还没缓过来。",
+  "死神":"对方对这段关系的想法正在变化，不愿意再按以前的方式相处。",
+  "皇帝":"对方想掌握距离和主动权，不太愿意先低头，也可能觉得自己有理由保持距离。",
+  "正义":"对方正在重新衡量这段关系是否公平、是否值得继续投入。",
+  "女祭司":"对方心里有想法但不愿说透，选择观察和保留态度。",
+  "皇后":"对方最近可能把注意力放在自己的生活和情绪上，也希望被理解、被照顾。",
+  "战车":"对方有自己的目标和安排，精力被其他事情占去，不想被关系牵着走。",
+  "节制":"对方想把关系节奏放慢，避免冲突扩大，也不想被催着马上表态。",
+  "星币六":"双方投入可能不太平衡；对方感受到付出、回应或人情往来上的落差。",
+  "星币二":"现实事务太多，时间和精力分配不过来，关系自然被放到后面。",
+  "星币五":"对方可能有压力或缺乏安全感，暂时没有余力维持原来的互动。",
+  "权杖十":"责任和现实压力压得比较重，对方顾不上像以前一样回应。",
+  "圣杯四":"对目前的互动有些疲惫，热情下降，想先把注意力放回自己身上。",
+  "圣杯八":"对方有抽离的倾向，可能觉得目前的相处方式不能满足自己。",
+  "宝剑六":"对方想离开原来的矛盾或压力，先拉开距离让自己平静下来。",
+  "宝剑七":"对方有所隐瞒或不愿把真实想法说出来，沟通不够坦诚。",
+  "权杖五":"双方容易较劲或争执，谁也不太愿意先让步。",
+  "权杖九":"对方有防备心，可能因为之前的不愉快而不敢完全放松。"
  };
- if(role==="行动"){
-  if(card.arcana==="大阿尔卡那"){
-   const actions={"愚人":"先迈出一个小而具体的尝试，不要一开始就把风险压得太大。","魔术师":"主动联系、准备材料或把计划落实，别只停留在想法上。","隐士":"先停下来想清楚，不要因为着急而仓促决定。","节制":"放慢节奏，分步骤处理，避免一次把事情推得太急。","正义":"先核实事实和条件，再作决定。","力量":"这件事适合耐心处理，不必硬碰硬，也不要急着要求立刻看到结果。"};
-   if(actions[card.name])return actions[card.name];
-  }
-  return lead[role]+core;
+ if(map[card.name])return map[card.name]+(reversed?" 逆位说明这个问题目前更难化开，短期内不容易主动改善。":"");
+ if(card.suit==="宝剑")return "主要卡在沟通和判断上：有话没说开，或双方都在等对方先表态。";
+ if(card.suit==="圣杯")return "主要是情绪层面的变化：失望、疲惫或期待落差影响了互动。";
+ if(card.suit==="权杖")return "主要是互动节奏和脾气问题：热度下降，或双方都不愿先让步。";
+ return "主要是现实安排或投入程度发生变化：时间、精力和优先顺序不再像以前一样。";
+}
+function attractionTypeAnswer(card,reversed){
+ const map={
+  "恋人":"容易吸引重视感觉、互动和双向选择的人。",
+  "太阳":"容易吸引开朗直接、愿意表达、相处轻松的人。",
+  "皇帝":"容易吸引成熟、有主见、重视秩序和稳定的人。",
+  "隐士":"容易吸引慢热、独立、需要个人空间的人。",
+  "魔术师":"容易吸引聪明健谈、反应快、擅长沟通的人。",
+  "星星":"容易吸引温和理想主义、愿意鼓励别人、带来希望感的人。",
+  "恶魔":"容易吸引魅力强、热情浓烈，但也可能占有欲较强的人。",
+  "权杖":"容易吸引热情主动、行动快、喜欢新鲜感的人。",
+  "圣杯":"容易吸引感性、温柔、重视情绪交流的人。",
+  "宝剑":"容易吸引理性聪明、说话直接、观察力强的人。",
+  "星币":"容易吸引务实稳重、慢热、重视生活稳定的人。"
+ };
+ let a=map[card.name]||map[card.suit]||"容易吸引有自己想法、相处方式鲜明的人。";
+ if(reversed)a+=" 但要留意对方是否只有短暂热情，能不能持续回应。";
+ return a;
+}
+function obstacleCardAnswer(card,reversed,topic,question,position){
+ const name=card.name;
+ if(/阻碍认识新人的因素/.test(position)){
+  const map={"隐士":"你可能更习惯独处，社交范围比较固定，新的人不容易进入你的生活。","月亮":"容易因为不确定或担心受伤而观望，错过原本可以自然发展的互动。","宝剑二":"你可能在等待别人先主动，自己也没有给出足够明确的回应。","星币四":"生活圈和习惯比较固定，不太愿意尝试新的社交环境。","权杖九":"过去的经历让你有防备心，不容易很快相信新认识的人。","圣杯四":"对现有社交机会兴趣不高，别人靠近时也可能没有及时回应。"};
+  return map[name]||(card.suit==="宝剑"?"想得太多、担心尴尬，容易让互动停在观察阶段。":card.suit==="星币"?"日常圈子比较固定，时间和生活安排限制了认识新人的机会.":card.suit==="圣杯"?"容易受过去情绪影响，对新的人和机会不够开放。":"社交行动不足，认识新人的机会自然有限。");
  }
- if(topic==="work"&&card.suit==="星币")return lead[role]+"工作上要靠专业能力和持续投入见成果，短期内不宜只看表面机会。";
- if(topic==="money"&&card.suit==="星币")return lead[role]+"财务上重在稳扎稳打，先看现金流和长期负担，不宜只看眼前能不能付款。";
- if(topic==="study"&&card.suit==="宝剑")return lead[role]+"理解和分析能力是优势，适合整理思路、拆解题目，再用练习找出漏洞。";
- return (lead[role]||"目前的情况是，")+core;
+ if(/关系中的挑战|主要挑战/.test(position)){
+  const map={"隐士":"一方需要空间，另一方可能把沉默理解成冷淡，容易形成距离。","月亮":"双方容易猜测对方心思，真正的问题没有摊开讲，误会会越积越多。","皇帝":"容易出现谁说了算的问题，一方太强势，另一方就不愿表达。","恶魔":"吸引和依赖可能很强，但占有、控制或反复拉扯会消耗关系。","高塔":"积累的不满容易突然爆发，争执时要避免说出无法收回的话。","正义":"双方对公平、责任和付出的标准可能不同，需要把期待讲清楚。","权杖十":"一方承担太多，关系变成负担，必须重新分配责任。"};
+  return map[name]||(card.suit==="宝剑"?"沟通容易变成争辩，彼此都想证明自己是对的。":card.suit==="圣杯"?"情绪需求不同，容易出现一方期待很多、另一方回应不足。":card.suit==="权杖"?"节奏和脾气不合，容易急着推进或互不相让。":"现实安排、时间和投入不够平衡。");
+ }
+ if(topic==="money")return "真正的障碍是"+plainCardCore(card,reversed)+"；先把预算、现金流、贷款和后续养车成本算清楚。";
+ if(topic==="work")return "目前卡住工作进展的是"+plainCardCore(card,reversed)+"；需要确认职责、资源和决策流程。";
+ return plainCardCore(card,reversed);
 }
-function cardDetail(card,reversed,topic,question,position,guide){
- const role=positionRole(position,guide);
- return humanCardAnswer(card,reversed,topic,question,position,guide,role);
-}
-function buildDirectAnswer(q,result,spreadId){
+function actionCardAnswer(card,reversed,topic,question,position){
+ const name=card.name;
+ if(/主动拓展建议/.test(position)){
+  const map={"愚人":"主动参加以前不常去的活动，给自己新的认识渠道。","魔术师":"主动发起对话、介绍自己，别只等别人来找你。","太阳":"多参加朋友聚会、兴趣活动和户外社交，表现得自然开朗。","战车":"把认识新朋友当成一个实际行动安排，主动报名活动、拓展生活半径。","隐士":"选择小规模、有共同兴趣的活动，不必逼自己参加过度function buildDirectAnswer(q,result,spreadId){
  const intent=questionIntent(q);
+ const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
+ const pick=role=>rows.filter(x=>x.role===role);
+ const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
+ const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role);
+ const score=x=>outcomeTone({card:x.card,reversed:x.reversed});
+ if(intent.personality){
+  const target=rows.filter(x=>/性格|个性|为人|脾气|人品/.test(x.position+" "+x.positionGuide));
+  const chosen=target.length?target:[rows[0]];
+  return "这个人给人的整体感觉是："+chosen.slice(0,3).map(x=>personalityAnswer(x.cardObj,x.reversed)).join(" ");
+ }
+ if(intent.why){
+  const reasonRows=causes.length?causes:[...obstacles,...others,...rows.filter(x=>x.role==="现状")].slice(0,3);
+  if(!reasonRows.length)return "目前牌面没有给出明确的原因位，不能把猜测当成事实。";
+  const main=reasonRows[0],other=others[0];
+  let answer="主要原因是："+read(main);
+  if(other&&other!==main)answer+=" 对方目前的表现是："+read(other);
+  const extra=reasonRows.slice(1).filter(x=>x!==other);
+  if(extra.length)answer+=" 另外还要留意："+extra.map(read).join("；");
+  return answer;
+ }
+ if(intent.how){
+  const todo=actions.length?actions:obstacles;
+  return todo.length?"这件事先这样处理："+todo.map(read).join(" "):"先确认最主要的现实障碍，再做一件能验证结果的小事，不要同时采取太多行动。";
+ }
+ if(intent.time){
+  if(stages.length)return "时间上看，"+stages.map(x=>x.position+"对应"+timingBand(x).band+"的节奏").join("；")+"。牌面只能判断快慢和阶段，不足以负责任地断到具体某一天。";
+  if(outcomes.length)return "目前结果位显示的是"+timingBand(outcomes[0]).band+"的节奏，但没有足够依据报出具体日期或月份。";
+  return "这副牌没有专门的时间位置，不能硬报月份。";
+ }
+ if(intent.profile){
+  const traits=rows.find(x=>/性格与价值观/.test(x.position))||rows.find(x=>/整体人物气质/.test(x.position));
+  const appearance=rows.find(x=>/外在形象/.test(x.position));
+  const work=rows.find(x=>/工作与生活状态/.test(x.position));
+  const love=rows.find(x=>/对方的恋爱表达/.test(x.position));
+  return "下一任整体更像是"+(traits?personalityAnswer(traits.cardObj,traits.reversed):"性格需要实际相处后判断")+(appearance?"；外在气质："+profileCardAnswer(appearance.cardObj,appearance.reversed,appearance.position):"")+(work?"；工作生活："+profileCardAnswer(work.cardObj,work.reversed,work.position):"")+(love?"；感情表达："+profileCardAnswer(love.cardObj,love.reversed,love.position):"");
+ }
+ if(intent.love&&!intent.yesno){
+  const self=rows.find(x=>/你的状态|你的表达/.test(x.position))||rows.find(x=>x.role==="内在"||x.role==="现状");
+  const other=rows.find(x=>/对方表现|对方的表现/.test(x.position))||rows.find(x=>x.role==="他人");
+  const basis=rows.find(x=>/关系基础/.test(x.position));
+  const challenge=rows.find(x=>/主要挑战|关系中的挑战/.test(x.position))||obstacles[0];
+  const advice=rows.find(x=>/发展建议|修复建议/.test(x.position))||actions[0];
+  const parts=[];
+  if(basis)parts.push("你们的关系基础是："+read(basis));
+  if(self)parts.push("你这边："+read(self));
+  if(other)parts.push("对方："+read(other));
+  if(challenge)parts.push("目前最需要处理的是："+read(challenge));
+  if(advice)parts.push("建议："+read(advice));
+  return parts.join(" ");
+ }
+ if(intent.yesno){
+  const kfunction buildNarrativeSynthesis(question,result,spreadId){
+ const intent=questionIntent(question);
+ if(intent.personality)return "";
+ const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
+ const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role);
+ if(intent.profile){
+  const traits=rows.find(x=>/性格与价值观/.test(x.position));
+  const appearance=rows.find(x=>/外在形象/.test(x.position));
+  const work=rows.find(x=>/工作与生活状态/.test(x.position));
+  const meeting=rows.find(x=>/相遇渠道/.test(x.position));
+  const expression=rows.find(x=>/对方的恋爱表达/.test(x.position));
+  return [
+   traits?"性格："+personalityAnswer(traits.cardObj,traits.reversed):"",
+   appearance?"外在："+read(appearance):"",
+   work?"工作生活："+read(work):"",
+   meeting?"相遇渠道："+read(meeting):"",
+   expression?"感情表达："+read(expression):""
+  ].filter(Boolean).join("\n\n");
+ }
+ if(intent.time){
+  const timed=rows.filter(x=>x.role==="阶段"||x.role==="结果");
+  return timed.length?timed.map(x=>x.position+"："+timingBand(x).band+"，"+read(x)).join("\n\n"):"这副牌没有专门的时间位置，因此不把其他牌硬换算成月份。";
+ }
+ if(intent.why){
+  const causes=rows.filter(x=>x.role==="原因");
+  const others=rows.filter(x=>x.role==="他人");
+  const obstacles=rows.filter(x=>x.role==="阻碍");
+  const parts=[];
+  if(causes.length)parts.push("原因："+causes.map(read).join(" "));
+  if(others.length)parts.push("对方表现："+others.map(read).join(" "));
+  if(obstacles.length)parts.push("需要处理："+obstacles.map(read).join(" "));
+  return parts.join("\n\n");
+ }
+ const causes=rows.filter(x=>x.role==="原因");
+ const others=rows.filter(x=>x.role==="他人");
+ const obstacles=rows.filter(x=>x.role==="阻碍");
+ const supports=rows.filter(x=>x.role==="支持");
+ const outcomes=rows.filter(x=>x.role==="结果");
+ const actions=rows.filter(x=>x.role==="行动");
+ const parts=[];
+ if(causes.length)parts.push("事情为什么会这样："+causes.map(read).join(" "));
+ if(others.length)parts.push("对方的实际表现线索："+others.map(read).join(" "));
+ if(obstacles.length)parts.push("真正卡住的地方："+obstacles.map(read).join(" "));
+ if(supports.length)parts.push("仍可利用的机会："+supports.map(read).join(" "));
+ if(outcomes.length)parts.push("照目前条件发展："+outcomes.map(read).join(" "));
+ if(actions.length)parts.push("下一步："+actions.map(read).join(" "));
+ if(!parts.length)parts.push("这组牌的重点是："+rows.slice(0,3).map(read).join(" "));
+ return parts.join("\n\n");
+} const intent=questionIntent(q);
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
