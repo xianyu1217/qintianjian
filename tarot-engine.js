@@ -812,7 +812,23 @@ function plainCardCore(card,reversed){
  const rank=card.name.replace(card.suit,"");
  const idx=rankSuitNames.indexOf(rank);
  if(!reversed)return minorSpecific[card.suit]?.[idx]||card.upright;
- return card.reversed||"这件事暂时受阻，需要重新调整做法。";
+ const reversedStage=[
+  "机会还没成熟，准备或资源不足，暂时难以真正启动。",
+  "选择上犹豫不决，双方条件也还没有协调好。",
+  "合作受阻，进展不如预期，成果还没有站稳。",
+  "表面看似稳定，实际上缺少变化，事情容易停在原地。",
+  "冲突没有真正解决，可能被压着不谈，之后还会反复。",
+  "改善来得慢，旧问题仍在，不能把短暂缓和当成解决。",
+  "判断容易失准，投入和回报不成比例，需要重新评估。",
+  "节奏混乱，注意力分散，事情推进不顺。",
+  "疲惫和不安全感影响判断，需要先恢复状态、重新设边界。",
+  "负担过重，责任或资源分配失衡，已经有些难以承受。",
+  "消息不成熟，表达不清，先核实再相信。",
+  "行动反复，冲动多于计划，承诺未必能落实。",
+  "过度照顾别人或压抑自己的需求，付出失去平衡。",
+  "控制欲太强或不愿承担责任，影响事情正常发展。"
+ ];
+ return reversedStage[idx]||"这件事暂时受阻，需要重新调整做法。";
 }
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"";
