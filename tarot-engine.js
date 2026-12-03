@@ -1045,6 +1045,98 @@ function domainPositionAnswer(card,reversed,topic,position){
  if(topic==="general"&&/决策关键/.test(position))return "决定前优先核实成本、时间、长期影响和退出条件；选择后续可执行、风险可承受的方案。";
  return "";
 }
+function scenarioExpansion(card,reversed,topic,question,position,guide,role){
+ const name=card.name,suit=card.suit||"",pos=position||"";
+ const scenes={
+  love:{
+   "圣杯":["可能表现为聊天时愿意分享日常、记得你说过的小事，情绪低落时也希望得到回应。","如果互动不顺，容易出现一方很在意细节、另一方却没察觉，最后变成失落或冷处理。"],
+   "权杖":["可能表现为主动找话题、约见面、制造共同活动，关系推进时带着明显热度。","如果节奏失衡，也可能一开始很热情，后来因为工作忙、兴趣转移或缺少耐心而忽冷忽热。"],
+   "宝剑":["可能表现为频繁聊天、认真讨论问题、追问彼此想法，靠交流确认关系。","如果沟通方式太硬，一句没解释清楚的话就可能引发猜测、试探或争论。"],
+   "星币":["可能表现为按时联系、记得约定、愿意花时间陪伴，用实际安排表达重视。","现实压力大时，联系频率可能下降；需要看对方是否仍愿意安排见面并兑现承诺。"]
+  },
+  work:{
+   "权杖":["例如主动争取项目、承担任务、联系客户或在面试中积极展示成果。","也可能因为推进太快、同时接太多任务，导致细节遗漏或与同事产生竞争。"],
+   "圣杯":["例如团队氛围、客户关系、同事配合和工作满意度会明显影响你的发挥。","如果人际气氛不好，可能表面答应配合，心里却有委屈，影响效率和沟通。"],
+   "宝剑":["例如面试问答、邮件沟通、合同条款、汇报逻辑或绩效标准成为关键。","如果职责边界不清，容易出现反复确认、信息传递错误，或做了很多却没有被看见。"],
+   "星币":["例如技能证书、过往项目、工作年限、薪资结构和实际资源决定机会。","如果薪酬或职责承诺没有写清，入职后可能发现工作量、待遇与预期不一致。"]
+  },
+  money:{
+   "权杖":["例如看中一辆车或一件商品后很想尽快下订，销售也可能用限时优惠推动你决定。","如果没有先算清总成本，容易为了赶上优惠而忽略保险、税费、维护或后续支出。"],
+   "圣杯":["例如购买决定受到喜欢的外观、品牌感觉、家人意见或当下心情影响。","情绪高涨时容易放宽预算，事后才发现月供或日常开销挤压了生活空间。"],
+   "宝剑":["例如关键在比较报价、贷款利率、合同细则、附加费用和退订条件。","若只听口头承诺、没有逐项核对文件，容易在费用或责任条款上产生争议。"],
+   "星币":["例如需要核对首付、月供、现金储备、折旧、保险和长期维护成本。","即使买得起标价，也要确认付款后仍留有应急资金，不要把现金流压得太紧。"]
+  },
+  study:{
+   "权杖":["例如临近考试开始集中刷题、参加冲刺班，短期内做题量明显增加。","如果只追求速度和题量，可能做完很多题却没有订正，错误反复出现。"],
+   "圣杯":["例如在熟悉的科目上更容易投入，和同学讨论、互相讲题时记得更牢。","心情或信心波动时，可能拖延不想开始，或只复习喜欢的部分。"],
+   "宝剑":["例如需要把概念、公式、论证步骤整理清楚，并训练限时审题和准确作答。","容易出现看懂答案却独立做不出来，或知道知识点但表达不符合得分要求。"],
+   "星币":["例如按章节复习、建立错题本、每天固定完成练习，靠重复巩固成绩。","进度可能不快，但若缺少复盘，容易把时间花在熟悉内容上而忽略薄弱章节。"]
+  },
+  family:{
+   "圣杯":["例如家人希望你主动关心、陪伴或理解情绪，但又不习惯直接说出需要。","可能出现一句关心被听成指责，或一方觉得自己付出很多却没有被看见。"],
+   "权杖":["例如家里谁做决定、谁安排事情、谁先让步，容易成为争执焦点。","争论时可能语气越来越急，双方都想马上解决，反而听不进对方的话。"],
+   "宝剑":["例如旧事被反复提起、说话太直接、信息没确认就互相指责。","也可能大家都在讲道理，却没有把真正介意的事情和可接受的边界说清。"],
+   "星币":["例如家务、费用、照顾长辈或孩子、时间安排等现实责任分配不均。","如果长期默认某个人承担，表面平静也可能积累不满，最后因小事爆发。"]
+  },
+  travel:{
+   "权杖":["例如行程排得紧、一天跑多个地点，或临时增加景点和活动。","交通衔接稍有延误就可能影响后续安排，因此要给转车、排队和休息留余量。"],
+   "圣杯":["例如旅行体验很受同行者心情、沟通和彼此期待影响。","若有人想放松、有人想赶景点，出发前不说清楚容易一路闹别扭。"],
+   "宝剑":["例如机票时间、证件有效期、酒店地址、退改规则和交通换乘需要逐项确认。","一个信息看错或预订细节遗漏，就可能带来额外费用或行程调整。"],
+   "星币":["例如住宿位置、交通预算、行李安排和每日花费决定旅程是否舒服。","预算若卡得太紧，临时交通、餐饮或天气变化就容易让安排变得被动。"]
+  },
+  general:{
+   "权杖":["现实中可能表现为有人先采取行动、提出方案或主动联系，事情因此开始加速。","但若没有分工和节奏，容易出现做得快、改得也快，最后需要返工。"],
+   "圣杯":["现实中可能表现为在意感受、期待回应、希望关系或合作气氛更融洽。","如果真正需求没有说出来，容易表面没事，心里却累积失望。"],
+   "宝剑":["现实中可能表现为需要谈清规则、核对信息、作出决定或处理意见分歧。","如果只靠猜测或片面消息判断，容易把误会当事实，导致不必要的对立。"],
+   "星币":["现实中可能表现为时间、金钱、技能、资源和长期安排成为决定因素。","事情未必马上有结果，需要看承诺是否兑现、资源是否到位，以及能否持续执行。"]
+  }
+ };
+ const topicKey=["love","work","money","study","family","travel"].includes(topic)?topic:"general";
+ let pair=(scenes[topicKey]&&scenes[topicKey][suit])||scenes.general[suit]||scenes.general["星币"];
+ let first=pair[0],second=pair[1];
+ const majorScenes={
+  "愚人":["例如临时出现一个新机会、邀约或念头，让你想先试试看。","但细节可能还没准备齐，先问清条件，不要只凭新鲜感答应。"],
+  "魔术师":["例如手里其实已有联系人、技能、资料或谈判空间，只差主动开口和落实。","如果只停留在说法和计划，没有后续行动，机会也可能慢慢流失。"],
+  "女祭司":["例如对方没有把话说满、流程还有未公开的信息，现阶段需要多观察。","不要急着替别人解释动机，先通过直接询问或可核实资料确认。"],
+  "皇后":["例如持续照顾、耐心经营、给彼此时间后，关系或项目慢慢长出成果。","但也要留意是否总是你在付出，别把照顾变成单方面承担。"],
+  "皇帝":["例如需要明确负责人、规则、时间表和边界，事情才容易稳定下来。","如果一方坚持所有事情都按自己的方式走，合作空间会变小。"],
+  "教皇":["例如正式流程、老师或专业人士意见、合同制度和既有规则会影响进度。","不要因为别人说“大家都这样”就照做，仍要确认规则是否适合你的情况。"],
+  "恋人":["例如出现需要表态的关系或合作机会，关键在于双方是否愿意作出一致选择。","只靠吸引或一时合拍不够，还要确认价值观、责任和现实安排。"],
+  "战车":["例如事情开始提速，需要你主动协调人、时间和资源。","推进太急时容易忽略对方节奏或关键细节，留一点调整空间。"],
+  "力量":["例如耐心沟通、稳定练习或持续跟进，比一次强势推动更有效。","真正的考验可能是能否在压力下保持稳定，而不是一时爆发。"],
+  "隐士":["例如有人暂时减少联系、独自考虑，或需要安静时间整理自己的想法。","这不一定代表彻底放弃，但也不能无限期等待；给出合理空间后仍要看是否有回应。"],
+  "命运之轮":["例如临时消息、时间变化或新的人际连接改变原有安排。","机会可能来得突然，提前准备好资料和备选方案会更容易接住。"],
+  "正义":["例如合同、规则、责任划分或双方说过的话会成为判断依据。","口头解释不够，最好把关键条件写清楚并逐项核对。"],
+  "倒吊人":["例如事情暂时停下来，需要等回复、审批或换一种方式处理。","如果一直牺牲自己的时间却没有进展，就要重新评估是否值得继续。"],
+  "死神":["例如旧的相处方式、工作安排或计划已经不适用，需要结束一个阶段。","真正的变化不是换个说法继续拖，而是停止重复旧做法。"],
+  "节制":["例如通过协商、调整时间和分配任务，原本僵住的事情逐渐找到折中办法。","不要期待一次谈话就彻底解决，持续调整更现实。"],
+  "恶魔":["例如因为舍不得、害怕失去、优惠诱惑或短期利益而迟迟不作决定。","要分清这是自己真正想要的，还是被焦虑、依赖或沉没成本牵着走。"],
+  "高塔":["例如临时取消、计划被推翻、消息突然公开，迫使你重新安排。","先处理已经发生的变化，再判断哪些部分值得重建，不必急着恢复原样。"],
+  "星星":["例如得到一个鼓励、建议或新的方向，让你重新愿意尝试。","希望需要配合小而稳定的行动，不能只等事情自然变好。"],
+  "月亮":["例如对方回复含糊、信息前后不一致，或你还没拿到关键资料。","焦虑时容易把最坏的可能当成事实，先核实再作判断。"],
+  "太阳":["例如事情变得公开、沟通顺畅，或终于收到明确答复和积极反馈。","好消息也要落实到时间、费用和责任细节，才算真正落地。"],
+  "审判":["例如旧联系人重新出现、收到补充通知，或需要重新面对之前搁置的决定。","这次重点是根据已经发生的事实作成熟选择，而不是重复过去的反应。"],
+  "世界":["例如一个阶段顺利收尾、手续完成或目标达成，可以开始安排下一步。","收尾时仍要检查文件、交接和后续责任，不要以为结束就什么都不用管。"]
+ };
+ if(majorScenes[name]){
+  const pair2=majorScenes[name];
+  if(reversed){first=pair2[1];second=pair2[0];}
+  else {first=pair2[0];second=pair2[1];}
+ }else if(reversed){
+  const reversals={
+   love:"如果这张牌呈现逆位，上述情况可能变得不稳定：联系忽多忽少、约定迟迟不落实，或双方想法没有真正说开。",
+   work:"如果这张牌呈现逆位，常见情形是流程反复、职责不清、准备不足，或答应的资源迟迟没有到位。",
+   money:"如果这张牌呈现逆位，要特别留意预算超支、隐性费用、临时改变主意或没有看完合同条款。",
+   study:"如果这张牌呈现逆位，可能是计划执行断断续续、练习没有复盘，或紧张影响了正常发挥。",
+   family:"如果这张牌呈现逆位，旧的沟通方式可能再次出现：冷战、翻旧账、互相指责，或责任继续不均。",
+   travel:"如果这张牌呈现逆位，可能出现预订信息不清、时间衔接紧、同行意见不一致或临时增加开支。",
+   general:"如果这张牌呈现逆位，事情可能卡在沟通不清、执行反复或条件尚未成熟，先确认事实再推进。"
+  };
+  second=reversals[topicKey]||reversals.general;
+ }
+ const prefix=/对方|他人|家人|相关人员/.test(pos)?"放到对方的实际表现里看，":/行动|建议|改善|冲刺/.test(pos)?"落实到行动上，":/阻碍|风险|挑战|薄弱|潜在变数/.test(pos)?"问题可能会在日常细节里显出来：":"放到现实生活里，";
+ return prefix+first+" "+second;
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
@@ -1247,7 +1339,7 @@ buildDirectAnswer=function(q,result,spreadId){
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段"),options=pick("选项");
  const clean=s=>(s||"").replace(/[。；;]+$/,"");
- const read=x=>clean(x.detail||humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role));
+ const read=x=>clean(humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role));
  if(intent.personality){
   const chosen=rows.filter(x=>/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(x.position+" "+x.positionGuide));
   const targets=(chosen.length?chosen:rows.slice(0,1)).slice(0,3);
@@ -1338,7 +1430,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),obstacles=pick("阻碍"),supports=pick("支持"),outcomes=pick("结果"),stages=pick("阶段"),actions=pick("行动");
  const clean=s=>(s||"").replace(/[。；;]+$/,"");
- const read=x=>clean(x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role));
+ const read=x=>clean(humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role));
  const lines=[];
  const intent=questionIntent(question);
  if(intent.profile){
@@ -1377,7 +1469,7 @@ function draw(question,spread,selection){
   const {card,reversed}=item;
   const position=positions[spread][i];
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
-  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)};
+  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)+"\n\n"+scenarioExpansion(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide))};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
