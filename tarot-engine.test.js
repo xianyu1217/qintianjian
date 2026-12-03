@@ -277,6 +277,7 @@ for(const c of deck){
  const rr=tarot.draw("我能不能顺利完成这件事？","yesno",[
   {cardId:c.id,reversed:true},{cardId:"M19",reversed:false},{cardId:"M14",reversed:false}
  ]);
+ if(c.id==="M0")console.log("YESNO_DEBUG",JSON.stringify({roles:r.cards.map(x=>x.positionRole),specialized:r.analysis.specialized,conclusion:r.conclusion}));
  assert.ok(r.analysis.specialized.includes(c.name)||r.conclusion.includes(c.name),c.name+" upright participates in a 78-card yes/no judgment");
  assert.ok(rr.analysis.specialized.includes(c.name)||rr.conclusion.includes(c.name),c.name+" reversed participates in a 78-card yes/no judgment");
 }
