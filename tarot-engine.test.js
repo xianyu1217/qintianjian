@@ -42,7 +42,7 @@ console.log("Tarot natural-language report tests passed.");
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
 assert.ok(personality.conclusion.includes("温柔体贴")&&personality.conclusion.includes("性格整体"),"personality questions return concrete traits");
 assert.ok(!personality.cards[0].detail.includes("牌义核心"),"card details do not recite glossary labels");
-const attraction=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
+const whyCold=tarot.draw("她最近为什么突然对我冷淡？","communication",["M0","M1","M2","M3","M4"].map(cardId=>({cardId,reversed:false})));\nassert.ok(whyCold.conclusion.includes("主要原因")&&whyCold.cards.some(x=>x.position.includes("误会来源")&&x.detail.includes("直接回答")),"why questions explain causes in plain language");\nconst attraction=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
 assert.ok(/偏向|倾向|机会/.test(attraction.conclusion),"direct affection questions receive a verdict");
 const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner");
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
