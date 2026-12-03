@@ -149,7 +149,7 @@ function classify(q){
  if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
  if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
  if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
- if(/钱|财|收入|工资|投资|买车|购车|买房|贷款|预算|消费/.test(q))return "money";
+ if(/钱|财|收入|工资|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费/.test(q))return "money";
  if(/考试|学习|论文|课程|证书|备考/.test(q))return "study";
  return "general";
 }
@@ -964,7 +964,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
  if(intent.personality&&/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(pos+" "+(guide||"")))return personalityAnswer(card,reversed);
- if(intent.profile||/整体人物气质|外在形象|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力|识别与行动建议/.test(pos)){
+ if(intent.profile||/整体人物气质|你当前散发的状态|外在形象|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力|识别与行动建议/.test(pos)){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
@@ -997,7 +997,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  if(role==="现状"||role==="内在"||role==="主题")return "目前的情况是："+core;
  if(role==="他人")return "相关人员目前可能表现为："+core+" 判断时以对方实际言行和正式回应为准。";
  if(role==="外部")return "外部条件方面："+core;
- if(role==="支持")return "目前可利用的机会或资源是："+core;
+ if(role==="支持")return "这张牌提示的机会是："+core;
  if(role==="阻碍")return obstacleCardAnswer(card,reversed,topic,q,pos);
  if(role==="行动")return actionCardAnswer(card,reversed,topic,q,pos);
  if(role==="结果")return "照目前条件发展，结果倾向于："+core;
