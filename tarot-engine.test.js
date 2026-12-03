@@ -281,6 +281,16 @@ for(const c of deck){
  assert.ok(r.analysis.specialized.includes(c.name)||r.conclusion.includes(c.name),c.name+" upright participates in a 78-card yes/no judgment");
  assert.ok(rr.analysis.specialized.includes(c.name)||rr.conclusion.includes(c.name),c.name+" reversed participates in a 78-card yes/no judgment");
 }
+const roleVocabulary=new Set(["现状","原因","内在","他人","外部","支持","阻碍","行动","结果","阶段","选项","主题"]);
+for(const [spreadId,spread] of Object.entries(tarot.getSpreads())){
+ for(const [position,guide] of spread.positions){
+  const role=tarot.getPositionRole(position,guide);
+  assert.ok(roleVocabulary.has(role),spreadId+" / "+position+" maps to a recognized semantic role");
+ }
+}
+assert.equal(tarot.getPositionRole("外部限制","外部条件可能带来延误或成本"),"阻碍","external limitation is classified as an obstacle");
+assert.equal(tarot.getPositionRole("外部助力","可以利用的外部支持"),"支持","external assistance is classified as support");
+assert.equal(tarot.getPositionRole("潜在变数","可能造成延误的因素"),"阻碍","potential disruption is classified as an obstacle");
 const judgmentTable=tarot.getJudgmentTable();
 assert.equal(Object.keys(judgmentTable).length,78,"all 78 tarot cards have explicit yes/no values");
 for(const [name,values] of Object.entries(judgmentTable)){
