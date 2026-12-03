@@ -441,7 +441,7 @@ function buildDirectAnswer(q,result,spreadId){
  if(obstacles.length)evidence.push("主要阻力："+obstacles.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(actions.length)evidence.push("行动重点："+actions.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
  if(external.length)evidence.push("外部条件："+external.map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("、"));
- const advice=actions.length?actions.map(x=>"「"+x.position+"」："+x.meaning).join("\n"):"这副牌阵没有单独的行动建议位。优先根据阻碍位处理现实问题，并用支持位确认可用资源；不要把象征性提示代替现实决策。";
+ const advice=actions.length?actions.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"")).join("\n"):"先处理牌面指出的主要阻碍，再利用现有条件推进；每一步都以实际反馈为准。";
  return "【主问题的直接回答】"+answer+"\n\n【关键依据】"+(evidence.length?evidence.join("；"):"各张牌分别回答下方牌阵位置的小问题，请结合每个位置说明理解主问题。")+"\n\n【行动重点】"+advice;
 }
 
@@ -968,6 +968,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
  if(intent.personality&&/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(pos+" "+(guide||"")))return personalityAnswer(card,reversed);
+ if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q))return relationshipCardAnswer(card,reversed,role)+(reversed?" 但这份好感或靠近意愿目前不够稳定，先看实际行动。":"");
  if(intent.profile||/整体人物气质|你当前散发的状态|外在形象|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力|识别与行动建议/.test(pos)){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
@@ -1167,7 +1168,7 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.personality){
   const chosen=rows.filter(x=>/性格|个性|为人|脾气|气质|人品|核心提示|整体人物气质/.test(x.position+" "+x.positionGuide));
   const targets=(chosen.length?chosen:rows.slice(0,1)).slice(0,3);
-  return "这个人给人的感觉是："+targets.map(x=>personalityAnswer(x.cardObj,x.reversed)).join("；")+"。";
+  return "这个人给人的感觉是："+targets.map(x=>personalityAnswer(x.cardObj,x.reversed).replace(/[。；;]+$/,"")).join("；")+"。";
  }
  if(intent.profile){
   const find=rx=>rows.find(x=>rx.test(x.position));
@@ -1180,14 +1181,14 @@ buildDirectAnswer=function(q,result,spreadId){
   if(love)parts.push("感情态度："+read(love));
   if(challenge)parts.push("相处时要留意："+read(challenge));
   if(future)parts.push("关系发展："+read(future));
-  return parts.length?parts.join("。")+"。":"这组牌没有把伴侣画像拆成足够具体的位置，先以性格和实际相处表现为准。";
+  return parts.length?parts.map(x=>x.replace(/[。；;]+$/,"")).join("；")+"。":"这组牌没有把伴侣画像拆成足够具体的位置，先以性格和实际相处表现为准。";
  }
  if(intent.why){
   const main=causes[0]||obstacles[0]||rows.find(x=>x.role==="现状");
   if(!main)return "这组牌没有给出清楚的原因线索，暂时不能替当事人下定论。";
   let answer="这件事的主要原因是："+read(main);
   const other=others[0];
-  if(other)answer+=" 从对方的表现看，"+read(other);
+  if(other)answer+=" 对方表面上的表现是"+read(other)+"；但这不代表心里的顾虑已经消失，外在愿意互动和内心有所保留可以同时存在。";
   const extra=causes.slice(1);
   if(extra.length)answer+=" 另外，"+extra.map(read).join("；");
   return answer;
@@ -1219,15 +1220,16 @@ buildDirectAnswer=function(q,result,spreadId){
    verdict=n>0?"结果偏向能成，但仍要看现实条件能不能跟上。":n<0?"结果偏向暂时不成，或会拖延；眼下不宜急着认定能成。":"结果没有明显偏向，不能只凭这张结果牌说一定能或不能。";
   }else if(score>=2)verdict="整体偏向能成，但不是毫无阻碍，得先把关键条件落实。";
   else if(score<=-2)verdict="整体偏向不容易成，眼下的阻力比机会更明显。";
-  else if(up.length&&down.length)verdict="不是完全没机会，但眼下机会和阻力打平，关键看阻碍能不能解决。";
+  else if(up.length&&down.length)verdict=classify(q)==="money"?"有机会，但眼下还不稳，能不能买成主要看预算、贷款和车况等现实条件能否落实。":"不是完全没机会，但眼下机会和阻力并存，关键看阻碍能不能解决。";
   else if(up.length)verdict="略偏向能成，仍要主动把机会落实。";
   else if(down.length)verdict="略偏向不成，先处理眼前的问题再说。";
   else verdict="目前牌面没有形成明确的是非倾向，先核实现实条件。";
-  if(intent.love){
+  if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q)){
    const other=others[0]||outcomes[0]||rows[0];
-   if(/喜欢|爱我|有感觉|在意我/.test(q)&&other){
+   if(other){
+    const n=outcomeTone({card:other.card,reversed:other.reversed});
     const feeling=relationshipCardAnswer(other.cardObj,other.reversed,other.role);
-    return verdict+" 对方这边的表现是："+feeling;
+    return (n>0?"牌面偏向对你有好感，也有靠近的意愿。":n<0?"牌面暂时看不出稳定的好感，对方更像在退缩或保留。":"对方的好感信号不够明确，不能直接断定喜欢。")+" "+feeling;
    }
   }
   const reason=causes[0],block=obstacles[0],support=supports[0];
@@ -1251,6 +1253,17 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  const clean=s=>(s||"").replace(/[。；;]+$/,"");
  const read=x=>clean(x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role));
  const lines=[];
+ const intent=questionIntent(question);
+ if(intent.profile){
+  const find=rx=>rows.find(x=>rx.test(x.position));
+  const traits=find(/整体人物气质|性格与价值观/),appearance=find(/外在形象/),work=find(/工作与生活状态/),meeting=find(/相遇渠道与场景/),love=find(/对方的恋爱表达|感情经历与准备度/),challenge=find(/关系中的挑战/),future=find(/关系发展潜力/);
+  if(traits)lines.push("这个人的性格底色是："+personalityAnswer(traits.cardObj,traits.reversed).replace(/[。；;]+$/,""));
+  if(appearance&&work)lines.push("外在给人的感觉和日常状态："+read(appearance)+"；"+read(work));
+  if(meeting)lines.push("更容易出现交集的场合："+read(meeting));
+  if(love&&challenge)lines.push("感情里会怎么相处："+read(love)+"；需要留意的是"+read(challenge));
+  if(future)lines.push("关系能否走稳："+read(future));
+  return lines.join("\\n\\n");
+ }
  if(causes.length)lines.push("事情的根子："+causes.map(read).join("；"));
  if(others.length)lines.push("对方或相关人的表现："+others.map(read).join("；"));
  if(obstacles.length)lines.push("真正需要留心的地方："+obstacles.map(read).join("；"));
