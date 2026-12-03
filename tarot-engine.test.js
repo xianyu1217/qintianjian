@@ -106,3 +106,21 @@ const decision=tarot.draw("我该选择哪份工作？","decision",[
 ]);
 assert.ok(decision.cards.find(x=>x.position==="方案A的优势").detail.startsWith("方案A的优势在于"),"option A benefit is identified directly");
 assert.ok(!decision.conclusion.includes("方案A的优势：方案A的优势在于"),"option labels are not repeated in the conclusion");
+
+const scenarioMoney=tarot.draw("我12月份能买到车吗？","money",[
+ {cardId:"M15",reversed:false},{cardId:"m3-4",reversed:false},{cardId:"m1-2",reversed:false},{cardId:"m3-6",reversed:false},{cardId:"M19",reversed:false}
+]);
+assert.ok(scenarioMoney.cards.every(x=>x.detail.includes("例如")),"financial cards include concrete purchase situations");
+assert.ok(scenarioMoney.cards.find(x=>x.position==="主要支出压力").detail.includes("上牌")&&scenarioMoney.cards.find(x=>x.position==="主要支出压力").detail.includes("停车"),"car costs expand beyond the sticker price");
+assert.ok(scenarioMoney.cards.find(x=>x.position==="潜在风险").detail.includes("事故维修记录")||scenarioMoney.cards.find(x=>x.position==="潜在风险").detail.includes("贷款手续费"),"purchase risks include concrete verification scenarios");
+assert.ok(!scenarioMoney.cards.some(x=>/约会|恋爱|暧昧/.test(x.detail)),"financial scenarios do not drift into romance wording");
+assert.ok(scenarioMoney.cards.find(x=>x.position==="稳妥行动").detail.includes("第三方检测")||scenarioMoney.cards.find(x=>x.position==="稳妥行动").detail.includes("总报价"),"purchase action expands into a realistic buying sequence");
+assert.ok(communication.cards.find(x=>x.position==="对方的表现").detail.includes("主动开启话题")&&communication.cards.find(x=>x.position==="对方的表现").detail.includes("兑现约定"),"relationship scenarios describe observable behaviors");
+assert.ok(exam.cards.find(x=>x.position==="准备方法").detail.includes("限时练习")&&exam.cards.find(x=>x.position==="准备方法").detail.includes("错题订正"),"study scenarios describe a usable revision routine");
+assert.ok(family.cards.find(x=>x.position==="改善方向").detail.includes("试行一段时间"),"family scenarios give a realistic trial arrangement");
+assert.ok(travel.cards.find(x=>x.position==="潜在变数").detail.includes("航班延误")||travel.cards.find(x=>x.position==="潜在变数").detail.includes("天气变化"),"travel scenarios include realistic disruptions");
+const scenarioDeck=tarot.getDeck();
+for(const c of scenarioDeck){
+ const s=tarot.draw("我想了解这件事的情况","one",[{cardId:c.id,reversed:false}]);
+ assert.ok(s.cards[0].detail.includes("放到现实")||s.cards[0].detail.includes("现实生活")||s.cards[0].detail.includes("问题可能")||s.cards[0].detail.includes("落实到行动"),c.name+" receives a scenario expansion");
+}
