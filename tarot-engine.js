@@ -878,6 +878,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  if(profile)return profileCardAnswer(card,reversed,position);
  const relationship=/冷淡|不理我|不联系|回消息|联系我|喜欢|爱我|感情|恋爱|复合|前任|暧昧|桃花|伴侣|对象|关系/.test(q);
  if(relationship){
+  if(/关系基础/.test(position))return "你们之间有一定连接，但"+(card.name==="权杖十"?"相处中已经有些负担，可能一方觉得投入太多。":card.name==="宝剑三"?"曾经的失望或伤害还没有完全过去。":card.name==="隐士"?"彼此还不够靠近，关系里有距离感。":relationshipCardAnswer(card,reversed,role));
   if(role==="内在")return relationshipSelfAnswer(card,reversed);
   if(["他人","现状","主题","支持","结果"].includes(role))return relationshipCardAnswer(card,reversed,role);
   if(role==="原因"){
@@ -903,7 +904,6 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
    return reason[card.name]||(card.suit==="宝剑"?"问题多半出在沟通不畅，心里有话没说开。":card.suit==="圣杯"?"情绪受到影响，有感受却没有好好表达。":card.suit==="权杖"?"互动热度下降，或双方节奏不一致。":"现实安排、时间精力或投入程度发生了变化。");
   }
   if(role==="阻碍")return "这段关系的压力在于，"+core;
-  if(/关系基础/.test(position))return "你们之间有一定连接，但"+(card.name==="权杖十"?"相处中已经有些负担，可能一方觉得投入太多。":card.name==="宝剑三"?"曾经的失望或伤害还没有完全过去。":card.name==="隐士"?"彼此还不够靠近，关系里有距离感。":relationshipCardAnswer(card,reversed,role));
   if(role==="行动"){
    const advice={"星星":"先别逼着关系马上有答案，保持自然互动，同时把注意力放回自己的生活。","愚人":"可以轻松地重新开启话题，但别急着定义关系。","节制":"放慢节奏，等双方平静时再谈，不要在情绪上头时争答案。","正义":"把自己的想法和底线说清楚，也听听对方的真实打算。","隐士":"先给彼此一点空间，想清楚自己真正需要什么，再决定是否联系。"};
    return advice[card.name]||(reversed?"先停下反复试探，等情绪平稳后再沟通。":"找合适时机坦诚说一次，之后看对方有没有实际回应。");
