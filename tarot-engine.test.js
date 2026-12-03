@@ -12,7 +12,7 @@ for(const [id,spread] of Object.entries(spreads)){
  assert.ok(r.conclusion.length>100&&r.conclusion.includes("主问题的直接回答")&&r.conclusion.includes("整组牌的连贯解读"),id+" direct answer and whole-spread synthesis");
  assert.ok(r.analysis.synthesis&&r.analysis.synthesis.length>100,id+" narrative synthesis");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>100&&c.detail.includes("本位置的牌面解读")),id+" each card has a full explanation");
- assert.ok(r.cards.every(c=>c.detail.includes(c.position)&&c.detail.includes(c.positionGuide)&&c.detail.includes("【本位置的牌面解读】")),id+" card interpretation is position-grounded");
+ assert.ok(r.cards.every(c=>c.detail.includes(c.position)&&c.detail.includes(c.positionGuide)&&c.detail.includes("【直接回答】")),id+" card interpretation answers its position");
 }
 const minor=deck.filter(c=>c.arcana==="小阿尔卡那");
 const meanings=minor.map(c=>tarot.draw("这张牌在我的问题中意味着什么？","one",[{cardId:c.id,reversed:false}]).cards[0].meaning);
@@ -38,3 +38,12 @@ assert.ok(manual.advice,"manual selection includes action guidance");
 assert.ok(manual.analysis.positionAnalysis&&manual.analysis.crossLinks,"manual selection includes full position and cross-card analysis");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 console.log("Tarot natural-language report tests passed.");
+
+const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
+assert.ok(personality.conclusion.includes("温柔体贴")&&personality.conclusion.includes("性格整体"),"personality questions return concrete traits");
+assert.ok(!personality.cards[0].detail.includes("牌义核心"),"card details do not recite glossary labels");
+const attraction=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
+assert.ok(/偏向|倾向|机会/.test(attraction.conclusion),"direct affection questions receive a verdict");
+const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner");
+const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
+assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
