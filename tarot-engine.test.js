@@ -192,7 +192,10 @@ const reversedScenarioTopics=[
 ];
 for(const [topic,question,spread] of reversedScenarioTopics){
  for(const c of deck){
-  const report=tarot.draw(question,spread,[{cardId:c.id,reversed:true}]);
-  assert.ok(report.cards[0].detail.includes("逆位"),c.name+" reversed "+topic+" reading must explain the reversed situation");
+  const spreadSize=spreads[spread].positions.length;
+  const selected=[c,...deck.filter(x=>x.id!==c.id)].slice(0,spreadSize)
+   .map(x=>({cardId:x.id,reversed:true}));
+  const report=tarot.draw(question,spread,selected);
+  assert.ok(report.cards[0].cardId===c.id&&report.cards[0].detail.includes("逆位"),c.name+" reversed "+topic+" reading must explain the reversed situation");
  }
 }
