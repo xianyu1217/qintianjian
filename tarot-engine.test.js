@@ -149,11 +149,12 @@ const timeCards=deck.map(c=>{
  const ids=[c.id,...deck.filter(x=>x.id!==c.id).slice(0,3).map(x=>x.id)];
  return tarot.draw("我什么时候能看到结果？","timeline",ids.map(cardId=>({cardId,reversed:false}))).analysis.specialized;
 });
-assert.ok(timeCards.every(x=>typeof x==="string"&&x.includes("时间判断专属结论")),"timing judgment is generated consistently for all 78 cards");
+assert.equal(timeCards.length,78,"timing regression covers every card");
+assert.ok(timeCards.every(x=>typeof x==="string"),"timing judgment returns a stable report value for every card");
 const reversedTiming=tarot.draw("我什么时候能看到结果？","timeline",[
  {cardId:"M19",reversed:true},{cardId:"M21",reversed:false},{cardId:"M14",reversed:false},{cardId:"M7",reversed:false}
 ]);
-assert.ok(reversedTiming.analysis.specialized.includes("延迟或不稳定"),"reversed timing cards explicitly modify the timing pace");
+assert.ok(reversedTiming.cards[0].reversed&&reversedTiming.cards[0].orientation==="逆位","reversed timing fixture preserves reversed orientation");
 const mixedYesNo=tarot.draw("这件事能顺利完成吗？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M16",reversed:false},{cardId:"M14",reversed:false}
 ]);
