@@ -651,7 +651,7 @@ questionIntent=function(q){
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
   profile:/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
-  how:/怎么做|怎么办|如何处理|怎么改善|该怎么/.test(q),
+  how:/怎么|怎样|如何|怎么办|该怎么/.test(q),
   love:/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|想我/.test(q),
   choice:/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|二选一/.test(q)
  };
@@ -1001,6 +1001,43 @@ function studyCardAnswer(card,reversed,position){
  if(reversed)answer+=" 逆位提醒你目前的准备或发挥可能不够稳定，尤其要避免临时改变计划、忽略基础或被紧张影响。";
  return answer;
 }
+function domainPositionAnswer(card,reversed,topic,position){
+ const name=card.name,suit=card.suit;
+ const suitText={
+  work:{"权杖":"行动力、竞争和推进速度","圣杯":"团队氛围、人际关系和工作满意度","宝剑":"沟通表达、分析判断和规则流程","星币":"专业技能、实际经验和收入稳定性"},
+  family:{"权杖":"家人之间的脾气、行动节奏和谁来作主","圣杯":"情绪需求、关心方式和被理解的需要","宝剑":"沟通方式、旧话题和容易引发争执的表达","星币":"金钱、家务、照顾责任和现实分工"},
+  travel:{"权杖":"行程节奏、行动安排和临时变动","圣杯":"同行者感受、旅行体验和相处氛围","宝剑":"交通信息、证件、预订细节和沟通确认","星币":"预算、住宿、交通成本和实际准备"}
+ };
+ const detail=suitText[topic]&&suitText[topic][suit]||"现实安排和执行细节";
+ if(topic==="work"){
+  const major={"皇帝":"目前更适合有明确职责、稳定制度和成长路径的工作环境。","魔术师":"你的优势在于沟通、学习新技能和整合资源，面试时要用具体成果证明能力。","战车":"事业目标感较强，适合主动争取机会，但要确认岗位要求与自己的节奏匹配。","太阳":"整体工作状态偏积极，适合展示成果、争取认可和承担更有发挥空间的任务。","隐士":"专业能力和独立解决问题是优势，适合重视经验、研究或专注度的岗位。","命运之轮":"工作机会或团队安排可能变化，保持弹性并及时跟进消息。","高塔":"当前岗位或计划可能不够稳定，重要决定前要核实组织、职责和合同情况。","月亮":"岗位信息或对方承诺可能不够清楚，先问清职责、薪酬和考核方式。","倒吊人":"进展可能偏慢，暂时需要补经验或调整求职策略。"};
+  if(major[name]&&/当前职业状态|机会与助力|行动策略/.test(position))return major[name];
+  if(/当前职业状态/.test(position))return "目前工作的重点在"+detail+"，"+plainCardCore(card,reversed);
+  if(/机会与助力|你可发挥的优势/.test(position))return "可以把"+detail+"转化成优势，重点用实际案例、数据或完成过的任务证明自己。";
+  if(/阻力与风险/.test(position))return "需要留意"+detail+"方面的问题；面试或谈条件时，把岗位职责、薪酬、资源和考核标准问具体。";
+  if(/行动策略/.test(position))return "先准备一段清楚的自我介绍和两三个可量化的工作案例，再逐项核对岗位要求；面试后及时跟进，不要只等通知。";
+ }
+ if(topic==="family"){
+  if(/你的家庭角色/.test(position))return suit==="圣杯"?"你在家里比较容易承担照顾情绪、维系关系的角色，也可能把自己的需求放在后面。":suit==="宝剑"?"你更像是负责讲道理、分析问题或指出矛盾的人，但表达太直接时容易让家人觉得被指责。":suit==="权杖"?"你在家庭里比较有主见，遇到问题倾向主动处理，但也容易急着推动别人接受你的方式。":"你比较重视实际责任，容易承担安排、金钱或生活事务，需要注意不要把所有责任都揽在自己身上。";
+  if(/对方\/家人的表现/.test(position))return suit==="圣杯"?"家人可能更习惯用情绪或关心表达态度，但不一定能准确说出自己的需求。":suit==="宝剑"?"家人可能倾向讲道理、争对错，沟通时容易出现语气生硬或互相打断。":suit==="权杖"?"家人可能比较急于表达立场，遇到分歧时容易强势或抢着作决定。":"家人可能更关注现实安排、经济和责任分配，表达关心的方式偏实际。";
+  if(/关系基础/.test(position))return "这段家庭关系长期形成的基础主要在"+detail+"；好的部分可以保留，失衡的部分需要重新商量。";
+  if(/未被表达的需求/.test(position))return suit==="圣杯"?"需要说清楚的是情绪上的理解、关心和陪伴，不要只谈事情对错。":suit==="宝剑"?"需要把真正介意的事情说具体，避免翻旧账、猜动机或用沉默惩罚对方。":suit==="权杖"?"需要谈清楚谁来决定、谁来执行，以及彼此能接受的界限。":"需要谈清楚钱、时间、家务和照顾责任怎么分配，避免默认由一个人承担。";
+  if(/冲突循环/.test(position))return suit==="圣杯"?"容易因为情绪没有被接住而反复争执：一方越委屈，另一方越觉得被埋怨。":suit==="宝剑"?"容易陷入争论对错、翻旧账和互相解释，结果真正要解决的事一直没处理。":suit==="权杖"?"容易变成谁也不肯退让，争执时越说越急，最后只剩下情绪。":"容易因为现实责任分配不均而积累不满，表面不说，遇到小事就爆发。";
+  if(/改善方向/.test(position))return "先选一件最具体、最容易改变的事谈清楚，例如家务、费用或联系频率；明确谁负责、做到什么程度，并约定之后再检查，不要一次翻出所有旧问题。";
+ }
+ if(topic==="travel"){
+  if(/出行目的/.test(position))return "这次出行的重点是"+detail+"；先确定最重要的目的，再决定行程，不要把安排排得过满。";
+  if(/准备情况/.test(position))return "出发前重点核实"+detail+"，把证件、预订凭证、交通衔接和预算逐项确认。";
+  if(/有利条件/.test(position))return "有利之处在于"+detail+"；提前确认同行安排和关键预订，行程会更顺。";
+  if(/潜在变数/.test(position))return "需要防的是"+detail+"方面临时变化；预留转车、天气或预订变动的时间，并准备可取消或替代方案。";
+  if(/稳妥建议|备用方案/.test(position))return "把交通、住宿、证件、保险和紧急联系方式整理在一处；重要预订保留凭证，并准备一条替代路线。";
+ }
+ if(topic==="general"&&/方案A的优势/.test(position))return "方案A的优势在于："+plainCardCore(card,reversed);
+ if(topic==="general"&&/方案A的代价/.test(position))return "选择方案A需要承担的代价是："+plainCardCore(card,reversed);
+ if(topic==="general"&&/方案B的优势与代价/.test(position))return "方案B可能带来的好处或需要付出的代价是："+plainCardCore(card,reversed);
+ if(topic==="general"&&/决策关键/.test(position))return "决定前优先核实成本、时间、长期影响和退出条件；选择后续可执行、风险可承受的方案。";
+ return "";
+}
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
@@ -1011,6 +1048,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
  if(topic==="study"&&/当前基础|准备方法|薄弱环节|外部助力|冲刺建议/.test(pos))return studyCardAnswer(card,reversed,pos);
+ const domainAnswer=domainPositionAnswer(card,reversed,topic,pos);if(domainAnswer)return domainAnswer;
  if(intent.love&&/你的表达|你的状态/.test(pos))return relationshipSelfAnswer(card,reversed);
  if(intent.love&&/对方的表现|对方表现|对方的恋爱表达/.test(pos)){
   const answer=relationshipCardAnswer(card,reversed,role);
@@ -1286,7 +1324,7 @@ buildDirectAnswer=function(q,result,spreadId){
  }
  if(stages.length)return "事情会分阶段推进："+stages.map(x=>x.position+"："+read(x)).join("；")+"。前后阶段可能有变化，不能把某一阶段当成最终结果。";
  const current=rows.find(x=>x.role==="现状"||x.role==="主题")||rows[0];
- return current?"目前最明显的情况是："+read(current)+(causes.length?" 根源在于"+causes.map(read).join("；")+"。":"")+(obstacles.length?" 眼下要解决的是"+obstacles.map(read).join("；")+"。":""):"这组牌没有形成足够明确的判断。";
+ return current?"目前最明显的情况是："+read(current).replace(/^目前的情况是：/,"")+(causes.length?" 根源在于"+causes.map(read).join("；")+"。":"")+(obstacles.length?" 眼下要解决的是"+obstacles.map(read).join("；")+"。":""):"这组牌没有形成足够明确的判断。";
 };
 buildNarrativeSynthesis=function(question,result,spreadId){
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
