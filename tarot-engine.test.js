@@ -60,6 +60,18 @@ assert.ok(!affection.advice.includes("把牌面指出的重点"),"single-card ad
 assert.ok(!profileReport.conclusion.includes("。。")&&!profileReport.analysis.synthesis.includes("undefined"),"partner portrait report has clean wording and complete card references");
 assert.ok(!profileReport.advice.includes("「识别与行动建议」"),"advice does not repeat the position label");
 
+const financeTopicPriority=tarot.draw("我最近的钱财和对象方面的状况如何？","money",[
+ {cardId:"M19",reversed:false},{cardId:"m3-4",reversed:false},{cardId:"M18",reversed:false},{cardId:"m3-8",reversed:false},{cardId:"M14",reversed:false}
+]);
+assert.equal(financeTopicPriority.topic,"money","explicit money question takes priority over ambiguous word 对象");
+assert.ok(!financeTopicPriority.analysis.specialized.includes("关系分析专属结论"),"finance question must not receive a relationship-only conclusion");
+assert.ok(!financeTopicPriority.conclusion.includes("对方："),"finance conclusion must not switch to partner-reading language");
+assert.ok(!financeTopicPriority.cards.some(x=>/约会|暧昧|恋爱|好感/.test(x.detail)),"finance card details must not inherit romance scenarios");
+const relationshipTopicStillWorks=tarot.draw("我和伴侣的感情接下来会怎样？","love",[
+ {cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M19",reversed:false},{cardId:"M2",reversed:false},{cardId:"M17",reversed:false}
+]);
+assert.equal(relationshipTopicStillWorks.topic,"love","explicit relationship questions retain relationship interpretation");
+
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
