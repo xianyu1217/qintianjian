@@ -943,7 +943,18 @@ function obstacleCardAnswer(card,reversed,topic,question,position){
   const map={"隐士":"一方需要空间，另一方可能把沉默理解成冷淡，容易形成距离。","月亮":"双方容易猜测对方心思，真正的问题没有摊开讲，误会会越积越多。","皇帝":"容易出现谁说了算的问题，一方太强势，另一方就不愿表达。","恶魔":"吸引和依赖可能很强，但占有、控制或反复拉扯会消耗关系。","高塔":"积累的不满容易突然爆发，争执时要避免说出无法收回的话。","正义":"双方对公平、责任和付出的标准可能不同，需要把期待讲清楚。","权杖十":"一方承担太多，关系变成负担，必须重新分配责任。"};
   return map[name]||(card.suit==="宝剑"?"沟通容易变成争辩，彼此都想证明自己是对的。":card.suit==="圣杯"?"情绪需求不同，容易出现一方期待很多、另一方回应不足。":card.suit==="权杖"?"节奏和脾气不合，容易急着推进或互不相让。":"现实安排、时间和投入不够平衡。");
  }
- if(topic==="money")return plainCardCore(card,reversed);
+ if(topic==="money"){
+  const moneyRisk={
+   "月亮":"车况、报价或贷款信息还不够透明，容易被表面优惠或口头承诺影响判断，先把真实费用和车况查清楚。",
+   "恶魔":"要防止被高月供、附加服务或超出承受能力的贷款绑定，别只看眼前能不能提车。",
+   "高塔":"购车计划可能遇到突发支出、车辆问题或交易条件变化，签约前把车况和退订条款查清楚。",
+   "宝剑七":"报价、车况或合同里可能有没讲清的部分，尤其留意隐性费用和卖方没有主动说明的信息。",
+   "星币五":"目前预算可能比较吃紧，首付之外还要算保险、税费、维修和日常养车开销。",
+   "权杖十":"购车后续负担可能偏重，贷款、保险和养车成本加在一起会让现金流吃紧。",
+   "宝剑二":"关键条件还没比较清楚，可能在车型、价格或付款方案之间犹豫，先拿齐信息再决定。"
+  };
+  return moneyRisk[name]||plainCardCore(card,reversed);
+ }
  if(topic==="work")return plainCardCore(card,reversed);
  return plainCardCore(card,reversed);
 }
@@ -1188,7 +1199,7 @@ buildDirectAnswer=function(q,result,spreadId){
   if(!main)return "这组牌没有给出清楚的原因线索，暂时不能替当事人下定论。";
   let answer="这件事的主要原因是："+read(main);
   const other=others[0];
-  if(other)answer+=" 对方表面上的表现是"+read(other)+"；但这不代表心里的顾虑已经消失，外在愿意互动和内心有所保留可以同时存在。";
+  if(other)answer+="；对方表面上"+read(other)+"。不过，愿意互动不等于已经把心里的顾虑说开，外在表现和真实想法可能并不完全一致。";
   const extra=causes.slice(1);
   if(extra.length)answer+=" 另外，"+extra.map(read).join("；");
   return answer;
@@ -1257,7 +1268,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  if(intent.profile){
   const find=rx=>rows.find(x=>rx.test(x.position));
   const traits=find(/整体人物气质|性格与价值观/),appearance=find(/外在形象/),work=find(/工作与生活状态/),meeting=find(/相遇渠道与场景/),love=find(/对方的恋爱表达|感情经历与准备度/),challenge=find(/关系中的挑战/),future=find(/关系发展潜力/);
-  if(traits)lines.push("这个人的性格底色是："+personalityAnswer(traits.cardObj,traits.reversed).replace(/[。；;]+$/,""));
+  if(traits)lines.push("这个人的性格底色是："+personalityAnswer(deck.find(c=>c.id===traits.cardId),traits.reversed).replace(/[。；;]+$/,""));
   if(appearance&&work)lines.push("外在给人的感觉和日常状态："+read(appearance)+"；"+read(work));
   if(meeting)lines.push("更容易出现交集的场合："+read(meeting));
   if(love&&challenge)lines.push("感情里会怎么相处："+read(love)+"；需要留意的是"+read(challenge));
@@ -1312,7 +1323,7 @@ function draw(question,spread,selection){
  const conclusion=direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
- const action=actionCards.length?actionCards.map(x=>"「"+x.position+"」："+humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.time?"这副牌没有时间位置，不建议仅凭这组牌硬报月份；可以换用专门的时间牌阵再看。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理「"+result.filter(x=>positionRole(x.position,x.positionGuide)==="阻碍").map(x=>x.position).join("、")+"」指出的问题，再利用已有机会推进。":"把牌面指出的重点落实成一项近期能执行、能核对结果的行动。";
+ const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.time?"这副牌没有时间位置，不建议仅凭这组牌硬报月份；可以换用专门的时间牌阵再看。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理「"+result.filter(x=>positionRole(x.position,x.positionGuide)==="阻碍").map(x=>x.position).join("、")+"」指出的问题，再利用已有机会推进。":"把牌面指出的重点落实成一项近期能执行、能核对结果的行动。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
