@@ -1618,28 +1618,12 @@ buildDirectAnswer=function(q,result,spreadId){
   return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x).replace(/^(方案A的优势在于：|选择方案A需要承担的代价是：|方案B可能带来的好处或需要付出的代价是：)/,"")).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
  }
  if(intent.yesno){
-  const evidence=outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role));
-  const score=evidence.reduce((sum,x)=>{
-   let n=outcomeTone({card:x.card,reversed:x.reversed});
-   if(n===0&&x.role==="支持"&&!x.reversed)n=1;
-   if(n===0&&x.role==="阻碍"&&!x.reversed)n=-1;
-   return sum+n;
-  },0);
-  const up=evidence.filter(x=>outcomeTone({card:x.card,reversed:x.reversed})>0||x.role==="支持");
-  const down=evidence.filter(x=>outcomeTone({card:x.card,reversed:x.reversed})<0||x.role==="阻碍");
-  let verdict;
-  if(outcomes.length){
-   const n=outcomeTone({card:outcomes[outcomes.length-1].card,reversed:outcomes[outcomes.length-1].reversed});
-   verdict=n>0?"结果偏向能成，但仍要看现实条件能不能跟上。":n<0?"结果偏向暂时不成，或会拖延；眼下不宜急着认定能成。":"结果没有明显偏向，不能只凭这张结果牌说一定能或不能。";
-  }else if(score>=2)verdict="整体偏向能成，但不是毫无阻碍，得先把关键条件落实。";
-  else if(score<=-2)verdict="整体偏向不容易成，眼下的阻力比机会更明显。";
-  else if(up.length&&down.length)verdict=classify(q)==="money"?"有机会，但眼下还不稳，能不能买成主要看预算、贷款和车况等现实条件能否落实。":"不是完全没机会，但眼下机会和阻力并存，关键看阻碍能不能解决。";
-  else if(up.length)verdict="略偏向能成，仍要主动把机会落实。";
-  else if(down.length)verdict="略偏向不成，先处理眼前的问题再说。";
-  else verdict="目前牌面没有形成明确的是非倾向，先核实现实条件。";
+  const judgment=yesNoJudgment(rows);
+  let verdict=judgment.verdict;
+  if(classify(q)==="money"&&judgment.net>0.1&&judgment.net<0.38)
+   verdict="有机会，但眼下还不稳，能不能落实主要看预算、贷款、合同与后续成本等现实条件能否满足。";
   if(classify(q)==="study"){
-   verdict=verdict.replace(/整体偏向能成|略偏向能成|结果偏向能成/g,"考试倾向于能通过")
-    .replace(/整体偏向不容易成|略偏向不成|结果偏向暂时不成/g,"考试倾向于暂时难以通过");
+   verdict=verdict.replace(/偏向肯定/g,"考试倾向于能通过").replace(/略偏肯定/g,"考试略偏向通过").replace(/偏向否定/g,"考试倾向于暂时难以通过").replace(/略偏否定/g,"考试略偏向暂时难以通过");
   }
   if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q)){
    const other=others[0]||outcomes[0]||rows[0];
@@ -1649,10 +1633,18 @@ buildDirectAnswer=function(q,result,spreadId){
     return n>0?(feeling.includes("有好感")?feeling:"牌面偏向有好感。"+feeling):n<0?"目前看不出稳定的好感，对方更像在退缩或保留。"+feeling:"对方的好感信号不够明确，不能直接断定喜欢。"+feeling;
    }
   }
+  const resultRows=outcomes.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）");
+  const supportRows=supports.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）");
+  const obstacleRows=obstacles.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）");
+  if(resultRows.length)verdict+=" 结果位是主判断："+resultRows.join("、")+"；支持位与阻碍位用于修正结果，不把它们与结果位简单等权相加。";
+  if(!resultRows.length)verdict+=" 本牌阵没有独立结果位，综合现状、外部条件、支持与阻碍判断。";
   const reason=causes[0],block=obstacles[0],support=supports[0];
+  if(supportRows.length)verdict+=" 有利条件来自："+supportRows.join("、")+"。";
+  if(obstacleRows.length)verdict+=" 需要解决的阻力来自："+obstacleRows.join("、")+"。";
   if(reason)verdict+=" 主要原因："+read(reason);
   if(block)verdict+=" 眼下最难的一关是："+read(block);
-  if(support)verdict+=" 有利之处是："+read(support);
+  if(support)verdict+=" 真正可用的帮助是："+read(support);
+  verdict+=" 判断强度："+judgment.confidence+"；这是牌面倾向整理，不是统计概率。";
   return verdict;
  }
  if(outcomes.length){
