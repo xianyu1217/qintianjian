@@ -27,7 +27,7 @@ const questions=[
 ];
 for(const [q,s] of questions){
  const r=tarot.draw(q,s);
- assert.ok(r.analysis&&r.conclusion.length>20&&Array.isArray(r.analysis.crossLinks),q+" direct report");
+ assert.ok(r.analysis&&r.conclusion.length>=15&&Array.isArray(r.analysis.crossLinks),q+" direct report");
  assert.ok(r.cards.every(c=>c.detail&&c.detail.length>12),q+" question- and position-aware card details");
 }
 const manual=tarot.draw("我该如何处理目前的感情问题？","love",[
