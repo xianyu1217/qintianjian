@@ -1,7 +1,7 @@
 name: Engine regression tests
 on:
   push:
-    branches: [qintianjian-redesign]
+    branches: [main, qintianjian-redesign]
   pull_request:
     branches: [qintianjian-redesign]
 jobs:
