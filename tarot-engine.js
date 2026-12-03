@@ -796,7 +796,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  if(obstacles.length)ending+=" 目前最需要解决的是："+obstacles.map(x=>x.position).join("、")+"。";
  if(supports.length)ending+=" 可利用的条件是："+supports.map(x=>x.position).join("、")+"。";
  if(actions.length)ending+=" 下一步优先："+actions.map(x=>cardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,x.topic,question,x.position,x.positionGuide,x.role)).join("；");
- return "这组牌分别回答了问题的不同部分：\n"+sentence.join("\n")+"\n\n综合起来："+ending;
+ return "这组牌分别回答了问题的不同部分：\n"+sentence.join("\n")+"\n\n综合时先看主问题的直接结论，再核对支持、阻碍和行动位置是否彼此吻合；每张牌只回答自己的位置，不脱离问题单独套用。\n\n综合起来："+ending;
 };
 specializedReading=function(q,result,spreadId){
  const out=[];
