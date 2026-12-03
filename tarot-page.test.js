@@ -10,7 +10,7 @@ assert.ok(script.includes("function render(r,fromHistory=false)"));
 assert.ok(script.includes("完整塔罗解读报告")&&script.includes("一、先回答你的主问题"));
 assert.ok(script.includes("逐张牌的具体解读")&&script.includes("三、整组牌的综合判断")&&script.includes("四、牌与牌之间的交叉分析"));
 assert.ok(script.includes("report:r.report"),"history preserves the full report");
-assert.ok(script.includes("function plain(r)")&&script.includes("完整报告："),"copy exports the full report");
+assert.ok(script.includes("function plain(r)")&&script.includes("整组综合判断："),"copy exports the full report");
 assert.ok(script.includes("function openHistory(i)"));
 assert.ok(script.includes("touchstart")&&script.includes("touchmove")&&script.includes("touchend"));
 assert.ok(script.includes("function handleImageError(img)"));
