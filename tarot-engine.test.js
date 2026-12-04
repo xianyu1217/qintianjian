@@ -322,3 +322,21 @@ for(const card of deck){
  assert.ok(!upright.conclusion.includes("undefined"),card.name+" upright timing defined");
  assert.ok(!reversed.conclusion.includes("undefined"),card.name+" reversed timing defined");
 }
+
+
+/* Domain/intent regression: one card is evaluated differently by field and by question type. */
+const sameCup={card:"圣杯五",suit:"圣杯",reversed:false};
+assert.notEqual(
+ tarot.getDomainAdjustment(sameCup,"love"),
+ tarot.getDomainAdjustment(sameCup,"money"),
+ "the same Cups card must not receive the same domain adjustment in love and money"
+);
+assert.notEqual(
+ tarot.getDomainAdjustment({card:"星币八",suit:"星币",reversed:false},"study"),
+ tarot.getDomainAdjustment({card:"星币八",suit:"星币",reversed:false},"love"),
+ "Pentacles Eight must be more relevant to study/work-like accumulation than romance"
+);
+assert.equal(tarot.getQuestionIntent("这辆车适合我买吗？").judgmentType,"suitability","purchase suitability is not a success question");
+assert.equal(tarot.getQuestionIntent("她会不会主动联系我？").judgmentType,"actor_action","another person's action is distinct from general success");
+assert.equal(tarot.getQuestionIntent("我什么时候能买到车？").judgmentType,"timing","timing intent takes priority over success intent");
+assert.equal(tarot.getQuestionIntent("这次考试能通过吗？").topic,"study","exam domain is identified");
