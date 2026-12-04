@@ -1939,7 +1939,17 @@ buildDirectAnswer=function(q,result,spreadId){
   const details=basisRows.map(x=>{const timing=timingBand(x);return x.position+"的"+x.card+"提示"+timing.band+"（大致"+timing.window+"），"+read(x);});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const overall=windows.length===1?windows[0]:windows.join("或");
-  return "时间上看，不能凭这组牌硬报月份或具体日期，但可以先看节奏：目前较可能落在"+overall+"。"+details.join("；")+"。如果问的是明确期限（例如某月前能否完成），还要把手续、对方回应、预算或准备进度等现实条件一起核对；这属于象征性时间范围，不是保证发生的日期。";
+  const topic=classify(q);
+  const timingTriggers={
+   love:"现实触发点：留意对方是否开始稳定主动联系、提出具体见面安排，并在之后持续兑现；偶尔聊天或口头表示不算关系真正推进。",
+   work:"现实触发点：留意面试轮次、用人方反馈、审批进度、书面 offer 和入职手续；面试顺利不等于正式录用。",
+   money:"现实触发点：留意预算落实、贷款或付款审批、合同签署、款项到账及交付安排；未到账的承诺不能当作已经收到。",
+   study:"现实触发点：以报名确认、复习完成度、模拟成绩、正式考试和成绩公布为节点；准备阶段的进展不等于最终通过。",
+   travel:"现实触发点：以证件核验、交通住宿确认、预订出票和出发日期为节点；遇到天气或班次变化要重新核对。",
+   family:"现实触发点：观察家人是否愿意明确沟通、确认责任分工并持续执行；一次缓和不等于长期问题解决。",
+   general:"现实触发点：对应可核实的通知、决定、资源到位或实际行动，不凭等待中的感觉判断。"
+  };
+  return "时间上看，不能凭这组牌硬报月份或具体日期，但可以先看节奏：目前较可能落在"+overall+"。"+details.join("；")+"。"+timingTriggers[topic]+"如果问的是明确期限（例如某月前能否完成），还要把手续、对方回应、预算或准备进度等现实条件一起核对；这属于象征性时间范围，不是保证发生的日期。";
  }
  if(intent.choice&&options.length){
   return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x).replace(/^(方案A的优势在于：|选择方案A需要承担的代价是：|方案B可能带来的好处或需要付出的代价是：)/,"")).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
