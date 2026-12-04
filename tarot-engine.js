@@ -1610,7 +1610,10 @@ function buildNarrativeSynthesis(question,result,spreadId){
  }
  if(intent.time){
   const timed=rows.filter(x=>x.role==="阶段"||x.role==="结果");
-  return timed.length?timed.map(x=>x.position+"："+timingBand(x).band+"，"+read(x)).join("\n\n"):"这副牌没有专门的时间位置，因此不把其他牌硬换算成月份。";
+  const basisRows=timed.length?timed:rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role)).slice(0,3);
+  if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
+  const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
+  return "时间节奏综合："+windows.join("；")+"。"+basisRows.map(x=>x.position+"的"+x.card+"提示"+timingBand(x).band+"（大致"+timingBand(x).window+"），"+read(x)).join("；")+"。若牌位给出的范围不同，更可能表示事情分阶段推进，不应把最快的一张牌当成最终完成时间。";
  }
  if(intent.why){
   const causes=rows.filter(x=>x.role==="原因");
