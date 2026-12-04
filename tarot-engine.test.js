@@ -662,11 +662,11 @@ const carSuitabilityJudgment=tarot.getJudgment("这辆车适不适合我买？",
  {card:"高塔",suit:"大阿尔卡那",reversed:true,position:"主要风险",role:"阻碍"}
 ]);
 assert.equal(carSuitabilityJudgment.judgmentType,"suitability","vehicle suitability uses the suitability scoring path");
-assert.ok(carSuitabilityReport.cards.some(x=>x.detail.includes("购车问题落点")),"vehicle suitability report includes concrete purchase checks");
+assert.ok(carSuitabilityReport.analysis.specialized.includes("购车专项分析"),"vehicle suitability report includes concrete purchase checks");
 const usedCarReport=tarot.draw("二手车值得入手吗？","yesno",[
  {cardId:"M8",reversed:false},{cardId:"m3-4",reversed:true},{cardId:"m2-7",reversed:false}
 ]);
-assert.ok(usedCarReport.cards.some(x=>x.detail.includes("购车问题落点")),"used-car report applies the same practical vehicle lens");
+assert.ok(usedCarReport.analysis.specialized.includes("购车专项分析"),"used-car report applies the same practical vehicle lens");
 const carAcquisition=tarot.getQuestionIntent("我什么时候能买到车？");
 assert.equal(carAcquisition.suitability,false,"when the car will be acquired remains a timing/acquisition question");
 const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
