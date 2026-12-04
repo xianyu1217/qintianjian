@@ -1733,8 +1733,25 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.choice&&options.length){
   return "这两个选择的差别在于："+options.map(x=>x.position+"："+read(x).replace(/^(方案A的优势在于：|选择方案A需要承担的代价是：|方案B可能带来的好处或需要付出的代价是：)/,"")).join("；")+"。比较下来，"+(outcomes.length?read(outcomes[outcomes.length-1]):"更适合选择现实成本可承受、后续更容易落实的方案")+"。";
  }
+ if(intent.suitability||intent.actorAction){
+  const judgment=yesNoJudgment(Object.assign(rows.map(x=>({...x,role:x.role||x.positionRole})),{question:q,topic:classify(q),intentType:intent.actorAction?"actor_action":"suitability"}));
+  const evidence=judgment.evidence;
+  const positive=evidence.filter(x=>x.contribution>0);
+  const negative=evidence.filter(x=>x.contribution<0);
+  const resultEvidence=evidence.filter(x=>x.card.role==="结果");
+  const primary=resultEvidence.length?resultEvidence:evidence.filter(x=>["他人","现状","外部","支持","阻碍"].includes(x.card.role));
+  let answer=judgment.verdict+"。";
+  answer+=intent.suitability
+   ?"这次判断的是“是否适合”，不是单纯判断能不能办成；重点看长期需求、现实成本和条件是否匹配。"
+   :"这次判断的是对方会不会把想法落实成行动，不把好感、情绪或口头表达直接当成主动行动。";
+  if(primary.length)answer+="主要依据："+primary.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）："+read(rows.find(r=>r.cardId===x.card.cardId))).join("；")+"。";
+  if(positive.length)answer+="有利信号："+positive.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(negative.length)answer+="需要留意："+negative.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(actions.length)answer+="接下来真正值得做的是："+actions.map(read).join("；")+"。";
+  return answer;
+ }
  if(intent.yesno){
-  const judgment=yesNoJudgment(rows);
+  const judgment=yesNoJudgment(Object.assign(rows,{question:q,topic:classify(q),intentType:intent.judgmentType}));
   let verdict=judgment.verdict;
   if(intent.judgmentType==="success"&&classify(q)==="money")
    verdict=judgment.net>0.15
