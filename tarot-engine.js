@@ -2558,10 +2558,10 @@ yesNoJudgment=function(cards){
  const hasOutcome=eligible.some(x=>x.role==="结果");
  let selected;
  if(actorAction){
-  selected=eligible.filter(x=>["他人","结果","阶段","现状","主题"].includes(x.role));
-  // Never let advice, support or obstacle cards impersonate the other person's initiative.
-  // If this spread has no person/result/current-state position, return insufficient evidence.
-  if(!selected.length)selected=[];
+  // 对方是否行动，只接受明确的“对方表现位”或专门的“结果位”。
+  // 通用现状、阶段、支持、阻碍和建议位都不能替代对方行为证据。
+  selected=eligible.filter(x=>["他人","结果"].includes(x.role));
+  if(!selected.length)return {net:0,verdict:"本牌阵没有设置对方表现位或结果位，不能判断对方是否会主动",confidence:"较低",evidence:[],positive:[],negative:[],hasOutcome:false,topic,judgmentType:"actor_action",insufficientActorEvidence:true};
  }else{
   selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项"].includes(x.role)):eligible;
  }
