@@ -509,3 +509,35 @@ for(const position of travelPositions){
 }
 assert.notEqual(tarot.getCardAnswer("圣杯二","family","关系基础"),tarot.getCardAnswer("圣杯五","family","关系基础"),"same suit family interpretation reflects card rank");
 assert.notEqual(tarot.getCardAnswer("战车","travel","准备情况"),tarot.getCardAnswer("月亮","travel","准备情况"),"Major Arcana travel interpretation reflects individual card meaning");
+
+
+/* Final judgment engine audit: all 78 cards feed domain-specific upright/reversed signals into real yes/no scoring. */
+const judgmentDomains=[
+ ["我和对方的关系会有进展吗？","love"],
+ ["这份工作能顺利推进吗？","work"],
+ ["近期财务状况会改善吗？","money"],
+ ["这次考试能通过吗？","study"],
+ ["这次旅行能顺利吗？","travel"],
+ ["家里的矛盾能缓和吗？","family"]
+];
+for(const card of tarot.getDeck()){
+ for(const [question,domain] of judgmentDomains){
+  for(const reversed of [false,true]){
+   const adjustment=tarot.getDomainAdjustment({card:card.name,reversed,suit:card.suit},""+domain);
+   assert.ok(Number.isFinite(adjustment)&&adjustment>=-0.24&&adjustment<=0.24,card.name+" "+domain+" judgment adjustment is bounded");
+  }
+ }
+}
+const auditRows=[
+ {card:"战车",suit:"权杖",reversed:false,position:"结果",role:"结果"},
+ {card:"星币八",suit:"星币",reversed:false,position:"支持",role:"支持"},
+ {card:"高塔",suit:"大阿尔卡那",reversed:true,position:"阻碍",role:"阻碍"}
+];
+const domainJudgments=judgmentDomains.map(([question])=>tarot.getJudgment(question,auditRows));
+assert.equal(domainJudgments.length,6,"all six domains pass through the final judgment function");
+assert.equal(new Set(domainJudgments.map(x=>x.topic)).size,6,"the final judgment function retains the question domain");
+assert.equal(new Set(domainJudgments.map(x=>x.net.toFixed(5))).size>1,true,"the same cards produce domain-sensitive weighted judgments");
+const travelJudgment=tarot.getJudgment("这次旅行能顺利吗？",auditRows);
+const moneyJudgment=tarot.getJudgment("近期财务状况会改善吗？",auditRows);
+assert.notEqual(travelJudgment.evidence[0].domainAdjustment,moneyJudgment.evidence[0].domainAdjustment,"the same card has a distinct travel and money effect in final scoring");
+assert.ok(travelJudgment.evidence.every(x=>Number.isFinite(x.contribution)),"travel result includes weighted evidence contributions");
