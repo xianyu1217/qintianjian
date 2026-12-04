@@ -2107,6 +2107,91 @@ personalityAnswer=function(card,reversed){
  return upright+" "+(detail||"逆位时，这些特质可能发挥失衡，表现为过度防备、犹豫或不容易稳定表达；要结合具体行为判断。");
 };
 
+
+/* Domain + question-intent judgment layer (2026-12-04).
+   The same card must not produce the same verdict across unrelated domains or question intents. */
+const baseQuestionIntent=questionIntent;
+questionIntent=function(q){
+ const base=baseQuestionIntent(q);
+ const text=String(q||"");
+ const topic=classify(text);
+ const suitability=/适合|合不合适|值不值得|该不该|要不要|是否值得|是否适合|适不适合/.test(text);
+ const actorAction=/他会不会|她会不会|对方会不会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|会不会主动/.test(text);
+ const success=/成功|顺利|通过|考上|录取|买到|买成|拿到|完成|达成|办成|谈成|找到工作|获得offer|能不能|能否|成不成/.test(text);
+ const timing=base.time;
+ return {...base,topic,suitability,actorAction,success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
+};
+function domainOutcomeAdjustment(card,topic){
+ const suit=card.suit||(["权杖","圣杯","宝剑","星币"].find(x=>(card.card||card.name||"").startsWith(x))||"");
+ const map={
+  love:{权杖:0.08,圣杯:0.16,宝剑:-0.08,星币:0.04},
+  work:{权杖:0.15,圣杯:-0.04,宝剑:0.08,星币:0.13},
+  money:{权杖:0.02,圣杯:-0.14,宝剑:0.08,星币:0.2},
+  study:{权杖:0.03,圣杯:-0.07,宝剑:0.17,星币:0.12},
+  travel:{权杖:0.1,圣杯:-0.03,宝剑:0.07,星币:0.06},
+  family:{权杖:-0.02,圣杯:0.13,宝剑:-0.1,星币:0.08},
+  general:{权杖:0,圣杯:0,宝剑:0,星币:0}
+ };
+ let adj=(map[topic]||map.general)[suit]||0;
+ const name=card.card||card.name||"";
+ // Card-specific practical modifiers prevent suit-level shortcuts from dominating.
+ const practical={
+  "星币五":{money:-0.12,work:-0.06,study:-0.04},
+  "星币十":{money:0.1,family:0.08},
+  "星币八":{study:0.12,work:0.1},
+  "宝剑三":{love:-0.12,work:-0.03},
+  "宝剑十":{work:-0.12,love:-0.1},
+  "圣杯二":{love:0.12},
+  "圣杯五":{love:-0.1},
+  "权杖八":{work:0.08,travel:0.1},
+  "权杖十":{work:-0.1}
+ };
+ const exact=practical[name];
+ if(exact&&Number.isFinite(exact[topic]))adj+=exact[topic];
+ return Math.max(-0.24,Math.min(0.24,adj));
+}
+yesNoJudgment=function(cards){
+ const intent=questionIntent(cards.question||"");
+ const rows=cards.map(x=>({...x,role:x.role||x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const topic=cards.topic||intent.topic||"general";
+ const actorAction=intent.actorAction||cards.intentType==="actor_action";
+ const suitability=intent.suitability||cards.intentType==="suitability";
+ const eligible=rows.filter(x=>!["行动","内在","原因"].includes(x.role));
+ const hasOutcome=eligible.some(x=>x.role==="结果");
+ let selected;
+ if(actorAction){
+  selected=eligible.filter(x=>["他人","结果","阶段","现状","主题"].includes(x.role));
+  if(!selected.length)selected=eligible;
+ }else{
+  selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项"].includes(x.role)):eligible;
+ }
+ const weights=actorAction?{他人:1.7,结果:1.5,阶段:0.8,现状:0.5,主题:0.35}:{结果:1.8,支持:0.85,阻碍:0.95,现状:0.55,外部:0.55,阶段:0.55,选项:0.65,主题:0.35,他人:0.65};
+ const evidence=selected.map(x=>{
+  const raw=outcomeTone(x);
+  const adjusted=Math.max(-1,Math.min(1,raw+domainOutcomeAdjustment(x,topic)));
+  const w=weights[x.role]||0.3;
+  let contribution=x.role==="阻碍"?(adjusted<0?adjusted*w:-Math.abs(adjusted)*w*0.5):adjusted*w;
+  if(suitability&&x.role==="阻碍")contribution*=1.25;
+  if(actorAction&&x.role==="他人")contribution*=1.35;
+  return {card:x,score:adjusted,rawScore:raw,domainAdjustment:domainOutcomeAdjustment(x,topic),weight:w,contribution};
+ });
+ const denominator=evidence.reduce((n,x)=>n+Math.abs(x.weight),0)||1;
+ const net=evidence.reduce((n,x)=>n+x.contribution,0)/denominator;
+ const positive=evidence.filter(x=>x.contribution>0),negative=evidence.filter(x=>x.contribution<0);
+ const resultEvidence=evidence.filter(x=>x.card.role==="结果");
+ let verdict;
+ if(suitability){
+  verdict=net>=0.3?"整体适合，牌面支持较明显，但仍要核对长期成本与现实条件":net>=0.1?"有一定适配度，但存在需要先谈清或调整的条件":net<=-0.3?"目前不太适合，主要问题不是一时困难，而是关键条件或长期需求不匹配":net<=-0.1?"适配度偏低，建议先解决明显短板，不宜仓促决定":"利弊并存，暂时不能简单判定适合或不适合，需按核心需求逐项比较";
+ }else if(actorAction){
+  verdict=net>=0.3?"对方出现实际行动的倾向较明显":net>=0.1?"有行动可能，但主动性或持续性不足，未必马上落实":net<=-0.3?"对方主动行动的倾向偏低，更像观望、回避或暂时不推进":net<=-0.1?"短期内主动行动偏弱，可能有想法但缺少落实": "目前看不出明确行动信号，不能把情绪或想法等同于实际行动";
+ }else{
+  verdict=net>=0.38?"偏向肯定，牌面支持较明显，但仍取决于现实条件能否落实":net>=0.16?"略偏肯定，有推进机会，但目前还不能视为稳成":net<=-0.38?"偏向否定或延迟，当前条件与目标之间存在明显阻力":net<=-0.16?"略偏否定，先处理关键阻力，不宜急着认定会成":positive.length&&negative.length?"机会与阻力并存，结果取决于支持条件能否真正化解主要障碍":"牌面倾向较中性，暂时不足以给出明确的肯定或否定";
+ }
+ const consistency=Math.max(positive.length,negative.length)/(evidence.length||1);
+ const confidence=(resultEvidence.length&&new Set(evidence.map(x=>x.card.role)).size>=3&&Math.abs(net)>=0.2&&consistency>=0.6)?"中等":(evidence.length>=3&&Math.abs(net)>=0.3)?"有限":"较低";
+ return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
+};
+
 const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
