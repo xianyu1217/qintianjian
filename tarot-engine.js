@@ -1516,7 +1516,7 @@ function buildDirectAnswer(q,result,spreadId){
   return n;
  };
  if(intent.suitability||intent.actorAction){
-  const judgment=yesNoJudgment(rows.map(x=>({...x,role:x.role||x.positionRole})));
+  const judgment=yesNoJudgment(Object.assign(rows.map(x=>({...x,role:x.role||x.positionRole})),{question:q,topic:classify(q),intentType:intent.actorAction?"actor_action":"suitability"}));
   const evidence=judgment.evidence;
   const resultCards=evidence.filter(x=>x.card.role==="结果");
   const positive=evidence.filter(x=>x.contribution>0);
