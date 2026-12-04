@@ -402,12 +402,24 @@ function outcomeTone(card){
  if(!row)return 0;
  return row[card.reversed?"reversed":"upright"];
 }
-function yesNoJudgment(cards){
+function yesNoJudgment(cards,intent={}){
  const rows=cards.map(x=>({...x,role:x.role||x.positionRole||positionRole(x.position,x.positionGuide)}));
- const eligible=rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role));
+ // 判断“对方会不会行动”时，只能使用对方表现、结果及现实阻碍等证据；
+ // 你的建议牌/行动牌不能证明对方会主动，也不能提高对方行动分。
+ const actorAction=!!intent.actorAction;
+ const suitability=!!intent.suitability;
+ const eligible=actorAction
+  ?rows.filter(x=>["他人","结果","现状","阶段","阻碍"].includes(x.role))
+  :suitability
+   ?rows.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项","内在"].includes(x.role))
+   :rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role));
  const hasOutcome=eligible.some(x=>x.role==="结果");
- const selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项"].includes(x.role)):eligible;
- const weight={结果:1.8,支持:0.85,阻碍:0.9,现状:0.55,外部:0.5,阶段:0.55,选项:0.65,主题:0.35};
+ const selected=hasOutcome?eligible.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项","他人"].includes(x.role)):eligible;
+ const weight=actorAction
+  ?{他人:1.5,结果:1.6,阻碍:0.8,现状:0.45,阶段:0.45}
+  :suitability
+   ?{结果:1.1,支持:1.1,阻碍:1.1,现状:0.8,外部:0.8,阶段:0.5,选项:1.1,主题:0.6,内在:0.8}
+   :{结果:1.8,支持:0.85,阻碍:0.9,现状:0.55,外部:0.5,阶段:0.55,选项:0.65,主题:0.35};
  const evidence=selected.map(x=>{
   const score=outcomeTone(x),w=weight[x.role]||0.3;
   // A positive card in an obstacle position can show a manageable challenge,
@@ -415,6 +427,9 @@ function yesNoJudgment(cards){
   const contribution=x.role==="阻碍"?(score<0?score*w:-Math.abs(score)*w*0.5):score*w;
   return {card:x,score,weight:w,contribution};
  });
+ if(actorAction&&!selected.some(x=>["他人","结果"].includes(x.role))){
+  return {net:0,verdict:"目前无法判断对方是否会主动；本牌阵没有足够的对方行为或结果位置",confidence:"较低",evidence:[],positive:[],negative:[],hasOutcome:false,insufficientActorEvidence:true};
+ }
  const denominator=evidence.reduce((n,x)=>n+Math.abs(x.weight),0)||1;
  const net=evidence.reduce((n,x)=>n+x.contribution,0)/denominator;
  const positive=evidence.filter(x=>x.contribution>0),negative=evidence.filter(x=>x.contribution<0);
@@ -429,7 +444,7 @@ function yesNoJudgment(cards){
  const independent=new Set(evidence.map(x=>x.card.role)).size;
  const consistency=Math.max(positive.length,negative.length)/(evidence.length||1);
  const confidence=(resultEvidence.length&&independent>=3&&Math.abs(net)>=0.2&&consistency>=0.6)?"中等":(evidence.length>=3&&Math.abs(net)>=0.3)?"有限":"较低";
- return {net,verdict,confidence,evidence,positive,negative,hasOutcome};
+ return {net,verdict,confidence,evidence,positive,negative,hasOutcome,insufficientActorEvidence:false};
 }
 function buildDirectAnswer(q,result,spreadId){
  const spread=spreads[spreadId];
@@ -447,7 +462,7 @@ function buildDirectAnswer(q,result,spreadId){
  const tone=x=>outcomeTone(x);
  let answer="";
  if(yesNo){
-  tagged.question=q; tagged.topic=classify(q); const judgment=yesNoJudgment(tagged);
+  tagged.question=q; tagged.topic=classify(q); const judgment=yesNoJudgment(tagged,intent);
   answer="对你的问题，牌面判断是："+judgment.verdict+"。";
   if(judgment.hasOutcome)answer+="结果位优先给出主判断，再由支持位与阻碍位修正："+tagged.filter(x=>["结果","支持","阻碍"].includes(x.role)).map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
   else answer+="本牌阵没有独立结果位，因此综合现状、外部条件、支持与阻碍判断："+judgment.evidence.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）").join("、")+"。";
@@ -560,7 +575,7 @@ function specializedReading(q,result,spreadId){
  const stages=result.filter(x=>x.positionRole==="阶段");
  const options=result.filter(x=>x.positionRole==="选项");
  if(intent.yesno){
-  result.question=q; result.topic=classify(q); const judgment=yesNoJudgment(result);
+  result.question=q; result.topic=classify(q); const judgment=yesNoJudgment(result,intent);
   const evidence=judgment.evidence;
   const outcomeCards=evidence.filter(x=>x.card.role==="结果");
   const supportCards=evidence.filter(x=>x.card.role==="支持");
@@ -790,6 +805,8 @@ questionIntent=function(q){
   profile:primaryTopic==="love"&&/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
   how:/怎么|怎样|如何|怎么办|该怎么/.test(q),
   love:primaryTopic==="love",
+  actorAction:/对方|他|她|那个人|前任|伴侣|对象/.test(q)&&/主动|联系|找我|回复|回消息|约我|表白|行动|采取行动|来找/.test(q),
+  suitability:/适合|合不合适|值得|该不该|是否应该|适不适合/.test(q),
   choice:/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|二选一/.test(q)
  };
 };
