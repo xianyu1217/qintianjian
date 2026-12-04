@@ -2163,6 +2163,44 @@ questionIntent=function(q){
  const timing=base.time;
  return {...base,topic,suitability,actorAction,success,yesno:base.yesno||suitability||actorAction||success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
 };
+/* Explicit 56-card minor-arcana domain matrix.
+   Axis order: love, work, money, study, travel, family.
+   Values are card-specific hundredths, added to suit/rank context before reversal.
+   They are modifiers, not standalone yes/no promises. */
+const minorDomainAxis=["love","work","money","study","travel","family"];
+const minorDomainRows={
+"权杖":[
+"03,05,00,04,06,-01","01,03,-02,02,01,02","02,06,00,05,02,01","02,01,01,00,-02,03",
+"-05,-04,-04,-02,-03,-04","02,03,01,01,03,00","-02,01,-03,04,01,-02","01,07,00,03,08,-01",
+"-03,-02,-01,00,-02,-03","-05,-07,-05,-03,-04,-06","02,02,00,05,03,01","03,06,-02,01,07,-01",
+"04,02,00,01,01,05","01,08,03,02,02,02"
+],
+"圣杯":[
+"08,-02,-04,00,01,06","05,-01,-03,01,00,05","07,00,-02,01,02,08","03,-02,-03,00,-01,04",
+"-09,-03,-05,-02,-02,-06","05,00,02,01,01,06","-04,-02,-03,-01,-02,-03","-06,-01,-02,-02,-04,-04",
+"06,00,01,02,01,05","09,01,02,00,01,10","05,00,-01,03,02,04","07,00,-02,01,04,03",
+"08,01,00,01,00,09","05,01,01,00,-01,08"
+],
+"宝剑":[
+"-01,04,02,08,02,-02","-04,02,00,03,-01,-04","-10,-02,-03,-04,-02,-08","-02,-01,00,03,-03,-02",
+"-07,-05,-04,-03,-04,-06","00,02,01,04,01,00","-04,05,01,07,00,-03","-06,-03,-02,-05,-04,-05",
+"-08,-04,-03,-07,-04,-08","-09,-08,-06,-05,-06,-09","-01,03,01,07,01,-02","-03,06,00,04,08,-03",
+"-02,05,01,08,00,-02","-01,08,04,06,00,-01"
+],
+"星币":[
+"03,08,09,06,02,04","01,03,02,02,-01,01","02,07,04,08,01,03","02,03,05,01,-03,04",
+"-04,-05,-09,-04,-03,-05","03,02,05,03,00,06","00,02,-02,04,-01,00","01,08,06,09,00,02",
+"04,03,08,05,01,05","06,05,10,03,02,09","02,03,03,07,02,02","03,05,04,03,06,03",
+"04,03,05,02,00,08","02,08,09,04,00,06"
+]};
+const minorArcanaDomainProfile={};
+for(const [suit,rows] of Object.entries(minorDomainRows)){
+ const ranks=["王牌","二","三","四","五","六","七","八","九","十","侍从","骑士","皇后","国王"];
+ rows.forEach((row,i)=>{
+  const values=row.split(",").map(x=>Number(x)/100);
+  minorArcanaDomainProfile[suit+ranks[i]]=Object.fromEntries(minorDomainAxis.map((axis,j)=>[axis,values[j]]));
+ });
+}
 function domainOutcomeAdjustment(card,topic){
  const name=card.card||card.name||"";
  const suit=card.suit||(["权杖","圣杯","宝剑","星币"].find(x=>name.startsWith(x))||"");
@@ -2222,6 +2260,8 @@ function domainOutcomeAdjustment(card,topic){
  const base=(suitBase[topic]||suitBase.general)[suit]||0;
  const profile=majorProfile[name]||rankProfile[rank]||{};
  let adj=base+(profile[topic]||0);
+ const individual=minorArcanaDomainProfile[name];
+ if(individual&&Number.isFinite(individual[topic]))adj+=individual[topic];
  // Card-specific practical exceptions: do not flatten difficult cards into generic suit optimism.
  const exceptions={
   "星币五":{money:-0.1,work:-0.04,study:-0.03},
@@ -2281,7 +2321,7 @@ yesNoJudgment=function(cards){
  return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
 };
 
-const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
+const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
