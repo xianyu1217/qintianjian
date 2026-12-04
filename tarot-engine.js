@@ -1907,7 +1907,9 @@ function draw(question,spread,selection){
  const direct=buildDirectAnswer(q,result,spread);
  const specialized=specializedReading(q,result,spread);
  const synthesis=buildNarrativeSynthesis(q,result,spread);
- const conclusion=direct;
+ const conclusion=direct+(questionIntent(q).suitability&&/买.{0,3}车|购车|提车|车贷|汽车/.test(q)
+  ?" 购车是否适合，不能只看能否付出首付：还要核对预算、全周期成本、资金余量、保险税费、维修停车和实际使用需求；付款后仍应保留应急资金。"
+  :"");
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
  const action=actionCards.length?Array.from(new Set(actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="money"?"先拿到完整落地报价，把首付、贷款、保险、税费和后续养车成本算在一起，再决定是否付款。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"先按牌面给出的时间节奏设定观察窗口，并结合现实进度复核；不要把象征性范围当成保证日期。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
