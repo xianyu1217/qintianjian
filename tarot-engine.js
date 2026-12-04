@@ -1165,6 +1165,57 @@ function domainPositionAnswer(card,reversed,topic,position){
   }
   if(/稳妥行动|建议行动/.test(position))return "先拿到书面总报价，独立核验商品状况，再把首付、月供、利率、保险、税费和后续维护成本算在一起；确认付款后仍有应急储备，再决定是否成交。";
  }
+ if(topic==="study"){
+  const major={
+   "愚人":"基础可能还不够扎实，容易凭兴趣开始、凭感觉复习；先把考试范围和评分要求列清楚，再按章节补齐。",
+   "魔术师":"理解和表达能力是优势，适合用讲题、做笔记或输出知识点来检验掌握程度，别只看资料不动笔。",
+   "女祭司":"适合静下心钻研难点，但容易把疑问留在心里；遇到卡点要及时查证、提问并做记录。",
+   "皇后":"吸收知识需要稳定环境和持续积累，规律复习比临时突击更有效，也要避免舒适区里的低强度学习。",
+   "皇帝":"适合制定明确计划、按章节推进并严格检查完成度；计划要具体到每天的任务，而不是只写目标。",
+   "教皇":"老师、课程、教材或成熟体系能给你帮助，按考试大纲和标准方法打基础，不宜频繁更换学习路线。",
+   "恋人":"目前的关键是取舍：先确定最重要的科目和目标，不要同时追太多资料或学习方向。",
+   "战车":"冲刺动力较强，适合集中训练和限时模拟；但要控制节奏，别因赶进度忽略错题复盘。",
+   "力量":"遇到难题时需要耐心反复练习，稳定心态比短时间加量更重要；不要因为一两次失误否定自己。",
+   "隐士":"独立钻研、归纳和深度理解是优势，适合整理错题与知识框架；注意别闷头太久而缺少反馈。",
+   "命运之轮":"学习状态或考试安排可能有变化，保持计划弹性；重要节点和报名、交卷要求要再次确认。",
+   "正义":"成绩更取决于真实掌握和答题规范，按评分标准检查步骤、格式与细节，避免会做却丢分。",
+   "倒吊人":"原有方法可能效率不高，需要换角度理解或暂时放慢进度；不要把耗时等同于有效学习。",
+   "死神":"需要淘汰旧方法，重新安排重点；某些已经投入很多时间的内容若回报低，也要敢于调整。",
+   "节制":"适合分阶段复习、交替练习和定期回顾，稳步积累比熬夜突击更容易保持状态。",
+   "恶魔":"容易被拖延、手机、焦虑或对分数的执念牵着走；先减少干扰，把任务拆成能完成的小块。",
+   "高塔":"原有知识结构或复习计划可能存在明显漏洞，尽快通过整套测试找出问题，不要等到考前才发现。",
+   "星星":"目标感和信心有助于坚持，但需要把愿望转成每天可检查的学习量，避免只做计划不落实。",
+   "月亮":"知识掌握或考试信息可能存在盲区，容易因焦虑而误判；用真题、错题和官方要求核实，不靠猜测。",
+   "太阳":"理解和发挥状态较好，适合通过模拟题检验成果；保持正常节奏，别因顺利而放松检查。",
+   "审判":"适合回头整理旧错题、重做薄弱章节并检验是否真正掌握；复盘能帮助你把过去的经验转成分数。",
+   "世界":"已有知识有机会形成完整体系，重点是查漏补缺、整合各章节，并用完整模拟确认稳定性。"
+  };
+  const rank=card.name.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+  const rankText={
+   "王牌":"新的学习机会或知识入口已经出现，先明确学习目标和必备基础。",
+   "二":"容易在两种方法、科目或安排之间摇摆，先比较效果再固定主线。",
+   "三":"讨论、组队练习或阶段测验能帮助你发现理解盲点，及时吸收反馈。",
+   "四":"需要建立固定的复习秩序，但也要避免机械重复、缺少检测。",
+   "五":"竞争、压力或失误感比较明显，把注意力放回可控的知识点和训练量。",
+   "六":"适合回顾旧知识、整理基础题型，过去积累能成为当前的支撑。",
+   "七":"进入检验耐心的阶段，持续练习并定期检查投入是否真正转化为掌握。",
+   "八":"重复训练、限时练习和细节打磨最重要，持续执行比临时突击有效。",
+   "九":"已经积累一定基础，但容易疲惫或过度紧绷，需兼顾复习和休息。",
+   "十":"任务量或知识点较多，必须分优先级，不能把所有内容都当成同等重要。",
+   "侍从":"适合从基础概念、例题和新资料入手，先弄懂再追求速度。",
+   "骑士":"学习推进速度较快，适合集中攻克目标，但要防止粗心和计划反复。",
+   "皇后":"通过理解、整理和举例能更好吸收知识，也要把时间留给实际练习。",
+   "国王":"适合建立系统框架并独立判断答案，最终要用规范作答和模拟成绩验证。"
+  };
+  const core=card.arcana==="大阿尔卡那"?(major[name]||plainCardCore(card,reversed)):(rankText[rank]||plainCardCore(card,reversed));
+  const reversal=reversed?" 逆位提示这项能力或方法暂时发挥不稳，可能表现为计划执行断续、理解有偏差或复习效率下降；先找出具体卡点，再调整。":"";
+  if(/当前基础/.test(position))return "从目前基础看，"+core+reversal;
+  if(/准备方法/.test(position))return "复习方法上，"+core+" 建议每完成一部分就做闭卷回忆或对应练习，确认不是“看懂了但不会做”。"+(reversed?" 目前尤其要减少无效重复，及时更换不适合的方法。":"");
+  if(/薄弱环节/.test(position))return "最需要补足的地方是："+(card.suit==="宝剑"?"概念辨析、审题、逻辑步骤和容易混淆的细节。":card.suit==="星币"?"基础知识、计算步骤、熟练度和持续练习。":card.suit==="圣杯"?"学习状态、专注力、信心以及面对挫折时的情绪稳定。":card.suit==="权杖"?"执行节奏、练习持续性和把想法落实成具体任务的能力。":core)+(reversed?" 这部分目前更容易反复出错，需用错题或测验定位问题。":"");
+  if(/外部助力/.test(position))return "可利用的助力是"+(card.suit==="圣杯"?"老师、同学或学习伙伴的鼓励与讨论，遇到不懂的地方及时开口。":card.suit==="宝剑"?"高质量教材、真题解析、答疑和清晰的评分标准，优先核对可靠信息。":card.suit==="权杖"?"学习小组、阶段目标和外部监督，帮助你保持行动节奏。":"系统课程、练习资料、稳定时间和可持续的学习环境。")+" 不必收集过多资料，选定一套可靠资源并真正做完。";
+  if(/冲刺建议/.test(position))return "接下来最值得执行的是：先做一次限时检测，把错题按知识漏洞、审题失误和粗心分开；优先补高频且能提分的部分，再安排复测。"+(reversed?" 暂时不要盲目增加学习时长，先纠正低效方法和作息。":"");
+  return "学习上，"+core+reversal;
+ }
  if(topic==="work"){
   const major={"皇帝":"目前更适合有明确职责、稳定制度和成长路径的工作环境。","魔术师":"你的优势在于沟通、学习新技能和整合资源，面试时要用具体成果证明能力。","战车":"事业目标感较强，适合主动争取机会，但要确认岗位要求与自己的节奏匹配。","太阳":"整体工作状态偏积极，适合展示成果、争取认可和承担更有发挥空间的任务。","隐士":"专业能力和独立解决问题是优势，适合重视经验、研究或专注度的岗位。","命运之轮":"工作机会或团队安排可能变化，保持弹性并及时跟进消息。","高塔":"当前岗位或计划可能不够稳定，重要决定前要核实组织、职责和合同情况。","月亮":"岗位信息或对方承诺可能不够清楚，先问清职责、薪酬和考核方式。","倒吊人":"进展可能偏慢，暂时需要补经验或调整求职策略。"};
   if(major[name]&&/当前职业状态|机会与助力|行动策略/.test(position))return major[name];
@@ -2346,7 +2397,7 @@ yesNoJudgment=function(cards){
  return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
 };
 
-const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
+const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getCardAnswer:(cardName,topic,position,reversed=false)=>{const card=deck.find(c=>c.name===cardName);return card?humanCardAnswer(card,reversed,topic,"",position,"",positionRole(position,"")):"";},getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
