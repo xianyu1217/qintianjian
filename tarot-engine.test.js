@@ -418,3 +418,17 @@ const actionIntentReport=tarot.draw("对方有没有可能主动联系我？","l
  {cardId:"M19",reversed:false},{cardId:"M18",reversed:true},{cardId:"M2",reversed:false},{cardId:"M15",reversed:true},{cardId:"M14",reversed:false}
 ]);
 assert.ok(/对方位置与结果位置|主动行动/.test(actionIntentReport.conclusion),"actor-action report distinguishes the other person's behavior from the querent's advice");
+
+
+/* Explicit 78-card domain coverage: 22 Major + 56 Minor, all on the same six axes. */
+const majorProfiles=tarot.getMajorArcanaDomainProfile();
+assert.equal(Object.keys(majorProfiles).length,22,"all 22 Major Arcana have explicit individual domain profiles");
+for(const name of ["愚人","魔术师","女祭司","皇后","皇帝","教皇","恋人","战车","力量","隐士","命运之轮","正义","倒吊人","死神","节制","恶魔","高塔","星星","月亮","太阳","审判","世界"]){
+ const profile=majorProfiles[name];
+ assert.ok(profile,name+" has a Major Arcana domain profile");
+ assert.deepEqual(Object.keys(profile).sort(),["family","love","money","study","travel","work"].sort(),name+" profile covers all six domains");
+ for(const [domain,value] of Object.entries(profile))assert.ok(Number.isFinite(value)&&value>=-0.1&&value<=0.1,name+" "+domain+" modifier is bounded");
+ assert.ok(new Set(Object.values(profile)).size>=3,name+" has cross-domain differentiation");
+}
+assert.notEqual(tarot.getDomainAdjustment({card:"战车",reversed:false},"travel"),tarot.getDomainAdjustment({card:"战车",reversed:false},"money"),"Chariot has different practical modifiers for travel and money");
+assert.notEqual(tarot.getDomainAdjustment({card:"恋人",reversed:false},"love"),tarot.getDomainAdjustment({card:"恋人",reversed:false},"work"),"Lovers differentiates relationship and work questions");
