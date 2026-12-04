@@ -1701,13 +1701,13 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.yesno){
   const judgment=yesNoJudgment(rows);
   let verdict=judgment.verdict;
-  if(classify(q)==="money")
+  if(intent.judgmentType==="success"&&classify(q)==="money")
    verdict=judgment.net>0.15
     ?"有机会，但能不能买成仍取决于预算、贷款审批、车况、合同和后续养车成本是否全部落实。"
     :judgment.net< -0.15
      ?"目前不容易成，主要问题在现实条件或风险尚未解决；先核实预算、贷款、车况与合同，不要急着交定金。"
      :"目前条件还不齐，牌面没有形成明确的买成信号；先把预算、贷款和车辆信息核实清楚，再看是否出现可执行的机会。";
-  if(classify(q)==="study"){
+  if(intent.judgmentType==="success"&&classify(q)==="study"){
    verdict=judgment.net>=0.12
     ?"考试倾向于能通过，但优势并不代表可以放松；真正决定结果的是薄弱知识点是否补齐、模拟成绩是否稳定。"
     :judgment.net<=-0.12
@@ -2105,8 +2105,8 @@ questionIntent=function(q){
  const base=baseQuestionIntent(q);
  const text=String(q||"");
  const topic=classify(text);
- const suitability=/适合|合不合适|值不值得|该不该|要不要|是否值得|是否适合|适不适合/.test(text);
- const actorAction=/他会不会|她会不会|对方会不会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|会不会主动/.test(text);
+ const suitability=/适合|合不合适|值不值得|值得.{0,5}(买|选|做|去|继续)|值吗|该不该|要不要|是否值得|是否适合|适不适合|合适吗/.test(text);
+ const actorAction=/(他|她|对方|另一方).{0,8}(会不会|是否会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|愿不愿意主动)|会不会主动|会不会联系|会不会回复|会不会来找|会不会表白/.test(text);
  const success=/成功|顺利|通过|考上|录取|买到|买成|拿到|完成|达成|办成|谈成|找到工作|获得offer|能不能|能否|成不成/.test(text);
  const timing=base.time;
  return {...base,topic,suitability,actorAction,success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
