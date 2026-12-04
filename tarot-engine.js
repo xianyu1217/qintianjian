@@ -2211,6 +2211,31 @@ for(const [suit,rows] of Object.entries(minorDomainRows)){
   minorArcanaDomainProfile[suit+ranks[i]]=Object.fromEntries(minorDomainAxis.map((axis,j)=>[axis,values[j]]));
  });
 }
+/* Explicit 22-card Major Arcana domain matrix; same six axes as Minor Arcana. */
+const majorArcanaDomainProfile={
+  "愚人":{love:0.01,work:0.01,money:-0.04,study:0.02,travel:0.08,family:-0.01},
+  "魔术师":{love:0.02,work:0.08,money:0.04,study:0.05,travel:0.03,family:0.01},
+  "女祭司":{love:0.03,work:0.01,money:0.01,study:0.07,travel:-0.02,family:0.02},
+  "皇后":{love:0.08,work:0.02,money:0.04,study:0.01,travel:0.01,family:0.08},
+  "皇帝":{love:0.01,work:0.08,money:0.07,study:0.03,travel:0.01,family:0.04},
+  "教皇":{love:0.03,work:0.05,money:0.03,study:0.08,travel:-0.01,family:0.06},
+  "恋人":{love:0.1,work:0.01,money:-0.01,study:0.01,travel:0.02,family:0.05},
+  "战车":{love:0.02,work:0.07,money:0.02,study:0.04,travel:0.1,family:-0.01},
+  "力量":{love:0.05,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.04},
+  "隐士":{love:-0.03,work:0.02,money:0.02,study:0.09,travel:-0.03,family:0.01},
+  "命运之轮":{love:0.02,work:0.04,money:0.02,study:0.01,travel:0.04,family:0.01},
+  "正义":{love:0.01,work:0.06,money:0.07,study:0.06,travel:0.01,family:0.01},
+  "倒吊人":{love:-0.03,work:-0.04,money:-0.04,study:-0.01,travel:-0.04,family:-0.02},
+  "死神":{love:-0.02,work:0.01,money:-0.02,study:0.02,travel:0.01,family:-0.03},
+  "节制":{love:0.06,work:0.04,money:0.05,study:0.05,travel:0.04,family:0.07},
+  "恶魔":{love:-0.06,work:-0.02,money:-0.08,study:-0.03,travel:-0.02,family:-0.05},
+  "高塔":{love:-0.07,work:-0.06,money:-0.08,study:-0.03,travel:-0.06,family:-0.06},
+  "星星":{love:0.05,work:0.04,money:0.02,study:0.06,travel:0.03,family:0.04},
+  "月亮":{love:-0.04,work:-0.03,money:-0.05,study:-0.04,travel:-0.04,family:-0.03},
+  "太阳":{love:0.08,work:0.07,money:0.06,study:0.07,travel:0.06,family:0.08},
+  "审判":{love:0.02,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.03},
+  "世界":{love:0.05,work:0.08,money:0.06,study:0.07,travel:0.08,family:0.05}
+ };;
 function domainOutcomeAdjustment(card,topic){
  const name=card.card||card.name||"";
  const suit=card.suit||(["权杖","圣杯","宝剑","星币"].find(x=>name.startsWith(x))||"");
@@ -2243,30 +2268,7 @@ function domainOutcomeAdjustment(card,topic){
   "皇后":{love:0.05,family:0.05,money:0.02,work:0.01},
   "国王":{work:0.05,money:0.05,family:0.02,study:0.02}
  };
- const majorProfile={
-  "愚人":{love:0.01,work:0.01,money:-0.04,study:0.02,travel:0.08,family:-0.01},
-  "魔术师":{love:0.02,work:0.08,money:0.04,study:0.05,travel:0.03,family:0.01},
-  "女祭司":{love:0.03,work:0.01,money:0.01,study:0.07,travel:-0.02,family:0.02},
-  "皇后":{love:0.08,work:0.02,money:0.04,study:0.01,travel:0.01,family:0.08},
-  "皇帝":{love:0.01,work:0.08,money:0.07,study:0.03,travel:0.01,family:0.04},
-  "教皇":{love:0.03,work:0.05,money:0.03,study:0.08,travel:-0.01,family:0.06},
-  "恋人":{love:0.1,work:0.01,money:-0.01,study:0.01,travel:0.02,family:0.05},
-  "战车":{love:0.02,work:0.07,money:0.02,study:0.04,travel:0.1,family:-0.01},
-  "力量":{love:0.05,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.04},
-  "隐士":{love:-0.03,work:0.02,money:0.02,study:0.09,travel:-0.03,family:0.01},
-  "命运之轮":{love:0.02,work:0.04,money:0.02,study:0.01,travel:0.04,family:0.01},
-  "正义":{love:0.01,work:0.06,money:0.07,study:0.06,travel:0.01,family:0.01},
-  "倒吊人":{love:-0.03,work:-0.04,money:-0.04,study:-0.01,travel:-0.04,family:-0.02},
-  "死神":{love:-0.02,work:0.01,money:-0.02,study:0.02,travel:0.01,family:-0.03},
-  "节制":{love:0.06,work:0.04,money:0.05,study:0.05,travel:0.04,family:0.07},
-  "恶魔":{love:-0.06,work:-0.02,money:-0.08,study:-0.03,travel:-0.02,family:-0.05},
-  "高塔":{love:-0.07,work:-0.06,money:-0.08,study:-0.03,travel:-0.06,family:-0.06},
-  "星星":{love:0.05,work:0.04,money:0.02,study:0.06,travel:0.03,family:0.04},
-  "月亮":{love:-0.04,work:-0.03,money:-0.05,study:-0.04,travel:-0.04,family:-0.03},
-  "太阳":{love:0.08,work:0.07,money:0.06,study:0.07,travel:0.06,family:0.08},
-  "审判":{love:0.02,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.03},
-  "世界":{love:0.05,work:0.08,money:0.06,study:0.07,travel:0.08,family:0.05}
- };
+ const majorProfile=majorArcanaDomainProfile;
  const base=(suitBase[topic]||suitBase.general)[suit]||0;
  const profile=majorProfile[name]||rankProfile[rank]||{};
  let adj=base+(profile[topic]||0);
@@ -2331,7 +2333,7 @@ yesNoJudgment=function(cards){
  return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
 };
 
-const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
+const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
