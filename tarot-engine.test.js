@@ -601,3 +601,17 @@ const classifierFixtures=[
 for(const [question,domain] of classifierFixtures){
  assert.equal(tarot.classify(question),domain,question+" maps to the intended domain");
 }
+
+
+/* Actor-action judgment must not use the querent's advice/support cards as evidence about another person's initiative. */
+const adviceOnlyAction=tarot.getJudgment("对方会不会主动联系我？",[
+ {card:"太阳",suit:"大阿尔卡那",reversed:false,position:"行动建议",role:"行动"},
+ {card:"恋人",suit:"大阿尔卡那",reversed:false,position:"有利条件",role:"支持"},
+ {card:"星币十",suit:"星币",reversed:false,position:"资源支持",role:"支持"}
+]);
+assert.equal(adviceOnlyAction.evidence.length,0,"actor-action scoring does not infer the other person's initiative from advice or support cards");
+assert.equal(adviceOnlyAction.confidence,"较低","actor-action question with no person/result evidence remains low confidence");
+const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"m3-9",reversed:false}
+]);
+assert.ok(adviceOnlyReport.analysis.specialized.includes("对方行动判断"),"specialized report labels actor-action analysis separately");
