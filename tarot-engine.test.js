@@ -340,3 +340,17 @@ assert.equal(tarot.getQuestionIntent("这辆车适合我买吗？").judgmentType
 assert.equal(tarot.getQuestionIntent("她会不会主动联系我？").judgmentType,"actor_action","another person's action is distinct from general success");
 assert.equal(tarot.getQuestionIntent("我什么时候能买到车？").judgmentType,"timing","timing intent takes priority over success intent");
 assert.equal(tarot.getQuestionIntent("这次考试能通过吗？").topic,"study","exam domain is identified");
+
+
+/* Full deck coverage: every upright/reversed card has a finite, domain-aware profile. */
+for(const card of tarot.getDeck()){
+ for(const topic of ["love","work","money","study","travel","family"]){
+  const upright=tarot.getDomainAdjustment({...card,reversed:false},topic);
+  const reversed=tarot.getDomainAdjustment({...card,reversed:true},topic);
+  assert.ok(Number.isFinite(upright)&&upright>=-0.24&&upright<=0.24,card.name+" "+topic+" upright domain profile");
+  assert.ok(Number.isFinite(reversed)&&reversed>=-0.24&&reversed<=0.24,card.name+" "+topic+" reversed domain profile");
+ }
+}
+assert.equal(tarot.getQuestionIntent("对方会不会主动推进这段关系？").judgmentType,"actor_action","actual other-person action is separated from relationship outcome");
+assert.equal(tarot.getQuestionIntent("这份工作适合我长期做吗？").judgmentType,"suitability","work suitability is separated from job success");
+assert.equal(tarot.getQuestionIntent("我能不能通过这次考试？").judgmentType,"success","exam pass question is classified as success");
