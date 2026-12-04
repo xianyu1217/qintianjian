@@ -511,14 +511,42 @@ function questionIntent(q){
  const how=/怎么做|如何|怎样|怎么改善|如何改善|怎么准备|如何准备|怎么办/.test(q);
  return {time,yesno,love,choice,personality,profile,why,how};
 }
+/* Explicit 78-card timing map. Tarot timing is symbolic pacing, not a calendar promise. */
+const timingWindows={
+ "较快":"约1—4周",
+ "渐进":"约1—3个月",
+ "较慢":"约2—6个月，或需要更长准备",
+ "等待观察":"先观察2—8周，再按新信息复核",
+ "转折窗口":"约1—3个月内出现值得留意的变化窗口",
+ "阶段收尾":"旧阶段接近收尾，具体时间取决于收尾条件",
+ "回望过去":"更像旧事、旧机会重新浮现，不宜直接当作新事件日期",
+ "协调安排":"约数周至2个月，取决于双方或多方安排",
+ "暂不明确":"目前无法从牌面负责任地压缩成时间范围"
+};
+const timingJudgmentTable=(()=>{
+ const table={};
+ const majors=["愚人","魔术师","女祭司","皇后","皇帝","教皇","恋人","战车","力量","隐士","命运之轮","正义","倒吊人","死神","节制","恶魔","高塔","星星","月亮","太阳","审判","世界"];
+ const majorBands=["较快","较快","等待观察","渐进","较慢","较慢","协调安排","较快","渐进","等待观察","转折窗口","较慢","等待观察","阶段收尾","协调安排","较慢","转折窗口","渐进","等待观察","较快","阶段收尾","阶段收尾"];
+ const majorRev=["等待观察","渐进","等待观察","较慢","较慢","等待观察","协调安排","等待观察","较慢","等待观察","等待观察","等待观察","较慢","等待观察","等待观察","较慢","等待观察","等待观察","等待观察","渐进","等待观察","等待观察"];
+ majors.forEach((name,i)=>table[name]={upright:majorBands[i],reversed:majorRev[i],basis:"按这张大阿尔卡那所代表的阶段主题判断节奏"});
+ const ranks=["王牌","二","三","四","五","六","七","八","九","十","侍从","骑士","皇后","国王"];
+ const bySuit={
+  "权杖":[["较快","协调安排","渐进","较慢","等待观察","较快","较慢","较快","较慢","较慢","较快","较快","渐进","渐进"],["等待观察","协调安排","较慢","等待观察","等待观察","渐进","等待观察","等待观察","等待观察","等待观察","渐进","等待观察","较慢","较慢"]],
+  "圣杯":[["渐进","协调安排","渐进","等待观察","等待观察","回望过去","暂不明确","转折窗口","渐进","较慢","渐进","渐进","较慢","较慢"],["等待观察","协调安排","等待观察","等待观察","等待观察","回望过去","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察"]],
+  "宝剑":[["较快","等待观察","等待观察","较慢","转折窗口","渐进","等待观察","较快","等待观察","阶段收尾","较快","较快","渐进","较快"],["渐进","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察"]],
+  "星币":[["较慢","协调安排","渐进","较慢","较慢","渐进","较慢","较慢","较慢","较慢","较慢","较慢","较慢","较慢"],["等待观察","等待观察","较慢","等待观察","等待观察","较慢","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察","等待观察"]]
+ };
+ Object.entries(bySuit).forEach(([suit,sets])=>ranks.forEach((rank,i)=>table[suit+rank]={upright:sets[0][i],reversed:sets[1][i],basis:"结合"+suit+"的现实节奏与"+rank+"所处阶段判断"}));
+ return table;
+})();
 function timingBand(card){
- const name=card.card||"";
- if(/权杖|宝剑/.test(name)||/骑士|八/.test(name))return {band:"较快",basis:"行动、消息或变化节奏较快的象征"};
- if(/星币/.test(name)||/四|七|九|十/.test(name))return {band:"较慢",basis:"现实条件、资源积累或稳定过程需要时间"};
- if(/圣杯/.test(name))return {band:"渐进",basis:"情绪、关系互动或回应逐步形成"};
- if(/命运之轮|战车|太阳|魔术师/.test(name))return {band:"转折窗口",basis:"局势变化、主动推进或信息明朗的象征"};
- if(/倒吊人|隐士|月亮|节制/.test(name))return {band:"等待观察",basis:"暂停、信息未明或需要调整节奏的象征"};
- return {band:"暂不明确",basis:"单凭此牌不宜压缩成具体日期"};
+ const name=card.card||card.name||"";
+ const row=timingJudgmentTable[name];
+ if(!row)return {band:"暂不明确",window:timingWindows["暂不明确"],basis:"未识别到对应牌名，不能猜测时间"};
+ let band=row[card.reversed?"reversed":"upright"];
+ // Reversals generally add delay or instability; preserve cards whose meaning is already waiting/unclear.
+ if(card.reversed&&["较快","渐进","协调安排","转折窗口"].includes(band))band="等待观察";
+ return {band,window:timingWindows[band]||timingWindows["暂不明确"],basis:row.basis+(card.reversed?"；逆位提示原有节奏可能延迟、反复或落实不稳":"")};
 }
 function signalScore(card){
  // Use the card-specific 78-card judgment table; do not infer polarity by keyword counting.
@@ -543,7 +571,7 @@ function specializedReading(q,result,spreadId){
  if(intent.time){
   const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
   const basisRows=timed.length?timed:(outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole)).slice(0,3));
-  const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（大致"+t.window+"；"+t.basis+"）";});
+  const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（"+t.window+"；"+t.basis+"）";});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   sections.push("【时间判断专属结论】"+(rows.length?"综合牌位节奏，参考范围为"+windows.join("或")+"。"+rows.join("；"):"当前牌阵没有足够的时间线索，不能负责任地硬报月份。")+"。以上是象征性时间范围，不是确定日期或发生保证；若问明确期限，还需结合手续、回应、预算或准备进度复核。");
  }
@@ -1715,7 +1743,10 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  if(intent.time){
   const timed=stages.length?stages:rows.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
   const basisRows=timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role)).slice(0,3));
-  return basisRows.length?basisRows.map(x=>{const t=timingBand(x);return x.position+"："+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n"):"这副牌没有足够的时间线索，不能负责任地硬报月份。";
+  if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
+  const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
+  const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（"+t.window+"）；"+read(x);}).join("\n\n");
+  return "时间上看，牌面给出的不是精确日期，而是节奏范围："+windows.join("；")+"。"+rowsText+"\n\n如果不同牌位的时间范围不一致，说明事情可能分阶段推进，不能把最快的一张牌直接当作最终完成时间。";
  }
 
  if(intent.profile){
