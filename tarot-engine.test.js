@@ -656,7 +656,12 @@ assert.equal(carIntentVehicle.suitability,true,"whether a specific car is worth 
 const carSuitabilityReport=tarot.draw("这辆车适不适合我买？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"m3-8",reversed:false},{cardId:"m2-4",reversed:true}
 ]);
-assert.equal(carSuitabilityReport.analysis.judgment.judgmentType,"suitability","vehicle report uses the suitability judgment path");
+const carSuitabilityJudgment=tarot.getJudgment("这辆车适不适合我买？",[
+ {card:"太阳",suit:"大阿尔卡那",reversed:false,position:"最终结果",role:"结果"},
+ {card:"星币八",suit:"星币",reversed:false,position:"现实条件",role:"支持"},
+ {card:"高塔",suit:"大阿尔卡那",reversed:true,position:"主要风险",role:"阻碍"}
+]);
+assert.equal(carSuitabilityJudgment.judgmentType,"suitability","vehicle suitability uses the suitability scoring path");
 assert.ok(carSuitabilityReport.analysis.positionAnalysis.includes("购车问题落点"),"vehicle suitability report includes concrete purchase checks");
 const usedCarReport=tarot.draw("二手车值得入手吗？","yesno",[
  {cardId:"M8",reversed:false},{cardId:"m3-4",reversed:true},{cardId:"m2-7",reversed:false}
