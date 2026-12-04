@@ -631,7 +631,11 @@ const classifierFixtures=[
  ["毕业答辩能顺利通过吗？","study"],
  ["我的签证什么时候能下来？","travel"],
  ["这次航班和酒店安排会顺利吗？","travel"],
- ["这次回国行程能按计划完成吗？","travel"]
+ ["这次回国行程能按计划完成吗？","travel"],
+ ["这辆车适不适合我买？","money"],
+ ["二手车值得入手吗？","money"],
+ ["我什么时候可以提车？","money"],
+ ["车贷能不能顺利批下来？","money"]
 ];
 for(const [question,domain] of classifierFixtures){
  assert.equal(tarot.classify(question),domain,question+" maps to the intended domain");
@@ -646,6 +650,11 @@ const adviceOnlyAction=tarot.getJudgment("对方会不会主动联系我？",[
 ]);
 assert.equal(adviceOnlyAction.evidence.length,0,"actor-action scoring does not infer the other person's initiative from advice or support cards");
 assert.equal(adviceOnlyAction.confidence,"较低","actor-action question with no person/result evidence remains low confidence");
+const carSuitability=tarot.getQuestionIntent("这辆车能不能买？");
+assert.equal(carSuitability.topic,"money","vehicle suitability retains the money/vehicle domain");
+assert.equal(carSuitability.suitability,true,"whether a specific car is worth buying is treated as suitability, not purchase success");
+const carAcquisition=tarot.getQuestionIntent("我什么时候能买到车？");
+assert.equal(carAcquisition.suitability,false,"when the car will be acquired remains a timing/acquisition question");
 const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"m3-9",reversed:false}
 ]);
