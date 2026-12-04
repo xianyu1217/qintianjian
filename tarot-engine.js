@@ -1524,9 +1524,19 @@ function buildDirectAnswer(q,result,spreadId){
   const main=resultCards.length?resultCards: evidence.filter(x=>["他人","现状","外部","支持","阻碍"].includes(x.card.role));
   let answer=judgment.verdict+"。";
   if(intent.suitability){
-   answer+="这里判断的是“是否适合”，不是单纯判断能不能办成；重点看长期需求、现实成本和条件是否匹配。";
+   answer+="这里判断的是“是否适合”，不是单纯判断能不能办成；";
+   const topic=classify(q);
+   const lens={
+    money:"重点核对预算、全周期成本、资金余量与实际使用需求，尤其不能只看眼前价格或一时心动。",
+    work:"重点看岗位内容、收入回报、发展空间、管理方式与个人长期承受度是否匹配。",
+    love:"重点看双方需求、相处模式、投入是否对等，以及关系能否稳定落地。",
+    study:"重点看学习基础、方法、时间投入和目标难度是否匹配。",
+    travel:"重点看行程强度、预算、时间安排与现实条件是否合适。",
+    family:"重点看责任分配、边界、沟通方式与长期相处成本。"
+   };
+   answer+=(lens[topic]||"重点看核心需求、现实成本和可持续性是否匹配。");
   }else{
-   answer+="这里判断的是对方是否会把想法落实成行动，不把好感、情绪或口头表达直接当成主动行动。";
+   answer+="这里判断的是对方是否会把想法落实成行动，不把好感、情绪或口头表达直接当成主动行动；判断重点放在对方位置与结果位置，行动建议位只说明你能做什么，不替对方作出行动承诺。";
   }
   if(main.length)answer+="主要依据："+main.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）："+read(rows.find(r=>r.cardId===x.card.cardId))).join("；")+"。";
   if(positive.length)answer+="有利信号："+positive.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
