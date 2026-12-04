@@ -763,7 +763,6 @@ function buildNarrativeSynthesis(question,result,spreadId){
  const outcomes=byRole("结果"),supports=byRole("支持"),obstacles=byRole("阻碍"),actions=byRole("行动"),causes=byRole("原因"),others=byRole("他人"),stages=byRole("阶段");
  const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
  const lines=[];
- lines.push("这副"+spread.name+"不是把牌义简单相加，而是分别回答「"+question+"」中的不同环节。");
  const intent=questionIntent(question);
  if(intent.time){
   const timed=stages.length?stages:(outcomes.length?outcomes:result.filter(x=>!["行动","内在","他人","原因"].includes(x.positionRole)).slice(0,3));
@@ -774,7 +773,8 @@ function buildNarrativeSynthesis(question,result,spreadId){
   return lines.join("\n\n");
  }
  if(causes.length)lines.push("先看事情为什么会这样："+causes.map(x=>describe(x)+"，提示"+x.meaning).join("；")+"。");
- if(first)lines.push("当前最核心的起点是"+describe(first)+"。"+first.meaning);
+ const alreadyCovered=new Set([...causes,...others,...obstacles,...supports,...outcomes,...actions,...stages]);
+ if(first&&!alreadyCovered.has(first))lines.push("从牌阵开头看，"+describe(first)+"先交代了"+first.meaning);
  if(others.length)lines.push("涉及他人的部分，"+others.map(x=>describe(x)+"，可观察的线索是"+x.meaning).join("；")+"。这些只能作为互动线索，不能当成读心结论。");
  if(obstacles.length)lines.push("真正拖慢进展的地方是"+obstacles.map(x=>describe(x)+"，它对应的困难是"+x.meaning).join("；")+"。这部分不能被其他好牌抵消，必须单独处理。");
  if(supports.length)lines.push("牌面同时给出的可用条件是"+supports.map(x=>describe(x)+"，它能提供"+x.meaning).join("；")+"。这些支持只有落实到现实资源或具体行动，才会真正改变局面。");
