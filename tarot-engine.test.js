@@ -581,3 +581,23 @@ const travelSpread=tarot.draw("这次旅行准备得怎么样？","travel",[
  {cardId:"m1-4",reversed:true},{cardId:"m0-5",reversed:false}
 ]);
 assert.ok(travelSpread.analysis.positionAnalysis.includes("阶段细节："),"travel spread exposes rank-specific reading in the report");
+
+
+/* Classifier vocabulary coverage: everyday money, employment, study and travel wording. */
+const classifierFixtures=[
+ ["我什么时候能拿到退款？","money"],
+ ["这笔欠款什么时候能收回来？","money"],
+ ["年底奖金能发下来吗？","money"],
+ ["我这份实习能不能转正？","work"],
+ ["今年有机会加薪或晋升吗？","work"],
+ ["试用期结束后能顺利入职吗？","work"],
+ ["今年考研能不能上岸？","study"],
+ ["雅思考试能达到目标分数吗？","study"],
+ ["毕业答辩能顺利通过吗？","study"],
+ ["我的签证什么时候能下来？","travel"],
+ ["这次航班和酒店安排会顺利吗？","travel"],
+ ["这次回国行程能按计划完成吗？","travel"]
+];
+for(const [question,domain] of classifierFixtures){
+ assert.equal(tarot.classify(question),domain,question+" maps to the intended domain");
+}
