@@ -406,3 +406,15 @@ assert.equal(tarot.getQuestionIntent("这份工作是否应该继续做？").jud
 assert.equal(tarot.getQuestionIntent("对方有没有可能主动联系我？").judgmentType,"actor_action","possibility of another person's initiative is an action question");
 assert.equal(tarot.getQuestionIntent("她是否愿意主动推进关系？").judgmentType,"actor_action","willingness to take initiative is distinguished from relationship success");
 assert.equal(tarot.getQuestionIntent("他会不会主动道歉？").judgmentType,"actor_action","specific observable action is recognized");
+
+
+/* Final report semantics: advice positions must not be confused with another person's initiative. */
+assert.equal(tarot.getPositionRole("行动建议","建议采取的行动"),"行动","an advice/action position is classified as an action role");
+const suitabilityLensReport=tarot.draw("这辆车适不适合买？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M4",reversed:false},{cardId:"M15",reversed:true}
+]);
+assert.ok(/预算|全周期成本|资金余量/.test(suitabilityLensReport.conclusion),"vehicle suitability report translates suitability into concrete ownership costs");
+const actionIntentReport=tarot.draw("对方有没有可能主动联系我？","love",[
+ {cardId:"M19",reversed:false},{cardId:"M18",reversed:true},{cardId:"M2",reversed:false},{cardId:"M15",reversed:true},{cardId:"M14",reversed:false}
+]);
+assert.ok(/对方位置与结果位置|主动行动/.test(actionIntentReport.conclusion),"actor-action report distinguishes the other person's behavior from the querent's advice");
