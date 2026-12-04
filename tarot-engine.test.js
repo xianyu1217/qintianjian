@@ -434,6 +434,20 @@ assert.notEqual(tarot.getDomainAdjustment({card:"战车",reversed:false},"travel
 assert.notEqual(tarot.getDomainAdjustment({card:"恋人",reversed:false},"love"),tarot.getDomainAdjustment({card:"恋人",reversed:false},"work"),"Lovers differentiates relationship and work questions");
 
 
+
+/* Money-domain narrative coverage across all 78 cards, five finance positions, and both orientations. */
+for(const card of tarot.getDeck()){
+ for(const position of ["当前财务基础","主要支出压力","潜在风险","可用资源","稳妥行动"]){
+  const upright=tarot.getCardAnswer(card.name,"money",position,false);
+  const reversed=tarot.getCardAnswer(card.name,"money",position,true);
+  assert.ok(typeof upright==="string"&&upright.length>45,card.name+" money "+position+" upright narrative");
+  assert.ok(typeof reversed==="string"&&reversed.length>45,card.name+" money "+position+" reversed narrative");
+  assert.notEqual(upright,reversed,card.name+" money "+position+" orientation changes interpretation");
+ }
+}
+assert.notEqual(tarot.getCardAnswer("权杖八","money","潜在风险"),tarot.getCardAnswer("星币八","money","潜在风险"),"same rank in different suits must have different financial implications");
+assert.notEqual(tarot.getCardAnswer("太阳","money","当前财务基础"),tarot.getCardAnswer("高塔","money","当前财务基础"),"major arcana financial narratives must be individualized");
+
 /* Study-domain narrative coverage: every card must produce an actual position-specific learning interpretation. */
 for(const card of tarot.getDeck()){
  for(const [position,needle] of [["当前基础","基础"],["准备方法","复习"],["薄弱环节","补足"],["外部助力","助力"],["冲刺建议","执行"]]){
