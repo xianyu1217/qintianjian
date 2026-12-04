@@ -152,6 +152,8 @@ const exam=tarot.draw("我能顺利通过这次考试吗？","study",[
  {cardId:"m1-5",reversed:false}
 ]);
 assert.ok(exam.conclusion.includes("考试倾向于能通过"),"exam questions receive a direct pass/fail direction");
+assert.ok(!exam.analysis.synthesis.includes("不是把牌义简单相加"),"synthesis avoids the same generic opening in every report");
+assert.equal(exam.analysis.positionAnalysis.split("\\n\\n").length,exam.cards.length,"the final position analysis includes every drawn card");
 assert.ok(exam.cards.find(x=>x.position==="薄弱环节").detail.includes("基础知识")||exam.cards.find(x=>x.position==="薄弱环节").detail.includes("审题"),"study obstacle is interpreted as an academic weakness");
 assert.ok(exam.cards.find(x=>x.position==="外部助力").detail.includes("教材")||exam.cards.find(x=>x.position==="外部助力").detail.includes("老师"),"study support is interpreted as learning resources");
 assert.ok(!exam.cards.some(x=>/金钱|收入|资产|自我价值感/.test(x.detail)),"study reports do not drift into finance meanings");
