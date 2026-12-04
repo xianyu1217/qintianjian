@@ -122,6 +122,7 @@ const noActorEvidence=tarot.draw("他会主动联系我吗？","one",[{cardId:"M
 assert.ok(noActorEvidence.conclusion.includes("本牌阵没有设置对方表现位或结果位，不能判断对方是否会主动"),"a spread without an actor/result position does not invent an action prediction");
 assert.equal(tarot.getQuestionIntent("对方什么时候会主动联系我？").actorAction,true,"timed contact questions retain the other-person action intent");
 assert.equal(tarot.getQuestionIntent("她什么时候会回复我？").judgmentType,"timing","a timed reply question is classified as timing while retaining actor evidence");
+assert.equal(tarot.getQuestionIntent("他什么时候会给我发消息？").actorAction,true,"timed message questions are recognized as another person's action");
 const actorTiming=tarot.draw("对方什么时候会主动联系我？","love",[
  {cardId:"M19",reversed:false},
  {cardId:"M18",reversed:false},
