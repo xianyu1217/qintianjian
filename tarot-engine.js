@@ -1323,23 +1323,39 @@ function domainPositionAnswer(card,reversed,topic,position){
   if(/转型路径/.test(position))return "如果选择转型，"+core+" 先用短期课程、项目实践或兼职尝试验证新方向，再决定是否正式转换，不要只凭想象判断新行业。";
   return "工作上，"+core+reverse;
  }
- if(topic==="family"){
-  if(/你的家庭角色/.test(position))return suit==="圣杯"?"你在家里比较容易承担照顾情绪、维系关系的角色，也可能把自己的需求放在后面。":suit==="宝剑"?"你更像是负责讲道理、分析问题或指出矛盾的人，但表达太直接时容易让家人觉得被指责。":suit==="权杖"?"你在家庭里比较有主见，遇到问题倾向主动处理，但也容易急着推动别人接受你的方式。":"你比较重视实际责任，容易承担安排、金钱或生活事务，需要注意不要把所有责任都揽在自己身上。";
-  if(/对方\/家人的表现/.test(position))return suit==="圣杯"?"家人可能更习惯用情绪或关心表达态度，但不一定能准确说出自己的需求。":suit==="宝剑"?"家人可能倾向讲道理、争对错，沟通时容易出现语气生硬或互相打断。":suit==="权杖"?"家人可能比较急于表达立场，遇到分歧时容易强势或抢着作决定。":"家人可能更关注现实安排、经济和责任分配，表达关心的方式偏实际。";
-  if(/关系基础/.test(position))return "这段家庭关系长期形成的基础主要在"+detail+"；好的部分可以保留，失衡的部分需要重新商量。";
-  if(/未被表达的需求/.test(position))return suit==="圣杯"?"需要说清楚的是情绪上的理解、关心和陪伴，不要只谈事情对错。":suit==="宝剑"?"需要把真正介意的事情说具体，避免翻旧账、猜动机或用沉默惩罚对方。":suit==="权杖"?"需要谈清楚谁来决定、谁来执行，以及彼此能接受的界限。":"需要谈清楚钱、时间、家务和照顾责任怎么分配，避免默认由一个人承担。";
-  if(/冲突循环/.test(position))return suit==="圣杯"?"容易因为情绪没有被接住而反复争执：一方越委屈，另一方越觉得被埋怨。":suit==="宝剑"?"容易陷入争论对错、翻旧账和互相解释，结果真正要解决的事一直没处理。":suit==="权杖"?"容易变成谁也不肯退让，争执时越说越急，最后只剩下情绪。":"容易因为现实责任分配不均而积累不满，表面不说，遇到小事就爆发。";
-  if(/改善方向/.test(position))return "先选一件最具体、最容易改变的事谈清楚，例如家务、费用或联系频率；明确谁负责、做到什么程度，并约定之后再检查，不要一次翻出所有旧问题。";
- }
- if(topic==="travel"){
-  const travelMajor={"太阳":"出行条件整体较有利，适合按计划推进，但仍要确认交通和预订细节。","月亮":"行程信息可能不完整，特别留意天气、交通和预订变更，出发前逐项核实。","命运之轮":"途中可能有临时变化，保持弹性并准备替代安排。","战车":"适合目标明确、路线清楚的行程，但要预留交通衔接时间。","高塔":"需要防突发变动或预订出问题，重要环节最好准备备用方案。"};
-  if(/有利条件/.test(position)&&travelMajor[name])return travelMajor[name];
-  if(/潜在变数/.test(position)&&travelMajor[name])return travelMajor[name];
-  if(/出行目的/.test(position))return "这次出行的重点是"+detail+"；先确定最重要的目的，再决定行程，不要把安排排得过满。";
-  if(/准备情况/.test(position))return "出发前重点核实"+detail+"，把证件、预订凭证、交通衔接和预算逐项确认。";
-  if(/有利条件/.test(position))return "有利之处在于"+detail+"；提前确认同行安排和关键预订，行程会更顺。";
-  if(/潜在变数/.test(position))return "需要防的是"+detail+"方面临时变化；预留转车、天气或预订变动的时间，并准备可取消或替代方案。";
-  if(/稳妥建议|备用方案/.test(position))return "把交通、住宿、证件、保险和紧急联系方式整理在一处；重要预订保留凭证，并准备一条替代路线。";
+ if(topic==="family"||topic==="travel"){
+  const family=topic==="family";
+  const core=plainCardCore(card,reversed);
+  const rank=card.arcana==="小阿尔卡那"?rankLens(card):"";
+  const familyRole={
+   "圣杯":"情绪连接与关心方式",
+   "权杖":"主导权、行动节奏与意见表达",
+   "宝剑":"沟通规则、事实判断与言语边界",
+   "星币":"生活责任、金钱安排与长期照料"
+  };
+  const travelRole={
+   "权杖":"行程推进速度、活动密度与临时行动",
+   "圣杯":"同行者感受、旅行期待与相处体验",
+   "宝剑":"信息核验、交通衔接与手续细节",
+   "星币":"预算分配、住宿交通与实际承受能力"
+  };
+  const lens=family?(familyRole[suit]||"家庭互动与责任安排"):(travelRole[suit]||"出行计划与现实执行");
+  const reversal=reversed?(family
+   ?" 逆位要特别留意：这类问题可能已经积累一段时间，沟通容易走偏或承诺难以落实，先处理眼前一件具体事情。"
+   :" 逆位提示执行环节容易出现遗漏、延误或临时改动，出发前重新核对最新信息，并准备可替代安排。"):"";
+  if(family){
+   if(/你的家庭角色/.test(position))return "这张"+name+"放在你的家庭角色上，呈现的是"+lens+"这一面。"+core+" 现实中可观察自己是否总在负责安抚、拍板、解释或承担事务；如果角色已经超出能力范围，需要把责任说清楚。"+reversal;
+   if(/对方\/家人的表现/.test(position))return "家人这一侧由"+name+"呈现，重点不是替他们断定内心，而是观察他们在"+lens+"上的实际表现。"+core+" 留意他们是否愿意听完意见、兑现答应的事，以及遇到分歧时如何回应。"+reversal;
+   if(/关系基础/.test(position))return "你们长期相处的底色是"+lens+"。"+core+" 这说明关系里既有已经形成的习惯，也有需要重新协商的部分；不要只看最近一次争执，要看这种模式是否反复出现。"+reversal;
+   if(/未被表达的需求/.test(position))return "这张"+name+"指出，尚未说清的需求集中在"+lens+"。"+core+" 可以把含糊的不满换成具体请求：希望对方做什么、做到什么程度、哪些事情自己无法继续承担。"+reversal;
+   if(/冲突循环/.test(position))return "容易反复出现的冲突，往往从"+lens+"这个环节被触发。"+core+" 例如一方提出要求，另一方觉得被指责，随后转为争论态度而不是解决事情；要打断循环，先暂停争辩并回到具体事实。"+reversal;
+   if(/改善方向/.test(position))return "改善家庭关系不必要求所有人一次改变。"+core+" 建议先围绕"+lens+"选一件最具体的事，明确谁负责、何时完成、出现分歧如何沟通，并在约定时间后复盘。"+reversal;
+  }
+  if(/出行目的/.test(position))return "这次出行的核心目的更接近"+lens+"。"+core+" 先确定最重要的体验或任务，再安排路线；不要为了打卡数量牺牲休息和真正想完成的事。"+reversal;
+  if(/准备情况/.test(position))return "准备环节要重点检查"+lens+"。"+core+" 把交通时间、证件有效期、住宿地址、预订凭证和预算逐项核实，特别确认不同交通段之间是否留有足够衔接时间。"+reversal;
+  if(/有利条件/.test(position))return "这趟行程可利用的优势在于"+lens+"。"+core+" 把有利条件落实成实际安排，例如提前订好关键交通、确认同行者分工，或选用更稳妥的路线。"+reversal;
+  if(/潜在变数/.test(position))return "需要防范的变数集中在"+lens+"。"+core+" 可能出现计划临时变化、信息不一致或同行节奏不同；预留机动时间，重要预订确认退改规则，不要把行程排得没有余地。"+reversal;
+  if(/稳妥建议|备用方案/.test(position))return "稳妥做法是围绕"+lens+"准备备选方案。"+core+" 将证件和预订信息离线保存，确认交通替代路线、住宿联系方式、预算余量与紧急联络方式；遇到变化时先保安全，再调整行程。"+reversal;
  }
  if(topic==="general"&&/方案A的优势/.test(position))return "方案A的优势在于："+plainCardCore(card,reversed);
  if(topic==="general"&&/方案A的代价/.test(position))return "选择方案A需要承担的代价是："+plainCardCore(card,reversed);
