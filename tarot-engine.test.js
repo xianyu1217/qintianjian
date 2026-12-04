@@ -399,3 +399,10 @@ assert.notEqual(minorProfiles["权杖八"].travel,minorProfiles["权杖八"].lov
 assert.ok(minorProfiles["星币王牌"].money>minorProfiles["星币王牌"].love,"Pentacles Ace emphasizes material resources");
 assert.ok(minorProfiles["圣杯二"].love>minorProfiles["圣杯二"].money,"Cups Two emphasizes relationship connection");
 assert.ok(minorProfiles["宝剑三"].love<minorProfiles["宝剑三"].study,"Swords Three distinguishes emotional hurt from study disruption");
+
+/* Expanded natural-language intent recognition for real user phrasing. */
+assert.equal(tarot.getQuestionIntent("这辆车适不适合买？").judgmentType,"suitability","colloquial vehicle suitability wording is recognized");
+assert.equal(tarot.getQuestionIntent("这份工作是否应该继续做？").judgmentType,"suitability","whether-to-continue wording is treated as suitability");
+assert.equal(tarot.getQuestionIntent("对方有没有可能主动联系我？").judgmentType,"actor_action","possibility of another person's initiative is an action question");
+assert.equal(tarot.getQuestionIntent("她是否愿意主动推进关系？").judgmentType,"actor_action","willingness to take initiative is distinguished from relationship success");
+assert.equal(tarot.getQuestionIntent("他会不会主动道歉？").judgmentType,"actor_action","specific observable action is recognized");
