@@ -2563,3 +2563,5 @@ root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 
 /* Regression checkpoint: domain-specific timing and family/travel rank scenes are covered by tarot-engine.test.js. */
+
+/* Re-run regression suite after aligning timing assertions with narrative synthesis output. */
