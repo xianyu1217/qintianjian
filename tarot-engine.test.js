@@ -541,3 +541,28 @@ const travelJudgment=tarot.getJudgment("这次旅行能顺利吗？",auditRows);
 const moneyJudgment=tarot.getJudgment("近期财务状况会改善吗？",auditRows);
 assert.notEqual(travelJudgment.evidence[0].domainAdjustment,moneyJudgment.evidence[0].domainAdjustment,"the same card has a distinct travel and money effect in final scoring");
 assert.ok(travelJudgment.evidence.every(x=>Number.isFinite(x.contribution)),"travel result includes weighted evidence contributions");
+
+
+/* Family/travel rank-stage and domain-specific timing checkpoints. */
+const familyAce=tarot.getCardAnswer("圣杯王牌","family","改善方向",false);
+const familyTen=tarot.getCardAnswer("圣杯十","family","改善方向",false);
+assert.notEqual(familyAce,familyTen,"family reading distinguishes a new arrangement from long-term responsibility");
+assert.match(familyAce,/阶段细节：.*家庭中的新安排/,"family Ace includes a rank-specific practical scene");
+const travelTwo=tarot.getCardAnswer("宝剑二","travel","准备情况",false);
+const travelEight=tarot.getCardAnswer("宝剑八","travel","准备情况",false);
+assert.notEqual(travelTwo,travelEight,"travel reading distinguishes route selection from movement");
+assert.match(travelTwo,/阶段细节：.*两种路线/,"travel Two explains a concrete route choice");
+const timingFixtures=[
+ ["我什么时候能和对方确定关系？","love","稳定主动联系"],
+ ["我什么时候能拿到工作结果？","work","书面 offer"],
+ ["我什么时候能收到款项？","money","款项到账"],
+ ["我什么时候能知道考试结果？","study","成绩公布"],
+ ["我什么时候可以出发旅行？","travel","证件核验"],
+ ["我什么时候能和家人缓和关系？","family","责任分工"]
+];
+for(const [question,topic,trigger] of timingFixtures){
+ const report=tarot.draw(question,"timeline",["M19","M6","M14","M2"].map(cardId=>({cardId,reversed:false})));
+ assert.equal(report.topic,topic,question+" classified into expected timing domain");
+ assert.ok(report.analysis.specialized.includes("现实触发点"),question+" includes a real-world timing checkpoint");
+ assert.ok(report.analysis.specialized.includes(trigger),question+" uses domain-specific observable milestones");
+}
