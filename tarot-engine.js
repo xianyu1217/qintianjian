@@ -1907,7 +1907,7 @@ function draw(question,spread,selection){
  const direct=buildDirectAnswer(q,result,spread);
  const specialized=specializedReading(q,result,spread);
  const synthesis=buildNarrativeSynthesis(q,result,spread);
- const conclusion=direct+(questionIntent(q).suitability&&/买.{0,3}车|购车|提车|车贷|汽车/.test(q)
+ const conclusion=direct+(questionIntent(q).suitability&&/买.{0,3}车|车.{0,5}适不适合|车.{0,5}适合|适不适合买|值不值得买|购车|提车|车贷|汽车/.test(q)
   ?" 购车是否适合，不能只看能否付出首付：还要核对预算、全周期成本、资金余量、保险税费、维修停车和实际使用需求；付款后仍应保留应急资金。"
   :"");
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
