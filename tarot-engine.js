@@ -590,8 +590,9 @@ function specializedReading(q,result,spreadId){
   sections.push(judgmentTitle+judgment.verdict+"。"+judgmentBasis+"结果位："+(outcomeCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"无")+"；有利线索："+(supportCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"；阻碍线索："+(obstacleCards.map(x=>x.card.card+"（"+x.card.orientation+"）").join("、")||"未单独设置")+"。参与综合判断的全部牌位："+(evidenceLine||"没有足够的对方行为/结果牌位，当前不能据建议牌推断对方行动")+"。判断强度："+judgment.confidence+"。这不是统计概率，需用现实条件验证。");
  }
  if(intent.time){
-  const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
-  const basisRows=timed.length?timed:(outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole)).slice(0,3));
+  const actorTimingRows=intent.actorAction?result.filter(x=>["他人","结果"].includes(x.positionRole)):[];
+  const timed=intent.actorAction?actorTimingRows:(stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
+  const basisRows=intent.actorAction?actorTimingRows:(timed.length?timed:(outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole)).slice(0,3)));
   const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（大致"+t.window+"；"+t.basis+"）";});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   sections.push("【时间判断专属结论】"+(rows.length?"综合牌位节奏，参考范围为"+windows.join("或")+"。"+rows.join("；"):"当前牌阵没有足够的时间线索，不能负责任地硬报月份。")+"。以上是象征性时间范围，不是确定日期或发生保证；若问明确期限，还需结合手续、回应、预算或准备进度复核。");
@@ -1956,9 +1957,10 @@ buildDirectAnswer=function(q,result,spreadId){
  }
  if(intent.time){
   // 普通牌阵也提供节奏范围：优先阶段位，其次结果/相遇/机会位。
-  const timed=stages.length?stages:rows.filter(x=>/结果|未来|发展|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
-  const basisRows=timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,3));
-  if(!basisRows.length)return "这组牌暂时没有足够的时间线索，不能负责任地硬报月份；建议明确观察周期后再用时间牌阵复核。";
+  const actorTimingRows=intent.actorAction?rows.filter(x=>["他人","结果"].includes(x.role)):[];
+  const timed=intent.actorAction?actorTimingRows:(stages.length?stages:rows.filter(x=>/结果|未来|发展|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
+  const basisRows=intent.actorAction?actorTimingRows:(timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,3)));
+  if(!basisRows.length)return intent.actorAction?"这副牌没有设置对方表现位或结果位，无法判断对方何时会主动；建议用包含对方表现与结果位置的牌阵复核。":"这组牌暂时没有足够的时间线索，不能负责任地硬报月份；建议明确观察周期后再用时间牌阵复核。";
   const details=basisRows.map(x=>{const timing=timingBand(x);return x.position+"的"+x.card+"提示"+timing.band+"（大致"+timing.window+"），"+read(x);});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const overall=windows.length===1?windows[0]:windows.join("或");
@@ -2060,9 +2062,10 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  const lines=[];
  const intent=questionIntent(question);
  if(intent.time){
-  const timed=stages.length?stages:rows.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
-  const basisRows=timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role)).slice(0,3));
-  if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
+  const actorTimingRows=intent.actorAction?rows.filter(x=>["他人","结果"].includes(x.role)):[];
+  const timed=intent.actorAction?actorTimingRows:(stages.length?stages:rows.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
+  const basisRows=intent.actorAction?actorTimingRows:(timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role)).slice(0,3)));
+  if(!basisRows.length)return intent.actorAction?"这副牌没有设置对方表现位或结果位，无法判断对方何时会主动。":"这副牌没有足够的时间线索，不能负责任地硬报月份。";
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n");
   const topic=classify(question);
@@ -2425,7 +2428,10 @@ questionIntent=function(q){
  const text=String(q||"");
  const topic=classify(text);
  const suitability=/适合|适不适合买|适合买|合不合适|值不值得|值得.{0,5}(买|选|做|去|继续)|值吗|该不该|要不要|是否应该|应不应该|是否值得|是否适合|适不适合|合适吗|适不适合长期|适不适合继续/.test(text);
- const actorAction=/(他|她|对方|另一方).{0,10}(会不会|是否会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|愿不愿意|愿不愿主动|有没有可能主动|是否愿意主动|会不会愿意)/.test(text)||/(对方|他|她).{0,8}(主动联系|主动推进|主动表白|主动道歉|主动沟通|主动约我)/.test(text)||/会不会主动|会不会联系|会不会回复|会不会来找|会不会表白/.test(text);
+ const actorAction=/(他|她|对方|另一方|那个人|前任|伴侣|对象).{0,16}(会不会|是否会|会|愿不愿意|愿不愿|有没有可能|能不能|是否愿意).{0,12}(主动|联系|找我|回复|回消息|约我|表白|行动|推进|道歉|沟通|见面|回应)/.test(text)
+  ||/(对方|他|她|前任|伴侣|对象).{0,10}(主动联系|主动推进|主动表白|主动道歉|主动沟通|主动约我|来找我|回复我|联系我|回应我)/.test(text)
+  ||/(什么时候|何时|几天|几周|几月|多久|多长时间).{0,12}(主动联系|联系我|找我|回复我|回消息|约我|表白|推进关系)/.test(text)
+  ||/(主动联系我|主动找我|来找我|回复我|给我消息|约我见面|向我表白)/.test(text);
  const success=/成功|顺利|通过|考上|录取|买到|买成|拿到|完成|达成|办成|谈成|找到工作|获得offer|能不能|能否|成不成/.test(text);
  const timing=base.time;
  return {...base,topic,suitability,actorAction,success,yesno:base.yesno||suitability||actorAction||success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
