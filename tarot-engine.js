@@ -1757,10 +1757,9 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   const basisRows=timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role)).slice(0,3));
   if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
-  const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（"+t.window+"）；"+read(x);}).join("\n\n");
-  return "时间上看，牌面给出的不是精确日期，而是节奏范围："+windows.join("；")+"。"+rowsText+"\n\n如果不同牌位的时间范围不一致，说明事情可能分阶段推进，不能把最快的一张牌直接当作最终完成时间。";
+  const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n");
+  return "时间节奏综合："+windows.join("；")+"。"+rowsText+"\n\n如果不同牌位的时间范围不一致，说明事情可能分阶段推进，不能把最快的一张牌直接当作最终完成时间。";
  }
-
  if(intent.profile){
   const find=rx=>rows.find(x=>rx.test(x.position));
   const traits=find(/整体人物气质|性格与价值观/),appearance=find(/外在形象/),work=find(/工作与生活状态/),meeting=find(/相遇渠道与场景/),love=find(/对方的恋爱表达|感情经历与准备度/),challenge=find(/关系中的挑战/),future=find(/关系发展潜力/);
