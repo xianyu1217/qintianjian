@@ -2585,3 +2585,5 @@ root.QINTIANJIAN_TAROT=api;
 /* Re-run regression suite after aligning timing assertions with narrative synthesis output. */
 
 /* Regression trigger: expanded domain-vocabulary fixtures added in tarot-engine.test.js. */
+
+/* Regression run includes the actor-action evidence-isolation cases in tarot-engine.test.js. */
