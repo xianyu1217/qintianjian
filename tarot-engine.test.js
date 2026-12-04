@@ -476,3 +476,36 @@ for(const card of tarot.getDeck()){
 assert.notEqual(tarot.getCardAnswer("战车","work","当前职业状态"),tarot.getCardAnswer("战车","study","当前基础"),"same card must produce distinct career and study narratives");
 assert.match(tarot.getCardAnswer("恶魔","work","阻力与风险"),/加班|职责|利益|工作量|绑定|限制/,"Devil career reading identifies exploitative work conditions");
 assert.match(tarot.getCardAnswer("星币八","work","你可发挥的优势"),/技能|交付|专业|作品集/,"Eight of Pentacles career reading emphasizes craft and delivery");
+
+
+/* Family and travel: every card gets a distinct, position-aware scenario in both orientations. */
+const familyPositions=["你的家庭角色","对方/家人的表现","关系基础","未被表达的需求","冲突循环","改善方向"];
+const travelPositions=["出行目的","准备情况","有利条件","潜在变数","稳妥建议"];
+for(const card of tarot.getDeck()){
+ for(const position of familyPositions){
+  const up=tarot.getCardAnswer(card.name,"family",position,false);
+  const rev=tarot.getCardAnswer(card.name,"family",position,true);
+  assert.ok(up.length>65,card.name+" family "+position+" has a developed interpretation");
+  assert.ok(rev.length>65,card.name+" reversed family "+position+" has a developed interpretation");
+  assert.notEqual(up,rev,card.name+" family "+position+" changes with orientation");
+  assert.ok(/家庭|家人|责任|相处|沟通|关系|需求|冲突/.test(up),card.name+" family answer stays in family context");
+ }
+ for(const position of travelPositions){
+  const up=tarot.getCardAnswer(card.name,"travel",position,false);
+  const rev=tarot.getCardAnswer(card.name,"travel",position,true);
+  assert.ok(up.length>65,card.name+" travel "+position+" has a developed interpretation");
+  assert.ok(rev.length>65,card.name+" reversed travel "+position+" has a developed interpretation");
+  assert.notEqual(up,rev,card.name+" travel "+position+" changes with orientation");
+  assert.ok(/出行|行程|交通|旅行|预算|证件|路线|预订/.test(up),card.name+" travel answer stays in travel context");
+ }
+}
+for(const position of familyPositions){
+ const outputs=tarot.getDeck().map(c=>tarot.getCardAnswer(c.name,"family",position,false));
+ assert.equal(new Set(outputs).size,78,"family "+position+" distinguishes all 78 cards");
+}
+for(const position of travelPositions){
+ const outputs=tarot.getDeck().map(c=>tarot.getCardAnswer(c.name,"travel",position,false));
+ assert.equal(new Set(outputs).size,78,"travel "+position+" distinguishes all 78 cards");
+}
+assert.notEqual(tarot.getCardAnswer("圣杯二","family","关系基础"),tarot.getCardAnswer("圣杯五","family","关系基础"),"same suit family interpretation reflects card rank");
+assert.notEqual(tarot.getCardAnswer("战车","travel","准备情况"),tarot.getCardAnswer("月亮","travel","准备情况"),"Major Arcana travel interpretation reflects individual card meaning");
