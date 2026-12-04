@@ -563,8 +563,8 @@ const timingFixtures=[
 for(const [question,topic,trigger] of timingFixtures){
  const report=tarot.draw(question,"timeline",["M19","M6","M14","M2"].map(cardId=>({cardId,reversed:false})));
  assert.equal(report.topic,topic,question+" classified into expected timing domain");
- assert.ok(report.analysis.specialized.includes("现实触发点"),question+" includes a real-world timing checkpoint");
- assert.ok(report.analysis.specialized.includes(trigger),question+" uses domain-specific observable milestones");
+ assert.ok(report.analysis.synthesis.includes("现实触发点"),question+" includes a real-world timing checkpoint");
+ assert.ok(report.analysis.synthesis.includes(trigger),question+" uses domain-specific observable milestones");
 }
 
 
