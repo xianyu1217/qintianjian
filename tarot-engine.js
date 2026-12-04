@@ -1929,21 +1929,11 @@ const suitOutcome={
 "星币":[1,0,1,1,-1,1,0,1,1,1,1,1,1,1]
 };
 outcomeTone=function(x){
- const name=x.card||x.name||"",rev=!!x.reversed;
- let score;
- if(Object.prototype.hasOwnProperty.call(majorOutcome,name))score=majorOutcome[name];
- else{
-  const suit=["权杖","圣杯","宝剑","星币"].find(s=>name.startsWith(s));
-  const rank=rankSuitNames.indexOf(name.replace(suit||"",""));
-  score=suit&&rank>=0?suitOutcome[suit][rank]:0;
- }
- if(rev){
-  // Reversal reduces certainty for supportive cards; difficult cards may remain difficult,
-  // or indicate internalized/unfinished trouble rather than an automatic opposite.
-  if(score>0)score=0;
-  else if(score<0)score=-1;
- }
- return score;
+ const name=x.card||x.name||"";
+ const row=outcomeJudgmentTable[name];
+ if(!row)return 0;
+ // Keep all 78 card-specific upright/reversed values; never collapse them to generic +/-1.
+ return row[x.reversed?"reversed":"upright"];
 };
 timingBand=function(x){
  const name=x.card||x.name||"";
