@@ -105,6 +105,21 @@ for(const question of ["哪天能收到通知？","我几周内能落实这件�
  assert.ok(/大致约|大致先观察|大致接近|大致原本/.test(timed.conclusion),question+" must receive a qualified timing window");
 }
 
+
+const actorActionReading=tarot.draw("他会主动联系我吗？","love",[
+ {cardId:"M19",reversed:false},
+ {cardId:"M18",reversed:false},
+ {cardId:"M6",reversed:false},
+ {cardId:"M16",reversed:false},
+ {cardId:"M21",reversed:false}
+]);
+assert.ok(actorActionReading.analysis.specialized.includes("对方行动判断"),"actor-action question gets its own judgment mode");
+assert.ok(actorActionReading.analysis.specialized.includes("行动建议牌只说明你能做什么"),"advice card is explicitly excluded from claims about the other person's behavior");
+assert.ok(!actorActionReading.analysis.specialized.includes("发展建议位世界（正位，提供正向支持"),"advice card cannot enter the other person's action evidence");
+assert.ok(actorActionReading.analysis.specialized.includes("对方表现位月亮"),"the other person's behavior position is included as evidence");
+assert.ok(actorActionReading.cards.length===5&&actorActionReading.cards.every(x=>x.detail&&x.detail.length>0),"every selected card retains a complete position-specific interpretation");
+const noActorEvidence=tarot.draw("他会主动联系我吗？","one",[{cardId:"M19",reversed:false}]);
+assert.ok(noActorEvidence.analysis.specialized.includes("不能从建议牌推断")||noActorEvidence.analysis.specialized.includes("没有足够的对方行为"),"a spread without an actor/result position does not invent an action prediction");
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
