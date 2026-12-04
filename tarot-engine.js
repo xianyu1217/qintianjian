@@ -2106,10 +2106,10 @@ questionIntent=function(q){
  const text=String(q||"");
  const topic=classify(text);
  const suitability=/适合|合不合适|值不值得|值得.{0,5}(买|选|做|去|继续)|值吗|该不该|要不要|是否值得|是否适合|适不适合|合适吗/.test(text);
- const actorAction=/(他|她|对方|另一方).{0,8}(会不会|是否会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|愿不愿意主动)|会不会主动|会不会联系|会不会回复|会不会来找|会不会表白/.test(text);
+ const actorAction=/(他|她|对方|另一方).{0,8}(会不会|是否会|会主动|会联系|会回复|会来找|会表白|会行动|会采取行动|愿不愿意|愿不愿主动)|会不会主动|会不会联系|会不会回复|会不会来找|会不会表白/.test(text);
  const success=/成功|顺利|通过|考上|录取|买到|买成|拿到|完成|达成|办成|谈成|找到工作|获得offer|能不能|能否|成不成/.test(text);
  const timing=base.time;
- return {...base,topic,suitability,actorAction,success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
+ return {...base,topic,suitability,actorAction,success,yesno:base.yesno||suitability||actorAction||success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
 };
 function domainOutcomeAdjustment(card,topic){
  const name=card.card||card.name||"";
