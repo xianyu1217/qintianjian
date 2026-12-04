@@ -368,4 +368,7 @@ assert.ok(/适合|适配度|利弊并存/.test(workSuitability.conclusion),"work
 assert.ok(!/考试倾向|通过/.test(workSuitability.conclusion),"work suitability is not rewritten as an exam result");
 assert.equal(tarot.getQuestionIntent("她会不会主动联系我？").judgmentType,"actor_action","female pronoun action question is recognized");
 assert.equal(tarot.getQuestionIntent("他是否会主动推进关系？").judgmentType,"actor_action","whether-he-will-act question is recognized");
+assert.equal(tarot.getQuestionIntent("这辆车值不值得买？").yesno,true,"purchase suitability wording enters the direct judgment branch");
+assert.equal(tarot.getQuestionIntent("这份工作适不适合我？").yesno,true,"nonstandard suitability wording enters the direct judgment branch");
+assert.equal(tarot.getQuestionIntent("她愿不愿意主动联系我？").judgmentType,"actor_action","willingness-to-act wording is recognized as an action question");
 
