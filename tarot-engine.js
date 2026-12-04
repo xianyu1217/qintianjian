@@ -2561,3 +2561,5 @@ const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjus
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
+
+/* Regression checkpoint: domain-specific timing and family/travel rank scenes are covered by tarot-engine.test.js. */
