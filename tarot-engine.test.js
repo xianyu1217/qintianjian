@@ -650,9 +650,9 @@ const adviceOnlyAction=tarot.getJudgment("对方会不会主动联系我？",[
 ]);
 assert.equal(adviceOnlyAction.evidence.length,0,"actor-action scoring does not infer the other person's initiative from advice or support cards");
 assert.equal(adviceOnlyAction.confidence,"较低","actor-action question with no person/result evidence remains low confidence");
-const carSuitability=tarot.getQuestionIntent("这辆车能不能买？");
-assert.equal(carSuitability.topic,"money","vehicle suitability retains the money/vehicle domain");
-assert.equal(carSuitability.suitability,true,"whether a specific car is worth buying is treated as suitability, not purchase success");
+const carIntentVehicle=tarot.getQuestionIntent("这辆车能不能买？");
+assert.equal(carIntentVehicle.topic,"money","vehicle suitability retains the money/vehicle domain");
+assert.equal(carIntentVehicle.suitability,true,"whether a specific car is worth buying is treated as suitability, not purchase success");
 const carAcquisition=tarot.getQuestionIntent("我什么时候能买到车？");
 assert.equal(carAcquisition.suitability,false,"when the car will be acquired remains a timing/acquisition question");
 const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
