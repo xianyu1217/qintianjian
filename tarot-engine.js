@@ -2122,32 +2122,79 @@ questionIntent=function(q){
  return {...base,topic,suitability,actorAction,success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
 };
 function domainOutcomeAdjustment(card,topic){
- const suit=card.suit||(["权杖","圣杯","宝剑","星币"].find(x=>(card.card||card.name||"").startsWith(x))||"");
- const map={
-  love:{权杖:0.08,圣杯:0.16,宝剑:-0.08,星币:0.04},
-  work:{权杖:0.15,圣杯:-0.04,宝剑:0.08,星币:0.13},
-  money:{权杖:0.02,圣杯:-0.14,宝剑:0.08,星币:0.2},
-  study:{权杖:0.03,圣杯:-0.07,宝剑:0.17,星币:0.12},
-  travel:{权杖:0.1,圣杯:-0.03,宝剑:0.07,星币:0.06},
-  family:{权杖:-0.02,圣杯:0.13,宝剑:-0.1,星币:0.08},
+ const name=card.card||card.name||"";
+ const suit=card.suit||(["权杖","圣杯","宝剑","星币"].find(x=>name.startsWith(x))||"");
+ const rank=name.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+ const domains=["love","work","money","study","travel","family"];
+ // Suit affinity is only the broad starting point; the rank and individual Major Arcana
+ // then modify it so that the same suit never becomes a one-size-fits-all verdict.
+ const suitBase={
+  love:{权杖:0.04,圣杯:0.08,宝剑:-0.05,星币:0.03},
+  work:{权杖:0.07,圣杯:-0.02,宝剑:0.05,星币:0.08},
+  money:{权杖:0.01,圣杯:-0.06,宝剑:0.04,星币:0.09},
+  study:{权杖:0.02,圣杯:-0.03,宝剑:0.08,星币:0.06},
+  travel:{权杖:0.06,圣杯:0,宝剑:0.03,星币:0.02},
+  family:{权杖:-0.01,圣杯:0.07,宝剑:-0.05,星币:0.04},
   general:{权杖:0,圣杯:0,宝剑:0,星币:0}
  };
- let adj=(map[topic]||map.general)[suit]||0;
- const name=card.card||card.name||"";
- // Card-specific practical modifiers prevent suit-level shortcuts from dominating.
- const practical={
-  "星币五":{money:-0.12,work:-0.06,study:-0.04},
-  "星币十":{money:0.1,family:0.08},
-  "星币八":{study:0.12,work:0.1},
-  "宝剑三":{love:-0.12,work:-0.03},
-  "宝剑十":{work:-0.12,love:-0.1},
-  "圣杯二":{love:0.12},
-  "圣杯五":{love:-0.1},
-  "权杖八":{work:0.08,travel:0.1},
-  "权杖十":{work:-0.1}
+ const rankProfile={
+  "王牌":{work:0.04,money:0.04,study:0.04,travel:0.03},
+  "二":{love:0.03,money:-0.02,family:0.02},
+  "三":{work:0.05,study:0.05,love:0.02},
+  "四":{money:0.04,family:0.04,work:0.02,travel:-0.02},
+  "五":{love:-0.04,work:-0.03,money:-0.04,study:-0.02,family:-0.03},
+  "六":{love:0.04,work:0.03,study:0.02,family:0.04},
+  "七":{work:0.02,money:-0.02,study:0.04,love:-0.01},
+  "八":{work:0.05,study:0.06,money:0.03,travel:0.03},
+  "九":{money:0.04,study:0.03,love:0.02},
+  "十":{money:0.05,family:0.05,work:0.02,love:0.03},
+  "侍从":{study:0.05,travel:0.03,work:0.02,love:0.01},
+  "骑士":{travel:0.05,work:0.04,love:0.02,money:-0.01},
+  "皇后":{love:0.05,family:0.05,money:0.02,work:0.01},
+  "国王":{work:0.05,money:0.05,family:0.02,study:0.02}
  };
- const exact=practical[name];
- if(exact&&Number.isFinite(exact[topic]))adj+=exact[topic];
+ const majorProfile={
+  "愚人":{love:0.01,work:0.01,money:-0.04,study:0.02,travel:0.08,family:-0.01},
+  "魔术师":{love:0.02,work:0.08,money:0.04,study:0.05,travel:0.03,family:0.01},
+  "女祭司":{love:0.03,work:0.01,money:0.01,study:0.07,travel:-0.02,family:0.02},
+  "皇后":{love:0.08,work:0.02,money:0.04,study:0.01,travel:0.01,family:0.08},
+  "皇帝":{love:0.01,work:0.08,money:0.07,study:0.03,travel:0.01,family:0.04},
+  "教皇":{love:0.03,work:0.05,money:0.03,study:0.08,travel:-0.01,family:0.06},
+  "恋人":{love:0.1,work:0.01,money:-0.01,study:0.01,travel:0.02,family:0.05},
+  "战车":{love:0.02,work:0.07,money:0.02,study:0.04,travel:0.1,family:-0.01},
+  "力量":{love:0.05,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.04},
+  "隐士":{love:-0.03,work:0.02,money:0.02,study:0.09,travel:-0.03,family:0.01},
+  "命运之轮":{love:0.02,work:0.04,money:0.02,study:0.01,travel:0.04,family:0.01},
+  "正义":{love:0.01,work:0.06,money:0.07,study:0.06,travel:0.01,family:0.01},
+  "倒吊人":{love:-0.03,work:-0.04,money:-0.04,study:-0.01,travel:-0.04,family:-0.02},
+  "死神":{love:-0.02,work:0.01,money:-0.02,study:0.02,travel:0.01,family:-0.03},
+  "节制":{love:0.06,work:0.04,money:0.05,study:0.05,travel:0.04,family:0.07},
+  "恶魔":{love:-0.06,work:-0.02,money:-0.08,study:-0.03,travel:-0.02,family:-0.05},
+  "高塔":{love:-0.07,work:-0.06,money:-0.08,study:-0.03,travel:-0.06,family:-0.06},
+  "星星":{love:0.05,work:0.04,money:0.02,study:0.06,travel:0.03,family:0.04},
+  "月亮":{love:-0.04,work:-0.03,money:-0.05,study:-0.04,travel:-0.04,family:-0.03},
+  "太阳":{love:0.08,work:0.07,money:0.06,study:0.07,travel:0.06,family:0.08},
+  "审判":{love:0.02,work:0.05,money:0.02,study:0.05,travel:0.01,family:0.03},
+  "世界":{love:0.05,work:0.08,money:0.06,study:0.07,travel:0.08,family:0.05}
+ };
+ const base=(suitBase[topic]||suitBase.general)[suit]||0;
+ const profile=majorProfile[name]||rankProfile[rank]||{};
+ let adj=base+(profile[topic]||0);
+ // Card-specific practical exceptions: do not flatten difficult cards into generic suit optimism.
+ const exceptions={
+  "星币五":{money:-0.1,work:-0.04,study:-0.03},
+  "星币八":{study:0.08,work:0.07},
+  "星币十":{money:0.08,family:0.07},
+  "宝剑三":{love:-0.1,work:-0.02},
+  "宝剑十":{work:-0.08,love:-0.07},
+  "圣杯二":{love:0.09},
+  "圣杯五":{love:-0.09},
+  "权杖八":{work:0.06,travel:0.08},
+  "权杖十":{work:-0.08}
+ };
+ if(exceptions[name]&&Number.isFinite(exceptions[name][topic]))adj+=exceptions[name][topic];
+ // Reversal changes how reliably the domain's constructive potential can be expressed.
+ if(card.reversed)adj=adj>=0?-adj*0.35:adj*0.55;
  return Math.max(-0.24,Math.min(0.24,adj));
 }
 yesNoJudgment=function(cards){
