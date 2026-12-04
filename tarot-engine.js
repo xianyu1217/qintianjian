@@ -1554,7 +1554,7 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
- const domainAnswer=domainPositionAnswer(card,reversed,topic,pos);if(domainAnswer)return domainAnswer;
+ const domainAnswer=domainPositionAnswer(card,reversed,topic,pos);if(domainAnswer)return topic==="work"?"在工作和职业发展上，"+domainAnswer:domainAnswer;
  if(topic==="study"&&/当前基础|准备方法|薄弱环节|外部助力|冲刺建议/.test(pos))return studyCardAnswer(card,reversed,pos);
  if(intent.love&&/你的表达|你的状态/.test(pos))return relationshipSelfAnswer(card,reversed);
  if(intent.love&&/对方的表现|对方表现|对方的恋爱表达/.test(pos)){
