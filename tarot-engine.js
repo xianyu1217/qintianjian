@@ -1534,6 +1534,22 @@ function buildDirectAnswer(q,result,spreadId){
   if(actions.length)answer+="接下来真正值得做的是："+actions.map(read).join("；")+"。";
   return answer;
  }
+ if(intent.suitability||intent.actorAction){
+  const judgment=yesNoJudgment(Object.assign(rows.map(x=>({...x,role:x.role||x.positionRole})),{question:q,topic:classify(q),intentType:intent.actorAction?"actor_action":"suitability"}));
+  const evidence=judgment.evidence;
+  const resultCards=evidence.filter(x=>x.card.role==="结果");
+  const positive=evidence.filter(x=>x.contribution>0);
+  const negative=evidence.filter(x=>x.contribution<0);
+  const main=resultCards.length?resultCards:evidence.filter(x=>["他人","现状","外部","支持","阻碍"].includes(x.card.role));
+  let answer=judgment.verdict+"。";
+  if(intent.suitability)answer+="这里判断的是“是否适合”，不是单纯判断能不能办成；重点看长期需求、现实成本和条件是否匹配。";
+  else answer+="这里判断的是对方是否会把想法落实成行动，不把好感、情绪或口头表达直接当成主动行动。";
+  if(main.length)answer+="主要依据："+main.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）："+read(rows.find(r=>r.cardId===x.card.cardId))).join("；")+"。";
+  if(positive.length)answer+="有利信号："+positive.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(negative.length)answer+="需要留意："+negative.map(x=>x.card.position+"的"+x.card.card).join("、")+"。";
+  if(actions.length)answer+="接下来真正值得做的是："+actions.map(read).join("；")+"。";
+  return answer;
+ }
  if(intent.personality){
   const target=rows.filter(x=>/性格|个性|为人|脾气|人品/.test(x.position+" "+x.positionGuide));
   const chosen=target.length?target:[rows[0]];
