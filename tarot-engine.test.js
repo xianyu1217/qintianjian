@@ -566,3 +566,16 @@ for(const [question,topic,trigger] of timingFixtures){
  assert.ok(report.analysis.specialized.includes("现实触发点"),question+" includes a real-world timing checkpoint");
  assert.ok(report.analysis.specialized.includes(trigger),question+" uses domain-specific observable milestones");
 }
+
+
+/* End-to-end spread report must include the new rank lens in the rendered position analysis. */
+const familySpread=tarot.draw("我和家人的相处怎么改善？","family",[
+ {cardId:"m1-0",reversed:false},{cardId:"m2-1",reversed:false},{cardId:"m3-2",reversed:true},
+ {cardId:"m0-3",reversed:false},{cardId:"m1-4",reversed:false},{cardId:"m2-5",reversed:true}
+]);
+assert.ok(familySpread.analysis.positionAnalysis.includes("阶段细节："),"family spread exposes rank-specific reading in the report");
+const travelSpread=tarot.draw("这次旅行准备得怎么样？","travel",[
+ {cardId:"m2-1",reversed:false},{cardId:"m3-7",reversed:false},{cardId:"M7",reversed:false},
+ {cardId:"m1-4",reversed:true},{cardId:"m0-5",reversed:false}
+]);
+assert.ok(travelSpread.analysis.positionAnalysis.includes("阶段细节："),"travel spread exposes rank-specific reading in the report");
