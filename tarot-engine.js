@@ -1349,12 +1349,12 @@ function domainPositionAnswer(card,reversed,topic,position){
    if(/关系基础/.test(position))return "你们长期相处的底色是"+lens+"。"+core+" 这说明关系里既有已经形成的习惯，也有需要重新协商的部分；不要只看最近一次争执，要看这种模式是否反复出现。"+reversal;
    if(/未被表达的需求/.test(position))return "这张"+name+"指出，尚未说清的需求集中在"+lens+"。"+core+" 可以把含糊的不满换成具体请求：希望对方做什么、做到什么程度、哪些事情自己无法继续承担。"+reversal;
    if(/冲突循环/.test(position))return "容易反复出现的冲突，往往从"+lens+"这个环节被触发。"+core+" 例如一方提出要求，另一方觉得被指责，随后转为争论态度而不是解决事情；要打断循环，先暂停争辩并回到具体事实。"+reversal;
-   if(/改善方向/.test(position))return "改善家庭关系不必要求所有人一次改变。"+core+" 建议先围绕"+lens+"选一件最具体的事，明确谁负责、何时完成、出现分歧如何沟通，并在约定时间后复盘。"+reversal;
+   if(/改善方向/.test(position))return "改善家庭关系不必要求所有人一次改变。"+core+" 建议先围绕"+lens+"选一件最具体的事，明确谁负责、何时完成、出现分歧如何沟通，并在约定时间后复盘；可以从家务、费用、照顾安排或联系频率入手，明确谁负责、何时完成。"+reversal;
   }
   if(/出行目的/.test(position))return "这次出行的核心目的更接近"+lens+"。"+core+" 先确定最重要的体验或任务，再安排路线；不要为了打卡数量牺牲休息和真正想完成的事。"+reversal;
   if(/准备情况/.test(position))return "准备环节要重点检查"+lens+"。"+core+" 把交通时间、证件有效期、住宿地址、预订凭证和预算逐项核实，特别确认不同交通段之间是否留有足够衔接时间。"+reversal;
   if(/有利条件/.test(position))return "这趟行程可利用的优势在于"+lens+"。"+core+" 把有利条件落实成实际安排，例如提前订好关键交通、确认同行者分工，或选用更稳妥的路线。"+reversal;
-  if(/潜在变数/.test(position))return "需要防范的变数集中在"+lens+"。"+core+" 可能出现计划临时变化、信息不一致或同行节奏不同；预留机动时间，重要预订确认退改规则，不要把行程排得没有余地。"+reversal;
+  if(/潜在变数/.test(position))return "需要防范的变数集中在"+lens+"。"+core+" 可能出现交通衔接延误、天气变化、预订信息不一致或同行节奏不同；预留机动时间，重要预订确认退改规则，不要把行程排得没有余地。"+reversal;
   if(/稳妥建议|备用方案/.test(position))return "稳妥做法是围绕"+lens+"准备备选方案。"+core+" 将证件和预订信息离线保存，确认交通替代路线、住宿联系方式、预算余量与紧急联络方式；遇到变化时先保安全，再调整行程。"+reversal;
  }
  if(topic==="general"&&/方案A的优势/.test(position))return "方案A的优势在于："+plainCardCore(card,reversed);
