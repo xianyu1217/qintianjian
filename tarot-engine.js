@@ -447,7 +447,7 @@ function buildDirectAnswer(q,result,spreadId){
  const tone=x=>outcomeTone(x);
  let answer="";
  if(yesNo){
-  const judgment=yesNoJudgment(tagged);
+  tagged.question=q; tagged.topic=classify(q); const judgment=yesNoJudgment(tagged);
   answer="对你的问题，牌面判断是："+judgment.verdict+"。";
   if(judgment.hasOutcome)answer+="结果位优先给出主判断，再由支持位与阻碍位修正："+tagged.filter(x=>["结果","支持","阻碍"].includes(x.role)).map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、")+"。";
   else answer+="本牌阵没有独立结果位，因此综合现状、外部条件、支持与阻碍判断："+judgment.evidence.map(x=>x.card.position+"的"+x.card.card+"（"+x.card.orientation+"）").join("、")+"。";
@@ -560,7 +560,7 @@ function specializedReading(q,result,spreadId){
  const stages=result.filter(x=>x.positionRole==="阶段");
  const options=result.filter(x=>x.positionRole==="选项");
  if(intent.yesno){
-  const judgment=yesNoJudgment(result);
+  result.question=q; result.topic=classify(q); const judgment=yesNoJudgment(result);
   const evidence=judgment.evidence;
   const outcomeCards=evidence.filter(x=>x.card.role==="结果");
   const supportCards=evidence.filter(x=>x.card.role==="支持");
