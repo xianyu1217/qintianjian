@@ -371,4 +371,13 @@ assert.equal(tarot.getQuestionIntent("他是否会主动推进关系？").judgme
 assert.equal(tarot.getQuestionIntent("这辆车值不值得买？").yesno,true,"purchase suitability wording enters the direct judgment branch");
 assert.equal(tarot.getQuestionIntent("这份工作适不适合我？").yesno,true,"nonstandard suitability wording enters the direct judgment branch");
 assert.equal(tarot.getQuestionIntent("她愿不愿意主动联系我？").judgmentType,"actor_action","willingness-to-act wording is recognized as an action question");
+const actorReport=tarot.draw("她会不会主动联系我？","love",[
+ {cardId:"M19",reversed:false},{cardId:"M18",reversed:true},{cardId:"M2",reversed:false},{cardId:"M15",reversed:true},{cardId:"M14",reversed:false}
+]);
+assert.ok(actorReport.conclusion.includes("对方是否会把想法落实成行动"),"final relationship report uses the actor-action judgment path");
+assert.ok(/实际行动|主动行动|行动倾向/.test(actorReport.conclusion),"actor-action report discusses observable action rather than generic relationship success");
+const carWorth=tarot.draw("这辆车值不值得买？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M4",reversed:false},{cardId:"M15",reversed:true}
+]);
+assert.ok(carWorth.conclusion.includes("是否适合"),"worth-buying question is answered as suitability, not purchase success");
 
