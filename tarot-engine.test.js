@@ -120,6 +120,23 @@ assert.ok(actorActionReading.analysis.specialized.includes("对方表现位月�
 assert.ok(actorActionReading.cards.length===5&&actorActionReading.cards.every(x=>x.detail&&x.detail.length>0),"every selected card retains a complete position-specific interpretation");
 const noActorEvidence=tarot.draw("他会主动联系我吗？","one",[{cardId:"M19",reversed:false}]);
 assert.ok(noActorEvidence.conclusion.includes("本牌阵没有设置对方表现位或结果位，不能判断对方是否会主动"),"a spread without an actor/result position does not invent an action prediction");
+assert.equal(tarot.getQuestionIntent("对方什么时候会主动联系我？").actorAction,true,"timed contact questions retain the other-person action intent");
+assert.equal(tarot.getQuestionIntent("她什么时候会回复我？").judgmentType,"timing","a timed reply question is classified as timing while retaining actor evidence");
+const actorTiming=tarot.draw("对方什么时候会主动联系我？","love",[
+ {cardId:"M19",reversed:false},
+ {cardId:"M18",reversed:false},
+ {cardId:"M6",reversed:false},
+ {cardId:"M16",reversed:false},
+ {cardId:"M21",reversed:false}
+]);
+assert.ok(actorTiming.conclusion.includes("时间上看")&&actorTiming.conclusion.includes("对方表现"),"actor-specific timing uses the other-person position");
+assert.ok(!actorTiming.conclusion.includes("发展建议位的世界"),"the advice card cannot determine when the other person acts");
+assert.ok(actorTiming.analysis.synthesis.includes("对方表现")&&!actorTiming.analysis.synthesis.includes("发展建议"),"timing synthesis excludes advice positions from actor timing evidence");
+const actorTimingNoEvidence=tarot.draw("她什么时候会回复我？","self",[
+ {cardId:"M19",reversed:false},{cardId:"M18",reversed:false},{cardId:"M6",reversed:false},{cardId:"M16",reversed:false},{cardId:"M21",reversed:false}
+]);
+assert.ok(actorTimingNoEvidence.conclusion.includes("没有设置对方表现位或结果位"),"actor timing without an actor/result position reports insufficient evidence");
+
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
