@@ -2575,3 +2575,5 @@ root.QINTIANJIAN_TAROT=api;
 /* Regression checkpoint: domain-specific timing and family/travel rank scenes are covered by tarot-engine.test.js. */
 
 /* Re-run regression suite after aligning timing assertions with narrative synthesis output. */
+
+/* Regression trigger: expanded domain-vocabulary fixtures added in tarot-engine.test.js. */
