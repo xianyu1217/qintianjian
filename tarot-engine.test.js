@@ -447,3 +447,18 @@ for(const card of tarot.getDeck()){
 assert.notEqual(tarot.getCardAnswer("战车","study","当前基础"),tarot.getCardAnswer("战车","travel","准备情况"),"same card must read differently in study and travel");
 assert.match(tarot.getCardAnswer("宝剑三","study","薄弱环节"),/概念辨析|审题|逻辑步骤/,"Swords Three study interpretation identifies cognitive/answering weaknesses");
 assert.match(tarot.getCardAnswer("星币八","study","准备方法"),/练习|训练|复习/,"Pentacles Eight study interpretation emphasizes deliberate practice");
+
+
+/* Career-domain narrative coverage across the complete 78-card deck and distinct career spread positions. */
+for(const card of tarot.getDeck()){
+ for(const position of ["当前职业状态","机会与助力","阻力与风险","你可发挥的优势","行动策略"]){
+  for(const reversed of [false,true]){
+   const answer=tarot.getCardAnswer(card.name,"work",position,reversed);
+   assert.ok(typeof answer==="string"&&answer.length>45,card.name+" work "+position+" narrative");
+   assert.ok(/工作|职业|岗位|机会|职责|团队|能力|薪酬|求职|简历|项目|任务|专业/.test(answer),card.name+" work answer stays in career domain");
+  }
+ }
+}
+assert.notEqual(tarot.getCardAnswer("战车","work","当前职业状态"),tarot.getCardAnswer("战车","study","当前基础"),"same card must produce distinct career and study narratives");
+assert.match(tarot.getCardAnswer("恶魔","work","阻力与风险"),/加班|职责|利益|工作量|绑定|限制/,"Devil career reading identifies exploitative work conditions");
+assert.match(tarot.getCardAnswer("星币八","work","你可发挥的优势"),/技能|交付|专业|作品集/,"Eight of Pentacles career reading emphasizes craft and delivery");
