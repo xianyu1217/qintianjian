@@ -354,3 +354,18 @@ for(const card of tarot.getDeck()){
 assert.equal(tarot.getQuestionIntent("对方会不会主动推进这段关系？").judgmentType,"actor_action","actual other-person action is separated from relationship outcome");
 assert.equal(tarot.getQuestionIntent("这份工作适合我长期做吗？").judgmentType,"suitability","work suitability is separated from job success");
 assert.equal(tarot.getQuestionIntent("我能不能通过这次考试？").judgmentType,"success","exam pass question is classified as success");
+
+/* Final-answer routing: suitability and another person's action must not be rewritten as purchase/pass success. */
+const carSuitability=tarot.draw("这辆车适合我买吗？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"M4",reversed:false},{cardId:"M15",reversed:true}
+]);
+assert.ok(/适合|适配度|利弊并存/.test(carSuitability.conclusion),"car purchase suitability receives an suitability verdict");
+assert.ok(!/买成|买到|考试倾向|通过/.test(carSuitability.conclusion),"suitability answer is not overwritten by success wording");
+const workSuitability=tarot.draw("这份工作适合我长期做吗？","yesno",[
+ {cardId:"M4",reversed:false},{cardId:"M14",reversed:false},{cardId:"M16",reversed:true}
+]);
+assert.ok(/适合|适配度|利弊并存/.test(workSuitability.conclusion),"work suitability receives an suitability verdict");
+assert.ok(!/考试倾向|通过/.test(workSuitability.conclusion),"work suitability is not rewritten as an exam result");
+assert.equal(tarot.getQuestionIntent("她会不会主动联系我？").judgmentType,"actor_action","female pronoun action question is recognized");
+assert.equal(tarot.getQuestionIntent("他是否会主动推进关系？").judgmentType,"actor_action","whether-he-will-act question is recognized");
+
