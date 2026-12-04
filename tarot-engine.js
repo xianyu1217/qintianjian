@@ -146,7 +146,7 @@ function randomInt(max){
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
  // 主问题领域优先于宽泛的人际词，避免“财运/钱财+对象”等表达被误分为感情。
- if(/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费|资产|资金|现金流/.test(q))return "money";
+ if(/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费|资产|资金|现金流|到账|回款|收款|款项/.test(q))return "money";
  if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
  if(/考试|学习|论文|课程|证书|备考/.test(q))return "study";
  if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
