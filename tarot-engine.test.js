@@ -306,3 +306,19 @@ assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("结果位与支持�
 assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("结果位与阻碍位")),"cross-reading compares outcome and obstacle cards");
 assert.ok(roleLogic.analysis.crossLinks.some(x=>x.includes("三方综合判断")),"cross-reading synthesizes outcome, support and obstacle together");
 
+
+const timingQuestions=["我哪天能收到通知？","我几周内能落实这件事？","这件事多久以后会有结果？"];
+for(const q of timingQuestions){
+ const r=tarot.draw(q,"three",[
+  {cardId:"M19",reversed:false},{cardId:"m0-11",reversed:false},{cardId:"m3-6",reversed:false}
+ ]);
+ assert.ok(r.conclusion.includes("时间上看"),"time conclusion has a direct timing answer");
+ assert.ok(!r.conclusion.includes("undefined"),"time range must never be undefined");
+ assert.ok(r.analysis.specialized.includes("约")||r.analysis.specialized.includes("观察"),"specialized timing includes an interpretable window");
+}
+for(const card of deck){
+ const upright=tarot.draw("我什么时候能看到结果？","one",[{cardId:card.id,reversed:false}]);
+ const reversed=tarot.draw("我什么时候能看到结果？","one",[{cardId:card.id,reversed:true}]);
+ assert.ok(!upright.conclusion.includes("undefined"),card.name+" upright timing defined");
+ assert.ok(!reversed.conclusion.includes("undefined"),card.name+" reversed timing defined");
+}
