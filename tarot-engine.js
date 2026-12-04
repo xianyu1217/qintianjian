@@ -2032,7 +2032,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n");
-  const topic=classify(q);
+  const topic=classify(question);
   const timingTriggers={
    love:"现实触发点：留意对方是否开始稳定主动联系、提出具体见面安排并持续兑现。",
    work:"现实触发点：留意面试轮次、用人方反馈、审批进度、书面 offer 和入职手续。",
