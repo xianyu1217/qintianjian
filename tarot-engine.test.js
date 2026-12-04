@@ -432,3 +432,18 @@ for(const name of ["愚人","魔术师","女祭司","皇后","皇帝","教皇","
 }
 assert.notEqual(tarot.getDomainAdjustment({card:"战车",reversed:false},"travel"),tarot.getDomainAdjustment({card:"战车",reversed:false},"money"),"Chariot has different practical modifiers for travel and money");
 assert.notEqual(tarot.getDomainAdjustment({card:"恋人",reversed:false},"love"),tarot.getDomainAdjustment({card:"恋人",reversed:false},"work"),"Lovers differentiates relationship and work questions");
+
+
+/* Study-domain narrative coverage: every card must produce an actual position-specific learning interpretation. */
+for(const card of tarot.getDeck()){
+ for(const [position,needle] of [["当前基础","基础"],["准备方法","复习"],["薄弱环节","补足"],["外部助力","助力"],["冲刺建议","执行"]]){
+  const upright=tarot.getCardAnswer(card.name,"study",position,false);
+  const reversed=tarot.getCardAnswer(card.name,"study",position,true);
+  assert.ok(typeof upright==="string"&&upright.length>25,card.name+" study "+position+" upright narrative");
+  assert.ok(typeof reversed==="string"&&reversed.length>25,card.name+" study "+position+" reversed narrative");
+  assert.ok(upright.includes(needle),card.name+" study "+position+" is position-specific");
+ }
+}
+assert.notEqual(tarot.getCardAnswer("战车","study","当前基础"),tarot.getCardAnswer("战车","travel","准备情况"),"same card must read differently in study and travel");
+assert.match(tarot.getCardAnswer("宝剑三","study","薄弱环节"),/概念辨析|审题|逻辑步骤/,"Swords Three study interpretation identifies cognitive/answering weaknesses");
+assert.match(tarot.getCardAnswer("星币八","study","准备方法"),/练习|训练|复习/,"Pentacles Eight study interpretation emphasizes deliberate practice");
