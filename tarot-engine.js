@@ -1327,6 +1327,41 @@ function domainPositionAnswer(card,reversed,topic,position){
   const family=topic==="family";
   const core=plainCardCore(card,reversed);
   const rank=card.arcana==="小阿尔卡那"?rankLens(card):"";
+  const rankName=card.arcana==="小阿尔卡那"?card.name.replace(/^(权杖|圣杯|宝剑|星币)/,""):"";
+  const familyRank={
+   "王牌":"家庭中的新安排、新责任或新的相处方式刚出现，先从一件小事试行。",
+   "二":"家庭成员需要协调两种立场或安排，关键是把时间、费用和责任谈清楚。",
+   "三":"家庭问题适合多人协作处理，别让一个人独自承担。",
+   "四":"原有分工和相处习惯较固定，稳定是基础，也要检查是否有人长期被默认承担。",
+   "五":"积累的分歧容易被小事引爆，先分清眼前事实与旧情绪。",
+   "六":"家庭关系有修复或互助空间，但旧事需要真正谈开。",
+   "七":"需要观察家人是否愿意持续配合，不要只凭一次承诺判断改变已经发生。",
+   "八":"改善靠日常执行和反复磨合，约定要落实到具体时间与任务。",
+   "九":"某个人可能已经承担太多，表面能应付不代表没有疲惫。",
+   "十":"家庭责任、经济负担或长期照料来到需要重新分配的阶段。",
+   "侍从":"新的消息、提议或年轻家庭成员的需求值得认真听，先确认信息。",
+   "骑士":"家庭成员可能急于推动决定或改变安排，要确认其他人是否知情并同意。",
+   "皇后":"照料、陪伴和情绪支持是重点，同时避免照顾者忽略自己。",
+   "国王":"需要把规则、预算和责任管理清楚，但明确原则不等于强行控制。"
+  };
+  const travelRank={
+   "王牌":"新的出行机会或路线刚出现，先确认日期、预算和关键预订是否可行。",
+   "二":"行程需要在两种路线、日期或交通方式之间取舍，比较总耗时、换乘风险和退改成本。",
+   "三":"多人同行或多段行程需要协作，提前确认集合时间、分工和预订信息。",
+   "四":"行程安排趋于固定，适合确认住宿和交通，但不要把日程排得毫无弹性。",
+   "五":"旅途中容易遇到临时变化或意见不合，预留预算和时间。",
+   "六":"出行可能涉及返程、旧地重游或地点转换，重点核对衔接和行李转运。",
+   "七":"需要比较路线、天气和实际体力，别只看攻略，出发前再次核实现场条件。",
+   "八":"行程推进、交通移动和连续活动较多，确认班次、换乘时间与体力安排。",
+   "九":"旅程进入成熟阶段，注意休息、个人安全和疲劳造成的疏忽。",
+   "十":"可能是长途、多站点或多人共同承担的行程，行李、费用和返程安排都要落实。",
+   "侍从":"新消息、优惠或路线信息可能影响计划，先核实来源、日期和适用条件。",
+   "骑士":"移动和推进速度较快，但交通衔接与临时改道要留出余量。",
+   "皇后":"旅行体验、舒适度和同行者需求很重要，住宿位置与休息时间不能忽略。",
+   "国王":"适合由熟悉流程的人统筹交通、预算和证件，同时保留替代方案。"
+  };
+  const rankDetail=rankName?(family?familyRank[rankName]:travelRank[rankName]):"";
+  const rankLine=rankDetail?" 阶段细节："+rankDetail:"";
   const familyRole={
    "圣杯":"情绪连接与关心方式",
    "权杖":"主导权、行动节奏与意见表达",
@@ -1344,18 +1379,18 @@ function domainPositionAnswer(card,reversed,topic,position){
    ?" 逆位要特别留意：这类问题可能已经积累一段时间，沟通容易走偏或承诺难以落实，先处理眼前一件具体事情。"
    :" 逆位提示执行环节容易出现遗漏、延误或临时改动，出发前重新核对最新信息，并准备可替代安排。"):"";
   if(family){
-   if(/你的家庭角色/.test(position))return "这张"+name+"放在你的家庭角色上，呈现的是"+lens+"这一面。"+core+" 现实中可观察自己是否总在负责安抚、拍板、解释或承担事务；如果角色已经超出能力范围，需要把责任说清楚。"+reversal;
-   if(/对方\/家人的表现/.test(position))return "家人这一侧由"+name+"呈现，重点不是替他们断定内心，而是观察他们在"+lens+"上的实际表现。"+core+" 留意他们是否愿意听完意见、兑现答应的事，以及遇到分歧时如何回应。"+reversal;
-   if(/关系基础/.test(position))return "你们长期相处的底色是"+lens+"。"+core+" 这说明关系里既有已经形成的习惯，也有需要重新协商的部分；不要只看最近一次争执，要看这种模式是否反复出现。"+reversal;
-   if(/未被表达的需求/.test(position))return "这张"+name+"指出，尚未说清的需求集中在"+lens+"。"+core+" 可以把含糊的不满换成具体请求：希望对方做什么、做到什么程度、哪些事情自己无法继续承担。"+reversal;
-   if(/冲突循环/.test(position))return "容易反复出现的冲突，往往从"+lens+"这个环节被触发。"+core+" 例如一方提出要求，另一方觉得被指责，随后转为争论态度而不是解决事情；要打断循环，先暂停争辩并回到具体事实。"+reversal;
-   if(/改善方向/.test(position))return "改善家庭关系不必要求所有人一次改变。"+core+" 建议先围绕"+lens+"选一件最具体的事，明确谁负责、何时完成、出现分歧如何沟通，并在约定时间后复盘；可以从家务、费用、照顾安排或联系频率入手，明确谁负责、何时完成。"+reversal;
+   if(/你的家庭角色/.test(position))return "这张"+name+"放在你的家庭角色上，呈现的是"+lens+"这一面。"+core+rankLine+" 现实中可观察自己是否总在负责安抚、拍板、解释或承担事务；如果角色已经超出能力范围，需要把责任说清楚。"+reversal;
+   if(/对方\/家人的表现/.test(position))return "家人这一侧由"+name+"呈现，重点不是替他们断定内心，而是观察他们在"+lens+"上的实际表现。"+core+rankLine+" 留意他们是否愿意听完意见、兑现答应的事，以及遇到分歧时如何回应。"+reversal;
+   if(/关系基础/.test(position))return "你们长期相处的底色是"+lens+"。"+core+rankLine+" 这说明关系里既有已经形成的习惯，也有需要重新协商的部分；不要只看最近一次争执，要看这种模式是否反复出现。"+reversal;
+   if(/未被表达的需求/.test(position))return "这张"+name+"指出，尚未说清的需求集中在"+lens+"。"+core+rankLine+" 可以把含糊的不满换成具体请求：希望对方做什么、做到什么程度、哪些事情自己无法继续承担。"+reversal;
+   if(/冲突循环/.test(position))return "容易反复出现的冲突，往往从"+lens+"这个环节被触发。"+core+rankLine+" 例如一方提出要求，另一方觉得被指责，随后转为争论态度而不是解决事情；要打断循环，先暂停争辩并回到具体事实。"+reversal;
+   if(/改善方向/.test(position))return "改善家庭关系不必要求所有人一次改变。"+core+rankLine+" 建议先围绕"+lens+"选一件最具体的事，明确谁负责、何时完成、出现分歧如何沟通，并在约定时间后复盘；可以从家务、费用、照顾安排或联系频率入手，明确谁负责、何时完成。"+reversal;
   }
-  if(/出行目的/.test(position))return "这次出行的核心目的更接近"+lens+"。"+core+" 先确定最重要的体验或任务，再安排路线；不要为了打卡数量牺牲休息和真正想完成的事。"+reversal;
-  if(/准备情况/.test(position))return "准备环节要重点检查"+lens+"。"+core+" 把交通时间、证件有效期、住宿地址、预订凭证和预算逐项核实，特别确认不同交通段之间是否留有足够衔接时间。"+reversal;
-  if(/有利条件/.test(position))return "这趟行程可利用的优势在于"+lens+"。"+core+" 把有利条件落实成实际安排，例如提前订好关键交通、确认同行者分工，或选用更稳妥的路线。"+reversal;
-  if(/潜在变数/.test(position))return "需要防范的变数集中在"+lens+"。"+core+" 可能出现交通衔接延误、天气变化、预订信息不一致或同行节奏不同；预留机动时间，重要预订确认退改规则，不要把行程排得没有余地。"+reversal;
-  if(/稳妥建议|备用方案/.test(position))return "稳妥做法是围绕"+lens+"准备备选方案。"+core+" 将证件和预订信息离线保存，确认交通替代路线、住宿联系方式、预算余量与紧急联络方式；遇到变化时先保安全，再调整行程。"+reversal;
+  if(/出行目的/.test(position))return "这次出行的核心目的更接近"+lens+"。"+core+rankLine+" 先确定最重要的体验或任务，再安排路线；不要为了打卡数量牺牲休息和真正想完成的事。"+reversal;
+  if(/准备情况/.test(position))return "准备环节要重点检查"+lens+"。"+core+rankLine+" 把交通时间、证件有效期、住宿地址、预订凭证和预算逐项核实，特别确认不同交通段之间是否留有足够衔接时间。"+reversal;
+  if(/有利条件/.test(position))return "这趟行程可利用的优势在于"+lens+"。"+core+rankLine+" 把有利条件落实成实际安排，例如提前订好关键交通、确认同行者分工，或选用更稳妥的路线。"+reversal;
+  if(/潜在变数/.test(position))return "需要防范的变数集中在"+lens+"。"+core+rankLine+" 可能出现交通衔接延误、天气变化、预订信息不一致或同行节奏不同；预留机动时间，重要预订确认退改规则，不要把行程排得没有余地。"+reversal;
+  if(/稳妥建议|备用方案/.test(position))return "稳妥做法是围绕"+lens+"准备备选方案。"+core+rankLine+" 将证件和预订信息离线保存，确认交通替代路线、住宿联系方式、预算余量与紧急联络方式；遇到变化时先保安全，再调整行程。"+reversal;
  }
  if(topic==="general"&&/方案A的优势/.test(position))return "方案A的优势在于："+plainCardCore(card,reversed);
  if(topic==="general"&&/方案A的代价/.test(position))return "选择方案A需要承担的代价是："+plainCardCore(card,reversed);
@@ -1997,7 +2032,17 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n");
-  return "时间节奏综合："+windows.join("；")+"。"+rowsText+"\n\n如果不同牌位的时间范围不一致，说明事情可能分阶段推进，不能把最快的一张牌直接当作最终完成时间。";
+  const topic=classify(q);
+  const timingTriggers={
+   love:"现实触发点：留意对方是否开始稳定主动联系、提出具体见面安排并持续兑现。",
+   work:"现实触发点：留意面试轮次、用人方反馈、审批进度、书面 offer 和入职手续。",
+   money:"现实触发点：留意预算落实、贷款或付款审批、合同签署、款项到账及交付安排。",
+   study:"现实触发点：以报名确认、复习完成度、模拟成绩、正式考试和成绩公布为节点。",
+   travel:"现实触发点：以证件核验、交通住宿确认、预订出票和出发日期为节点。",
+   family:"现实触发点：观察家人是否愿意明确沟通、确认责任分工并持续执行。",
+   general:"现实触发点：对应可核实的通知、决定、资源到位或实际行动，不凭等待中的感觉判断。"
+  };
+  return "时间节奏综合："+windows.join("；")+"。"+rowsText+"\n\n"+timingTriggers[topic]+"\n\n如果不同牌位的时间范围不一致，说明事情可能分阶段推进，不能把最快的一张牌直接当作最终完成时间。";
  }
  if(intent.profile){
   const find=rx=>rows.find(x=>rx.test(x.position));
