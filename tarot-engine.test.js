@@ -119,7 +119,7 @@ assert.ok(!actorActionReading.analysis.specialized.includes("发展建议位世�
 assert.ok(actorActionReading.analysis.specialized.includes("对方表现位月亮"),"the other person's behavior position is included as evidence");
 assert.ok(actorActionReading.cards.length===5&&actorActionReading.cards.every(x=>x.detail&&x.detail.length>0),"every selected card retains a complete position-specific interpretation");
 const noActorEvidence=tarot.draw("他会主动联系我吗？","one",[{cardId:"M19",reversed:false}]);
-assert.ok(noActorEvidence.analysis.specialized.includes("不能从建议牌推断")||noActorEvidence.analysis.specialized.includes("没有足够的对方行为"),"a spread without an actor/result position does not invent an action prediction");
+assert.ok(noActorEvidence.analysis.specialized.includes("目前无法判断对方是否会主动"),"a spread without an actor/result position does not invent an action prediction");
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
