@@ -381,3 +381,21 @@ const carWorth=tarot.draw("这辆车值不值得买？","yesno",[
 ]);
 assert.ok(carWorth.conclusion.includes("是否适合"),"worth-buying question is answered as suitability, not purchase success");
 
+
+
+/* Explicit per-card minor arcana matrix: 56 unique cards x six independent domains. */
+const minorProfiles=tarot.getMinorArcanaDomainProfile();
+assert.equal(Object.keys(minorProfiles).length,56,"all 56 minor arcana have explicit individual domain profiles");
+for(const card of minor){
+ const profile=minorProfiles[card.name];
+ assert.ok(profile,card.name+" has its own explicit domain profile");
+ assert.deepEqual(Object.keys(profile).sort(),["family","love","money","study","travel","work"].sort(),card.name+" profile covers all six domains");
+ for(const [domain,value] of Object.entries(profile)){
+  assert.ok(Number.isFinite(value)&&value>=-0.1&&value<=0.1,card.name+" "+domain+" profile modifier is bounded");
+ }
+ assert.ok(new Set(Object.values(profile)).size>=3,card.name+" has meaningful cross-domain differentiation");
+}
+assert.notEqual(minorProfiles["权杖八"].travel,minorProfiles["权杖八"].love,"Wands Eight differentiates travel from love");
+assert.ok(minorProfiles["星币王牌"].money>minorProfiles["星币王牌"].love,"Pentacles Ace emphasizes material resources");
+assert.ok(minorProfiles["圣杯二"].love>minorProfiles["圣杯二"].money,"Cups Two emphasizes relationship connection");
+assert.ok(minorProfiles["宝剑三"].love<minorProfiles["宝剑三"].study,"Swords Three distinguishes emotional hurt from study disruption");
