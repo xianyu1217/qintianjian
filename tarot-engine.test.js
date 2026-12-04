@@ -653,6 +653,15 @@ assert.equal(adviceOnlyAction.confidence,"较低","actor-action question with no
 const carIntentVehicle=tarot.getQuestionIntent("这辆车能不能买？");
 assert.equal(carIntentVehicle.topic,"money","vehicle suitability retains the money/vehicle domain");
 assert.equal(carIntentVehicle.suitability,true,"whether a specific car is worth buying is treated as suitability, not purchase success");
+const carSuitabilityReport=tarot.draw("这辆车适不适合我买？","yesno",[
+ {cardId:"M19",reversed:false},{cardId:"m3-8",reversed:false},{cardId:"m2-4",reversed:true}
+]);
+assert.equal(carSuitabilityReport.analysis.judgment.judgmentType,"suitability","vehicle report uses the suitability judgment path");
+assert.ok(carSuitabilityReport.analysis.positionAnalysis.includes("购车问题落点"),"vehicle suitability report includes concrete purchase checks");
+const usedCarReport=tarot.draw("二手车值得入手吗？","yesno",[
+ {cardId:"M8",reversed:false},{cardId:"m3-4",reversed:true},{cardId:"m2-7",reversed:false}
+]);
+assert.ok(usedCarReport.analysis.positionAnalysis.includes("购车问题落点"),"used-car report applies the same practical vehicle lens");
 const carAcquisition=tarot.getQuestionIntent("我什么时候能买到车？");
 assert.equal(carAcquisition.suitability,false,"when the car will be acquired remains a timing/acquisition question");
 const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
