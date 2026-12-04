@@ -2192,7 +2192,7 @@ yesNoJudgment=function(cards){
  return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
 };
 
-const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
+const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable))};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.QINTIANJIAN_TAROT=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
