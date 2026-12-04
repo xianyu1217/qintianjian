@@ -571,7 +571,7 @@ function specializedReading(q,result,spreadId){
  if(intent.time){
   const timed=stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide));
   const basisRows=timed.length?timed:(outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole)).slice(0,3));
-  const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（"+t.window+"；"+t.basis+"）";});
+  const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（大致"+t.window+"；"+t.basis+"）";});
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   sections.push("【时间判断专属结论】"+(rows.length?"综合牌位节奏，参考范围为"+windows.join("或")+"。"+rows.join("；"):"当前牌阵没有足够的时间线索，不能负责任地硬报月份。")+"。以上是象征性时间范围，不是确定日期或发生保证；若问明确期限，还需结合手续、回应、预算或准备进度复核。");
  }
@@ -743,6 +743,15 @@ function buildNarrativeSynthesis(question,result,spreadId){
  const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
  const lines=[];
  lines.push("这副"+spread.name+"不是把牌义简单相加，而是分别回答「"+question+"」中的不同环节。");
+ const intent=questionIntent(question);
+ if(intent.time){
+  const timed=stages.length?stages:(outcomes.length?outcomes:result.filter(x=>!["行动","内在","他人","原因"].includes(x.positionRole)).slice(0,3));
+  if(timed.length){
+   const windows=[...new Set(timed.map(x=>timingBand(x).window))];
+   lines.push("时间节奏综合："+windows.join("；")+"。"+timed.map(x=>x.position+"的"+x.card+"提示"+timingBand(x).band+"（大致"+timingBand(x).window+"），"+x.meaning).join("；")+"。若牌位给出的范围不同，更可能表示事情分阶段推进，不应把最快的一张牌当成最终完成时间。");
+  }else lines.push("时间节奏综合：当前牌阵没有足够的时间线索，不能负责任地硬报月份。");
+  return lines.join("\n\n");
+ }
  if(causes.length)lines.push("先看事情为什么会这样："+causes.map(x=>describe(x)+"，提示"+x.meaning).join("；")+"。");
  if(first)lines.push("当前最核心的起点是"+describe(first)+"。"+first.meaning);
  if(others.length)lines.push("涉及他人的部分，"+others.map(x=>describe(x)+"，可观察的线索是"+x.meaning).join("；")+"。这些只能作为互动线索，不能当成读心结论。");
