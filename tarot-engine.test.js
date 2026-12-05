@@ -682,6 +682,57 @@ const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
 ]);
 assert.ok(adviceOnlyReport.analysis.specialized.includes("对方行动判断"),"specialized report labels actor-action analysis separately");
 
+
+/* Full 78-card × six-domain × twelve-position-role interpretation matrix. */
+const interpretationDomains=["love","work","money","study","travel","family"];
+const interpretationRoles=["现状","原因","他人","外部","内在","支持","阻碍","行动","结果","阶段","选项","主题"];
+for(const card of deck){
+ const roleAnswers=interpretationRoles.map(role=>tarot.getCardAnswer(card.name,"love",role,false));
+ assert.equal(new Set(roleAnswers).size,interpretationRoles.length,card.name+" must change meaning across all spread roles");
+ for(const role of interpretationRoles){
+  const domainAnswers=interpretationDomains.map(domain=>tarot.getCardAnswer(card.name,domain,role,false));
+  assert.equal(new Set(domainAnswers).size,interpretationDomains.length,card.name+" in "+role+" must change across all six domains");
+ }
+ for(const domain of interpretationDomains){
+  const upright=tarot.getDomainAdjustment({card:card.name,suit:card.suit,reversed:false},domain);
+  const reversed=tarot.getDomainAdjustment({card:card.name,suit:card.suit,reversed:true},domain);
+  assert.ok(Number.isFinite(upright)&&Number.isFinite(reversed),card.name+" has finite upright/reversed domain modifiers in "+domain);
+ }
+}
+
+/* Spread-position labels must express their actual decision function before time words are considered. */
+const roleFixtures=[
+ ["本月建议","行动"],["下一阶段机会","支持"],["下一阶段挑战","阻碍"],
+ ["过去一年的收获","支持"],["需要告别的旧模式","阻碍"],["适合释放的部分","行动"],
+ ["仍需看清的问题","阻碍"],["最终建议","行动"],["近期结果","结果"],
+ ["采取行动后的可能趋势","结果"],["对方近期表现","他人"],["周三","阶段"]
+];
+for(const [position,expected] of roleFixtures){
+ assert.equal(tarot.getPositionRole(position,""),expected,position+" maps to its real spread role");
+}
+
+/* Timed questions about another person's action may only use the other-person or outcome position. */
+const messageTimingIntent=tarot.getQuestionIntent("哪天她会给我发消息？");
+assert.equal(messageTimingIntent.topic,"love","message/contact timing is classified as relationship");
+assert.equal(messageTimingIntent.actorAction,true,"message/contact timing is an actor-action question");
+assert.equal(messageTimingIntent.time,true,"colloquial '哪天' is recognized as timing");
+const timingOnlySpread=tarot.draw("哪天她会给我发消息？","timeline",[
+ {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M2",reversed:false}
+]);
+assert.ok(timingOnlySpread.conclusion.includes("无法判断对方何时会主动"),"time-stage cards cannot predict another person's initiative");
+assert.ok(timingOnlySpread.analysis.synthesis.includes("没有对方表现位或结果位"),"narrative synthesis applies the same actor-evidence restriction");
+const personEvidenceTiming=tarot.draw("哪天她会给我发消息？","love",[
+ {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M2",reversed:false},{cardId:"M17",reversed:false}
+]);
+assert.ok(personEvidenceTiming.conclusion.includes("对方表现"),"timed actor-action conclusion identifies the only eligible person-evidence position");
+assert.ok(personEvidenceTiming.analysis.synthesis.includes("对方表现"),"timed actor-action synthesis uses the other-person position");
+assert.equal(tarot.classify("我什么时候能拿到offer？"),"work","offer acquisition belongs to the work domain");
+
+/* The same difficult card must have distinct outcome, obstacle, other-person and advice readings. */
+const towerRoleAnswers=["最终结果","主要阻碍","对方表现","最终建议"].map(position=>tarot.getCardAnswer("高塔","money",position,false));
+assert.equal(new Set(towerRoleAnswers).size,4,"The Tower has four materially different role readings");
+assert.ok(towerRoleAnswers[0].includes("结果")&&towerRoleAnswers[1].includes("卡住")&&towerRoleAnswers[2].includes("外在互动")&&towerRoleAnswers[3].includes("下一步做法"),"role readings state their distinct practical function");
+
 /* Position-role precedence: temporal modifiers must not erase the actual decision function of a spread position. */
 assert.equal(tarot.getPositionRole("近期结果","判断这件事在近期的最终走向"),"结果","a near-term result remains an outcome position");
 assert.equal(tarot.getPositionRole("过去的阻碍","回看此前造成延误的困难"),"阻碍","a past obstacle remains an obstacle position");
