@@ -278,6 +278,8 @@ function resolvePositionGuide(position,guide,spreadId){
 }
 function positionRole(position,guide){
  const t=position+" "+guide;
+ // 明确的建议/行动牌位优先于“最终”等结果时间修饰词。
+ if(/建议|行动|策略/.test(position||""))return "行动";
  // 先识别牌位承担的判断职责，再识别时间修饰词。
  // 例如“近期结果”仍然是结果位，“过去的阻碍”仍然是阻碍位；
  // 不能因为名称里出现“近期/过去”就把结果或风险证据误归为时间阶段。
