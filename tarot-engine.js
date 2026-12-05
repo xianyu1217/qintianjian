@@ -821,6 +821,9 @@ questionIntent=function(q){
 const originalPositionRoleHuman=positionRole;
 positionRole=function(position,guide){
  const p=String(position||"");
+ // Explicit outcome/person positions must not be swallowed by the word "行动".
+ if(/采取行动后的可能趋势|行动后的发展趋势/.test(p))return "结果";
+ if(/对方.*行动|他人.*行动/.test(p))return "他人";
  // Decision-function labels take priority over temporal words such as "本月" or "下一阶段".
  if(/建议|行动|策略|改善|修复|应对|准备方法|冲刺|突破路径|第一步|下一步|推进|提升|释放的部分|自我支持|建立健康关系|主动拓展|完成作品的下一步|可获得的指引/.test(p))return "行动";
  if(/下一阶段挑战|挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误解|信任受损|信息不对称|缺口|尚未完成的事|需要告别的旧模式|仍需看清的问题/.test(p))return "阻碍";
