@@ -153,7 +153,15 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="lost"&&cs.length===9){
   special="寻物先看第2张是否仍在原处「"+cs[1].name+"」，再结合第3、4张环境线索「"+cs[2].name+"、"+cs[3].name+"」缩小范围；第5张若显示移动迹象，再追查经手人或移动路径。";
  }
- if(spread==="contact"&&cs.length===5){special="判断联系要分开看意愿、阻碍与触发点；第2张「"+cs[1].name+"」看联系意愿，第3张「"+cs[2].name+"」看卡点，第5张「"+cs[4].name+"」才是近期联系落点。";}\n if(spread==="feelings"&&cs.length===5){special="不要把对方内心动机直接当成行动承诺；第1至4张呈现态度与顾虑，第5张「"+cs[4].name+"」用于核对近期可观察表现。";}\n if(spread==="reconciliation"&&cs.length===7){special="复合不能只看是否仍有感情，还要同时看分开根源、第5张连接状态与第6张现实阻碍；最终以第7张「"+cs[6].name+"」判断近期走向。";}\n if(spread==="romance"&&cs.length===7){special="桃花时间要把出现线索、第3至5张场景与契机、第6张延迟因素一起看；第7张「"+cs[6].name+"」判断是否能发展成实际恋爱机会。";}\n if(spread==="thirdparty"&&cs.length===9){special="第三方牌阵只提供关系结构线索，不能仅凭一张蛇牌或鸟牌断定出轨；应交叉核对第3、4、5、7张是否形成连续且可验证的证据链。";}\n if(spread==="housing"&&cs.length===9){special="房屋交易要分别核查房源、房屋状况、合同手续和时间安排；第4张房屋状况与第6张合同手续比单看结果位更重要。";}\n if(spread==="investment"&&cs.length===9){special="投资牌阵重点不是单看收益牌，而是同时检查第5张风险、第6张流动性与第8张退出条件；若风险与流动性同时受阻，不宜把趋势牌当作收益保证。";}\n if(spread==="petlost"&&cs.length===9){special="宠物寻回先排查熟悉范围与可藏身空间，再看是否有人接触及移动方向；请同步联系附近收容机构、兽医和邻里，牌面不能替代实际搜寻。";}\n if(spread==="timing"&&cs.length===5){
+ if(spread==="contact"&&cs.length===5){special="判断联系要分开看意愿、阻碍与触发点；第2张「"+cs[1].name+"」看联系意愿，第3张「"+cs[2].name+"」看卡点，第5张「"+cs[4].name+"」才是近期联系落点。";}
+ if(spread==="feelings"&&cs.length===5){special="不要把对方内心动机直接当成行动承诺；第1至4张呈现态度与顾虑，第5张「"+cs[4].name+"」用于核对近期可观察表现。";}
+ if(spread==="reconciliation"&&cs.length===7){special="复合不能只看是否仍有感情，还要同时看分开根源、第5张连接状态与第6张现实阻碍；最终以第7张「"+cs[6].name+"」判断近期走向。";}
+ if(spread==="romance"&&cs.length===7){special="桃花时间要把出现线索、第3至5张场景与契机、第6张延迟因素一起看；第7张「"+cs[6].name+"」判断是否能发展成实际恋爱机会。";}
+ if(spread==="thirdparty"&&cs.length===9){special="第三方牌阵只提供关系结构线索，不能仅凭一张蛇牌或鸟牌断定出轨；应交叉核对第3、4、5、7张是否形成连续且可验证的证据链。";}
+ if(spread==="housing"&&cs.length===9){special="房屋交易要分别核查房源、房屋状况、合同手续和时间安排；第4张房屋状况与第6张合同手续比单看结果位更重要。";}
+ if(spread==="investment"&&cs.length===9){special="投资牌阵重点不是单看收益牌，而是同时检查第5张风险、第6张流动性与第8张退出条件；若风险与流动性同时受阻，不宜把趋势牌当作收益保证。";}
+ if(spread==="petlost"&&cs.length===9){special="宠物寻回先排查熟悉范围与可藏身空间，再看是否有人接触及移动方向；请同步联系附近收容机构、兽医和邻里，牌面不能替代实际搜寻。";}
+ if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
  return {intent,verdict,points,supports,blockers,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
