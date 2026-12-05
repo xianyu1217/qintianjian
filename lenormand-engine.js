@@ -54,21 +54,22 @@ const pair={
 function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚|第三者|出轨|暧昧|他对我|她对我/],["home",/买房|房子|房屋|租房|搬家|换房|居住/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用/],["money",/财运|钱|收入|赚钱|回款|欠款|投资|股票|基金|生意|资金|工资|交易/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买.{0,3}车|车.{0,6}买|购车|车子|车辆|提车|贷款买车/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
 function normalize(input){return(input||[]).map((v,i)=>{let c=typeof v==="number"?cards[v-1]:typeof v==="string"?cards.find(x=>x.name===v):v&&cards[v.id-1];return c?{...c,position:i+1}:null}).filter(Boolean);}
 function score(cs){return cs.reduce((s,c)=>s+(c.tone==="吉"?1:c.tone==="凶"?-1:0),0);}
-function pairClass(c){
+function pairClass(c,d){
  if([1,12,27].includes(c.id))return "message";
+ if([15,34].includes(c.id))return "resource";
+ if(c.id===25)return d==="love"?"relationship":"institution";
+ if([24,30,32].includes(c.id))return "relationship";
+ if([14,19,35].includes(c.id))return "institution";
  if([2,9,16,31,33].includes(c.id))return "opportunity";
  if([6,7,21,23,36].includes(c.id))return "complication";
  if([8,10].includes(c.id))return "ending";
- if([14,15,19,25,27,35].includes(c.id))return "institution";
  if([3,17,20].includes(c.id))return "movement";
- if([24,25,30,32].includes(c.id))return "relationship";
- if([15,34].includes(c.id))return "resource";
- if([4,5,18,29,28].includes(c.id))return "person";
+ if([4,5,18,28,29].includes(c.id))return "person";
  if([22].includes(c.id))return "choice";
  return "process";
 }
 function compositionalPair(a,b,d){
- const ca=pairClass(a),cb=pairClass(b),domain=domains[d][0];
+ const ca=pairClass(a,d),cb=pairClass(b,d),domain=domains[d][0];
  const clauses={
  "message-complication":"消息带来疑点、延迟或需要反复确认的内容",
  "complication-message":"先有阻碍，随后才出现解释、回复或通知",
@@ -94,8 +95,9 @@ function compositionalPair(a,b,d){
  return subject+"进一步发展为"+outcome+"；在"+domain+"问题中，应核对这是否已经出现具体的人、消息、文件、资金或行动。";
 }
 function pairRead(a,b,d){
- const k=a.id<b.id?a.id+"-"+b.id:b.id+"-"+a.id;
- const curated=pair[k],meaning=curated||compositionalPair(a,b,d);
+ const k=a.id+"-"+b.id;
+ // 人工组合库按先后顺序记录；反向出现时必须重新按牌序合成，不能沿用正向含义。
+ const curated=a.id<b.id?pair[k]:undefined,meaning=curated||compositionalPair(a,b,d);
  const domainAdvice={
  love:"感情问题以实际互动、回应频率和关系定位核验，不把好感牌直接等同承诺。",
  work:"工作问题重点核对岗位职责、招聘流程、上级决策与书面条件。",
@@ -108,10 +110,10 @@ function pairRead(a,b,d){
  timing:"时间问题以触发消息、手续推进和阻碍解除为观察节点。",
  general:"把组合落到现实事件、相关人物和可观察变化上。"
  };
- return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a),pairClass(b)],source:curated?"curated":"compositional"};
+ return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a,d),pairClass(b,d)],source:curated?"curated":"compositional"};
 }
 function tripletRead(a,b,c,d,index){
- const x=pairClass(a),y=pairClass(b),z=pairClass(c),domain=domains[d][0];
+ const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
  const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
@@ -144,11 +146,19 @@ function tableau(cs,d,opts){
  const countIds=ids=>cs.filter(c=>ids.includes(c.id)).length;
  const themeCounts={relationship:countIds([7,12,18,24,25,28,29,30,32]),work:countIds([14,15,19,27,35]),money:countIds([15,23,34]),movement:countIds([1,3,17,20,22]),obstacles:countIds([6,7,8,10,21,23,36]),opportunities:countIds([2,9,16,31,33])};
  const rr=result(cs,d);
- const focal=p?{card:who,position:{row:p.r+1,column:p.c+1,index:p.i+1},around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
+ const domainImpacts=cs.map(c=>cardImpact(c,d));
+ const domainPoints=domainImpacts.reduce((sum,x)=>sum+x.value,0);
+ const domainSupports=cs.filter((c,i)=>domainImpacts[i].value>0).map(c=>c.name);
+ const domainRisks=cs.filter((c,i)=>domainImpacts[i].value<0).map(c=>c.name);
+ const domainStatus=domainPoints>=3?"positive":domainPoints<=-3?"negative":"neutral";
+ const focal= p?{card:who,position:{row:p.r+1,column:p.c+1,index:p.i+1},around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
  const counterpart={card:who==="女人"?"男人":"女人",position:other?{row:other.r+1,column:other.c+1,index:other.i+1}:null,distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,around:around(other),mirror:mirror(other),knight:knight(other)};
  const proximity=p&&other?{sameRow:p.r===other.r,sameColumn:p.c===other.c,manhattanDistance:Math.abs(p.r-other.r)+Math.abs(p.c-other.c),between:cs.filter((c,i)=>{const r=Math.floor(i/9),col=i%9;return (r===p.r&&r===other.r&&col>Math.min(p.c,other.c)&&col<Math.max(p.c,other.c))||(col===p.c&&col===other.c&&r>Math.min(p.r,other.r)&&r<Math.max(p.r,other.r));}).map(c=>c.name)}:null;
  const evidence=[{theme:"关系",count:themeCounts.relationship},{theme:"工作",count:themeCounts.work},{theme:"财务",count:themeCounts.money},{theme:"变化与消息",count:themeCounts.movement},{theme:"阻碍压力",count:themeCounts.obstacles},{theme:"机会",count:themeCounts.opportunities}];
- return{type:"grand_tableau",domain:domains[d][0],person:focal,counterpart,proximity,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:rr,methodNotes:["人物牌周围八张是当事人眼前环境；上方偏背景／思虑，下方偏现实落地，左右反映临近发展与外部互动。","镜像分别检查横向、纵向及对角对照；骑士跳位只作旁支关联，不能取代周围相邻牌。","宫位有双向关系：某张牌落入哪一宫，以及某一宫被哪张牌占据，必须同时读取。","四角概括全局边界；对角线与行列用于追踪跨区域主题，须结合领域和人物牌位置。","主题计数只作全局密度提示，不能单凭数量下结论；需检查具体落点与相邻组合。"]};
+ const verdict=domainStatus==="positive"?domains[d][1]:domainStatus==="negative"?domains[d][2]:"全局信号有利有弊，暂时不能把结果视为定局";
+ const focusText=d==="love"?"重点核对双方人物牌的距离、周围互动牌，以及心、戒指、蛇、云、山等关系牌是否形成连续结构。":d==="work"?"重点核对狐狸、熊、高塔、信、锚等工作与机构牌，尤其看人物牌附近是否出现实际岗位、通知和阻碍。":d==="money"?"重点核对鱼、熊、老鼠、太阳、钥匙等资金牌，区分收入机会、持续损耗与真正到账。":d==="car"?"重点核对鱼／熊所示预算、信／高塔所示手续、船／骑士所示车源与交付动态，以及山／老鼠所示延迟和额外成本。":d==="exam"?"重点核对书、信、星星、太阳、钥匙与山、云、老鼠，判断知识准备能否转化为成绩。":d==="home"?"重点核对房子、戒指、高塔、鱼、钥匙与山、老鼠，分别判断房屋、合同、资金和交接。":"以人物牌周围、对应领域牌和阻碍牌的实际组合为主，不用主题数量单独定结果。";
+ const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 支持信号："+(domainSupports.join("、")||"不集中")+"；风险信号："+(domainRisks.join("、")||"不突出")+"。"+(p?"问卜者人物牌位于第"+(p.r+1)+"行第"+(p.c+1)+"列，周围相邻牌显示其眼前环境；":"未找到所选问卜者人物牌，人物视角需谨慎。")+(other&&p?"另一人物牌与问卜者相距"+counterpart.distance+"格，需结合两张人物牌之间的牌判断关系远近与互动条件。":"");
+ return{type:"grand_tableau",domain:domains[d][0],person:focal,counterpart,proximity,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...rr,status:domainStatus,score:domainPoints,judgement:verdict,supports:domainSupports,blockers:domainRisks},summary,answer:summary,methodNotes:["人物牌周围八张是当事人眼前环境；上方偏背景／思虑，下方偏现实落地，左右反映临近发展与外部互动。","镜像分别检查横向、纵向及对角对照；骑士跳位只作旁支关联，不能取代周围相邻牌。","宫位有双向关系：某张牌落入哪一宫，以及某一宫被哪张牌占据，必须同时读取。","四角概括全局边界；对角线与行列用于追踪跨区域主题，须结合领域和人物牌位置。","主题计数只作全局密度提示，不能单凭数量下结论；需检查具体落点与相邻组合。"]};
 }
 
 const spreadDefinitions={
@@ -186,7 +196,7 @@ function positionLabel(spread,index,domain){
 }
 function readPositions(cs,spread,domain){
  const def=spreadDefinitions[spread]; if(!def||spread==="grand_tableau")return [];
- return cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,domain),card:c.name,keyword:c.keyword,reading:"此位置由「"+c.name+"」落入。结合"+domains[domain][0]+"问题，"+c.core+"；应将它理解为「"+positionLabel(spread,i,domain)+"」这一环节的具体表现，而不是单独用吉凶定结果。"}));
+ return cs.map((c,i)=>{const label=positionLabel(spread,i,domain),impact=cardImpact(c,domain);const polarity=impact.value>0?"这是该领域中的支持信号":impact.value<0?"这是该领域需要正视的风险信号":"这张牌本身不直接决定吉凶";return{position:i+1,label,card:c.name,keyword:c.keyword,reading:"在「"+label+"」这个位置，"+c.name+"主要指向"+impact.note+"。"+polarity+"；要结合前后牌和现实条件判断，不能只凭单张牌下结论。"};});
 }
 
 
@@ -278,5 +288,5 @@ function interpret(input){
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.6.1",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.7.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
