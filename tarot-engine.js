@@ -2733,8 +2733,12 @@ function tarotRoleApplication(card,reversed,topic,question,position,guide,role){
 }
 humanCardAnswer=function(card,reversed,topic,question,position,guide,role){
  const answer=originalHumanCardAnswer(card,reversed,topic,question,position,guide,role);
+ // Dedicated portrait spreads already have card-by-card scene writing; do not append unrelated generic role text.
+ if(/整体人物气质|你当前散发的状态|外在形象|外在形象与风格|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力/.test(position||""))return answer;
  const applied=tarotRoleApplication(card,reversed,topic,question,position,guide,role||positionRole(position,guide));
- return answer+" "+applied;
+ // Advice labels are headings, not part of the reader-facing sentence.
+ const cleanApplied=applied.replace("这张牌落在「"+position+"」位，","");
+ return answer+" "+cleanApplied;
 };
 
 const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getCardAnswer:(cardName,topic,position,reversed=false)=>{const card=deck.find(c=>c.name===cardName);return card?humanCardAnswer(card,reversed,topic,"",position,"",positionRole(position,"")):"";},getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable)),getJudgment:(question,rows)=>{const topic=classify(question);const input=rows.map(x=>({...x,role:x.role||positionRole(x.position,x.positionGuide)}));input.question=question;input.topic=topic;return yesNoJudgment(input)}};
