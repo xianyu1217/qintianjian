@@ -2703,15 +2703,24 @@ function tarotRoleApplication(card,reversed,topic,question,position,guide,role){
   family:"观察家人是否愿意沟通、分担责任并兑现约定，不单凭沉默或一句话推断真实想法。",
   general:"观察相关人员是否有持续、具体、可验证的言行；不要把猜测当成对方真实想法。"
  };
+ const domainActionCheck={
+  love:"这一步要落到真实互动：说清需求、安排一次具体沟通，并观察双方是否持续回应。",
+  work:"这一步要落到工作结果：明确负责人、交付节点、岗位要求或薪酬条件，并保留记录。",
+  money:"这一步要落到具体数字：核算总价、现金流、付款条件和最坏情况下的损失。",
+  study:"这一步要落到学习反馈：完成一组限时练习或模拟测试，再根据错题调整计划。",
+  travel:"这一步要落到出行清单：逐项确认证件、交通、住宿、预算和备用方案。",
+  family:"这一步要落到责任分工：明确谁负责什么、何时完成，以及出现分歧时如何沟通。",
+  general:"这一步要有明确完成标准和可验证的现实反馈。"
+ };
  const roleText={
   现状:"这张牌落在「"+position+"」位，描述的是事情已经呈现出来的状态。现实中优先核对"+domain+"；不要把现状牌直接当成未来结局。",
-  原因:"这张牌落在「"+position+"」位，更像指出事情形成现在局面的机制，线索集中在"+reality+"。它说明值得检查什么，不等于已经证明某个人的动机。",
+  原因:"这张牌落在「"+position+"」位，更像指出事情形成现在局面的机制，线索集中在"+reality+"。结合本题，重点核对"+domain+"。它说明值得检查什么，不等于已经证明某个人的动机。",
   内在:"这张牌落在「"+position+"」位，反映你在这件事里的需求、顾虑或判断习惯。可以问自己："+domain+"是否正影响你的选择？",
   他人:"这张牌落在「"+position+"」位，只能作为对方外在互动的线索；"+otherObservation[topic]+"牌面不能替代对方亲口表达和现实行动。",
   外部:"这张牌落在「"+position+"」位，重点不在个人心情，而在外部制度、环境、资源或客观条件。需要核对"+domain+"是否真实存在。",
-  支持:"这张牌落在「"+position+"」位，指出可利用的资源或机会，重点是把"+reality+"转成现实帮助；如果条件暂时不可获得，就不能把它算作已经到手的优势。",
+  支持:"这张牌落在「"+position+"」位，指出可利用的资源或机会，重点是把"+reality+"转成现实帮助；结合本题，具体要看"+domain+"是否真实可用。如果条件暂时不可获得，就不能把它算作已经到手的优势。",
   阻碍:"这张牌落在「"+position+"」位，指出目前最容易卡住的环节，问题可能落在"+domain+"。先处理这处风险或代价，比继续催进度更重要。",
-  行动:"这张牌落在「"+position+"」位，不是在预告结果，而是在给出下一步做法："+tarotActionStep(card,reversed,topic),
+  行动:"这张牌落在「"+position+"」位，不是在预告结果，而是在给出下一步做法："+tarotActionStep(card,reversed,topic)+" "+(domainActionCheck[topic]||domainActionCheck.general),
   结果:"这张牌落在「"+position+"」位，按现有条件结果"+resultDirection+"；"+resultDomains[topic]+"。"+orientation+"，不是保证。",
   阶段:"这张牌落在「"+position+"」位，只说明过程中的阶段节奏，不代表全程结果。"+(typeof timingBand==="function"?(function(){const t=timingBand({card:name,reversed});return "节奏参考为"+t.band+"（"+t.window+"），"+t.basis+"。";})():"")+"现实中要看"+domain+"的进度节点。",
   选项:"这张牌落在「"+position+"」位，描述这条选择路径可能带来的体验与代价。比较时把"+domain+"放在同一标准下，尤其确认最坏情况和退出成本。",
