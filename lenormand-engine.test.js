@@ -62,7 +62,7 @@ const feelings=L.interpret({question:"他对我是什么想法？",spread:"feeli
 assert.equal(feelings.spreadAnalysis.intent,"feelings");
 assert.match(feelings.spreadAnalysis.verdict,/好感|顾虑|态度/);
 assert.equal(L.interpret({question:"我什么时候买房？",spread:"housing",cards:[4,15,17,19,25,27,21,1,31]}).domain,"房产／居住");
-assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).spreadAnalysis.positionEvidence[8].weight,2);
+assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).spreadAnalysis.positionEvidence[8].weight,1,"outcome position is doubled once, not again by the final-card multiplier");
 
 const forward=L.pairRead(L.cards[0],L.cards[26],"work");
 const reverse=L.pairRead(L.cards[26],L.cards[0],"work");
