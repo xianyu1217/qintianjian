@@ -110,6 +110,15 @@ function pairRead(a,b,d){
  };
  return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a),pairClass(b)],source:curated?"curated":"compositional"};
 }
+function tripletRead(a,b,c,d,index){
+ const x=pairClass(a),y=pairClass(b),z=pairClass(c),domain=domains[d][0];
+ const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
+ const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
+ const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
+ const chain=lead+"，"+middle+"，最后"+end+"。";
+ const check={love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
+ return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (check[d]||check.general),classes:[x,y,z],flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":"事件起点")+" → "+(y==="complication"?"受阻":y==="movement"?"变化":y==="message"?"沟通": "过程发展")+" → "+(z==="ending"?"收尾":z==="opportunity"?"突破":z==="complication"?"风险显现":"结果落点")};
+}
 function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
 function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
 function tableau(cs,d,opts){
@@ -259,10 +268,10 @@ function interpret(input){
  if(spread==="grand_tableau")return tableau(cs,d,input);
  let pairs=[];
  for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));
- for(let i=0;i<cs.length-2;i++)pairs.push({cards:cs.slice(i,i+3).map(c=>c.name),meaning:"三牌句法："+cs[i].keyword+"作为起因或主体，经由"+cs[i+1].keyword+"这一过程，落到"+cs[i+2].keyword+"所代表的结果。",context:"在"+domains[d][0]+"问题中，按起因—过程—结果连续阅读，不将三张牌拆成孤立牌意。"});
+ for(let i=0;i<cs.length-2;i++)pairs.push(tripletRead(cs[i],cs[i+1],cs[i+2],d,i));
  let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → "),analysis=spreadAnalysis(cs,spread,d,input.question||"");
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.6.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.6.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
