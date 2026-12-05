@@ -725,6 +725,14 @@ function generateReport(type){
     return;
   }
 
+  // 雷诺曼单术：进入独立36张牌雷诺曼引擎页面。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="雷诺曼"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){ alert("请填写具体占测问题。"); return; }
+    location.href="./lenormand/?question="+encodeURIComponent(questionText);
+    return;
+  }
+
   // 塔罗单术：进入独立78张牌引擎页面，并带入当前问题。
   if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="塔罗"){
     const questionText=document.getElementById("divQuestion").value.trim();
