@@ -206,7 +206,7 @@ const domainCardNotes={
  exam:{good:[16,26,27,31,33],bad:[6,8,21,23,36],notes:{26:"知识储备、教材与复习资料",16:"学习方向逐渐清晰",27:"考试通知、成绩或书面结果",21:"知识瓶颈或备考拖延",6:"理解混乱、复习重点不清"}},
  car:{good:[2,15,27,31,33,34,35],bad:[6,8,10,21,23,36],notes:{15:"预算实力或资金支持",34:"购车款、贷款与现金流",27:"合同、手续或车辆文件",33:"关键手续解决、交易条件谈妥",35:"车辆交付后的稳定使用",21:"审批、手续或交付延迟",23:"维修、费用或隐性成本"}},
  lost:{good:[1,4,18,20,27,33],bad:[8,10,21,23,36],notes:{4:"家中、固定空间或熟悉地点",20:"公共区域或人来人往处",27:"文件夹、纸张或信息载体附近",23:"被杂物遮挡或小物件混在一起",21:"被隔开、压住或暂时难以接近"}},
- travel:{good:[2,3,9,17,20,31,33],bad:[6,10,21,36],notes:{3:"远行、跨区或交通路线",17:"行程调整、搬动或改期",20:"公共场所、活动与人群",21:"路程受阻或延误",10:"临时取消、突发变更"}},
+ travel:{good:[2,3,9,17,20,31,33],bad:[6,10,21,36],notes:{3:"远行、跨区或交通路线",17:"行程调整、搬动或改期",20:"公共场所、活动与人群",21:"路程受阻或延误",10:"临时取消、突发变更"}},\n home:{good:[4,15,17,19,25,31,33,35],bad:[6,8,10,21,23,36],notes:{4:"住所、房屋本身或家庭居住条件",15:"购房预算、资金实力或资源支持",17:"搬迁、换房或居住变化",19:"房产机构、审批或正式流程",25:"购房合同、租约或长期约定",21:"房源、审批或交接卡点",23:"维修、额外支出或隐性成本"}},
  timing:{good:[1,2,9,10,12,27,31],bad:[6,8,21,23,36],notes:{1:"消息触发",27:"通知或文件触发",21:"明显延迟",8:"阶段结束或停摆",2:"短暂窗口、机会稍纵即逝"}}
 };
 function cardImpact(c,d){
@@ -215,7 +215,7 @@ function cardImpact(c,d){
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
- const weighted=impacts.map((x,i)=>({card:cs[i].name,position:positionLabel(spread,i,d),value:x.value,note:x.note,weight:spread==="three"?(i===2?2:1):(["five","decision","car","work","money","exam","lost","travel","timing"].includes(spread)&&i===cs.length-1?2:1)}));
+ const weighted=impacts.map((x,i)=>({card:cs[i].name,position:positionLabel(spread,i,d),value:x.value,note:x.note,weight:i===cs.length-1?2:1}));
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
@@ -273,5 +273,5 @@ function interpret(input){
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.6.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.6.1",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
