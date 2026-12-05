@@ -75,6 +75,19 @@ car:{name:"购车决策九张牌阵",count:9,positions:["购车需求与现状",
 travel:{name:"出行安排七张牌阵",count:7,positions:["出行目的与准备","交通状况","同行者／外部环境","手续与预订","潜在延误或风险","行程变化","能否顺利成行"]},
 grand_tableau:{name:"大牌阵",count:36,positions:[]}
 };
+
+const extraSpreadDefinitions={
+ feelings:{name:"对方想法五张牌阵",count:5,positions:["对方表层态度","对方真实关注点","对方情感／利益动机","对方顾虑与隐藏因素","近期可观察表现"]},
+ contact:{name:"主动联系五张牌阵",count:5,positions:["对方目前状态","对方是否想联系","阻止联系的因素","触发联系的契机","近期联系可能性"]},
+ reconciliation:{name:"复合发展七张牌阵",count:7,positions:["双方目前关系状态","问卜者的真实态度","对方的真实态度","分开或冷淡的根源","是否仍有连接","复合的现实阻碍","近期复合趋势"]},
+ romance:{name:"桃花与恋爱时间七张牌阵",count:7,positions:["当前感情状态","桃花是否正在靠近","桃花出现的场景","对方特征线索","相识／互动契机","时间节奏与延迟因素","恋爱机会结果"]},
+ thirdparty:{name:"关系第三方排查九张牌阵",count:9,positions:["双方关系现状","对方对问卜者态度","外部异性／第三方迹象","第三方与对方的互动","隐瞒或信息不透明处","关系中的竞争因素","可核实的现实证据","主要风险","关系后续趋势"]},
+ housing:{name:"买房与搬家九张牌阵",count:9,positions:["当前居住需求","预算与资金条件","房源／新住所","房屋状况","卖方／房东／中介","合同与手续","搬迁或交易阻碍","时间安排","最终落实趋势"]},
+ investment:{name:"投资交易九张牌阵",count:9,positions:["当前资金状态","交易标的状况","市场／外部环境","潜在收益来源","主要风险","资金流动性","信息与判断依据","退出／止损条件","整体交易趋势"]},
+ petlost:{name:"宠物寻回九张牌阵",count:9,positions:["宠物当前状态","是否仍在熟悉范围","可能藏身环境","周边地形与空间","是否有人接触或收留","移动方向与迹象","优先寻找区域","寻回阻碍","寻回趋势"]}
+};
+Object.assign(spreadDefinitions,extraSpreadDefinitions);
+
 function positionLabel(spread,index,domain){
  const def=spreadDefinitions[spread]; if(!def)return "第"+(index+1)+"张";
  return def.positions[index]||"第"+(index+1)+"张";
@@ -140,7 +153,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="lost"&&cs.length===9){
   special="寻物先看第2张是否仍在原处「"+cs[1].name+"」，再结合第3、4张环境线索「"+cs[2].name+"、"+cs[3].name+"」缩小范围；第5张若显示移动迹象，再追查经手人或移动路径。";
  }
- if(spread==="timing"&&cs.length===5){
+ if(spread==="contact"&&cs.length===5){special="判断联系要分开看意愿、阻碍与触发点；第2张「"+cs[1].name+"」看联系意愿，第3张「"+cs[2].name+"」看卡点，第5张「"+cs[4].name+"」才是近期联系落点。";}\n if(spread==="feelings"&&cs.length===5){special="不要把对方内心动机直接当成行动承诺；第1至4张呈现态度与顾虑，第5张「"+cs[4].name+"」用于核对近期可观察表现。";}\n if(spread==="reconciliation"&&cs.length===7){special="复合不能只看是否仍有感情，还要同时看分开根源、第5张连接状态与第6张现实阻碍；最终以第7张「"+cs[6].name+"」判断近期走向。";}\n if(spread==="romance"&&cs.length===7){special="桃花时间要把出现线索、第3至5张场景与契机、第6张延迟因素一起看；第7张「"+cs[6].name+"」判断是否能发展成实际恋爱机会。";}\n if(spread==="thirdparty"&&cs.length===9){special="第三方牌阵只提供关系结构线索，不能仅凭一张蛇牌或鸟牌断定出轨；应交叉核对第3、4、5、7张是否形成连续且可验证的证据链。";}\n if(spread==="housing"&&cs.length===9){special="房屋交易要分别核查房源、房屋状况、合同手续和时间安排；第4张房屋状况与第6张合同手续比单看结果位更重要。";}\n if(spread==="investment"&&cs.length===9){special="投资牌阵重点不是单看收益牌，而是同时检查第5张风险、第6张流动性与第8张退出条件；若风险与流动性同时受阻，不宜把趋势牌当作收益保证。";}\n if(spread==="petlost"&&cs.length===9){special="宠物寻回先排查熟悉范围与可藏身空间，再看是否有人接触及移动方向；请同步联系附近收容机构、兽医和邻里，牌面不能替代实际搜寻。";}\n if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
  return {intent,verdict,points,supports,blockers,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
@@ -160,5 +173,5 @@ function interpret(input){
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.4.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.5.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
