@@ -635,7 +635,10 @@ const classifierFixtures=[
  ["这辆车适不适合我买？","money"],
  ["二手车值得入手吗？","money"],
  ["我什么时候可以提车？","money"],
- ["车贷能不能顺利批下来？","money"]
+ ["车贷能不能顺利批下来？","money"],
+ ["我什么时候能涨工资？","work"],
+ ["这次和老板谈加薪能成功吗？","work"],
+ ["每个月工资什么时候到账？","money"]
 ];
 for(const [question,domain] of classifierFixtures){
  assert.equal(tarot.classify(question),domain,question+" maps to the intended domain");
@@ -669,6 +672,11 @@ const usedCarReport=tarot.draw("二手车值得入手吗？","yesno",[
 assert.ok(usedCarReport.analysis.specialized.includes("购车专项分析"),"used-car report applies the same practical vehicle lens");
 const carAcquisition=tarot.getQuestionIntent("我什么时候能买到车？");
 assert.equal(carAcquisition.suitability,false,"when the car will be acquired remains a timing/acquisition question");
+assert.equal(carAcquisition.time,true,"when the car will be acquired is classified as a timing question");
+assert.equal(carAcquisition.judgmentType,"timing","vehicle acquisition timing does not fall into suitability or generic success");
+const salaryTiming=tarot.getQuestionIntent("我什么时候能涨工资？");
+assert.equal(salaryTiming.topic,"work","salary increase timing remains a work-domain question");
+assert.equal(salaryTiming.time,true,"salary increase phrased as when is recognized as timing");
 const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"m3-9",reversed:false}
 ]);
