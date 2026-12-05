@@ -224,6 +224,10 @@ function spreadAnalysis(cs,spread,d,q){
   const action=[1,9,12,27,31,33].filter(id=>cs.some(c=>c.id===id)).length;
   const passive=[6,8,14,19,21,23,35,36].filter(id=>cs.some(c=>c.id===id)).length;
   verdict=action>passive?"有主动联系或实际动作的迹象":action<passive?"对方更像观望、拖延或保持距离":"有联系可能，但主动性与落实程度不强";
+ }else if(intent==="feelings"){
+  const warmth=cs.filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
+  const reserve=cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).length;
+  verdict=warmth>reserve?"有好感、在意或情绪牵连的迹象，但仍需看实际表达":reserve>warmth?"顾虑、防备或现实距离更突出，暂时不宜认定对方愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
  }else if(intent==="suitability"){
   verdict=points>=2?"条件整体较合适，但仍要核对成本与细节":points<=-2?"目前条件不够理想，主要风险不宜忽略":"并非完全不可行，关键取决于阻碍能否解决";
  }else if(intent==="timing"){
