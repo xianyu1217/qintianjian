@@ -68,7 +68,7 @@ function selectCard(id){const exists=manualSlots.findIndex(x=>x&&x.id===id);if(e
 function selectInto(i){if(manualSlots[i]){flipSlot(i);return}const chosen=manualDeck.find(c=>!manualSlots.some(x=>x&&x.id===c.id));if(chosen){manualSlots[i]={id:chosen.id,revealed:false};renderSlots();renderFan()}}
 function flipSlot(i){const c=manualSlots[i];if(!c)return;c.revealed=!c.revealed;renderSlots()}
 function resetManual(){manualSlots=Array(allSpreads[selectedSpread].count).fill(null);renderSlots();renderFan()}
-function interpretManual(){if(!manualSlots.every(x=>x&&x.revealed)){alert("请先选满牌阵并逐张翻开。");return}try{render(E.interpret({question:$("question").value,spread:selectedSpread,cards:manualSlots.map(x=>x.id)}),false)}catch(e){alert(e.message)}}
+function interpretManual(){if(!manualSlots.every(x=>x&&x.revealed)){alert("请先选满牌阵并逐张翻开。");return}try{const reading=E.interpret({question:$("question").value,spread:selectedSpread,cards:manualSlots.map(x=>x.id)});reading.drawMethod="manual";render(reading,false)}catch(e){alert(e.message)}}
 function block(title,body){return body?'<div class="block"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p></div>':""}
 function render(r,fromHistory=false){currentReading=r;const s=allSpreads[r.spread],grand=r.spread==="grand_tableau";const cards=r.cards.map((c,i)=>{const p=r.positions?.[i];return '<article class="reading-card">'+art(c.id)+'<div class="card-copy"><div class="card-pos">第'+(i+1)+'位｜'+esc(p?.label||c.position||"全景牌面")+'</div><div class="card-name">'+esc(c.name)+'</div><div class="card-key">'+esc(c.keyword||c.core)+'</div><p>'+esc(p?.reading||c.core)+'</p></div></article>'}).join("");
 let html='<h2 class="report-title">雷诺曼占断报告</h2><p class="notice">所问：'+esc(r.question)+'｜'+esc(s.name)+'｜'+(r.drawMethod==="manual"?"人工抽牌":"自动抽牌")+'｜36张雷诺曼独立牌义，不设正逆位</p>'+block("一、先断结果",r.answer||r.judgement?.judgement);
@@ -84,7 +84,7 @@ if(r.person?.around)html+=block("问卜者周围八张",r.person.around.map(x=>x
 if(r.rows)html+=block("四行发展",r.rows.map(x=>x.row+"行："+x.line).join("\n"));
 if(r.columns)html+=block("九列贯穿",r.columns.map(x=>x.column+"列："+x.cards.join(" → ")).join("\n"));
 if(r.houses)html+=block("宫位落牌",r.houses.map(x=>x.house+"宫（"+x.houseTheme+"）："+x.occupant+"；"+x.reading).join("\n"));
-html+=block("解读方法",r.method||"本报告采用雷诺曼36张牌义、牌位与相邻组合进行独立判断。");
+html+=block("解读方法",r.method||(r.methodNotes||[]).join("\\n")||"本报告采用雷诺曼36张牌义、牌位与相邻组合进行独立判断。");
 html+='<div class="actions"><button class="secondary" onclick="copyResult()">复制完整报告</button><button class="secondary" onclick="mainAction()">重新自动抽牌</button><button class="secondary" onclick="setMode(\'manual\');shuffleForManual()">重新人工选牌</button></div>';
 $("result").innerHTML=html;$("result").classList.add("show");if(!fromHistory)saveHistory(r);$("result").scrollIntoView({behavior:"smooth",block:"start"})}
 function plain(r){return ["所问："+r.question,"牌阵："+allSpreads[r.spread].name,"判断："+r.answer,...(r.positions||[]).map((p,i)=>(i+1)+"｜"+p.label+"｜"+p.card+"："+p.reading),"组合："+(r.pairReadings||[]).map(p=>p.cards.join("＋")+"："+(p.meaning||p.syntax)).join("\n"),"时间："+(r.timing||""),"风险："+(r.cautions||""),"方法："+(r.method||"")].join("\n\n")}
