@@ -23,6 +23,11 @@ for(const [id,spread] of Object.entries(spreads)){
 }
 assert.equal(lenormand.classify("她什么时候会联系我？"),"love");
 assert.equal(lenormand.classify("我什么时候能拿到offer？"),"work");
+assert.equal(lenormand.classify("我什么时候能涨工资？"),"work");
+assert.equal(lenormand.classify("每个月工资什么时候到账？"),"money");
+assert.equal(lenormand.classify("工作上的人际关系会改善吗？"),"work");
+assert.equal(lenormand.classify("她什么时候会联系我？"),"love");
+
 assert.equal(lenormand.classify("我什么时候能买到车？"),"money");
 assert.equal(lenormand.classify("考试能通过吗？"),"study");
 assert.equal(lenormand.classify("下个月去日本旅行顺利吗？"),"travel");
