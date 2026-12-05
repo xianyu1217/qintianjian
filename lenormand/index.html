@@ -40,6 +40,8 @@ main{width:min(1050px,94%);margin:26px auto 65px}.back{color:var(--gold2);text-d
 <script src="../lenormand-engine.js"></script>
 <script>
 const api=window.QINTIANJIAN_LENORMAND;
+const queryQuestion=new URLSearchParams(location.search).get("question");
+if(queryQuestion)document.getElementById("question").value=queryQuestion;
 const defs=api.getSpreads();
 let current="three";
 const spreadBox=document.getElementById("spreads");
