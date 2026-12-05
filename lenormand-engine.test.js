@@ -46,4 +46,14 @@ assert.equal(tableau.cards.length,36);
 assert.ok(tableau.analysis.specialized.includes("人物牌"));
 assert.equal(tableau.analysis.pairs.length,107,"4×9 Grand Tableau uses horizontal, vertical and diagonal adjacency without row-wrap errors");
 assert.ok(tableau.analysis.specialized.includes("4×9布局"),"Grand Tableau report explains spatial layout");
+assert.ok(tableau.analysis.specialized.includes("骑士跳位"),"Grand Tableau includes knight-move relations");
+assert.ok(tableau.cards[0].house==="骑士","Grand Tableau cards are read in houses");
+const nine=lenormand.draw("这件事的发展","nine",deck.slice(0,9).map(x=>x.id));
+assert.equal(nine.analysis.pairs.length,20,"nine-box reads horizontal, vertical and diagonal neighbours only");
+assert.ok(nine.analysis.synthesis.includes("三牌连读"),"nine-box includes row and column triplet lines");
+const five=lenormand.draw("这件事的发展","five",deck.slice(0,5).map(x=>x.id));
+assert.equal(five.analysis.pairs.length,4,"five-card cross reads the core against each arm, not a false straight line");
+assert.ok(five.analysis.pairs.every(x=>x.cards[0]===five.cards[0].name),"five-card combinations anchor on the core card");
+assert.ok(five.cards.every(x=>x.house===null),"small spreads do not receive Grand Tableau houses");
+
 console.log("Lenormand engine tests passed: 36 cards, 6 spreads, domains, timing, actor evidence, combinations and tableau.");
