@@ -2092,7 +2092,7 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   const actorTimingRows=intent.actorAction?rows.filter(x=>["他人","结果"].includes(x.role)):[];
   const timed=intent.actorAction?actorTimingRows:(stages.length?stages:rows.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
   const basisRows=intent.actorAction?actorTimingRows:(timed.length?timed:(outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role)).slice(0,3)));
-  if(!basisRows.length)return intent.actorAction?"这副牌没有对方表现位或结果位，无法判断对方何时会主动；时间阶段牌、支持牌和建议牌不能替代对方行为证据。":"这副牌没有足够的时间线索，不能负责任地硬报月份。";
+  if(!basisRows.length)return intent.actorAction?"这副牌没有设置对方表现位或结果位，无法判断对方何时会主动；时间阶段牌、支持牌和建议牌不能替代对方行为证据。":"这副牌没有足够的时间线索，不能负责任地硬报月份。";
   const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
   const rowsText=basisRows.map(x=>{const t=timingBand(x);return x.position+"："+x.card+"提示"+t.band+"（大致"+t.window+"）；"+read(x);}).join("\n\n");
   const topic=classify(question);
