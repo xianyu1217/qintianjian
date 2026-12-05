@@ -1902,7 +1902,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
  if(intent.time){
   if(intent.actorAction){
    const actorRows=rows.filter(x=>["他人","结果"].includes(x.role));
-   if(!actorRows.length)return "对方行动时间暂时无法判断：本牌阵没有对方表现位或结果位，不能拿时间阶段牌、支持牌或建议牌推断对方何时主动。";
+   if(!actorRows.length)return "这副牌没有对方表现位或结果位，无法判断对方何时会主动；时间阶段牌、支持牌和建议牌不能替代对方行为证据。";
    const windows=[...new Set(actorRows.map(x=>timingBand(x).window))];
    return "对方行动的时间节奏参考："+windows.join("；")+"。"+actorRows.map(x=>x.position+"的"+x.card+"提示"+timingBand(x).band+"（大致"+timingBand(x).window+"），"+read(x)).join("；")+"。这里只能作象征性时间参考，仍以对方现实中的联系、回应和实际安排为准。";
   }
