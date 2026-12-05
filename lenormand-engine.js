@@ -122,7 +122,7 @@ function cardImpact(c,d){
  return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||c.core};
 }
 function spreadAnalysis(cs,spread,d,q){
- const intent=questionIntent(q), impacts=cs.map(cardImpact.bind(null,d));
+ const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
  const weighted=impacts.map((x,i)=>({card:cs[i].name,position:positionLabel(spread,i,d),value:x.value,note:x.note,weight:spread==="three"?(i===2?2:1):(["five","decision","car","work","money","exam","lost","travel","timing"].includes(spread)&&i===cs.length-1?2:1)}));
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
