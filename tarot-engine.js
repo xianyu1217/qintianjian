@@ -278,7 +278,9 @@ function resolvePositionGuide(position,guide,spreadId){
 }
 function positionRole(position,guide){
  const t=position+" "+guide;
- if(/时间|过去|上一阶段|上一年|前期|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
+ // 先识别牌位承担的判断职责，再识别时间修饰词。
+ // 例如“近期结果”仍然是结果位，“过去的阻碍”仍然是阻碍位；
+ // 不能因为名称里出现“近期/过去”就把结果或风险证据误归为时间阶段。
  if(/选择A|选择B|方案A|方案B|路径|替代方案|备选方案/.test(t))return "选项";
  if(/整体倾向|整体判断|是非结果|结果|趋势|发展潜力|走向|未来|长期影响|最终|可能结果|关系成长方向|是否适合|是否值得|能否继续/.test(t))return "结果";
  if(/外部环境|外部因素|市场环境|竞争环境|组织因素|合作环境|家庭\/工作影响|客观条件/.test(t))return "外部";
@@ -289,6 +291,7 @@ function positionRole(position,guide){
  if(/原因|根源|源头|动机|起点|背后|隐藏|未注意|未表达/.test(t))return "原因";
  if(/情绪|感受|心态|思维|认知|信念|内在需求|真实诉求/.test(t))return "内在";
  if(/现状|当前|目前|状态|处境|基础|准备情况|准备程度/.test(t))return "现状";
+ if(/时间|过去|上一阶段|上一年|前期|一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期/.test(t))return "阶段";
  return "主题";
 }
 function positionApplication(role,question,position,cardMeaning){
