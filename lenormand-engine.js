@@ -254,18 +254,47 @@ function spreadAnalysis(cs,spread,d,q){
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
+ let intentEvidence=null;
  if(intent==="action"){
-  const action=[1,9,12,27,31,33].filter(id=>cs.some(c=>c.id===id)).length;
-  const passive=[6,8,14,19,21,23,35,36].filter(id=>cs.some(c=>c.id===id)).length;
-  verdict=action>passive?"有主动联系或实际动作的迹象":action<passive?"对方更像观望、拖延或保持距离":"有联系可能，但主动性与落实程度不强";
+  const active=[1,9,12,17,27,31,33],passive=[6,7,8,21,23,36];
+  if(spread==="contact"&&cs.length===5){
+   const desire=cs[1],obstacle=cs[2],trigger=cs[3],outcome=cs[4];
+   const desireScore=active.includes(desire.id)?1:passive.includes(desire.id)?-1:0;
+   const obstacleScore=passive.includes(obstacle.id)?-1:active.includes(obstacle.id)?1:0;
+   const triggerScore=active.includes(trigger.id)?1:passive.includes(trigger.id)?-1:0;
+   const outcomeScore=active.includes(outcome.id)?2:passive.includes(outcome.id)?-2:0;
+   const total=desireScore+obstacleScore+triggerScore+outcomeScore;
+   intentEvidence={desire:desire.name,obstacle:obstacle.name,trigger:trigger.name,outcome:outcome.name,score:total};
+   verdict=total>=2?"对方有联系意愿，且近期存在实际行动或消息落地的迹象":total<=-2?"联系意愿或行动条件偏弱，近期更像观望、拖延或保持距离":"存在联系可能，但意愿、触发条件或最终行动尚未同时形成";
+  }else{
+   const last=cs[cs.length-1],outcome=active.includes(last.id)?2:passive.includes(last.id)?-2:0;
+   const middle=cs.slice(0,-1).reduce((n,c)=>n+(active.includes(c.id)?1:passive.includes(c.id)?-1:0),0);
+   const total=middle+outcome;intentEvidence={intermediateScore:middle,outcome:last.name,outcomeScore:outcome,total};
+   verdict=total>=2?"牌面显示主动联系或实际动作较有机会发生":total<=-2?"对方更像观望、拖延或保持距离，近期行动力偏弱":"有联系可能，但主动性与落实程度不强";
+  }
  }else if(intent==="feelings"){
-  const warmth=cs.filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
-  const reserve=cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).length;
-  verdict=warmth>reserve?"有好感、在意或情绪牵连的迹象，但仍需看实际表达":reserve>warmth?"顾虑、防备或现实距离更突出，暂时不宜认定对方愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
+  const warmth=cs.slice(0,-1).filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
+  const reserve=cs.slice(0,-1).filter(c=>[6,7,8,21,23,36].includes(c.id)).length;
+  const behavior=cs[cs.length-1],behaviorWarm=[9,12,18,24,27,31,33].includes(behavior.id),behaviorCold=[6,8,21,23,36].includes(behavior.id);
+  intentEvidence={warmth,reserve,observableBehavior:behavior.name};
+  verdict=warmth>reserve&&behaviorWarm?"有好感或情绪牵连，而且近期行为有机会表现出来":reserve>warmth||behaviorCold?"顾虑、防备或现实距离更突出，内心感受不能直接等同于愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
  }else if(intent==="suitability"){
   verdict=points>=2?"条件整体较合适，但仍要核对成本与细节":points<=-2?"目前条件不够理想，主要风险不宜忽略":"并非完全不可行，关键取决于阻碍能否解决";
  }else if(intent==="timing"){
-  verdict=cs.some(c=>[1,2,9,10,12,27].includes(c.id))?"近期存在触发点，留意消息、邀约或手续动静":cs.some(c=>[8,21,36].includes(c.id))?"时间容易延后，先处理停滞因素":"节奏偏渐进，需要等待条件逐步成熟";
+  if(spread==="timing"&&cs.length===5){
+   const trigger=cs[1],delay=cs[2],window=cs[4];
+   const triggerScore=[1,2,9,10,12,27].includes(trigger.id)?1:0;
+   const delayScore=[6,8,21,23,36].includes(delay.id)?-2:0;
+   const windowScore=window.tempo==="快"?2:window.tempo==="慢"?-1:0;
+   const total=triggerScore+delayScore+windowScore;
+   intentEvidence={trigger:trigger.name,delay:delay.name,window:window.name,triggerScore,delayScore,windowScore,total};
+   verdict=total>=2?"触发条件较近，窗口打开后有望较快出现结果":total<=-2?"时间明显受延迟因素牵制，需先等阻碍松动":"时间节奏偏渐进，关键看触发因素何时出现、延迟因素能否解除";
+  }else{
+   const fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;
+   const final=cs[cs.length-1];
+   intentEvidence={fastCards:fast,slowCards:slow,finalCard:final.name};
+   verdict=slow>fast+1||[8,21,36].includes(final.id)?"时间容易延后，先处理停滞因素":fast>=2||[1,2,9,12,27,31].includes(final.id)?"近期存在触发点，留意消息、邀约或手续动静":"节奏偏渐进，需要等待条件逐步成熟";
+  }
  }else if(intent==="location"){
   verdict=cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
@@ -295,7 +324,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
- return {intent,verdict,points,supports,blockers,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 function interpret(input){
@@ -312,5 +341,5 @@ function interpret(input){
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.8.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
