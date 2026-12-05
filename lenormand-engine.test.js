@@ -44,4 +44,6 @@ for(const [[a,b],expected] of combinations){
 const tableau=lenormand.draw("整体人生近况","tableau",deck.map(c=>c.id));
 assert.equal(tableau.cards.length,36);
 assert.ok(tableau.analysis.specialized.includes("人物牌"));
+assert.equal(tableau.analysis.pairs.length,107,"4×9 Grand Tableau uses horizontal, vertical and diagonal adjacency without row-wrap errors");
+assert.ok(tableau.analysis.specialized.includes("4×9布局"),"Grand Tableau report explains spatial layout");
 console.log("Lenormand engine tests passed: 36 cards, 6 spreads, domains, timing, actor evidence, combinations and tableau.");
