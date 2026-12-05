@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>雷诺曼占卜｜钦天鉴 QINTIANJIAN</title>
+<style>
+:root{--bg:#090909;--panel:#14120f;--gold:#c8a96b;--gold2:#f0d9a1;--text:#eee8dc;--muted:#a49a88;--line:rgba(200,169,107,.25)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(145,107,48,.16),transparent 52%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{text-align:center;padding:26px 15px;border-bottom:1px solid var(--line)}.logo{font:28px Georgia,serif;letter-spacing:6px;color:var(--gold2)}.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:8px}
+main{width:min(1050px,94%);margin:26px auto 65px}.back{color:var(--gold2);text-decoration:none;font-size:13px}h1{font-weight:400;letter-spacing:4px;color:var(--gold2);font-size:26px;margin:22px 0 8px}.intro{font-size:13px;line-height:1.9;color:var(--muted);max-width:850px}
+.panel{background:rgba(20,18,15,.94);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}label{display:block;color:var(--gold);font-size:13px;margin:14px 0 8px}textarea,select{width:100%;background:#090909;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:13px;font:inherit}textarea{min-height:82px;resize:vertical}.spread-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.spread{background:#0b0b0a;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:left;color:var(--text);cursor:pointer}.spread.active{border-color:var(--gold);background:rgba(200,169,107,.12)}.spread strong{display:block;color:var(--gold2);margin-bottom:5px}.spread small{color:var(--muted);line-height:1.6}.primary{width:100%;border:0;border-radius:8px;padding:15px;background:linear-gradient(120deg,#b38e4f,#e1c17d);color:#17130b;font-weight:700;cursor:pointer;margin-top:15px}.report{display:none}.report h2{font-weight:400;color:var(--gold2);font-size:20px}.answer{font-size:16px;line-height:2;color:#f0e5cf;background:rgba(200,169,107,.08);padding:16px;border-left:2px solid var(--gold);border-radius:5px;white-space:pre-line}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.card{background:#0b0b0a;border:1px solid var(--line);border-radius:9px;padding:13px}.card .num{color:var(--gold);font-size:11px}.card h3{font-weight:500;color:var(--gold2);margin:7px 0}.card p{font-size:12px;line-height:1.8;color:#d7cbb6;margin:6px 0}.position{color:var(--muted);font-size:11px}.pair{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.9}.pair strong{color:var(--gold2)}.muted{color:var(--muted);font-size:12px;line-height:1.8}.section{margin-top:25px}footer{text-align:center;color:var(--muted);font-size:11px;padding:25px;border-top:1px solid var(--line)}
+@media(max-width:620px){.spread-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="logo">QINTIANJIAN</div><div class="sub">钦 天 鉴 · 雷 诺 曼</div></header>
+<main>
+<a class="back" href="../index.html">← 返回钦天鉴首页</a>
+<h1>雷诺曼占卜</h1>
+<p class="intro">以36张雷诺曼牌进行事件占断。解读以牌与牌之间的组合、相邻关系、人物牌、事件指向和时间节奏为核心；报告会结合你的具体问题、所属领域与牌位直接作答。雷诺曼不套用塔罗的大阿尔卡那、小阿尔卡那或正逆位体系。</p>
+<section class="panel">
+<label for="question">你想问什么？</label>
+<textarea id="question" placeholder="例如：她接下来会不会主动联系我？ / 我什么时候能买到合适的车？ / 这次面试能拿到 offer 吗？"></textarea>
+<label>选择牌阵</label>
+<div class="spread-grid" id="spreads"></div>
+<p class="muted" id="spreadDesc"></p>
+<button class="primary" id="drawBtn">洗牌并开始占断</button>
+</section>
+<section class="panel report" id="report">
+<h2>占断结论</h2><div class="answer" id="conclusion"></div>
+<div class="section"><h2>逐张牌位解读</h2><div class="cards" id="cards"></div></div>
+<div class="section"><h2>相邻牌组合</h2><div id="pairs"></div></div>
+<div class="section"><h2>整体综合分析</h2><div class="answer" id="synthesis"></div></div>
+<div class="section"><h2>领域与现实核对</h2><p class="muted" id="domain"></p></div>
+<div class="section"><h2>雷诺曼阅读说明</h2><p class="muted">雷诺曼牌通常以正向牌面读取，不使用塔罗式正逆位。人物牌代表牌阵中的人物角色，不自动证明对方内心想法。时间范围是象征性节奏，不能替代现实通知、行动和手续进度。</p></div>
+</section>
+</main>
+<footer>QINTIANJIAN · 独立推演 · 事件导向 · 组合判读</footer>
+<script src="../lenormand-engine.js"></script>
+<script>
+const api=window.QINTIANJIAN_LENORMAND;
+const defs=api.getSpreads();
+let current="three";
+const spreadBox=document.getElementById("spreads");
+Object.entries(defs).forEach(([id,d])=>{
+ const b=document.createElement("button");b.className="spread"+(id===current?" active":"");
+ b.innerHTML="<strong>"+d.name+"</strong><small>"+d.positions.length+" 张牌 · "+d.positions.slice(0,3).map(x=>x[0]).join("、")+"</small>";
+ b.addEventListener("click",()=>{current=id;document.querySelectorAll(".spread").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("spreadDesc").textContent=d.positions.map((p,i)=>(i+1)+". "+p[0]+"："+p[1]).join("\n");});
+ spreadBox.appendChild(b);
+});
+document.getElementById("spreadDesc").textContent=defs.three.positions.map((p,i)=>(i+1)+". "+p[0]+"："+p[1]).join("\n");
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function render(){
+ const q=document.getElementById("question").value.trim();if(!q){alert("请先写下你要占问的具体问题。");return;}
+ const d=defs[current],picked=shuffle(api.getDeck()).slice(0,d.positions.length).map(c=>c.id);
+ const r=api.draw(q,current,picked);
+ document.getElementById("report").style.display="block";
+ document.getElementById("conclusion").textContent=r.conclusion;
+ document.getElementById("cards").innerHTML=r.cards.map(c=>'<article class="card"><div class="num">NO.'+String(c.id).padStart(2,"0")+'</div><h3>'+c.name+'</h3><div class="position">'+c.position+'</div><p>'+c.detail+'</p></article>').join("");
+ document.getElementById("pairs").innerHTML=r.analysis.pairs.map(p=>'<div class="pair"><strong>'+p.cards.join(" ＋ ")+'</strong><br>'+p.text+'</div>').join("")||'<p class="muted">单张牌阵没有相邻组合。</p>';
+ document.getElementById("synthesis").textContent=r.analysis.synthesis+(r.analysis.specialized?"\n\n"+r.analysis.specialized:"");
+ const guide={love:"感情重点核对实际联系、见面安排、持续回应和承诺，不以单次消息代替稳定行动。",work:"工作重点核对岗位职责、用人方反馈、书面 offer、合同与入职流程。",money:"财务重点核对总成本、现金流、付款条件、合同和隐性费用。",study:"学习重点核对知识掌握、模拟成绩、考试通知和正式结果。",travel:"出行重点核对证件、交通、住宿、预订和备用方案。",family:"家庭重点核对沟通、责任分工、居住安排与长期执行。",health:"身心问题仅用于整理生活压力与状态，不用于诊断或替代医疗意见。",general:"将牌面对应到已经发生的事实、可验证消息、人物行动、现实资源和实际限制。"};
+ document.getElementById("domain").textContent=guide[r.topic]||guide.general;
+ document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("drawBtn").addEventListener("click",render);
+</script>
+</body></html>
