@@ -820,29 +820,28 @@ questionIntent=function(q){
 };
 const originalPositionRoleHuman=positionRole;
 positionRole=function(position,guide){
- const p=position||"";
- // 明确的建议类牌位不能被“最终”误判为结果位。
- if(/最终建议|建议方向|行动建议|发展建议|修复建议|建议行动|行动重点|稳妥行动|识别与行动/.test(p))return "行动";
- // Resolve semantic exceptions before broad word matches: external context is not
- // automatically a support, and an external limitation is still an obstacle.
- if(/外部限制|外部压力|潜在变数|潜在风险|阻力与风险|主要风险|风险与代价|风险提示|潜在障碍/.test(p))return "阻碍";
- if(/外部助力|外部支持|潜在机会|机会与助力|可用资源|已有资源|可依靠的支持|可用助力/.test(p))return "支持";
- if(/^(一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期)$/.test(p)||/阶段|本周|本月|本季度|年度|上一阶段|下一阶段|过去一年的|新周期/.test(p))return "阶段";
- if(/方案A|方案B|选择A|选择B|路径A|路径B|替代方案|备用方案|备选计划/.test(p))return "选项";
- if(/整体倾向|整体判断|是非结果|可能结果|发展潜力|成长方向|最终|长期影响|短期影响|后续趋势|未来走向|采取行动后的可能趋势|选择带来的主要收益/.test(p))return "结果";
- if(/外部环境|外部因素|市场环境|竞争环境|组织因素|家庭\/工作影响|现实条件|交通与住宿/.test(p))return "外部";
+ const p=String(position||"");
+ // Decision-function labels take priority over temporal words such as "本月" or "下一阶段".
+ if(/建议|行动|策略|改善|修复|应对|准备方法|冲刺|突破路径|第一步|下一步|推进|提升|释放的部分|自我支持|建立健康关系|主动拓展|完成作品的下一步|可获得的指引/.test(p))return "行动";
+ if(/下一阶段挑战|挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误解|信任受损|信息不对称|缺口|尚未完成的事|需要告别的旧模式|仍需看清的问题/.test(p))return "阻碍";
+ if(/过去一年的收获|阶段成果|值得保留与感谢|外部助力|外部支持|潜在机会|机会与助力|可用资源|已有资源|可依靠的支持|可用助力|有利条件|有利资源|支持条件|关系与支持|优势|资源流入|吸引点|相遇渠道|社交机会来源/.test(p))return "支持";
+ if(/方案A|方案B|选择A|选择B|路径A|路径B|替代方案|备用方案|备选计划|留任路径|转型路径/.test(p))return "选项";
  if(/对方|另一方|第三方|朋友的现实表现|家人的表现|决策者关注点/.test(p))return "他人";
  if(/误会来源|核心源头|问题根源|深层原因|分开的核心问题|想转型的真实原因|愿望背后的动机|原因|根源|动机|起因|过去影响/.test(p))return "原因";
- if(/挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误解|信任受损|信息不对称|缺口|触发情境/.test(p))return "阻碍";
- if(/行动|建议|策略|改善|修复|应对|第一步|下一步|推进|提升|突破路径|整合|落地实践|准备方法|自我支持|建立健康关系|稳妥行动|冲刺建议|新一岁行动|主动拓展|识别与行动|完成作品的下一步|可获得的指引/.test(p))return "行动";
- if(/机会|助力|支持|资源|优势|渠道|场景|吸引点|吸引的互动|有利条件|有利资源|可用支持|新的灵感来源|阶段成果|已有成果|关系与支持/.test(p))return "支持";
- if(/内在|需求|感受|情绪|认知|信念|态度|期待|欲望|想法|表达|边界|自我|价值观|亲密需求|思维|心理|隐藏的感受|真正想要|真正需要|如何看待自己|准备度/.test(p))return "内在";
- if(/现状|状态|处境|基础|准备情况|准备程度|当前|目前|临场状态|核心提示|整体倾向|今日主题|本周主题|本月主题|本季度主题|年度总主题|作品核心主题|问题核心|已有基础|现实呈现|表面状况|真实状况/.test(p))return "现状";
+ if(/外部限制|外部压力|潜在变数|潜在风险|阻力与风险|主要风险|风险与代价|风险提示|潜在障碍|预算与成本|隐藏成本/.test(p))return "阻碍";
+ if(/整体倾向|整体判断|是非结果|可能结果|发展潜力|成长方向|最终|长期影响|短期影响|后续趋势|未来走向|近期趋势|采取行动后的可能趋势|选择带来的主要收益|最终整合方向/.test(p))return "结果";
+ if(/外部环境|外部因素|市场环境|竞争环境|组织因素|家庭\/工作影响|现实条件|交通与住宿|市场\/合作环境/.test(p))return "外部";
+ if(/^(一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月|周一|周二|周三|周四|周五|周末|近期|中期|后期)$/.test(p)||/阶段|本周|本月|本季度|年度|上一阶段|下一阶段|新周期|过去一年的/.test(p))return "阶段";
+ if(/内在|需求|感受|情绪|认知|信念|态度|期待|欲望|想法|表达|边界|自我|价值观|亲密需求|思维|心理|隐藏的感受|真正想要|真正需要|如何看待自己|准备度|吸引与欲望/.test(p))return "内在";
+ if(/现状|状态|处境|基础|准备情况|准备程度|当前|目前|临场状态|核心提示|今日主题|本周主题|本月主题|本季度主题|年度总主题|作品核心主题|问题核心|已有基础|现实呈现|表面状况|真实状况|事业\/学业|感情\/人际|金钱\/现实|出行目的/.test(p))return "现状";
+ if(/沟通与信任|容易忽略的因素|主要影响|整体人物气质|外在形象/.test(p))return "主题";
  const t=(guide||"").replace(/支持或限制|支持、限制|具体表现、支持或限制/g,"");
  if(/误会来源|形成原因|深层原因|根本原因|原因|成因|来源|根源|动机|为什么/.test(t))return "原因";
+ if(/建议|行动|策略|怎么做|下一步/.test(t))return "行动";
+ if(/挑战|阻碍|风险|限制|代价|困难|障碍/.test(t))return "阻碍";
+ if(/机会|助力|支持|资源|优势/.test(t))return "支持";
  return originalPositionRoleHuman(position,t);
-};
-function isPersonalityQuestion(q,position,guide){
+};function isPersonalityQuestion(q,position,guide){
  const terms=/性格|个性|为人|脾气|气质|人品|人物画像/;
  const slot=(position||"")+" "+(guide||"");
  return terms.test(slot)||(/性格|个性|为人|脾气|气质|人品/.test(q||"")&&/核心提示|整体人物气质/.test(position||""));
@@ -2442,8 +2441,8 @@ questionIntent=function(q){
   ||/(什么时候|啥时候|何时|哪天|几天|几周|几月|几号|多久|多长时间).{0,12}(主动联系|联系我|找我|回复我|回消息|发消息|发信息|给我消息|约我|表白|推进关系)/.test(text)
   ||/(主动联系我|主动找我|来找我|回复我|给我消息|约我见面|向我表白)/.test(text);
  const success=/成功|顺利|通过|考上|录取|买到|买成|拿到|完成|达成|办成|谈成|找到工作|获得offer|能不能|能否|成不成/.test(text);
- const timing=base.time;
- return {...base,topic,suitability,actorAction,success,yesno:base.yesno||suitability||actorAction||success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
+ const timing=base.time||/啥时候|哪天|几天|几周|几号|何时|多长时间|时间点|时间范围/.test(text);
+ return {...base,time:timing,topic,suitability,actorAction,success,yesno:base.yesno||suitability||actorAction||success,judgmentType:timing?"timing":suitability?"suitability":actorAction?"actor_action":success||base.yesno?"success":base.choice?"choice":"exploratory"};
 };
 /* Explicit 56-card minor-arcana domain matrix.
    Axis order: love, work, money, study, travel, family.
@@ -2605,6 +2604,113 @@ yesNoJudgment=function(cards){
  const consistency=Math.max(positive.length,negative.length)/(evidence.length||1);
  const confidence=(resultEvidence.length&&new Set(evidence.map(x=>x.card.role)).size>=3&&Math.abs(net)>=0.2&&consistency>=0.6)?"中等":(evidence.length>=3&&Math.abs(net)>=0.3)?"有限":"较低";
  return {net,verdict,confidence,evidence,positive,negative,hasOutcome,topic,judgmentType:suitability?"suitability":actorAction?"actor_action":"success"};
+};
+
+
+/* Final interpretation layer: make each card's practical meaning change with domain and spread role. */
+const originalHumanCardAnswer=humanCardAnswer;
+function tarotDomainFocus(topic){
+ const map={
+  love:"双方的互动、回应是否持续、投入是否对等，以及关系有没有落实到具体安排",
+  work:"岗位职责、能力证据、团队资源、薪酬条件与实际执行结果",
+  money:"现金流、预算、合同条款、总成本与资金安全余量",
+  study:"知识掌握、错题反馈、复习节奏、答题表现与剩余时间",
+  travel:"证件、交通、住宿、预算、行程衔接与备用安排",
+  family:"责任分工、沟通方式、相处边界与长期支持",
+  general:"目标是否清楚、现实条件是否到位、行动能否持续以及结果能否验证"
+ };
+ return map[topic]||map.general;
+}
+function tarotActionStep(card,reversed,topic){
+ const name=card.name,suit=card.suit||"";
+ const majors={
+  "愚人":"先做低成本的小规模尝试，把预算、时间和退出条件设好，不要一次押上全部资源。",
+  "魔术师":"把手头能用的资源列出来，主动联系关键人或渠道，并把想法落实成一个可检查的行动。",
+  "女祭司":"先补齐尚未掌握的信息，核实事实和细节；暂时不要因为猜测或催促而仓促表态。",
+  "皇后":"把精力放在持续经营和照顾实际需求上，同时明确自己愿意投入的时间与资源。",
+  "皇帝":"先定规则、边界、预算和责任分工，再按计划执行，不要让临时情绪改变底线。",
+  "教皇":"优先走正规流程，向可靠的专业人士或正式渠道确认要求，重要事项保留书面记录。",
+  "恋人":"把真正看重的条件排出优先级，与相关的人坦诚确认选择，不要长期停在摇摆状态。",
+  "战车":"确定一个明确目标和近期里程碑，集中力量推进，但每一步都检查是否偏离方向。",
+  "力量":"用稳定而持续的方式推进，先管理冲动和情绪，再处理最难但最重要的一件事。",
+  "隐士":"暂时从外界意见中抽离，独立复盘资料、成本和真实需求，想清楚再行动。",
+  "命运之轮":"为变化准备备用方案，机会出现时及时响应，但不要把偶然的顺利当成长期保证。",
+  "正义":"逐项核对事实、数字、合同和双方责任，所有重要决定都以可验证的信息为依据。",
+  "倒吊人":"先暂停无效投入，换一个角度评估机会成本，确认继续等待是否真的值得。",
+  "死神":"结束已经失效的做法，明确旧安排的收尾步骤，再把资源转向新的方案。",
+  "节制":"把目标拆成几个可执行的小步骤，协调时间、资源和各方节奏，逐步修正。",
+  "恶魔":"先识别让自己难以退出的依赖、债务或诱因，设定止损线，不再追加无把握的投入。",
+  "高塔":"先检查最脆弱的环节并准备应急方案，把隐患摊开处理，不要等问题扩大才补救。",
+  "星星":"设定一个可量化的长期目标，再安排每周能完成的具体行动，用进度而不是想象检验希望。",
+  "月亮":"把担忧和事实分开，逐条核实信息来源，暂缓不可逆决定，避免凭猜测行动。",
+  "太阳":"把信息、需求和成果说清楚，主动争取公开沟通，并确认对方理解与安排一致。",
+  "审判":"复盘之前的选择和结果，回应已经出现的机会，给自己设定一个明确的决定期限。",
+  "世界":"完成收尾、确认交付与责任，整理已有成果，并为下一阶段做好衔接。"
+ };
+ if(majors[name])return majors[name];
+ const suitSteps={
+  love:{权杖:"主动提出一次具体、轻松的互动安排，同时观察对方是否愿意持续回应。",圣杯:"把自己的真实感受和需要说清楚，也给对方表达的空间，不用试探代替沟通。",宝剑:"把误会、边界和期待讲明白，依据实际言行判断，不反复揣测没有说出口的内容。",星币:"用稳定的联系、见面安排和兑现承诺来经营关系，观察投入是否长期对等。"},
+  work:{权杖:"把最重要的任务排出先后，主动争取资源并设定交付节点，避免同时铺开太多项目。",圣杯:"先和相关同事或负责人对齐需求与分工，把人际感受转成明确的协作约定。",宝剑:"整理岗位要求、绩效标准和沟通记录，重要职责与薪酬承诺尽量落实到书面。",星币:"把技能、项目成果和可量化业绩整理出来，用具体证据争取岗位或薪酬条件。"},
+  money:{权杖:"先冷静比较真实报价和购买必要性，设定预算上限，不因限时优惠而仓促付款。",圣杯:"给情绪性消费留出冷静期，先确认这笔支出是否符合长期需要和承受能力。",宝剑:"逐项核对合同、利率、费用、退款与违约条款，不接受无法写入文件的口头承诺。",星币:"列出首付、月供、保险、税费、维护和应急储备，按总成本而不是标价作决定。"},
+  study:{权杖:"把剩余时间切成短周期训练，先攻克高频重点，再用限时练习检查速度和准确率。",圣杯:"先建立容易坚持的学习节奏，降低开始的心理阻力，并用小目标恢复信心。",宝剑:"按错题类型拆解知识漏洞，训练独立作答和审题表达，不只看答案觉得自己会了。",星币:"固定每日练习和复盘时间，记录正确率变化，把基础题和薄弱章节逐项补齐。"},
+  travel:{权杖:"把交通衔接和转场时间留足，避免行程排得过满，并准备延误时的替代路线。",圣杯:"出发前和同行者确认预算、节奏及各自期待，给休息和临时调整留空间。",宝剑:"再次核对证件、票务、酒店地址、退改规则和交通时间，保存重要订单信息。",星币:"列出住宿、交通、餐饮和备用支出，确认预算足够覆盖意外变化。"},
+  family:{权杖:"先明确这件事由谁负责、谁来决定，讨论时放慢语气，不要急着争输赢。",圣杯:"用具体感受和需要表达关心，避免用指责或冷处理让家人猜测。",宝剑:"把旧事、事实和当前诉求分开谈，先确认彼此理解一致，再讨论解决办法。",星币:"把家务、费用和照顾责任写清楚，重新分配长期负担，避免默认由一个人承担。"}
+ };
+ const base=(suitSteps[topic]&&suitSteps[topic][suit])||"把这件事拆成一个近期可完成、可以检查结果的小步骤，并提前确认所需资源和风险边界。";
+ const rank=card.name.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+ const rankSteps={"王牌":"先从一个小规模试点开始，验证可行性。","二":"把两个关键选项放在同一标准下比较。","三":"邀请相关的人参与，并及时收集反馈。","四":"先建立稳定的规则和可持续节奏。","五":"优先补上最明显的短板，避免继续扩大损失。","六":"合理分配资源，必要时寻求互相支持。","七":"复查当前策略，确认投入是否仍然有效。","八":"把行动变成规律练习或持续执行。","九":"独立检查成果，不要只依赖他人的评价。","十":"评估长期承受能力和后续责任，避免只顾眼前完成。","侍从":"先学习、询问并做一次小测试。","骑士":"可以推进，但给速度设限，避免冲动和遗漏。","皇后":"把质量和持续照顾放在前面，避免过度消耗自己。","国王":"建立清晰计划、指标和责任归属，定期检查执行情况。"};
+ return base+" "+(rankSteps[rank]||"");
+}
+function tarotRoleApplication(card,reversed,topic,question,position,guide,role){
+ const domain=tarotDomainFocus(topic),name=card.name,suit=card.suit||"";
+ const suitReality={
+  权杖:"主动性、推进速度、竞争和执行节奏",
+  圣杯:"情绪回应、关系氛围、合作意愿和真实需求",
+  宝剑:"沟通信息、判断、规则、合同与边界",
+  星币:"现实资源、金钱成本、技能积累和稳定投入"
+ };
+ const reality=suitReality[suit]||("「"+(card.keywords||"核心课题")+"」所代表的变化与选择");
+ const orientation=reversed?"逆位提示这部分可能受阻、过度、延迟或表达失衡":"正位说明这项主题较容易表现出来，但仍要看现实条件";
+ const score=outcomeTone({card:name,reversed});
+ const resultDirection=score>0.18?"较有利":score< -0.18?"偏受阻":"仍有变数";
+ const resultDomains={
+  love:score>0.18?"关系有机会靠近、修复或逐渐明确":score< -0.18?"关系推进容易受阻，互动或承诺未必稳定":"关系走向尚未定型，关键看双方是否持续回应",
+  work:score>0.18?"工作机会、项目推进或职业目标较有落实空间":score< -0.18?"工作推进容易遇到条件、沟通或执行阻力":"职业结果仍取决于岗位条件、资源和实际表现",
+  money:score>0.18?"资金安排、交易或购买计划较有推进空间":score< -0.18?"资金压力、额外成本或交易风险需要优先处理":"财务结果尚不明朗，必须核对现金流和总成本",
+  study:score>0.18?"学习成果或考试表现较有发挥空间":score< -0.18?"成绩容易受知识漏洞、节奏或临场状态影响":"考试结果仍取决于真实掌握程度和后续训练",
+  travel:score>0.18?"行程、手续或出行安排较有落实空间":score< -0.18?"出行容易受手续、交通或预算问题影响":"出行安排尚有变数，需要逐项确认",
+  family:score>0.18?"家庭关系或责任协调有改善空间":score< -0.18?"家庭互动容易受沟通、边界或责任分配影响":"家庭关系走向取决于双方是否愿意调整相处方式",
+  general:score>0.18?"事情有较好的推进空间":score< -0.18?"事情推进会受到明显条件或执行阻力":"事情仍有变数，需要结合现实反馈判断"
+ };
+ const otherObservation={
+  love:"观察对方是否主动发起联系、愿意安排见面、持续回应并兑现承诺，不把牌面当成读心结论。",
+  work:"观察相关人员是否给出明确职责、资源、反馈和书面承诺，不把客气表达直接当成支持。",
+  money:"观察交易方是否提供完整报价、合同、费用明细和可核验凭证，不以口头保证代替证据。",
+  study:"观察老师或同伴是否给出具体反馈、资料和可执行帮助，以实际支持而非主观期待为准。",
+  travel:"观察同行者或服务方是否确认时间、订单、费用和责任，保留可以核实的记录。",
+  family:"观察家人是否愿意沟通、分担责任并兑现约定，不单凭沉默或一句话推断真实想法。",
+  general:"观察相关人员是否有持续、具体、可验证的言行；不要把猜测当成对方真实想法。"
+ };
+ const roleText={
+  现状:"这张牌落在「"+position+"」位，描述的是事情已经呈现出来的状态。现实中优先核对"+domain+"；不要把现状牌直接当成未来结局。",
+  原因:"这张牌落在「"+position+"」位，更像指出事情形成现在局面的机制，线索集中在"+reality+"。它说明值得检查什么，不等于已经证明某个人的动机。",
+  内在:"这张牌落在「"+position+"」位，反映你在这件事里的需求、顾虑或判断习惯。可以问自己："+domain+"是否正影响你的选择？",
+  他人:"这张牌落在「"+position+"」位，只能作为对方外在互动的线索；"+otherObservation[topic]+"牌面不能替代对方亲口表达和现实行动。",
+  外部:"这张牌落在「"+position+"」位，重点不在个人心情，而在外部制度、环境、资源或客观条件。需要核对"+domain+"是否真实存在。",
+  支持:"这张牌落在「"+position+"」位，指出可利用的资源或机会，重点是把"+reality+"转成现实帮助；如果条件暂时不可获得，就不能把它算作已经到手的优势。",
+  阻碍:"这张牌落在「"+position+"」位，指出目前最容易卡住的环节，问题可能落在"+domain+"。先处理这处风险或代价，比继续催进度更重要。",
+  行动:"这张牌落在「"+position+"」位，不是在预告结果，而是在给出下一步做法："+tarotActionStep(card,reversed,topic),
+  结果:"这张牌落在「"+position+"」位，按现有条件结果"+resultDirection+"；"+resultDomains[topic]+"。"+orientation+"，不是保证。",
+  阶段:"这张牌落在「"+position+"」位，只说明过程中的阶段节奏，不代表全程结果。"+(typeof timingBand==="function"?(function(){const t=timingBand({card:name,reversed});return "节奏参考为"+t.band+"（"+t.window+"），"+t.basis+"。";})():"")+"现实中要看"+domain+"的进度节点。",
+  选项:"这张牌落在「"+position+"」位，描述这条选择路径可能带来的体验与代价。比较时把"+domain+"放在同一标准下，尤其确认最坏情况和退出成本。",
+  主题:"这张牌落在「"+position+"」位，提示主问题中最值得关注的主题是"+(card.keywords||"当前核心课题")+"；判断时仍要回到"+domain+"，不要脱离问题套用牌义。"
+ };
+ return roleText[role]||("这张牌需要结合「"+position+"」位和"+domain+"理解。");
+}
+humanCardAnswer=function(card,reversed,topic,question,position,guide,role){
+ const answer=originalHumanCardAnswer(card,reversed,topic,question,position,guide,role);
+ const applied=tarotRoleApplication(card,reversed,topic,question,position,guide,role||positionRole(position,guide));
+ return answer+" "+applied;
 };
 
 const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getCardAnswer:(cardName,topic,position,reversed=false)=>{const card=deck.find(c=>c.name===cardName);return card?humanCardAnswer(card,reversed,topic,"",position,"",positionRole(position,"")):"";},getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable)),getJudgment:(question,rows)=>{const topic=classify(question);const input=rows.map(x=>({...x,role:x.role||positionRole(x.position,x.positionGuide)}));input.question=question;input.topic=topic;return yesNoJudgment(input)}};
