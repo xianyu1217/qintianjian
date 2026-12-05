@@ -86,3 +86,15 @@ for(let a=1;a<=36;a++)for(let b=1;b<=36;b++){
  assert.equal(pair.cards.length,2);
  assert.ok(pair.meaning.length>0);
 }
+
+assert.equal(L.questionIntent("我什么时候能买到车？"),"timing");
+assert.equal(L.questionIntent("他什么时候会主动联系我？"),"timing");
+assert.equal(L.questionIntent("他会主动联系我吗？"),"action");
+const timedCar=L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,31,14,27,22,21,33]});
+assert.equal(timedCar.spreadAnalysis.intent,"timing");
+assert.match(timedCar.spreadAnalysis.verdict,/触发点|延后|成熟/);
+const roleAware=L.interpret({question:"考试能通过吗？",spread:"exam",cards:[26,31,16,31,21,6,27,33,31]});
+assert.equal(roleAware.positions[3].role,"risk");
+assert.equal(roleAware.spreadAnalysis.positionEvidence[3].value,0,"a positive card in a weakness slot must not be counted as an independent support");
+assert.equal(roleAware.positions[8].role,"outcome");
+assert.equal(roleAware.spreadAnalysis.positionEvidence[8].value,2,"outcome position must carry additional weight");
