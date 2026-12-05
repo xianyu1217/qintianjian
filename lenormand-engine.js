@@ -153,7 +153,9 @@ function directAnswer(q,rows,topic,kind){
  if(kind.actorAction){
   const evidence=rows.filter(c=>[1,12,24,25,27,28,29,31,33].includes(c.id));
   if(!evidence.length)return "这组牌没有出现足够明确的联系、人物或结果信号，不能直接断定对方会不会主动。重点观察对方是否实际发消息、提出见面或持续回应。";
-  return s>=2?"牌面偏向有联系或互动机会，尤其是"+evidence.map(c=>c.name).join("、")+"所代表的消息、人物或情感信号；但仍要以对方实际发起联系和持续回应为准。":s<=-2?"目前主动联系的条件偏弱，"+names+"显示关系可能受阻、迟疑或消耗；不宜把零星信号当成明确行动。":"有互动可能，但主动性并不稳定；更像先有消息或试探，再看对方是否愿意落实。";
+  const actionText=s>=2?"牌面偏向有联系或互动机会，尤其是"+evidence.map(c=>c.name).join("、")+"所代表的消息、人物或情感信号；":s<=-2?"目前主动联系的条件偏弱，"+names+"显示关系可能受阻、迟疑或消耗；":"有互动可能，但主动性并不稳定，更像先有消息或试探；";
+  if(kind.time){const windows=[...new Set(evidence.map(c=>c.timing).filter(x=>x!=="依周牌"&&x!=="不定"))];return actionText+"时间节奏参考为"+(windows.join("、")||"暂时不明")+"，但这不是具体日期承诺。仍要以对方实际发起联系、明确回应或落实见面为准。";}
+  return actionText+"仍要以对方实际发起联系和持续回应为准。";
  }
  if(kind.type==="timing"){
   const timingRows=rows.filter(c=>![6,7,8,21,23,36].includes(c.id));
@@ -173,7 +175,18 @@ function draw(question,spreadId,selection){
  let chosen=ids.length?ids.map(id=>byId[id]).filter(Boolean):cards.slice().sort(()=>Math.random()-.5).slice(0,def.positions.length);
  if(chosen.length!==def.positions.length)throw new Error("牌数与牌阵位置不一致："+def.positions.length);
  const rows=chosen.map((c,i)=>({...c,position:def.positions[i][0],positionGuide:def.positions[i][1],role:positionRole(def.positions[i][0]),detail:cardReading(c,false,topic,def.positions[i][0],q)}));
- const pairs=pairLines(rows,topic);
+ let pairs=pairLines(rows,topic);
+ if(spreadId==="tableau"){
+  pairs=[];
+  const addPair=(a,b,relation)=>pairs.push({cards:[a.name,b.name],relation,text:relation+"相邻组合："+pairMeaning(a,b,topic)});
+  for(let i=0;i<36;i++){
+   const row=Math.floor(i/9),col=i%9;
+   if(col<8)addPair(rows[i],rows[i+1],"左右");
+   if(row<3)addPair(rows[i],rows[i+9],"上下");
+   if(row<3&&col<8)addPair(rows[i],rows[i+10],"右下斜向");
+   if(row<3&&col>0)addPair(rows[i],rows[i+8],"左下斜向");
+  }
+ }
  const s=score(rows);
  const synthesis=pairs.map((p,i)=>p.cards.join("＋")+"："+p.text).join("\n");
  const domainGuide={
@@ -189,8 +202,8 @@ function draw(question,spreadId,selection){
  const analysis={topic,intent:kind,score:s,pairs,synthesis:"相邻牌组合："+synthesis+"\n\n领域落点："+(domainGuide[topic]||domainGuide.general),specialized:"",crossLinks:pairs};
  if(spreadId==="tableau"){
   const people=rows.filter(x=>[28,29].includes(x.id));
-  const neighbours=people.map(p=>{const idx=rows.findIndex(x=>x.id===p.id);return {person:p.name,near:rows.slice(Math.max(0,idx-2),Math.min(rows.length,idx+3)).filter(x=>x.id!==p.id).map(x=>x.name)};});
-  analysis.specialized="大 tableau 读取以人物牌为焦点，优先看人物牌周围邻牌，再看同一行列与镜像位置。当前人物牌邻近线索："+(neighbours.length?neighbours.map(x=>x.person+"附近："+x.near.join("、")).join("；"):"本次未出现男人或女人人物牌，不能指定人物焦点。");
+  const neighbours=people.map(p=>{const idx=rows.findIndex(x=>x.id===p.id),row=Math.floor(idx/9),col=idx%9,near=[];for(let r=Math.max(0,row-1);r<=Math.min(3,row+1);r++)for(let c=Math.max(0,col-1);c<=Math.min(8,col+1);c++){const j=r*9+c;if(j!==idx)near.push(rows[j].name);}return {person:p.name,position:row+1+"行"+(col+1)+"列",near};});
+  analysis.specialized="大 tableau 按4×9布局读取，组合优先采用横向、纵向和斜向邻牌，不跨行误连。人物牌作为焦点，先看八方邻牌，再看所在行列与远近。当前人物牌位置："+(neighbours.length?neighbours.map(x=>x.person+"位于"+x.position+"，周围牌："+x.near.join("、")).join("；"):"本次未出现男人或女人人物牌，不能指定人物焦点。");
  }
  return {question:q,spreadId,spreadName:def.name,topic,intent:kind,cards:rows,conclusion,analysis};
 }
