@@ -63,3 +63,26 @@ assert.equal(feelings.spreadAnalysis.intent,"feelings");
 assert.match(feelings.spreadAnalysis.verdict,/好感|顾虑|态度/);
 assert.equal(L.interpret({question:"我什么时候买房？",spread:"housing",cards:[4,15,17,19,25,27,21,1,31]}).domain,"房产／居住");
 assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).spreadAnalysis.positionEvidence[8].weight,2);
+
+const forward=L.pairRead(L.cards[0],L.cards[26],"work");
+const reverse=L.pairRead(L.cards[26],L.cards[0],"work");
+assert.equal(forward.source,"curated");
+assert.equal(reverse.source,"compositional");
+assert.notEqual(forward.meaning,reverse.meaning,"Lenormand pair order must change the reading");
+assert.equal(L.pairRead(L.cards[14],L.cards[33],"money").classes[0],"resource");
+assert.equal(L.pairRead(L.cards[24],L.cards[18],"love").classes[0],"relationship");
+assert.equal(L.pairRead(L.cards[24],L.cards[18],"work").classes[0],"institution");
+const positionSpecific=L.interpret({question:"这笔投资能赚钱吗？",spread:"nine",cards:[15,34,3,5,14,27,22,31,33]});
+assert.match(positionSpecific.positions[0].reading,/资金|资源|支持/);
+assert.match(positionSpecific.positions[4].reading,/工作|策略|岗位/);
+const grandNarrative=L.interpret({question:"我什么时候能买到车？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+assert.equal(typeof grandNarrative.answer,"string");
+assert.ok(grandNarrative.answer.length>60);
+assert.equal(typeof grandNarrative.judgement.judgement,"string");
+assert.equal(grandNarrative.domain,"购车");
+for(let a=1;a<=36;a++)for(let b=1;b<=36;b++){
+ if(a===b)continue;
+ const pair=L.pairRead(L.cards[a-1],L.cards[b-1],"general");
+ assert.equal(pair.cards.length,2);
+ assert.ok(pair.meaning.length>0);
+}
