@@ -3,6 +3,12 @@ const lenormand=require("./lenormand-engine.js");
 const deck=lenormand.getDeck();
 assert.equal(deck.length,36,"Lenormand has exactly 36 cards");
 assert.equal(new Set(deck.map(x=>x.id)).size,36,"all 36 Lenormand card IDs are unique");
+const domains=["love","work","money","study","travel","family"];
+for(const card of deck){
+ const meanings=domains.map(domain=>lenormand.cardReading(card,false,domain,"核心","测试问题"));
+ assert.equal(new Set(meanings).size,6,card.name+" has distinct contextual readings in all six core domains");
+}
+
 assert.equal(deck[0].name,"骑士");
 assert.equal(deck[35].name,"十字架");
 const spreads=lenormand.getSpreads();
