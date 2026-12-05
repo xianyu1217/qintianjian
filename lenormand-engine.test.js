@@ -35,3 +35,7 @@ assert.ok(L.interpret({question:"她会联系我吗？",spread:"contact",cards:[
 assert.ok(L.interpret({question:"我们还有机会复合吗？",spread:"reconciliation",cards:[24,29,28,8,18,21,31]}).spreadAnalysis.special.includes("分开根源"));
 assert.ok(L.interpret({question:"我什么时候会遇到桃花？",spread:"romance",cards:[24,9,20,28,12,21,31]}).spreadAnalysis.special.includes("桃花时间"));
 assert.ok(L.interpret({question:"对方是不是有第三者？",spread:"thirdparty",cards:[24,28,7,12,6,22,27,21,31]}).spreadAnalysis.special.includes("证据链"));
+
+assert.equal(L.detectDomain("对方是不是有第三者？"),"love");
+assert.equal(L.detectDomain("我什么时候可以买房？"),"home");
+assert.equal(L.detectDomain("这笔投资能赚钱吗？"),"money");
