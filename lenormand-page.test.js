@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const page=fs.readFileSync("lenormand/index.html","utf8");
+const home=fs.readFileSync("index.html","utf8");
+assert.ok(page.includes("../lenormand-engine.js"),"Lenormand page loads its native engine");
+assert.ok(page.includes("QINTIANJIAN_LENORMAND"),"Lenormand page calls the Lenormand API");
+assert.ok(page.includes("new URLSearchParams(location.search).get(\"question\")"),"question is carried over from the divination center");
+assert.ok(page.includes("大 tableau")&&page.includes("九宫格")||page.includes("tableau"),"page exposes native Lenormand spreads");
+assert.ok(page.includes("相邻牌组合")&&page.includes("逐张牌位解读"),"page renders card-by-card and combination reports");
+assert.ok(page.includes("不使用塔罗的大阿尔卡那、小阿尔卡那或正逆位体系"),"page states that Lenormand uses its own reading method");
+assert.ok(home.includes('./lenormand/?question='),"the divination center routes single-system Lenormand readings to the standalone page");
+console.log("Lenormand page checks passed.");
