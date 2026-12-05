@@ -1,5 +1,15 @@
 const assert=require("node:assert/strict");const L=require("./lenormand-engine.js");
-assert.equal(L.cards.length,36);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
+assert.equal(L.cards.length,36);assert.equal(Object.keys(L.spreadDefinitions).length,14);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
 const r=L.interpret({question:"我能顺利通过考试吗？",spread:"three",cards:[26,31,33]});assert.equal(r.domain,"考试");assert.equal(r.cards.length,3);assert.ok(r.pairReadings.length>=3);assert.match(r.answer,/考试|成绩|知识/);
 const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});assert.equal(gt.type,"grand_tableau");assert.equal(gt.rows.length,4);assert.equal(gt.columns.length,9);assert.ok(gt.person.knight.length>0);assert.equal(gt.houses.length,36);
 console.log("Lenormand engine tests passed.");
+for(const [spread,def] of Object.entries(L.spreadDefinitions)){
+ if(spread==="grand_tableau") continue;
+ const cards=Array.from({length:def.count},(_,i)=>i+1);
+ const report=L.interpret({question:"测试"+def.name,spread,cards});
+ assert.equal(report.positions.length,def.count,spread+" positions");
+ assert.equal(report.spreadName,def.name);
+}
+assert.equal(L.interpret({question:"他会联系我吗？",spread:"relationship",cards:[1,12,24,28,6,21,31]}).positions[3].label,"对方可观察的态度");
+assert.equal(L.interpret({question:"我的车能顺利买到吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).domain,"购车");
+assert.throws(()=>L.interpret({question:"失物在哪里？",spread:"lost",cards:[1,2,3]}),/需要9张牌/);
