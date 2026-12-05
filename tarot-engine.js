@@ -590,7 +590,7 @@ function specializedReading(q,result,spreadId){
   const evidenceLine=evidence.map(x=>x.card.position+"位"+x.card.card+"（"+x.card.orientation+"，"+(x.contribution>0?"提供正向支持":x.contribution<0?"提示限制或代价":"保持中性")+(x.card.role==="结果"?",主结果权重":x.card.role==="支持"?",辅助支持权重":x.card.role==="阻碍"?",风险修正权重":"")+")").join("；");
   const judgmentTitle=intent.actorAction?"【对方行动判断】":intent.suitability?"【适配度判断】":"【是非结果判断】";
   const judgmentBasis=intent.actorAction
-   ?"只采用对方表现、结果或当前状态等能反映对方行为的牌位；行动建议牌只说明你能做什么，不计入对方是否主动的判断。"
+   ?"只采用对方表现位或结果位作为对方行动证据；现状、时间、支持和行动建议牌都不能替对方作出行动承诺。"
    :intent.suitability
     ?"判断重点是长期需求、现实成本和条件匹配，不把“能做到”直接等同于“适合去做”。"
     :judgment.hasOutcome?"结果位是主依据，支持位确认可用条件，阻碍位判断代价与延迟。":"本牌阵没有独立结果位，按现状、外部、支持与阻碍位置综合判断。";
@@ -824,7 +824,7 @@ positionRole=function(position,guide){
  // Decision-function labels take priority over temporal words such as "本月" or "下一阶段".
  if(/建议|行动|策略|改善|修复|应对|准备方法|冲刺|突破路径|第一步|下一步|推进|提升|释放的部分|自我支持|建立健康关系|主动拓展|完成作品的下一步|可获得的指引/.test(p))return "行动";
  if(/下一阶段挑战|挑战|阻碍|风险|短板|代价|成本|漏洞|冲突|分歧|困难|薄弱环节|限制|顾虑|隐忧|压力|消耗|障碍|失衡|误解|信任受损|信息不对称|缺口|尚未完成的事|需要告别的旧模式|仍需看清的问题/.test(p))return "阻碍";
- if(/过去一年的收获|阶段成果|值得保留与感谢|外部助力|外部支持|潜在机会|机会与助力|可用资源|已有资源|可依靠的支持|可用助力|有利条件|有利资源|支持条件|关系与支持|优势|资源流入|吸引点|相遇渠道|社交机会来源/.test(p))return "支持";
+ if(/过去一年的收获|阶段成果|值得保留与感谢|下一阶段机会|外部助力|外部支持|潜在机会|机会与助力|机会|助力|可用资源|已有资源|可依靠的支持|可用助力|有利条件|有利资源|支持条件|关系与支持|优势|资源流入|吸引点|相遇渠道|社交机会来源/.test(p))return "支持";
  if(/方案A|方案B|选择A|选择B|路径A|路径B|替代方案|备用方案|备选计划|留任路径|转型路径/.test(p))return "选项";
  if(/对方|另一方|第三方|朋友的现实表现|家人的表现|决策者关注点/.test(p))return "他人";
  if(/误会来源|核心源头|问题根源|深层原因|分开的核心问题|想转型的真实原因|愿望背后的动机|原因|根源|动机|起因|过去影响/.test(p))return "原因";
