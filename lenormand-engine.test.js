@@ -13,3 +13,13 @@ for(const [spread,def] of Object.entries(L.spreadDefinitions)){
 assert.equal(L.interpret({question:"他会联系我吗？",spread:"relationship",cards:[1,12,24,28,6,21,31]}).positions[3].label,"对方可观察的态度");
 assert.equal(L.interpret({question:"我的车能顺利买到吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).domain,"购车");
 assert.throws(()=>L.interpret({question:"失物在哪里？",spread:"lost",cards:[1,2,3]}),/需要9张牌/);
+
+assert.equal(L.questionIntent("他会主动联系我吗？"),"action");
+assert.equal(L.questionIntent("这份工作适不适合我？"),"suitability");
+const action=L.interpret({question:"她会主动联系我吗？",spread:"three",cards:[1,12,31]});
+assert.equal(action.spreadAnalysis.intent,"action");
+assert.match(action.spreadAnalysis.verdict,/联系|动作/);
+const decision=L.interpret({question:"我应该选哪个方案？",spread:"decision",cards:[31,33,21,8,15]});
+assert.ok(decision.spreadAnalysis.special.includes("方案"));
+const car=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]});
+assert.ok(car.spreadAnalysis.special.includes("车况"));
