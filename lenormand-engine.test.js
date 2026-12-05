@@ -56,3 +56,10 @@ assert.equal(gt2.houseOfCard.length,36);
 assert.ok(gt2.evidence.length>=5);
 assert.ok(gt2.proximity);
 assert.ok(gt2.person.nearestOpportunities.length>0);
+
+assert.equal(L.detectDomain("我想买一套房子"),"home");
+const feelings=L.interpret({question:"他对我是什么想法？",spread:"feelings",cards:[28,24,18,6,31]});
+assert.equal(feelings.spreadAnalysis.intent,"feelings");
+assert.match(feelings.spreadAnalysis.verdict,/好感|顾虑|态度/);
+assert.equal(L.interpret({question:"我什么时候买房？",spread:"housing",cards:[4,15,17,19,25,27,21,1,31]}).domain,"房产／居住");
+assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]}).spreadAnalysis.positionEvidence[8].weight,2);
