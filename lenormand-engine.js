@@ -58,6 +58,44 @@ function pairRead(a,b,d){let k=a.id<b.id?a.id+"-"+b.id:b.id+"-"+a.id;let meaning
 function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
 function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
 function tableau(cs,d,opts){if(cs.length!==36)throw Error("大牌阵必须提供36张牌");let grid=Array.from({length:4},(_,r)=>cs.slice(r*9,r*9+9));let locate=n=>{let i=cs.findIndex(c=>c.name===n);return i<0?null:{i,r:Math.floor(i/9),c:i%9};};let who=opts.querent||"女人",p=locate(who),other=locate(who==="女人"?"男人":"女人");let mirror=x=>x?{left:cs[x.r*9+Math.max(0,x.c-1)].name,right:cs[x.r*9+Math.min(8,x.c+1)].name,above:x.r?cs[(x.r-1)*9+x.c].name:null,below:x.r<3?cs[(x.r+1)*9+x.c].name:null,opposite:cs[(3-x.r)*9+(8-x.c)].name}:null;let knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([r,c])=>[x.r+r,x.c+c]).filter(([r,c])=>r>=0&&r<4&&c>=0&&c<9).map(([r,c])=>cs[r*9+c].name):[];let row=x=>x?grid[x.r].map(c=>c.name):null;let col=x=>x?grid.map(r=>r[x.c].name):null;let houses=cs.map((c,i)=>({card:c.name,house:i+1,houseTheme:cards[i].core}));let nearest=(x,ids)=>x?cs.map((c,i)=>({c,i,dist:Math.abs(Math.floor(i/9)-x.r)+Math.abs(i%9-x.c)})).filter(o=>ids.includes(o.c.id)).sort((a,b)=>a.dist-b.dist).slice(0,5).map(o=>({card:o.c.name,distance:o.dist})):[];let rr=result(cs,d);return{type:"grand_tableau",domain:domains[d][0],person:{card:who,position:p?{row:p.r+1,column:p.c+1}:null,mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36])},counterpart:{position:other?{row:other.r+1,column:other.c+1}:null,distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,mirror:mirror(other),knight:knight(other)},houses,rows:grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")})),columns:Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name)})),development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:rr,methodNotes:["人物牌周围与所在行列优先描述当事人处境；人物距离仅表示牌面主题接近程度，不直接等同于时间。","镜像用于核对对照主题；骑士跳位用于寻找旁支关联，不取代相邻牌主线。","宫位以固定序号为房间，落入宫位的牌与宫位原主题交叉读取。","行列分别读取阶段叙事与贯穿因素，必须结合重复证据、阻碍牌和问题领域。"]};}
-function interpret(input){let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain);if(!cs.length)throw Error("没有可识别的雷诺曼牌");if(input.spread==="grand_tableau")return tableau(cs,d,input);let pairs=[];for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));for(let i=0;i<cs.length-2;i++)pairs.push({cards:cs.slice(i,i+3).map(c=>c.name),meaning:"三牌句法："+cs[i].keyword+"作为起因或主体，经由"+cs[i+1].keyword+"这一过程，落到"+cs[i+2].keyword+"所代表的结果。",context:"在"+domains[d][0]+"问题中，按起因—过程—结果连续阅读，不将三张牌拆成孤立牌意。"});let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → ");return{system:"Lenormand",domain:domains[d][0],spread:input.spread||"three",cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),mainLine:chain,pairReadings:pairs,judgement:r,answer:r.judgement+"。本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、位置句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};}
-const api={version:"0.2.0",cards,domains,detectDomain,normalize,interpret,tableau,pairRead};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+
+const spreadDefinitions={
+three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
+five:{name:"五张十字牌阵",count:5,positions:["核心现状","有利因素","阻碍因素","建议采取的方向","可能结果"]},
+seven:{name:"七张时间线牌阵",count:7,positions:["事情起点","目前状态","正在形成的变化","外部影响","主要阻碍","下一步发展","阶段结果"]},
+nine:{name:"九宫格牌阵",count:9,positions:["左上：过去影响","正上：潜在因素","右上：外部环境","正左：已经发生","中心：核心现状","正右：即将发生","左下：应对资源","正下：发展基础","右下：结果趋势"]},
+relationship:{name:"关系发展七张牌阵",count:7,positions:["问卜者当前状态","对方当前状态","问卜者的真实诉求","对方可观察的态度","双方互动现状","关系主要阻碍","近期关系走向"]},
+decision:{name:"选择决策五张牌阵",count:5,positions:["选项A的现实条件","选项A的发展趋势","选项B的现实条件","选项B的发展趋势","决策关键与取舍"]},
+timing:{name:"事件时间五张牌阵",count:5,positions:["事件是否已经启动","近期触发因素","主要延迟因素","下一阶段信号","时间节奏与窗口"]},
+lost:{name:"失物寻回九张牌阵",count:9,positions:["物品当前状态","是否仍在原处","可能所在环境","附近特征／容器","移动或转移迹象","经手人／接触因素","优先寻找方向","寻找时的阻碍","找回趋势"]},
+work:{name:"工作求职九张牌阵",count:9,positions:["当前职业处境","目标岗位／机会","招聘方或上级态度","竞争与同事因素","自身优势","现实阻碍","沟通／面试进展","合同与条件","最终落实趋势"]},
+money:{name:"财务收支九张牌阵",count:9,positions:["当前资金状况","主要收入来源","额外进账机会","固定支出","隐性损耗","债务／回款因素","可用资源","风险控制重点","近期财务趋势"]},
+exam:{name:"考试备考九张牌阵",count:9,positions:["当前基础","知识掌握","复习效率","薄弱环节","考试难度／外部条件","临场状态","资料与准备","关键提升点","通过与成绩趋势"]},
+car:{name:"购车决策九张牌阵",count:9,positions:["购车需求与现状","预算与资金","车源选择","车辆状况","卖方／经销商情况","贷款与手续","价格谈判","交付与时间","交易结果趋势"]},
+travel:{name:"出行安排七张牌阵",count:7,positions:["出行目的与准备","交通状况","同行者／外部环境","手续与预订","潜在延误或风险","行程变化","能否顺利成行"]},
+grand_tableau:{name:"大牌阵",count:36,positions:[]}
+};
+function positionLabel(spread,index,domain){
+ const def=spreadDefinitions[spread]; if(!def)return "第"+(index+1)+"张";
+ return def.positions[index]||"第"+(index+1)+"张";
+}
+function readPositions(cs,spread,domain){
+ const def=spreadDefinitions[spread]; if(!def||spread==="grand_tableau")return [];
+ return cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,domain),card:c.name,keyword:c.keyword,reading:"此位置由「"+c.name+"」落入。结合"+domains[domain][0]+"问题，"+c.core+"；应将它理解为「"+positionLabel(spread,i,domain)+"」这一环节的具体表现，而不是单独用吉凶定结果。"}));
+}
+
+function interpret(input){
+ let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
+ if(!cs.length)throw Error("没有可识别的雷诺曼牌");
+ const def=spreadDefinitions[spread];
+ if(!def)throw Error("不支持的牌阵："+spread);
+ if(cs.length!==def.count)throw Error(def.name+"需要"+def.count+"张牌，当前收到"+cs.length+"张");
+ if(spread==="grand_tableau")return tableau(cs,d,input);
+ let pairs=[];
+ for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));
+ for(let i=0;i<cs.length-2;i++)pairs.push({cards:cs.slice(i,i+3).map(c=>c.name),meaning:"三牌句法："+cs[i].keyword+"作为起因或主体，经由"+cs[i+1].keyword+"这一过程，落到"+cs[i+2].keyword+"所代表的结果。",context:"在"+domains[d][0]+"问题中，按起因—过程—结果连续阅读，不将三张牌拆成孤立牌意。"});
+ let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → ");
+ return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,answer:r.judgement+"。本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+}
+const api={version:"0.3.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
