@@ -98,6 +98,8 @@ assert.equal(roleAware.positions[3].role,"risk");
 assert.equal(roleAware.spreadAnalysis.positionEvidence[3].value,0,"a positive card in a weakness slot must not be counted as an independent support");
 assert.equal(roleAware.positions[8].role,"outcome");
 assert.equal(roleAware.spreadAnalysis.positionEvidence[8].value,2,"outcome position must carry additional weight");
+assert.equal(roleAware.spreadAnalysis.positionEvidence[8].weight,1,"outcome positions are already doubled in value and must not be doubled again");
+assert.equal(roleAware.spreadAnalysis.points,roleAware.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0),"reported points must match the single-application position weights");
 
 const contactStrong=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,24,6,1,27]});
 assert.ok(contactStrong.spreadAnalysis.intentEvidence);
