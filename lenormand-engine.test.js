@@ -50,7 +50,7 @@ assert.ok(triplet.reading.includes("核对"));
 const gt2=L.interpret({question:"我的感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(gt2.corners.length,4);
 assert.equal(gt2.diagonals.length,2);
-assert.equal(gt2.person.around.length,8);
+assert.equal(gt2.person.around.length,5);
 assert.equal(gt2.houses.length,36);
 assert.equal(gt2.houseOfCard.length,36);
 assert.ok(gt2.evidence.length>=5);
