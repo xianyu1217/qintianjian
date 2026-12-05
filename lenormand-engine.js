@@ -309,8 +309,9 @@ function draw(question,spreadId,selection){
  const analysis={topic,intent:kind,score:s,rawScore:score(rows),pairs,synthesis:"相邻牌组合："+synthesis+"\n\n领域落点："+(domainGuide[topic]||domainGuide.general),specialized:"",crossLinks:pairs};
  if(spreadId==="tableau"){
   const people=rows.filter(x=>[28,29].includes(x.id));
-  const neighbours=people.map(p=>{const idx=rows.findIndex(x=>x.id===p.id),row=Math.floor(idx/9),col=idx%9,near=[];for(let r=Math.max(0,row-1);r<=Math.min(3,row+1);r++)for(let c=Math.max(0,col-1);c<=Math.min(8,col+1);c++){const j=r*9+c;if(j!==idx)near.push(rows[j].name);}return {person:p.name,position:row+1+"行"+(col+1)+"列",near};});
-  analysis.specialized="大 tableau 按4×9布局读取，组合优先采用横向、纵向和斜向邻牌，不跨行误连。人物牌作为焦点，先看八方邻牌，再看所在行列与远近。当前人物牌位置："+(neighbours.length?neighbours.map(x=>x.person+"位于"+x.position+"，周围牌："+x.near.join("、")).join("；"):"本次未出现男人或女人人物牌，不能指定人物焦点。");
+  const neighbours=people.map(p=>{const idx=rows.findIndex(x=>x.id===p.id),row=Math.floor(idx/9),col=idx%9,near=[],knight=[];for(let r=Math.max(0,row-1);r<=Math.min(3,row+1);r++)for(let c=Math.max(0,col-1);c<=Math.min(8,col+1);c++){const j=r*9+c;if(j!==idx)near.push(rows[j].name);}for(const [dr,dc] of [[1,2],[1,-2],[-1,2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]]){const rr=row+dr,cc=col+dc;if(rr>=0&&rr<4&&cc>=0&&cc<9)knight.push(rows[rr*9+cc].name);}const mirror=rows[row*9+(8-col)];return {person:p.name,position:row+1+"行"+(col+1)+"列",near,knight,mirror:mirror&&mirror.id!==p.id?mirror.name:"无对照牌"};});
+  const personDistance=people.length===2?(()=>{const a=rows.findIndex(x=>x.id===28),b=rows.findIndex(x=>x.id===29);return Math.abs(Math.floor(a/9)-Math.floor(b/9))+Math.abs(a%9-b%9);})():null;
+  analysis.specialized="大 tableau 按4×9布局读取，组合优先采用横向、纵向和斜向邻牌，不跨行误连。人物牌作为焦点，先看八方邻牌，再看骑士跳位、同一行的镜像对照和所在行列。"+(personDistance!==null?"男人与女人的曼哈顿距离为"+personDistance+"格，距离越近通常表示现实关联越直接，距离远则需更多中间条件。":"") +"当前人物牌位置："+(neighbours.length?neighbours.map(x=>x.person+"位于"+x.position+"，周围牌："+x.near.join("、")+"；骑士跳位："+(x.knight.join("、")||"无")+"；同行镜像牌："+x.mirror).join("；"):"本次未出现男人或女人人物牌，不能指定人物焦点。");
  }
  return {question:q,spreadId,spreadName:def.name,topic,intent:kind,cards:rows,conclusion,analysis};
 }
