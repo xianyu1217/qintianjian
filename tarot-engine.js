@@ -821,6 +821,8 @@ questionIntent=function(q){
 const originalPositionRoleHuman=positionRole;
 positionRole=function(position,guide){
  const p=position||"";
+ // 明确的建议类牌位不能被“最终”误判为结果位。
+ if(/最终建议|建议方向|行动建议|发展建议|修复建议|建议行动|行动重点|稳妥行动|识别与行动/.test(p))return "行动";
  // Resolve semantic exceptions before broad word matches: external context is not
  // automatically a support, and an external limitation is still an obstacle.
  if(/外部限制|外部压力|潜在变数|潜在风险|阻力与风险|主要风险|风险与代价|风险提示|潜在障碍/.test(p))return "阻碍";
