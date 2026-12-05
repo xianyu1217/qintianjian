@@ -726,6 +726,8 @@ const personEvidenceTiming=tarot.draw("哪天她会给我发消息？","love",[
 ]);
 assert.ok(personEvidenceTiming.conclusion.includes("对方表现"),"timed actor-action conclusion identifies the only eligible person-evidence position");
 assert.ok(personEvidenceTiming.analysis.synthesis.includes("对方表现"),"timed actor-action synthesis uses the other-person position");
+assert.ok(!personEvidenceTiming.analysis.synthesis.includes("有好感"),"actor-action timing does not substitute feelings for observable behavior");
+assert.ok(personEvidenceTiming.analysis.synthesis.includes("实际发起联系"),"actor-action timing requires observable contact or a concrete arrangement");
 assert.equal(tarot.classify("我什么时候能拿到offer？"),"work","offer acquisition belongs to the work domain");
 
 /* The same difficult card must have distinct outcome, obstacle, other-person and advice readings. */
