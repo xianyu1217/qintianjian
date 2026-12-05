@@ -137,7 +137,7 @@ function tableau(cs,d,opts){
  const corners=[cs[0],cs[8],cs[27],cs[35]].map((c,i)=>({corner:["左上","右上","左下","右下"][i],card:c.name,meaning:c.core}));
  const diagonals=[
  {name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},
- {name:"右上至左下",cards:[8,16,22,24].map(i=>cs[i].name)}
+ {name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}
  ];
  const lines=grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")}));
  const columns=Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name),line:grid.map(r=>r[i].keyword).join(" → ")}));
