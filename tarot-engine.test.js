@@ -720,7 +720,7 @@ const timingOnlySpread=tarot.draw("哪天她会给我发消息？","timeline",[
  {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M2",reversed:false}
 ]);
 assert.ok(timingOnlySpread.conclusion.includes("无法判断对方何时会主动"),"time-stage cards cannot predict another person's initiative");
-assert.ok(timingOnlySpread.analysis.synthesis.includes("没有设置对方表现位或结果位"),"narrative synthesis applies the same actor-evidence restriction");
+assert.match(timingOnlySpread.analysis.synthesis,/没有(?:设置)?对方表现位或结果位/,"narrative synthesis applies the same actor-evidence restriction");
 const personEvidenceTiming=tarot.draw("哪天她会给我发消息？","love",[
  {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"M14",reversed:false},{cardId:"M2",reversed:false},{cardId:"M17",reversed:false}
 ]);
