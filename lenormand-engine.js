@@ -154,7 +154,8 @@ function cardReading(c,reversed,topic,position,q){
   34:"家庭共同财务、赡养、收入和支出是重点。",
   35:"住房、稳定生活和长期家庭安排需要落实。",
   36:"家庭责任较重，不能只靠一个人长期承担。"
- };
+ }
+};
  const topicMap=domainText[topic]||{};
  const contextual=topicMap[c.id]||base;
  const roleText={
