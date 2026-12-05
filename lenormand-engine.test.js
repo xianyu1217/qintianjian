@@ -98,3 +98,16 @@ assert.equal(roleAware.positions[3].role,"risk");
 assert.equal(roleAware.spreadAnalysis.positionEvidence[3].value,0,"a positive card in a weakness slot must not be counted as an independent support");
 assert.equal(roleAware.positions[8].role,"outcome");
 assert.equal(roleAware.spreadAnalysis.positionEvidence[8].value,2,"outcome position must carry additional weight");
+
+const contactStrong=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,24,6,1,27]});
+assert.ok(contactStrong.spreadAnalysis.intentEvidence);
+assert.equal(contactStrong.spreadAnalysis.intentEvidence.outcome,"信");
+assert.match(contactStrong.spreadAnalysis.verdict,/有联系意愿|实际行动/);
+const contactWeak=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,6,21,23,8]});
+assert.match(contactWeak.spreadAnalysis.verdict,/观望|行动条件偏弱/);
+const timingSoon=L.interpret({question:"我什么时候能买到车？",spread:"timing",cards:[1,1,4,27,31]});
+assert.ok(timingSoon.spreadAnalysis.intentEvidence.total>=2);
+assert.match(timingSoon.spreadAnalysis.verdict,/窗口打开|触发条件较近/);
+const timingDelayed=L.interpret({question:"我什么时候能买到车？",spread:"timing",cards:[1,6,21,8,36]});
+assert.ok(timingDelayed.spreadAnalysis.intentEvidence.total<=-2);
+assert.match(timingDelayed.spreadAnalysis.verdict,/延迟因素/);
