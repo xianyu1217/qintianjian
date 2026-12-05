@@ -736,6 +736,17 @@ function generateReport(type){
     return;
   }
 
+  // 雷诺曼单术：进入独立36张雷诺曼组合判读页面，并带入当前问题。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="雷诺曼"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){
+      alert("请填写具体占测问题。");
+      return;
+    }
+    location.href="./lenormand/?question="+encodeURIComponent(questionText);
+    return;
+  }
+
   // 六爻单术：进入真实六爻排盘工具，并带入当前问题。
   if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="六爻"){
     const questionText=document.getElementById("divQuestion").value.trim();
