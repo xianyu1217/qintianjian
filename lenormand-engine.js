@@ -148,13 +148,15 @@ function pairMeaning(a,b,topic){
 }
 function pairLines(rows,topic){const out=[];for(let i=0;i<rows.length-1;i++)out.push({cards:[rows[i].name,rows[i+1].name],text:pairMeaning(rows[i],rows[i+1],topic)});return out;}
 function score(rows){return rows.reduce((n,c)=>n+(c.polarity==="吉"?1:c.polarity==="凶"?-1:0),0);}
+function weightedScore(rows){const weights={结果:2.6,核心:2.2,发展:1.8,阻碍:1.7,支持:1.4,背景:1.1,外部:1.1,行动:0.8,主题:1};return rows.reduce((n,c)=>n+(c.polarity==="吉"?1:c.polarity==="凶"?-1:0)*(weights[c.role]||1),0);}
 function directAnswer(q,rows,topic,kind){
- const s=score(rows), names=rows.map(c=>c.name).join("、");
+ const s=weightedScore(rows), names=rows.map(c=>c.name).join("、");
  if(kind.actorAction){
-  const evidence=rows.filter(c=>[1,12,24,25,27,28,29,31,33].includes(c.id));
-  if(!evidence.length)return "这组牌没有出现足够明确的联系、人物或结果信号，不能直接断定对方会不会主动。重点观察对方是否实际发消息、提出见面或持续回应。";
-  const actionText=s>=2?"牌面偏向有联系或互动机会，尤其是"+evidence.map(c=>c.name).join("、")+"所代表的消息、人物或情感信号；":s<=-2?"目前主动联系的条件偏弱，"+names+"显示关系可能受阻、迟疑或消耗；":"有互动可能，但主动性并不稳定，更像先有消息或试探；";
-  if(kind.time){const windows=[...new Set(evidence.map(c=>c.timing).filter(x=>x!=="依周牌"&&x!=="不定"))];return actionText+"时间节奏参考为"+(windows.join("、")||"暂时不明")+"，但这不是具体日期承诺。仍要以对方实际发起联系、明确回应或落实见面为准。";}
+  const evidence=rows.filter(c=>[1,12,27,28,29].includes(c.id));
+  const messageCards=rows.filter(c=>[1,12,27].includes(c.id));
+  if(!messageCards.length)return "这组牌没有出现足够明确的骑士、鸟或信件等消息行动信号，不能直接断定对方会不会主动。即使有心、戒指等感情牌，也只能说明情感主题，不能代替对方实际联系的证据。重点观察是否真正发消息、提出见面或持续回应。";
+  const actionText=s>=2?"牌面偏向出现主动联系或互动推进，"+messageCards.map(c=>c.name).join("、")+"提供了消息行动线索；":s<=-2?"虽然出现了消息牌，但整体受阻信号较重，"+names+"显示联系可能延迟、反复或难以落实；":"有联系或沟通的迹象，但主动性和持续性尚不稳定；";
+  if(kind.time){const windows=[...new Set(messageCards.map(c=>c.timing).filter(x=>x!=="依周牌"&&x!=="不定"))];return actionText+"时间节奏参考为"+(windows.join("、")||"暂时不明")+"，但这不是具体日期承诺。仍要以对方实际发起联系、明确回应或落实见面为准。";}
   return actionText+"仍要以对方实际发起联系和持续回应为准。";
  }
  if(kind.type==="timing"){
@@ -187,7 +189,7 @@ function draw(question,spreadId,selection){
    if(row<3&&col>0)addPair(rows[i],rows[i+8],"左下斜向");
   }
  }
- const s=score(rows);
+ const s=weightedScore(rows);
  const synthesis=pairs.length?pairs.map(p=>p.cards.join("＋")+"："+p.text).join("\n"):"单张牌以核心象征直接回答问题；此牌没有相邻牌，不能构成组合句，需结合提问领域与现实情况理解。";
  const domainGuide={
  love:"感情要分清消息、好感、实际互动、承诺与长期稳定；人物牌只代表人物位置，不自动等于对方的内心。",
@@ -198,8 +200,8 @@ function draw(question,spreadId,selection){
  family:"家庭问题要看居住环境、责任分配、沟通和长期稳定。",
  general:"将牌面落到具体事件、消息、人物、资源、阻碍和可验证的现实变化。"
  };
- const conclusion=directAnswer(q,chosen,topic,kind);
- const analysis={topic,intent:kind,score:s,pairs,synthesis:"相邻牌组合："+synthesis+"\n\n领域落点："+(domainGuide[topic]||domainGuide.general),specialized:"",crossLinks:pairs};
+ const conclusion=directAnswer(q,rows,topic,kind);
+ const analysis={topic,intent:kind,score:s,rawScore:score(rows),pairs,synthesis:"相邻牌组合："+synthesis+"\n\n领域落点："+(domainGuide[topic]||domainGuide.general),specialized:"",crossLinks:pairs};
  if(spreadId==="tableau"){
   const people=rows.filter(x=>[28,29].includes(x.id));
   const neighbours=people.map(p=>{const idx=rows.findIndex(x=>x.id===p.id),row=Math.floor(idx/9),col=idx%9,near=[];for(let r=Math.max(0,row-1);r<=Math.min(3,row+1);r++)for(let c=Math.max(0,col-1);c<=Math.min(8,col+1);c++){const j=r*9+c;if(j!==idx)near.push(rows[j].name);}return {person:p.name,position:row+1+"行"+(col+1)+"列",near};});
