@@ -194,19 +194,43 @@ function positionLabel(spread,index,domain){
  const def=spreadDefinitions[spread]; if(!def)return "第"+(index+1)+"张";
  return def.positions[index]||"第"+(index+1)+"张";
 }
+function positionRole(label){
+ if(/阻碍|风险|薄弱|隐性损耗|延误|卡点|挑战|顾虑|问题根源/.test(label))return "risk";
+ if(/优势|有利|支持|资源|提升|解决|应对|帮助/.test(label))return "support";
+ if(/结果|趋势|走向|最终|落实|能否|可能性/.test(label))return "outcome";
+ if(/触发|消息|通知|沟通|契机/.test(label))return "trigger";
+ return "neutral";
+}
+function positionInterpretation(c,domain,label){
+ const impact=cardImpact(c,domain),role=positionRole(label);
+ let reading="这张牌指向"+impact.note+"。";
+ if(role==="risk"){
+  reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
+ }else if(role==="support"){
+  reading+=impact.value>0?"它落在支持位，能为事情提供实际助力。":impact.value<0?"它落在支持位却出现消耗／阻碍信号，表示原本可依靠的条件不够稳。":"它落在支持位，代表资源或助力尚不明确，需要现实核实。";
+ }else if(role==="outcome"){
+  reading+=impact.value>0?"作为结果位，这是偏向落实或改善的信号。":impact.value<0?"作为结果位，显示结果仍受风险牵制，不能只看前面的好牌。":"作为结果位，结局仍有变数，取决于过程中的实际选择。";
+ }else if(role==="trigger"){
+  reading+=c.tempo==="快"?"作为触发位，它更像较快出现的消息或动作。":c.tempo==="慢"?"作为触发位，它需要条件成熟或流程推进后才会显现。":"作为触发位，它通常要经过一段互动或变化才看得出来。";
+ }else{
+  reading+=impact.value>0?"在这个环节属于支持信号。":impact.value<0?"在这个环节属于需要留意的风险信号。":"这张牌本身不直接决定吉凶。";
+ }
+ return{value:impact.value,note:impact.note,role,reading};
+}
 function readPositions(cs,spread,domain){
  const def=spreadDefinitions[spread]; if(!def||spread==="grand_tableau")return [];
- return cs.map((c,i)=>{const label=positionLabel(spread,i,domain),impact=cardImpact(c,domain);const polarity=impact.value>0?"这是该领域中的支持信号":impact.value<0?"这是该领域需要正视的风险信号":"这张牌本身不直接决定吉凶";return{position:i+1,label,card:c.name,keyword:c.keyword,reading:"在「"+label+"」这个位置，"+c.name+"主要指向"+impact.note+"。"+polarity+"；要结合前后牌和现实条件判断，不能只凭单张牌下结论。"};});
+ return cs.map((c,i)=>{const label=positionLabel(spread,i,domain),x=positionInterpretation(c,domain,label);return{position:i+1,label,card:c.name,keyword:c.keyword,role:x.role,impact:x.value,reading:"在「"+label+"」这个位置，"+c.name+"主要指向"+x.note+"。"+x.reading+" 仍需结合相邻牌与现实条件判断，不能只凭单张牌下结论。"};});
 }
 
 
 function questionIntent(q=""){
- if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我/.test(q))return "action";
+ // 先识别时间／地点限定，避免“什么时候能买到”“何时会联系”被成功或行动意图抢先匹配。
+ if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
+ if(/在哪里|哪儿|什么地方|位置|找得到吗|找回|在哪个位置/.test(q))return "location";
  if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现/.test(q))return "success";
- if(/什么时候|何时|几月|多久|时间/.test(q))return "timing";
- if(/在哪里|哪儿|位置|找得到吗|找回/.test(q))return "location";
+ if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
+ if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -226,7 +250,7 @@ function cardImpact(c,d){
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
- const weighted=impacts.map((x,i)=>({card:cs[i].name,position:positionLabel(spread,i,d),value:x.value,note:x.note,weight:i===cs.length-1?2:1}));
+ const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,note:x.note,role,weight:i===cs.length-1?2:1};});
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
@@ -288,5 +312,5 @@ function interpret(input){
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.7.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.8.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
