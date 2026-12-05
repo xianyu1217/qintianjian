@@ -223,6 +223,12 @@ function pairMeaning(a,b,topic){
  return "前一张给出主题，后一张说明它的具体表现："+b.keywords+"。合读为"+topicVerb+"受到「"+a.name+"」与「"+b.name+"」共同影响，需结合牌位与现实条件判断。";
 }
 function pairLines(rows,topic){const out=[];for(let i=0;i<rows.length-1;i++)out.push({cards:[rows[i].name,rows[i+1].name],text:pairMeaning(rows[i],rows[i+1],topic)});return out;}
+function tripleMeaning(a,b,c,topic){
+ return "以「"+b.name+"」为中心牌：左侧「"+a.name+"」说明事情从何处引出，右侧「"+c.name+"」说明中心主题如何发展或落地。左中组合："+pairMeaning(a,b,topic)+"  中右组合："+pairMeaning(b,c,topic);
+}
+function tripleLine(rows,topic,label){
+ return {cards:rows.map(x=>x.name),relation:label,text:label+"三牌连读："+tripleMeaning(rows[0],rows[1],rows[2],topic)};
+}
 function score(rows){return rows.reduce((n,c)=>n+(c.polarity==="吉"?1:c.polarity==="凶"?-1:0),0);}
 function weightedScore(rows){const weights={结果:2.6,核心:2.2,发展:1.8,阻碍:1.7,支持:1.4,背景:1.1,外部:1.1,行动:0.8,主题:1};return rows.reduce((n,c)=>n+(c.polarity==="吉"?1:c.polarity==="凶"?-1:0)*(weights[c.role]||1),0);}
 function directAnswer(q,rows,topic,kind){
@@ -254,8 +260,17 @@ function draw(question,spreadId,selection){
  const ids=Array.isArray(selection)?selection.map(x=>typeof x==="number"?x:(typeof x==="string"?Number(x):Number(x.id||x.cardId))):[];
  let chosen=ids.length?ids.map(id=>byId[id]).filter(Boolean):cards.slice().sort(()=>Math.random()-.5).slice(0,def.positions.length);
  if(chosen.length!==def.positions.length)throw new Error("牌数与牌阵位置不一致："+def.positions.length);
- const rows=chosen.map((c,i)=>({...c,position:def.positions[i][0],positionGuide:def.positions[i][1],role:positionRole(def.positions[i][0]),detail:cardReading(c,false,topic,def.positions[i][0],q)}));
+ const rows=chosen.map((c,i)=>({...c,position:def.positions[i][0],positionGuide:def.positions[i][1],role:positionRole(def.positions[i][0]),house:spreadId==="tableau"?cards[i].name:null,detail:cardReading(c,false,topic,def.positions[i][0],q)+(spreadId==="tableau"?" 落在「"+cards[i].name+"之家」，需要把本牌与该宫位主题一起读取。":"")}));
  let pairs=pairLines(rows,topic);
+ if(spreadId==="five"){
+  pairs=[];
+  for(let i=1;i<5;i++)pairs.push({cards:[rows[0].name,rows[i].name],relation:"中心与分位",text:"核心牌「"+rows[0].name+"」与"+rows[i].position+"「"+rows[i].name+"」合读："+pairMeaning(rows[0],rows[i],topic)});
+ }
+ if(spreadId==="nine"){
+  pairs=[];
+  const add=(a,b,rel)=>pairs.push({cards:[a.name,b.name],relation:rel,text:rel+"相邻组合："+pairMeaning(a,b,topic)});
+  for(let i=0;i<9;i++){const row=Math.floor(i/3),col=i%3;if(col<2)add(rows[i],rows[i+1],"横向");if(row<2)add(rows[i],rows[i+3],"纵向");if(row<2&&col<2)add(rows[i],rows[i+4],"右下斜向");if(row<2&&col>0)add(rows[i],rows[i+2],"左下斜向");}
+ }
  if(spreadId==="tableau"){
   pairs=[];
   const addPair=(a,b,relation)=>pairs.push({cards:[a.name,b.name],relation,text:relation+"相邻组合："+pairMeaning(a,b,topic)});
@@ -268,7 +283,19 @@ function draw(question,spreadId,selection){
   }
  }
  const s=weightedScore(rows);
- const synthesis=pairs.length?pairs.map(p=>p.cards.join("＋")+"："+p.text).join("\n"):"单张牌以核心象征直接回答问题；此牌没有相邻牌，不能构成组合句，需结合提问领域与现实情况理解。";
+ let lines=[];
+ if(spreadId==="three")lines=[tripleLine(rows,topic,"三张直线")];
+ if(spreadId==="nine"){
+  for(let r=0;r<3;r++)lines.push(tripleLine(rows.slice(r*3,r*3+3),topic,"第"+(r+1)+"横行"));
+  for(let c=0;c<3;c++)lines.push(tripleLine([rows[c],rows[c+3],rows[c+6]],topic,"第"+(c+1)+"纵列"));
+  lines.push(tripleLine([rows[0],rows[4],rows[8]],topic,"主对角线"));
+  lines.push(tripleLine([rows[2],rows[4],rows[6]],topic,"副对角线"));
+ }
+ if(spreadId==="tableau"){
+  for(let r=0;r<4;r++)for(let c=0;c<7;c++)lines.push(tripleLine(rows.slice(r*9+c,r*9+c+3),topic,"大牌阵第"+(r+1)+"行"));
+  for(let c=0;c<9;c++)for(let r=0;r<2;r++)lines.push(tripleLine([rows[r*9+c],rows[(r+1)*9+c],rows[(r+2)*9+c]],topic,"大牌阵第"+(c+1)+"列"));
+ }
+ const synthesis=(pairs.length?pairs.map(p=>p.cards.join("＋")+"："+p.text).join("\n"):"单张牌以核心象征直接回答问题；此牌没有相邻牌，不能构成组合句，需结合提问领域与现实情况理解.")+(lines.length?"\n\n牌线连读：\n"+lines.map(x=>x.text).join("\n\n"):"");
  const domainGuide={
  love:"感情要分清消息、好感、实际互动、承诺与长期稳定；人物牌只代表人物位置，不自动等于对方的内心。",
  work:"工作要落到岗位、公司制度、同事协作、书面通知、合同和实际资源。",
