@@ -52,7 +52,7 @@ const domainAliases={
  family:["家庭","家人","父母","孩子","亲属","房子","买房","装修"],
  health:["健康","身体","恢复","睡眠","状态"],
 };
-function classify(q){for(const [d,words] of Object.entries(domainAliases))if(words.some(w=>q.toLowerCase().includes(w.toLowerCase())))return d;return "general";}
+function classify(q){const text=String(q||"").toLowerCase();if(/家庭|家人|家里|父母|孩子|亲属/.test(text))return "family";for(const [d,words] of Object.entries(domainAliases))if(words.some(w=>text.includes(w.toLowerCase())))return d;return "general";}
 function intent(q){
  const time=/(什么时候|何时|几时|多久|几天|几周|几个月|哪天|何日|几号|时间|何时能|何时会|啥时候)/.test(q);
  const suitability=/(适不适合|是否适合|值不值得|该不该|要不要|应不应该|合不合适)/.test(q);
