@@ -1,0 +1,63 @@
+(function(root){"use strict";
+const raw=[
+["骑士","消息、到来、短期动态","消息","快","中性",["news","movement"]],["三叶草","小机会、短暂好运","机会","快","吉",["luck","small"]],["船","远方、旅行、贸易、距离","远行","慢","中性",["travel","distance"]],["房子","家庭、住所、稳定基础","家庭","慢","中性",["home","stability"]],["树","健康根基、成长、长期发展","成长","慢","中性",["health","slow"]],["云","混乱、疑虑、信息不清","不明","慢","凶",["confusion","delay"]],["蛇","复杂关系、绕路、竞争、纠葛","曲折","慢","凶",["complication","rival"]],["棺材","结束、停止、损失、休止","结束","慢","凶",["ending","block"]],["花束","邀约、礼物、好感、认可","喜悦","快","吉",["invitation","pleasure"]],["镰刀","突然切断、决定、风险","切断","快","凶",["cut","risk"]],["鞭子","争执、重复、压力、冲突","争执","反复","凶",["conflict","repetition"]],["鸟","交谈、电话、焦虑、短暂会面","交谈","快","中性",["talk","anxiety"]],["孩子","新开始、小规模、初期","开始","慢","中性",["beginning","small"]],["狐狸","工作、谨慎、自利、策略","工作","慢","中性",["work","caution"]],["熊","资源、权力、老板、资金","资源","慢","中性",["power","money"]],["星星","希望、网络、目标、指引","希望","中","吉",["hope","online"]],["鹳鸟","变化、搬迁、改善、转换","变化","中","吉",["change","relocation"]],["狗","朋友、支持、忠诚、协助","支持","慢","吉",["friend","support"]],["高塔","机构、规则、边界、官方","机构","慢","中性",["institution","distance"]],["花园","社交、公众场合、团体、活动","社交","中","中性",["public","network"]],["山","阻碍、延迟、距离","阻碍","慢","凶",["obstacle","delay"]],["道路","选择、分岔、多方案、犹豫","选择","中","中性",["choice","options"]],["老鼠","消耗、损耗、焦虑、遗失","损耗","慢","凶",["loss","stress"]],["心","爱情、喜欢、情感、热情","感情","中","吉",["love","emotion"]],["戒指","承诺、合同、关系绑定","承诺","慢","吉",["commitment","contract"]],["书","秘密、资料、学习、考试","知识","慢","中性",["study","secret"]],["信","文件、通知、邮件、凭证","文书","快","中性",["document","message"]],["男人","男性当事人、男性对象","男性","中","中性",["person","male"]],["女人","女性当事人、女性对象","女性","中","中性",["person","female"]],["百合","成熟、和谐、长辈、长期关系","成熟","慢","吉",["maturity","harmony"]],["太阳","成功、清晰、活力、胜利","成功","快","吉",["success","clarity"]],["月亮","情绪、名声、认可、直觉","情绪","中","中性",["emotion","recognition"]],["钥匙","确定、关键、解决、突破","关键","中","吉",["solution","certainty"]],["鱼","现金流、生意、收入、交易","金钱","中","吉",["finance","business"]],["锚","工作、稳定、长期停留","稳定","慢","吉",["work","stability"]],["十字架","责任、负担、考验、压力","负担","慢","凶",["burden","test"]]
+];
+const cards=raw.map((x,i)=>({id:i+1,name:x[0],core:x[1],keyword:x[2],tempo:x[3],tone:x[4],tags:x[5]}));
+const domains={
+love:["感情","关系有推进或情感回应","关系受阻或出现消耗","联系、态度、关系定位与承诺"],
+work:["工作","工作机会或职位推进较有利","工作推进受阻，需防变动或内部问题","岗位、同事、上级、合同与实际落地"],
+money:["财运","收入或交易机会偏有利","资金流失、延迟或成本压力偏大","进账、支出、回款、现金流与风险"],
+exam:["考试","备考成果与通过机会偏有利","准备不足或临场阻碍明显","知识掌握、资料、练习、发挥与成绩"],
+car:["购车","购车流程具备推进条件","预算、手续、车况或交易存在阻碍","预算、车源、车况、贷款、合同与交付"],
+lost:["失物","物品仍有找回线索","物品可能已被转移或受损，寻找难度增加","物品状态、所在环境、方向与寻找路径"],
+travel:["出行","行程整体较顺，具备成行条件","行程易延误、变更或出现阻碍","交通、住宿、手续、同行者与延误"],
+timing:["时间","事件有较快启动或明确触发点","事件延迟，短期内难落实","速度、阶段、触发条件与时间窗口"],
+general:["综合","事件发展整体偏有利","事件发展整体受阻","核心进展、阻碍、外部条件与结果"]
+};
+const pair={
+"1-27":"消息、通知或文件很快到达","1-16":"网络消息或线上联系传来","1-28":"男性主动联系或男性带来消息","1-29":"女性主动联系或女性带来消息","1-31":"好消息、成功通知","1-6":"消息内容不清，容易误解",
+"2-31":"小机会带来顺利结果","2-21":"机会虽有但受阻，窗口短暂","2-23":"小额损失、机会被消耗","2-33":"出现解决问题的小契机",
+"3-17":"远行、搬迁或生活环境改变","3-20":"旅行、聚会或异地社交","3-21":"路途受阻、行程延迟","3-34":"跨地区交易、异地收入",
+"4-17":"搬家、换居所或家庭结构变化","4-5":"长期居住、家庭根基议题","4-19":"官方机构、单位或固定场所","4-24":"家庭情感",
+"5-31":"长期成长、恢复与良性发展","5-8":"长期停滞或阶段结束","5-23":"逐渐消耗、流失","5-35":"长期稳定的工作",
+"6-7":"复杂局面、猜疑或隐情","6-31":"迷雾散开、情况明朗","6-27":"含糊通知、信息不完整","6-21":"阻碍加重",
+"7-14":"职场竞争、策略应对或不够坦诚","7-24":"感情纠葛、第三方因素","7-28":"男性行为绕弯","7-29":"女性关系复杂",
+"8-10":"突然终止、快速切断","8-24":"感情结束或冷却","8-35":"工作中止、岗位结束","8-33":"结束旧局面后找到出口",
+"9-24":"邀约、示好、浪漫表达","9-20":"社交活动、庆祝","9-31":"喜事、成功庆祝","9-27":"邀请函或礼貌通知",
+"10-27":"突然收到消息或文件","10-24":"突然分手或情感切断","10-21":"突发障碍、临时取消","10-33":"果断解决",
+"11-24":"争吵、反复拉扯","11-27":"争议通知、反复沟通","11-35":"工作压力、重复劳动","11-31":"压力释放",
+"12-27":"电话、短信、频繁沟通","12-24":"暧昧交流、谈心或情绪不安","12-20":"聚会交谈","12-6":"焦虑、传言或信息混乱",
+"13-31":"新的成功机会","13-27":"新消息、新文件","13-24":"新恋情萌芽","13-35":"新工作或新岗位",
+"14-35":"工作安排、岗位职责","14-27":"工作文件、求职回复","14-23":"工作损耗","14-31":"工作表现被认可",
+"15-34":"资金、资本或较大金额资源","15-19":"管理层、机构权力","15-24":"保护欲或占有欲","15-31":"资源到位",
+"16-27":"网络文件、线上通知","16-20":"网络社群、公众曝光","16-31":"愿望实现、目标明确","16-33":"找到方向",
+"17-24":"关系状态变化、情感转折","17-4":"搬迁、换房","17-35":"工作调动","17-31":"改善、升级",
+"18-24":"朋友发展为感情或伴侣支持","18-27":"熟人传信","18-35":"稳定合作","18-31":"得到可靠帮助",
+"19-27":"官方文件、机构通知","19-21":"制度性阻碍、审批卡住","19-33":"官方解决、关键手续","19-35":"单位或长期职位",
+"20-24":"公开恋情、社交场合结识对象","20-27":"公告、公开消息","20-31":"公开认可","20-21":"社交受限、活动延期",
+"21-33":"障碍找到突破口","21-35":"工作停滞","21-27":"延迟通知、手续卡点","21-24":"感情距离",
+"22-24":"感情选择、关系去留","22-27":"多个方案、需要决定","22-31":"选择正确","22-21":"选择受阻",
+"23-34":"资金损耗、账目缩水","23-27":"遗漏文件、信息缺损","23-24":"感情消耗","23-31":"止损后恢复",
+"24-25":"确定关系、承诺","24-31":"真心、感情明朗","24-6":"感情疑虑","24-28":"男性情感状态","24-29":"女性情感状态",
+"25-27":"合同、协议或正式通知","25-31":"承诺兑现、合同成功","25-21":"合同受阻","25-24":"伴侣关系、婚约",
+"26-27":"考试资料、成绩单、书面通知","26-31":"学习成果显现、考试成功","26-21":"学习瓶颈","26-33":"掌握关键知识",
+"27-31":"好消息、明确答复","27-21":"坏消息延迟或流程受阻","27-34":"账单、付款通知","27-35":"工作通知、录用文件",
+"28-31":"男性获得成功","29-31":"女性获得成功","28-24":"男性的感情态度","29-24":"女性的感情态度",
+"30-24":"成熟稳定的感情","30-25":"长期承诺","30-31":"和谐成果","30-35":"资深岗位",
+"31-33":"关键突破、问题解决","31-34":"收入增长","31-35":"稳定成功、工作落实","31-24":"感情升温",
+"32-24":"情绪化恋情","32-20":"公众评价、名声","32-31":"获得认可","32-6":"情绪不稳",
+"33-27":"关键文件、决定性通知","33-34":"资金问题解决","33-25":"合同落实","33-31":"明确成功",
+"34-35":"稳定收入","34-23":"资金流失","34-21":"回款延迟","34-31":"获利",
+"35-14":"工作岗位、职场稳定","35-31":"工作落实","35-21":"工作卡住","35-27":"工作合同",
+"36-21":"沉重阻碍","36-31":"考验后出现结果","36-24":"感情负担","36-35":"工作责任重"
+};
+function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用/],["money",/财运|钱|收入|赚钱|回款|欠款|投资|生意|资金|工资/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买车|购车|车子|车辆|提车|贷款买车/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
+function normalize(input){return(input||[]).map((v,i)=>{let c=typeof v==="number"?cards[v-1]:typeof v==="string"?cards.find(x=>x.name===v):v&&cards[v.id-1];return c?{...c,position:i+1}:null}).filter(Boolean);}
+function score(cs){return cs.reduce((s,c)=>s+(c.tone==="吉"?1:c.tone==="凶"?-1:0),0);}
+function pairRead(a,b,d){let k=a.id<b.id?a.id+"-"+b.id:b.id+"-"+a.id;let meaning=pair[k]||("“"+a.keyword+"”与“"+b.keyword+"”并置，表示两种事件主题在同一条现实发展线上相互作用");return{cards:[a.name,b.name],meaning,context:"在"+domains[d][0]+"问题中，重点核实"+a.keyword+"与"+b.keyword+"是否落实为具体联系、流程、资源或结果。"};}
+function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
+function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
+function tableau(cs,d,opts){if(cs.length!==36)throw Error("大牌阵必须提供36张牌");let grid=Array.from({length:4},(_,r)=>cs.slice(r*9,r*9+9));let locate=n=>{let i=cs.findIndex(c=>c.name===n);return i<0?null:{i,r:Math.floor(i/9),c:i%9};};let who=opts.querent||"女人",p=locate(who),other=locate(who==="女人"?"男人":"女人");let mirror=x=>x?{left:cs[x.r*9+Math.max(0,x.c-1)].name,right:cs[x.r*9+Math.min(8,x.c+1)].name,above:x.r?cs[(x.r-1)*9+x.c].name:null,below:x.r<3?cs[(x.r+1)*9+x.c].name:null,opposite:cs[(3-x.r)*9+(8-x.c)].name}:null;let knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([r,c])=>[x.r+r,x.c+c]).filter(([r,c])=>r>=0&&r<4&&c>=0&&c<9).map(([r,c])=>cs[r*9+c].name):[];let row=x=>x?grid[x.r].map(c=>c.name):null;let col=x=>x?grid.map(r=>r[x.c].name):null;let houses=cs.map((c,i)=>({card:c.name,house:i+1,houseTheme:cards[i].core}));let nearest=(x,ids)=>x?cs.map((c,i)=>({c,i,dist:Math.abs(Math.floor(i/9)-x.r)+Math.abs(i%9-x.c)})).filter(o=>ids.includes(o.c.id)).sort((a,b)=>a.dist-b.dist).slice(0,5).map(o=>({card:o.c.name,distance:o.dist})):[];let rr=result(cs,d);return{type:"grand_tableau",domain:domains[d][0],person:{card:who,position:p?{row:p.r+1,column:p.c+1}:null,mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36])},counterpart:{position:other?{row:other.r+1,column:other.c+1}:null,distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,mirror:mirror(other),knight:knight(other)},houses,rows:grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")})),columns:Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name)})),development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:rr,methodNotes:["人物牌周围与所在行列优先描述当事人处境；人物距离仅表示牌面主题接近程度，不直接等同于时间。","镜像用于核对对照主题；骑士跳位用于寻找旁支关联，不取代相邻牌主线。","宫位以固定序号为房间，落入宫位的牌与宫位原主题交叉读取。","行列分别读取阶段叙事与贯穿因素，必须结合重复证据、阻碍牌和问题领域。"]};}
+function interpret(input){let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain);if(!cs.length)throw Error("没有可识别的雷诺曼牌");if(input.spread==="grand_tableau")return tableau(cs,d,input);let pairs=[];for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));for(let i=0;i<cs.length-2;i++)pairs.push({cards:cs.slice(i,i+3).map(c=>c.name),meaning:"三牌句法："+cs[i].keyword+"作为起因或主体，经由"+cs[i+1].keyword+"这一过程，落到"+cs[i+2].keyword+"所代表的结果。",context:"在"+domains[d][0]+"问题中，按起因—过程—结果连续阅读，不将三张牌拆成孤立牌意。"});let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → ");return{system:"Lenormand",domain:domains[d][0],spread:input.spread||"three",cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),mainLine:chain,pairReadings:pairs,judgement:r,answer:r.judgement+"。本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、位置句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};}
+const api={version:"0.2.0",cards,domains,detectDomain,normalize,interpret,tableau,pairRead};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
