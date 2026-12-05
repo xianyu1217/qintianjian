@@ -149,11 +149,11 @@ function classify(q){
  if(/涨工资|工资上涨|薪资上涨|涨薪|加薪|薪酬谈判|薪资谈判|岗位薪资|offer薪资|争取加薪/.test(q))return "work";
  // 主问题领域优先于宽泛的人际词，避免“财运/钱财+对象”等表达被误分为感情。
  if(/钱财|财运|财务|收入|工资|薪资|存款|储蓄|理财|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|车辆|这辆车|新车|二手车|换车|卖车|上牌|车险|汽车保险|买房|购房|贷款|预算|消费|资产|资金|现金流|到账|回款|收款|款项|欠款|还款|借款|退款|退费|报销|奖金|分红|赔偿|押金|账单/.test(q))return "money";
- if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目|实习|转正|辞职|离职|加薪|绩效|晋升|调岗|转岗|续约|劳动合同|入职|试用期/.test(q))return "work";
+ if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目|实习|转正|辞职|离职|加薪|绩效|晋升|调岗|转岗|续约|劳动合同|入职|试用期|offer|录用通知|工作机会|岗位机会/.test(q))return "work";
  if(/考试|学习|论文|课程|证书|备考|高考|考研|考公|公务员考试|雅思|托福|四六级|资格考试|答辩|毕业/.test(q))return "study";
  if(/旅行|出行|搬迁|搬家|出差|旅程|签证|机票|航班|酒店|行程|自驾|返程|回国/.test(q))return "travel";
  if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
- if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|暧昧|性生活|亲密|约会|伴侣|对象|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
+ if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|暧昧|性生活|亲密|约会|伴侣|对象|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友|发消息|发信息|回消息|回复我|主动联系|找我|约我|表白|回应我/.test(q))return "love";
  return "general";
 }
 function domainLens(card,topic){
@@ -1813,6 +1813,12 @@ function buildDirectAnswer(q,result,spreadId){
   return todo.length?"这件事先这样处理："+todo.map(read).join(" "):"先确认最主要的现实障碍，再做一件能验证结果的小事，不要同时采取太多行动。";
  }
  if(intent.time){
+  if(intent.actorAction){
+   const actorRows=rows.filter(x=>["他人","结果"].includes(x.role));
+   if(!actorRows.length)return "这副牌没有设置对方表现位或结果位，无法判断对方什么时候会主动联系或采取行动；时间牌和建议牌不能替代对方行为证据。";
+   const windows=[...new Set(actorRows.map(x=>timingBand(x).window))];
+   return "只按对方表现位与结果位判断，对方行动的节奏参考为"+windows.join("或")+"。"+actorRows.map(x=>x.position+"的"+x.card+"提示"+timingBand(x).band+"（"+timingBand(x).window+"）").join("；")+"。这是象征性时间范围，仍要以对方是否实际联系、回应和落实安排为准。";
+  }
   if(stages.length)return "时间上看，"+stages.map(x=>x.position+"对应"+timingBand(x).band+"的节奏").join("；")+"。牌面只能判断快慢和阶段，不足以负责任地断到具体某一天。";
   if(outcomes.length)return "目前结果位显示的是"+timingBand(outcomes[0]).band+"的节奏，但没有足够依据报出具体日期或月份。";
   return "这副牌没有专门的时间位置，不能硬报月份。";
@@ -1887,6 +1893,12 @@ function buildNarrativeSynthesis(question,result,spreadId){
   ].filter(Boolean).join("\n\n");
  }
  if(intent.time){
+  if(intent.actorAction){
+   const actorRows=rows.filter(x=>["他人","结果"].includes(x.role));
+   if(!actorRows.length)return "对方行动时间暂时无法判断：本牌阵没有对方表现位或结果位，不能拿时间阶段牌、支持牌或建议牌推断对方何时主动。";
+   const windows=[...new Set(actorRows.map(x=>timingBand(x).window))];
+   return "对方行动的时间节奏参考："+windows.join("；")+"。"+actorRows.map(x=>x.position+"的"+x.card+"提示"+timingBand(x).band+"（大致"+timingBand(x).window+"），"+read(x)).join("；")+"。这里只能作象征性时间参考，仍以对方现实中的联系、回应和实际安排为准。";
+  }
   const timed=rows.filter(x=>x.role==="阶段"||x.role==="结果");
   const basisRows=timed.length?timed:rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role)).slice(0,3);
   if(!basisRows.length)return "这副牌没有足够的时间线索，不能负责任地硬报月份。";
