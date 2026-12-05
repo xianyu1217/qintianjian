@@ -39,3 +39,20 @@ assert.ok(L.interpret({question:"对方是不是有第三者？",spread:"thirdpa
 assert.equal(L.detectDomain("对方是不是有第三者？"),"love");
 assert.equal(L.detectDomain("我什么时候可以买房？"),"home");
 assert.equal(L.detectDomain("这笔投资能赚钱吗？"),"money");
+
+const composed=L.pairRead(L.cards[4],L.cards[20],"love");
+assert.ok(composed.meaning.length>12);
+assert.ok(["curated","compositional"].includes(composed.source));
+assert.equal(L.pairRead(L.cards[0],L.cards[26],"work").source,"curated");
+const triplet=L.tripletRead(L.cards[0],L.cards[5],L.cards[26],"love",0);
+assert.equal(triplet.cards.length,3);
+assert.ok(triplet.reading.includes("核对"));
+const gt2=L.interpret({question:"我的感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+assert.equal(gt2.corners.length,4);
+assert.equal(gt2.diagonals.length,2);
+assert.equal(gt2.person.around.length,8);
+assert.equal(gt2.houses.length,36);
+assert.equal(gt2.houseOfCard.length,36);
+assert.ok(gt2.evidence.length>=5);
+assert.ok(gt2.proximity);
+assert.ok(gt2.person.nearestOpportunities.length>0);
