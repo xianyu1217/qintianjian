@@ -590,7 +590,7 @@ function specializedReading(q,result,spreadId){
   const evidenceLine=evidence.map(x=>x.card.position+"位"+x.card.card+"（"+x.card.orientation+"，"+(x.contribution>0?"提供正向支持":x.contribution<0?"提示限制或代价":"保持中性")+(x.card.role==="结果"?",主结果权重":x.card.role==="支持"?",辅助支持权重":x.card.role==="阻碍"?",风险修正权重":"")+")").join("；");
   const judgmentTitle=intent.actorAction?"【对方行动判断】":intent.suitability?"【适配度判断】":"【是非结果判断】";
   const judgmentBasis=intent.actorAction
-   ?"只采用对方表现位或结果位作为对方行动证据；现状、时间、支持和行动建议牌都不能替对方作出行动承诺。"
+   ?"行动建议牌只说明你能做什么，不计入对方是否主动的判断；只采用对方表现位或结果位作为对方行动证据，现状、时间和支持牌都不能替对方作出行动承诺。"
    :intent.suitability
     ?"判断重点是长期需求、现实成本和条件匹配，不把“能做到”直接等同于“适合去做”。"
     :judgment.hasOutcome?"结果位是主依据，支持位确认可用条件，阻碍位判断代价与延迟。":"本牌阵没有独立结果位，按现状、外部、支持与阻碍位置综合判断。";
