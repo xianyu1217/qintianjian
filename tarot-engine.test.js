@@ -681,3 +681,10 @@ const adviceOnlyReport=tarot.draw("对方会不会主动联系我？","yesno",[
  {cardId:"M19",reversed:false},{cardId:"M6",reversed:false},{cardId:"m3-9",reversed:false}
 ]);
 assert.ok(adviceOnlyReport.analysis.specialized.includes("对方行动判断"),"specialized report labels actor-action analysis separately");
+
+/* Position-role precedence: temporal modifiers must not erase the actual decision function of a spread position. */
+assert.equal(tarot.getPositionRole("近期结果","判断这件事在近期的最终走向"),"结果","a near-term result remains an outcome position");
+assert.equal(tarot.getPositionRole("过去的阻碍","回看此前造成延误的困难"),"阻碍","a past obstacle remains an obstacle position");
+assert.equal(tarot.getPositionRole("近期","未来两周的时间节奏"),"阶段","a pure time-window position remains a timing stage");
+assert.equal(tarot.getPositionRole("对方近期表现","对方最近在现实互动中的行动"),"他人","a person's recent behavior remains an other-person evidence position");
+assert.equal(tarot.getPositionRole("最终建议","接下来应采取的行动策略"),"行动","an advice position remains an action position");
