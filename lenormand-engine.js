@@ -188,7 +188,7 @@ function draw(question,spreadId,selection){
   }
  }
  const s=score(rows);
- const synthesis=pairs.map((p,i)=>p.cards.join("＋")+"："+p.text).join("\n");
+ const synthesis=pairs.length?pairs.map(p=>p.cards.join("＋")+"："+p.text).join("\n"):"单张牌以核心象征直接回答问题；此牌没有相邻牌，不能构成组合句，需结合提问领域与现实情况理解。";
  const domainGuide={
  love:"感情要分清消息、好感、实际互动、承诺与长期稳定；人物牌只代表人物位置，不自动等于对方的内心。",
  work:"工作要落到岗位、公司制度、同事协作、书面通知、合同和实际资源。",
