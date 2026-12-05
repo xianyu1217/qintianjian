@@ -150,7 +150,7 @@ function pairLines(rows,topic){const out=[];for(let i=0;i<rows.length-1;i++)out.
 function score(rows){return rows.reduce((n,c)=>n+(c.polarity==="吉"?1:c.polarity==="凶"?-1:0),0);}
 function directAnswer(q,rows,topic,kind){
  const s=score(rows), names=rows.map(c=>c.name).join("、");
- if(kind.type==="actorAction"){
+ if(kind.actorAction){
   const evidence=rows.filter(c=>[1,12,24,25,27,28,29,31,33].includes(c.id));
   if(!evidence.length)return "这组牌没有出现足够明确的联系、人物或结果信号，不能直接断定对方会不会主动。重点观察对方是否实际发消息、提出见面或持续回应。";
   return s>=2?"牌面偏向有联系或互动机会，尤其是"+evidence.map(c=>c.name).join("、")+"所代表的消息、人物或情感信号；但仍要以对方实际发起联系和持续回应为准。":s<=-2?"目前主动联系的条件偏弱，"+names+"显示关系可能受阻、迟疑或消耗；不宜把零星信号当成明确行动。":"有互动可能，但主动性并不稳定；更像先有消息或试探，再看对方是否愿意落实。";
