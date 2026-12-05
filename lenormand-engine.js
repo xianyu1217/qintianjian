@@ -84,6 +84,68 @@ function readPositions(cs,spread,domain){
  return cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,domain),card:c.name,keyword:c.keyword,reading:"此位置由「"+c.name+"」落入。结合"+domains[domain][0]+"问题，"+c.core+"；应将它理解为「"+positionLabel(spread,i,domain)+"」这一环节的具体表现，而不是单独用吉凶定结果。"}));
 }
 
+
+function questionIntent(q=""){
+ if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我/.test(q))return "action";
+ if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
+ if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现/.test(q))return "success";
+ if(/什么时候|何时|几月|多久|时间/.test(q))return "timing";
+ if(/在哪里|哪儿|位置|找得到吗|找回/.test(q))return "location";
+ if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
+ return "general";
+}
+const domainCardNotes={
+ love:{good:[9,18,24,25,30,31,33],bad:[6,7,8,11,21,23,36],notes:{24:"有真实好感或情绪投入",25:"关系定位、承诺或持续联系",7:"关系里有绕弯、竞争或隐情",6:"态度不明、信息不透明",21:"距离或现实阻碍",23:"热度被消耗",18:"熟悉感与朋友式支持"}},
+ work:{good:[14,15,19,27,31,33,34,35],bad:[6,8,10,21,23,36],notes:{14:"工作安排、策略或岗位职责",15:"资源、管理者或资金支持",19:"机构流程与制度",27:"书面消息或录用通知",35:"岗位稳定与长期留任",21:"流程卡点或竞争门槛",23:"工作消耗与隐性损失"}},
+ money:{good:[2,15,31,33,34],bad:[8,10,21,23,36],notes:{34:"现金流、收入或交易款项",15:"较大资源或资金掌控",23:"小额但持续的损耗",21:"回款或资金周转受阻",33:"找到解决资金问题的关键"}},
+ exam:{good:[16,26,27,31,33],bad:[6,8,21,23,36],notes:{26:"知识储备、教材与复习资料",16:"学习方向逐渐清晰",27:"考试通知、成绩或书面结果",21:"知识瓶颈或备考拖延",6:"理解混乱、复习重点不清"}},
+ car:{good:[2,15,27,31,33,34,35],bad:[6,8,10,21,23,36],notes:{15:"预算实力或资金支持",34:"购车款、贷款与现金流",27:"合同、手续或车辆文件",33:"关键手续解决、交易条件谈妥",35:"车辆交付后的稳定使用",21:"审批、手续或交付延迟",23:"维修、费用或隐性成本"}},
+ lost:{good:[1,4,18,20,27,33],bad:[8,10,21,23,36],notes:{4:"家中、固定空间或熟悉地点",20:"公共区域或人来人往处",27:"文件夹、纸张或信息载体附近",23:"被杂物遮挡或小物件混在一起",21:"被隔开、压住或暂时难以接近"}},
+ travel:{good:[2,3,9,17,20,31,33],bad:[6,10,21,36],notes:{3:"远行、跨区或交通路线",17:"行程调整、搬动或改期",20:"公共场所、活动与人群",21:"路程受阻或延误",10:"临时取消、突发变更"}},
+ timing:{good:[1,2,9,10,12,27,31],bad:[6,8,21,23,36],notes:{1:"消息触发",27:"通知或文件触发",21:"明显延迟",8:"阶段结束或停摆",2:"短暂窗口、机会稍纵即逝"}}
+};
+function cardImpact(c,d){
+ const cfg=domainCardNotes[d]||{good:[2,9,16,17,31,33],bad:[6,8,21,23,36],notes:{}};
+ return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||c.core};
+}
+function spreadAnalysis(cs,spread,d,q){
+ const intent=questionIntent(q), impacts=cs.map(cardImpact.bind(null,d));
+ const weighted=impacts.map((x,i)=>({card:cs[i].name,position:positionLabel(spread,i,d),value:x.value,note:x.note,weight:spread==="three"?(i===2?2:1):(["five","decision","car","work","money","exam","lost","travel","timing"].includes(spread)&&i===cs.length-1?2:1)}));
+ const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
+ const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
+ let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
+ if(intent==="action"){
+  const action=[1,9,12,27,31,33].filter(id=>cs.some(c=>c.id===id)).length;
+  const passive=[6,8,14,19,21,23,35,36].filter(id=>cs.some(c=>c.id===id)).length;
+  verdict=action>passive?"有主动联系或实际动作的迹象":action<passive?"对方更像观望、拖延或保持距离":"有联系可能，但主动性与落实程度不强";
+ }else if(intent==="suitability"){
+  verdict=points>=2?"条件整体较合适，但仍要核对成本与细节":points<=-2?"目前条件不够理想，主要风险不宜忽略":"并非完全不可行，关键取决于阻碍能否解决";
+ }else if(intent==="timing"){
+  verdict=cs.some(c=>[1,2,9,10,12,27].includes(c.id))?"近期存在触发点，留意消息、邀约或手续动静":cs.some(c=>[8,21,36].includes(c.id))?"时间容易延后，先处理停滞因素":"节奏偏渐进，需要等待条件逐步成熟";
+ }else if(intent==="location"){
+  verdict=cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
+ }
+ let special="";
+ if(spread==="decision"&&cs.length===5){
+  const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value;
+  const b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
+  special=a>b?"A方案的条件与后续趋势更占优势":b>a?"B方案的条件与后续趋势更占优势":"A、B两方案各有得失，最后一张牌所示因素是决策关键";
+ }
+ if(spread==="relationship"&&cs.length===7){
+  special="对方状态看第2张「"+cs[1].name+"」，可观察态度看第4张「"+cs[3].name+"」；两者若不一致，应以可观察行为而非主观猜测判断。关系走向以第7张「"+cs[6].name+"」为落点。";
+ }
+ if(spread==="car"&&cs.length===9){
+  special="购车判断必须把预算、车况、手续和交付分开核验；第4张车况「"+cs[3].name+"」与第6张手续「"+cs[5].name+"」出现阻碍牌时，不应仅凭结果位吉牌认定交易稳妥。";
+ }
+ if(spread==="lost"&&cs.length===9){
+  special="寻物先看第2张是否仍在原处「"+cs[1].name+"」，再结合第3、4张环境线索「"+cs[2].name+"、"+cs[3].name+"」缩小范围；第5张若显示移动迹象，再追查经手人或移动路径。";
+ }
+ if(spread==="timing"&&cs.length===5){
+  special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
+ }
+ return {intent,verdict,points,supports,blockers,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+}
+
 function interpret(input){
  let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
  if(!cs.length)throw Error("没有可识别的雷诺曼牌");
@@ -94,8 +156,9 @@ function interpret(input){
  let pairs=[];
  for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));
  for(let i=0;i<cs.length-2;i++)pairs.push({cards:cs.slice(i,i+3).map(c=>c.name),meaning:"三牌句法："+cs[i].keyword+"作为起因或主体，经由"+cs[i+1].keyword+"这一过程，落到"+cs[i+2].keyword+"所代表的结果。",context:"在"+domains[d][0]+"问题中，按起因—过程—结果连续阅读，不将三张牌拆成孤立牌意。"});
- let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → ");
- return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,answer:r.judgement+"。本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → "),analysis=spreadAnalysis(cs,spread,d,input.question||"");
+ r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
+ return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timing(cs),cautions:r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。",method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.3.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.4.0",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
