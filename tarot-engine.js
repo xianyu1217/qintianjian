@@ -2731,8 +2731,50 @@ function tarotRoleApplication(card,reversed,topic,question,position,guide,role){
  };
  return roleText[role]||("这张牌需要结合「"+position+"」位和"+domain+"理解。");
 }
+function tarotActorActionAnswer(card,reversed,topic,position,role){
+ const major={
+  "愚人":"互动方式偏随性，可能突然出现或临时发起联系，但后续是否持续需要观察。",
+  "魔术师":"更像会主动开启话题、发消息或寻找沟通机会；关键看是否持续，而不是只说几句。",
+  "女祭司":"表现偏安静和保留，不容易直接表达；即使留意你，也不能据此认定会主动联系。",
+  "皇后":"互动方式较温和，可能通过关心、问候或回应来靠近，观察是否有持续的实际投入。",
+  "皇帝":"更倾向按自己的节奏决定是否联系，若行动通常比较明确，但不喜欢被催促。",
+  "教皇":"更可能通过稳妥、正式或有明确理由的方式沟通，节奏偏谨慎。",
+  "恋人":"存在互动或重新沟通的选择空间，但这张牌不能单独证明对方会先发消息；要看是否出现具体邀约或主动回应。",
+  "战车":"有推进互动的动力，可能主动联系或提出见面，但节奏和方式更由对方掌握。",
+  "力量":"即使有联系意愿，也可能先克制自己，行动偏慢；重点观察是否逐步增加回应。",
+  "隐士":"更偏向沉默、独处或保持距离，短期主动性通常不强。",
+  "命运之轮":"互动可能出现突然变化或意外联系，但时间和持续性不容易掌控。",
+  "正义":"倾向在有明确理由或事实需要回应时沟通，表达较理性，不宜把礼貌回应当成主动追求。",
+  "倒吊人":"行动容易停滞或延后，可能继续观望；不要把等待本身当成即将联系的证据。",
+  "死神":"旧的联系模式正在结束或改变；即使重新联系，也可能以不同方式出现。",
+  "节制":"更像慢慢恢复交流，互动需要时间，不太像突然猛烈主动。",
+  "恶魔":"可能出现反复联系或拉扯，但主动不等于稳定、认真或愿意承担关系责任。",
+  "高塔":"可能有突发消息或突然打破沉默的情况，但往往伴随情绪或局势变化，稳定性不足。",
+  "星星":"可能保持关注或释放温和信号，但不一定马上转成直接联系。",
+  "月亮":"互动信号不清楚，容易有误会、猜测或忽冷忽热；不能据此断定对方会主动。",
+  "太阳":"互动倾向较明朗，若有联系，通常更直接、自然，也较容易看出对方是否愿意交流。",
+  "审判":"有重新回应、旧事重提或恢复联系的可能，但仍要看对方是否真正采取行动。",
+  "世界":"更像一个阶段的收尾或关系状态明确化；若联系，可能是为了完成某件事或给出明确回应。"
+ };
+ const suitCue={
+  "权杖":"行动和联系节奏偏快，可能先发起话题或邀约；但要观察热度能否持续。",
+  "圣杯":"表达偏情绪和感受，可能温和回应或分享近况；情绪互动不等于明确承诺。",
+  "宝剑":"更容易通过消息、谈话或解释来互动；重点看表达是否清楚、是否愿意正面回应。",
+  "星币":"联系节奏偏慢，更看重现实安排；重点看是否提出具体时间、见面或可落实的计划。"
+ };
+ const rank=card.name.replace(/^(权杖|圣杯|宝剑|星币)/,"");
+ const rankCue={"王牌":"可能出现一次新的沟通开端。","二":"互动取决于双方是否愿意回应和配合。","三":"可能通过共同朋友、社交场合或轻松话题恢复交流。","四":"更倾向维持现状，主动变化有限。","五":"容易因分歧、较劲或不舒服的情绪而减少互动。","六":"可能因旧回忆或熟悉感重新联系。","七":"会先观察和试探，不一定直接表态。","八":"消息或互动节奏可能加快。","九":"即使有回应，也可能带着防备，不会马上完全敞开。","十":"现实负担或责任会影响联系频率。","侍从":"可能先用简短消息、试探性话题开启交流。","骑士":"可能较快发起联系，但要观察是否三分钟热度。","皇后":"表达方式较照顾感受，可能通过关心和回应靠近。","国王":"表达较克制，若行动通常更讲究时机和明确性。"};
+ const cue=major[card.name]||(suitCue[card.suit]||"互动方式需要结合实际言行观察。")+" "+(rankCue[rank]||"");
+ const orientation=reversed?"逆位会让这种互动更容易延迟、反复、表达不清或落实不足。":"正位表示这种互动方式较容易表现出来，但不代表一定发生。";
+ const roleLead=role==="结果"?"结果位显示：":"对方表现位的现实线索是：";
+ return roleLead+cue+" "+orientation+" 只有实际发起联系、明确回应或落实见面安排，才算真正的行动。";
+}
 humanCardAnswer=function(card,reversed,topic,question,position,guide,role){
- const answer=originalHumanCardAnswer(card,reversed,topic,question,position,guide,role);
+ const intent=questionIntent(question||"");
+ const effectiveRole=role||positionRole(position,guide);
+ const answer=intent.actorAction&&["他人","结果"].includes(effectiveRole)
+  ?tarotActorActionAnswer(card,reversed,topic,position,effectiveRole)
+  :originalHumanCardAnswer(card,reversed,topic,question,position,guide,effectiveRole);
  // Dedicated portrait spreads already have card-by-card scene writing; do not append unrelated generic role text.
  if(/整体人物气质|你当前散发的状态|外在形象|外在形象与风格|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力/.test(position||""))return answer;
  const applied=tarotRoleApplication(card,reversed,topic,question,position,guide,role||positionRole(position,guide));
