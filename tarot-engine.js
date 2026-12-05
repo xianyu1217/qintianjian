@@ -823,6 +823,8 @@ positionRole=function(position,guide){
  const p=String(position||"");
  const canonical={现状:"现状",原因:"原因",他人:"他人",外部:"外部",内在:"内在",支持:"支持",阻碍:"阻碍",行动:"行动",结果:"结果",阶段:"阶段",选项:"选项",主题:"主题"};
  if(canonical[p])return canonical[p];
+ // Composite risk/advice labels primarily identify the obstacle to manage, not a pure advice card.
+ if(/风险与建议|挑战与应对|障碍与风险/.test(p))return "阻碍";
  // Explicit outcome/person positions must not be swallowed by the word "行动".
  if(/采取行动后的可能趋势|行动后的发展趋势/.test(p))return "结果";
  if(/对方.*行动|他人.*行动/.test(p))return "他人";
