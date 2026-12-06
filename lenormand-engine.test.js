@@ -313,7 +313,7 @@ assert.equal(L.version,"0.9.17");
 // Grand Tableau now reads horizontal/vertical adjacency and question intent as distinct evidence.
 const grandAction=L.interpret({question:"他会主动联系我吗？",spread:"grand_tableau",domain:"love",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(grandAction.intent,"action");
-assert.ok(grandAction.intentConclusion.includes("人物牌周围"));
+assert.ok(grandAction.intentConclusion.includes("对方") && grandAction.intentConclusion.includes("行动"),"action intent must report the counterpart action evidence");
 assert.ok(grandAction.pairReadings.length<=24 && grandAction.pairReadings.length>0);
 assert.ok(grandAction.tripletReadings.length<=16 && grandAction.tripletReadings.length>0);
 assert.ok(grandAction.pairReadings.every(x=>x.axis==="横向"||x.axis==="纵向"));
