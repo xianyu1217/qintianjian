@@ -38,7 +38,7 @@ assert.ok(L.interpret({question:"对方是不是有第三者？",spread:"thirdpa
 
 assert.equal(L.detectDomain("对方是不是有第三者？"),"love");
 assert.equal(L.detectDomain("我什么时候可以买房？"),"home");
-assert.equal(L.detectDomain("这笔投资能赚钱吗？"),"money");
+assert.equal(L.detectDomain("这笔投资能赚钱吗？"),"investment");
 
 const composed=L.pairRead(L.cards[4],L.cards[20],"love");
 assert.ok(composed.meaning.length>12);
