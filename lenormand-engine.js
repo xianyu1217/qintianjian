@@ -250,7 +250,7 @@ function cardImpact(c,d){
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
- const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,note:x.note,role,weight:role==="outcome"?1:1};});
+ const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,note:x.note,role,weight:1};});
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
