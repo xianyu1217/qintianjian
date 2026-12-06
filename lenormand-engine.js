@@ -243,9 +243,12 @@ function tableau(cs,d,opts){
  const houseFocus={love:[7,12,18,24,25,28,29,30],work:[14,15,19,27,35],money:[15,23,31,33,34],exam:[6,16,23,26,27,31,33],car:[3,19,21,23,25,27,33,34],lost:[4,6,20,21,27,33],travel:[1,3,17,20,21,27],timing:[1,3,8,10,17,27,31],investment:[7,15,16,21,23,26,27,31,33,34],home:[4,19,21,23,25,27,33,34],petlost:[3,4,5,18,20,21,27,33],general:[1,4,6,21,27,31,33]};
  const focusIds=houseFocus[d]||houseFocus.general;
  const keyHouses=houses.filter(x=>focusIds.includes(x.house)).map(x=>{const impact=cardImpact(cs[x.house-1],d);return{...x,impact:impact.value,impactNote:impact.note,priority:[24,25,28,29,35,34,26,4,27,33].includes(x.house)?"核心":"辅助"};});
- const keyPoints=keyHouses.reduce((n,x)=>n+x.impact,0);
- const keySupports=keyHouses.filter(x=>x.impact>0),keyRisks=keyHouses.filter(x=>x.impact<0);
- const domainStatus=keyPoints>=2?"positive":keyPoints<=-2?"negative":"neutral";
+ const keyHousesWeighted=keyHouses.map(x=>({...x,weight:x.priority==="核心"?2:1,weightedImpact:x.impact*(x.priority==="核心"?2:1)}));
+ const keyPoints=keyHousesWeighted.reduce((n,x)=>n+x.weightedImpact,0);
+ const keySupports=keyHousesWeighted.filter(x=>x.impact>0),keyRisks=keyHousesWeighted.filter(x=>x.impact<0);
+ const coreRisks=keyHousesWeighted.filter(x=>x.priority==="核心"&&x.impact<0);
+ const coreSupports=keyHousesWeighted.filter(x=>x.priority==="核心"&&x.impact>0);
+ const domainStatus=coreRisks.length>=2?"negative":coreRisks.length&&coreSupports.length?"neutral":keyPoints>=3?"positive":keyPoints<=-3?"negative":"neutral";
  const focal=p?{card:who,position:coord(p),around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
  const counterpart={card:who==="女人"?"男人":"女人",position:coord(other),distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,around:around(other),mirror:mirror(other),knight:knight(other)};
  const proximity=p&&other?{sameRow:p.r===other.r,sameColumn:p.c===other.c,manhattanDistance:Math.abs(p.r-other.r)+Math.abs(p.c-other.c),between:cs.filter((c,i)=>{const r=Math.floor(i/9),col=i%9;return(r===p.r&&r===other.r&&col>Math.min(p.c,other.c)&&col<Math.max(p.c,other.c))||(col===p.c&&col===other.c&&r>Math.min(p.r,other.r)&&r<Math.max(p.r,other.r));}).map(c=>c.name)}:null;
@@ -265,8 +268,9 @@ function tableau(cs,d,opts){
  const targetActive=targetCards.filter(x=>signal.active.includes(x.id));
  const targetPassive=targetCards.filter(x=>signal.passive.includes(x.id));
  const targetWarm=targetCards.filter(x=>signal.feelings.includes(x.id));
+ const targetSignalScore=targetCards.reduce((n,x)=>n+(signal.active.includes(x.id)?(x.direction==="左"||x.direction==="右"?2:1):signal.passive.includes(x.id)?-1:0),0);
  const targetAnalysis={
-  action:{positive:targetActive.length,negative:targetPassive.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":targetActive.length>targetPassive.length?"对方人物牌周围的消息、移动或突破信号较多，存在采取行动的条件；仍需观察是否出现实际联系、邀约或明确答复。":targetPassive.length>targetActive.length?"对方人物牌周围的停滞、顾虑或阻碍信号较多，短期更像观望、拖延或行动受限。":"对方周围的行动与阻碍信号并不突出，暂时不能断定会主动行动。"},
+  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":targetActive.length>targetPassive.length?"对方人物牌周围的消息、移动或突破信号较多，存在采取行动的条件；仍需观察是否出现实际联系、邀约或明确答复。":targetPassive.length>targetActive.length?"对方人物牌周围的停滞、顾虑或阻碍信号较多，短期更像观望、拖延或行动受限。":"对方周围的行动与阻碍信号并不突出，暂时不能断定会主动行动。"},
   feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
  };
  let intentConclusion="";
@@ -279,6 +283,9 @@ function tableau(cs,d,opts){
  }else if(intent==="suitability")intentConclusion=keyRisks.length>keySupports.length?"目前不宜只看机会面，关键宫位的风险信号多于支持信号；先核查"+keyRisks.slice(0,3).map(x=>x.impactNote).join("、")+"。":keySupports.length>keyRisks.length?"条件面相对有利，但仍要把"+keySupports.slice(0,3).map(x=>x.impactNote).join("、")+"落实到现实核验。":"支持与风险接近，适合先补齐信息、核算成本，再决定是否推进。";
  else if(intent==="location")intentConclusion=d==="petlost"?"大牌阵只能提供搜索方向，不能定位宠物的精确位置。优先核查最后出现地点周边、熟悉藏身环境及邻里目击线索，并联系兽医和收容机构。":"位置线索应以相关环境牌及其邻近牌为主，按可核实的地点逐一排查，不把象征当作精确地址。";
  else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
+ else if(intent==="thirdparty")intentConclusion="第三方判断必须把复杂关系象征与可核实证据分开。蛇、鸟、花园等牌可表示竞争、传闻或社交互动，不等于出轨事实；优先核实明确沟通、时间线和现实行为。";
+ else if(intent==="reconciliation")intentConclusion="复合判断要同时检查双方人物牌、分开根源、仍存连接和现实阻碍。仍有感情不等于双方愿意复合，最终要看是否出现持续沟通与具体行动。";
+ else if(intent==="comparison")intentConclusion="比较问题不能只数吉牌；应把对应领域的核心条件、代价、风险和结果落点逐一对照。";
  else intentConclusion="大牌阵的结论以领域关键宫位、人物周围和全盘组合互证，不以单张吉凶或牌数统计单独定论。";
  const edgePairs=[];
  for(let r=0;r<4;r++)for(let c=0;c<9;c++){if(c<8)edgePairs.push({a:grid[r][c],b:grid[r][c+1],axis:"横向",positions:[r*9+c+1,r*9+c+2]});if(r<3)edgePairs.push({a:grid[r][c],b:grid[r+1][c],axis:"纵向",positions:[r*9+c+1,(r+1)*9+c+1]});}
@@ -289,8 +296,8 @@ function tableau(cs,d,opts){
  for(let r=0;r<2;r++)for(let c=0;c<9;c++)edgeTriplets.push({a:grid[r][c],b:grid[r+1][c],c:grid[r+2][c],axis:"纵向",positions:[r*9+c+1,(r+1)*9+c+1,(r+2)*9+c+1]});
  const tripletReadings=edgeTriplets.map((e,i)=>({...tripletRead(e.a,e.b,e.c,d,i),axis:e.axis,positions:e.positions,priority:[e.a,e.b,e.c].filter(c=>priorityCardIds.has(c.id)).length+([p?.i,other?.i].filter(i=>i!==undefined).some(i=>e.positions.some(n=>Math.abs(n-1-i)<=4))?2:0)})).sort((x,y)=>y.priority-x.priority).slice(0,16);
  const rowDevelopment=lines.map(x=>({row:x.row,cards:x.cards,summary:"第"+x.row+"行牌面主题："+x.line+"。这一行只表示同一横排的组合关系，不单独等同过去、现在或未来。"}));
- const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位："+houseSummary+"。支持信号："+(keySupports.map(x=>x.occupant).join("、")||"不集中")+"；风险信号："+(keyRisks.map(x=>x.occupant).join("、")||"不突出")+"。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion;
- return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
+ const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 核心宫位加权后："+keyPoints+"分；其中核心风险"+(coreRisks.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"，核心支持"+(coreSupports.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"。辅助宫位不能抵消核心宫位的明确阻碍。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion;
+ return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
@@ -359,7 +366,17 @@ function positionRole(label,spread,index){
 }
 function positionInterpretation(c,domain,label,spread,index){
  const impact=cardImpact(c,domain),role=positionRole(label,spread,index);
- let reading="本牌位的职责是「"+label+"」，"+c.name+"在"+domains[domain][0]+"问题中具体指向"+impact.note+"。";
+ let reading="本牌位负责核对「"+label+"」。"+c.name+"在"+domains[domain][0]+"问题中对应"+impact.note+"。";
+ if(spread==="thirdparty"&&[2,3,4,5,6].includes(index)){
+  const evidence=index===6;
+  reading+=evidence?(c.id===27||c.id===33||c.id===19?"这一位置出现可核对的信息、文件或关键线索，仍要找到现实证据。":"这张牌只能提示调查方向，不能单独作为第三方存在或出轨的证据。"):"这里观察关系外部因素、互动与信息透明度；蛇、鸟、花园等牌也可能代表复杂社交或传闻，必须与第7张证据位互证。";
+ } else if(spread==="decision"&&index<4){
+  reading+="这是方案比较位，必须与另一方案的对应位置横向比较：不能把单张吉凶直接当成最终选择。";
+ } else if(spread==="reconciliation"&&index===3){
+  reading+="此位追查分开或冷淡的根源；若根源牌仍强烈受阻，单有感情连接并不足以支持复合。";
+ } else if(spread==="petlost"&&[1,2,3,6].includes(index)){
+  reading+="此处只给出优先排查的环境线索，不代表宠物的精确坐标；应按最后出现地点逐项实地核查。";
+ }
  if(role==="risk"){
   reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
  }else if(role==="support"){
@@ -394,13 +411,16 @@ function actionSubject(q=""){
  return "实际行动";
 }
 function questionIntent(q=""){
- // 先识别时间／地点限定，避免“什么时候能买到”“何时会联系”被成功或行动意图抢先匹配。
+ // 先识别时间、地点和决策型意图，避免被宽泛的“能不能”吞掉。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
  if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点|宠物.*在哪|猫.*在哪|狗.*在哪|在哪.*(猫|狗|宠物)/.test(q))return "location";
+ if(/第三者|第三方|是否出轨|有没有别人|有别人吗|暧昧对象/.test(q))return "thirdparty";
+ if(/复合|重新在一起|重新开始这段关系/.test(q))return "reconciliation";
+ if(/哪个更好|哪一个更好|二选一|比较.*方案|方案.*比较|选哪个|哪个更适合/.test(q))return "comparison";
  if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
  if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
- if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现|找回|找得到|寻回/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -534,6 +554,25 @@ function spreadAnalysis(cs,spread,d,q){
    const total=middle+outcome,subject=actionSubject(q);intentEvidence={intermediateScore:middle,outcome:last.name,outcomeScore:outcome,total,actionSubject:subject};
    verdict=total>=2?"牌面显示"+subject+"较有机会发生，但仍要看最后的实际落实":total<=-2?"目前"+subject+"的行动条件偏弱，更像拖延、观望或受阻":"存在"+subject+"的可能，但行动意愿、触发条件或最终落实尚不充分";
   }
+ }else if(intent==="thirdparty"){
+  const evidenceIndex=spread==="thirdparty"?6:-1;
+  const evidenceCard=evidenceIndex>=0?cs[evidenceIndex]:null;
+  const corroborating=cs.filter(c=>[7,12,20,27,32].includes(c.id)).length;
+  const hardEvidence=evidenceCard&&[19,26,27,33].includes(evidenceCard.id);
+  intentEvidence={evidenceCard:evidenceCard?.name||null,corroboratingSignals:corroborating,hardEvidence:!!hardEvidence};
+  verdict=hardEvidence&&corroborating>=2?"牌面提示需要核查关系边界与信息透明度，但仍须以真实、可验证的事实为准":corroborating>=2?"有复杂社交或信息不透明的象征，尚不足以证明存在第三者": "第三方线索并不集中，不能据此认定对方出轨或另有对象";
+ }else if(intent==="reconciliation"){
+  const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=spread==="reconciliation"?cs[6]:cs[cs.length-1];
+  const rootOpen=root&&![8,21,23,36].includes(root.id),linkPresent=link&&[18,24,25,30,31].includes(link.id),blocked=block&&[6,7,8,21,23,36].includes(block.id);
+  intentEvidence={root:root?.name||null,connection:link?.name||null,blocker:block?.name||null,outcome:out.name};
+  verdict=linkPresent&&!blocked&&![8,21,23,36].includes(out.id)?"仍有重新建立联系的空间，前提是分开根源得到处理、双方愿意实际沟通":blocked||[8,21,23,36].includes(out.id)?"即使仍有牵连，现实阻碍或结果位偏弱，短期复合条件不足":"复合信号不够完整，不能只凭留恋或单张感情牌判断会重新在一起";
+ }else if(intent==="comparison"||spread==="decision"){
+  if(spread==="decision"&&cs.length===5){
+   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value;
+   const b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
+   intentEvidence={optionA:a,optionB:b,decisionFactor:cs[4].name};
+   verdict=a>b?"A方案的条件与发展落点更有利":b>a?"B方案的条件与发展落点更有利":"两个方案各有得失，暂时没有足够证据支持单方面选择";
+  }else verdict="这是比较型问题，需要把每个选项的条件、代价和结果位逐项对应；当前牌阵未提供完整的A/B对应结构";
  }else if(intent==="feelings"){
   const warmth=cs.slice(0,-1).filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
   const reserve=cs.slice(0,-1).filter(c=>[6,7,8,21,23,36].includes(c.id)).length;
@@ -560,7 +599,7 @@ function spreadAnalysis(cs,spread,d,q){
  }else if(intent==="location"){
   verdict=d==="petlost"?"宠物位置不能只靠牌面锁定；先回到最后出现地点，检查附近可藏身空间，并同步询问邻里、商户、兽医与收容机构。":cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
- if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
+ if(["general","success","suitability","comparison"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
  }
  let special=crossPosition.conclusion;
@@ -591,6 +630,8 @@ function spreadAnalysis(cs,spread,d,q){
  }
  special=crossPosition.conclusion+(special&&special!==crossPosition.conclusion?" "+special:"");
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
+ const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
+ if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
@@ -611,5 +652,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.17",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.18",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
