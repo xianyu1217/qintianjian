@@ -259,8 +259,38 @@ function tableau(cs,d,opts){
  const verdict=domainStatus==="positive"?domains[d][1]:domainStatus==="negative"?domains[d][2]:"关键宫位有利与受阻信号并存，暂时不能把结果视为定局";
  const focusText=d==="love"?"重点看心、戒指、人物牌与蛇、云、鸟、狗之间的宫位落牌和人物周围组合。":d==="work"?"重点看狐狸、熊、高塔、信、锚宫位，确认岗位、机构、通知和实际稳定性。":d==="money"?"重点看鱼、熊、老鼠、太阳、钥匙宫位，区分进账、损耗、改善与真正兑现。":d==="car"?"重点看船、鱼、戒指、信、高塔、山与老鼠宫位，分别核对车源、预算、合同、手续、延迟和额外成本。":d==="exam"?"重点看书、信、星星、太阳、钥匙、云与老鼠宫位，区分知识准备、信息、发挥和失分风险。":d==="home"?"重点看房子、戒指、鱼、高塔、钥匙、山与老鼠宫位，分别核对房屋、合同、资金、审批和交接。":d==="investment"?"重点看鱼、熊、书、星星、信、老鼠与山宫位，区分本金、研究信息、收益信号、损耗和退出限制。":d==="petlost"?"重点看房子、树、狗、花园、信、船、山宫位，并结合人物牌周围环境寻找熟悉藏身处、目击者与移动线索。":"结合问卜者人物牌周围、领域关键宫位和阻碍宫位判断，不以全盘吉牌数量单独定结果。";
  const houseSummary=keyHouses.map(x=>x.house+"宫"+x.houseTheme+"由"+x.occupant+"落入（"+(x.impact>0?"支持":x.impact<0?"受压":"中性")+"："+x.impactNote+"）").join("；");
- const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位："+houseSummary+"。支持信号："+(keySupports.map(x=>x.occupant).join("、")||"不集中")+"；风险信号："+(keyRisks.map(x=>x.occupant).join("、")||"不突出")+"。"+personInterpretation+" "+counterpartInterpretation;
- return{type:"grand_tableau",question:opts.question||"",cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
+ const intent=questionIntent(opts.question||"");
+ const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
+ const targetCards=other?around(other)||[]:[];
+ const targetActive=targetCards.filter(x=>signal.active.includes(x.id));
+ const targetPassive=targetCards.filter(x=>signal.passive.includes(x.id));
+ const targetWarm=targetCards.filter(x=>signal.feelings.includes(x.id));
+ const targetAnalysis={
+  action:{positive:targetActive.length,negative:targetPassive.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":targetActive.length>targetPassive.length?"对方人物牌周围的消息、移动或突破信号较多，存在采取行动的条件；仍需观察是否出现实际联系、邀约或明确答复。":targetPassive.length>targetActive.length?"对方人物牌周围的停滞、顾虑或阻碍信号较多，短期更像观望、拖延或行动受限。":"对方周围的行动与阻碍信号并不突出，暂时不能断定会主动行动。"},
+  feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
+ };
+ let intentConclusion="";
+ if(intent==="action")intentConclusion=targetAnalysis.action.text;
+ else if(intent==="feelings")intentConclusion=targetAnalysis.feelings.text;
+ else if(intent==="timing"){
+  const tempos=keyHouses.map(x=>cs[x.house-1]).filter(Boolean);
+  const fast=tempos.filter(c=>c.tempo==="快").length,slow=tempos.filter(c=>c.tempo==="慢").length;
+  intentConclusion=fast>slow?"关键领域宫位的快节奏牌较多，事件可能先由消息、邀约或手续触发；观察近期动静，但不能据此精确到某一天。":slow>fast?"关键领域宫位的慢节奏牌较多，推进更偏渐进，可能需要等待现实条件成熟或障碍解除。":"时间信号不集中，暂不宜给出具体日期；以关键消息、手续推进或阻碍松动作为观察节点。";
+ }else if(intent==="suitability")intentConclusion=keyRisks.length>keySupports.length?"目前不宜只看机会面，关键宫位的风险信号多于支持信号；先核查"+keyRisks.slice(0,3).map(x=>x.impactNote).join("、")+"。":keySupports.length>keyRisks.length?"条件面相对有利，但仍要把"+keySupports.slice(0,3).map(x=>x.impactNote).join("、")+"落实到现实核验。":"支持与风险接近，适合先补齐信息、核算成本，再决定是否推进。";
+ else if(intent==="location")intentConclusion=d==="petlost"?"大牌阵只能提供搜索方向，不能定位宠物的精确位置。优先核查最后出现地点周边、熟悉藏身环境及邻里目击线索，并联系兽医和收容机构。":"位置线索应以相关环境牌及其邻近牌为主，按可核实的地点逐一排查，不把象征当作精确地址。";
+ else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
+ else intentConclusion="大牌阵的结论以领域关键宫位、人物周围和全盘组合互证，不以单张吉凶或牌数统计单独定论。";
+ const edgePairs=[];
+ for(let r=0;r<4;r++)for(let c=0;c<9;c++){if(c<8)edgePairs.push({a:grid[r][c],b:grid[r][c+1],axis:"横向",positions:[r*9+c+1,r*9+c+2]});if(r<3)edgePairs.push({a:grid[r][c],b:grid[r+1][c],axis:"纵向",positions:[r*9+c+1,(r+1)*9+c+1]});}
+ const priorityCardIds=new Set(focusIds.concat([28,29,6,7,8,21,23,36]));
+ const pairReadings=edgePairs.map(e=>({...pairRead(e.a,e.b,d),axis:e.axis,positions:e.positions,priority:(priorityCardIds.has(e.a.id)||priorityCardIds.has(e.b.id)||[p?.i,other?.i].some(i=>i!==undefined&&e.positions.some(n=>Math.abs(n-1-i)<=5)))?2:0})).sort((x,y)=>y.priority-x.priority).slice(0,24);
+ const edgeTriplets=[];
+ for(let r=0;r<4;r++)for(let c=0;c<7;c++)edgeTriplets.push({a:grid[r][c],b:grid[r][c+1],c:grid[r][c+2],axis:"横向",positions:[r*9+c+1,r*9+c+2,r*9+c+3]});
+ for(let r=0;r<2;r++)for(let c=0;c<9;c++)edgeTriplets.push({a:grid[r][c],b:grid[r+1][c],c:grid[r+2][c],axis:"纵向",positions:[r*9+c+1,(r+1)*9+c+1,(r+2)*9+c+1]});
+ const tripletReadings=edgeTriplets.map((e,i)=>({...tripletRead(e.a,e.b,e.c,d,i),axis:e.axis,positions:e.positions,priority:[e.a,e.b,e.c].filter(c=>priorityCardIds.has(c.id)).length+([p?.i,other?.i].filter(i=>i!==undefined).some(i=>e.positions.some(n=>Math.abs(n-1-i)<=4))?2:0)})).sort((x,y)=>y.priority-x.priority).slice(0,16);
+ const rowDevelopment=lines.map(x=>({row:x.row,cards:x.cards,summary:"第"+x.row+"行牌面主题："+x.line+"。这一行只表示同一横排的组合关系，不单独等同过去、现在或未来。"}));
+ const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位："+houseSummary+"。支持信号："+(keySupports.map(x=>x.occupant).join("、")||"不集中")+"；风险信号："+(keyRisks.map(x=>x.occupant).join("、")||"不突出")+"。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion;
+ return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
@@ -581,5 +611,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.16",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.17",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
