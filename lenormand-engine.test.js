@@ -130,7 +130,7 @@ assert.ok(relationshipActionRoleAudit.spreadAnalysis.intentEvidence.actionPositi
 assert.ok(Array.isArray(relationshipActionRoleAudit.spreadAnalysis.intentEvidence.triggerPositions),"trigger evidence must be represented separately even when this spread has no trigger slot");
 const contactActionRoleAudit=L.interpret({question:"他会联系我吗？",spread:"contact",cards:[24,8,31,12,21]});
 assert.equal(contactActionRoleAudit.spreadAnalysis.intentEvidence.trigger,"鸟","contact spread keeps its dedicated trigger-position evidence");
-const paymentActionRoleAudit=L.interpret({question:"对方会不会付款？",spread:"money",cards:[15,34,27,23,21,33,31,8,34]});
+const paymentActionRoleAudit=L.interpret({question:"对方会不会付款？",spread:"money",cards:[15,34,27,23,21,33,31,34,8]});
 assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
