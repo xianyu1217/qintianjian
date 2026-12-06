@@ -240,3 +240,11 @@ const negativeOutcomeWithSupport=L.interpret({question:"我能顺利买到车吗
 assert.ok(negativeOutcomeWithSupport.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="critical_support_vs_outcome"),"critical process support and a negative outcome must remain distinct");
 assert.match(opposedCar.spreadAnalysis.contradictions.summary,/关键检查位|结果牌/);
 assert.equal(L.version,"0.9.12");
+
+const crossBlocked=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,8]});
+assert.equal(crossBlocked.spreadAnalysis.crossPosition.level,"blocked","one critical blocker plus a negative outcome is the blocked state");
+const crossSupported=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,27,14,27,22,31,33]});
+assert.equal(crossSupported.spreadAnalysis.crossPosition.level,"supported","positive critical checkpoints and positive outcome form supported state");
+const crossLateBlock=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,27,14,27,22,31,8]});
+assert.equal(crossLateBlock.spreadAnalysis.crossPosition.level,"late_block","clear process but negative final outcome is late_block");
+assert.deepEqual(new Set([carCross.spreadAnalysis.crossPosition.level,carMixed.spreadAnalysis.crossPosition.level,crossBlocked.spreadAnalysis.crossPosition.level,crossSupported.spreadAnalysis.crossPosition.level,crossLateBlock.spreadAnalysis.crossPosition.level]),new Set(["critical_blockers","mixed","blocked","supported","late_block"]));
