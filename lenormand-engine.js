@@ -120,7 +120,8 @@ function compositionalPair(a,b,d){
 function pairRead(a,b,d){
  const k=a.id+"-"+b.id;
  // 人工组合库按先后顺序记录；反向出现时必须重新按牌序合成，不能沿用正向含义。
- const contextual=domainPairMeaning(a,b,d),curated=a.id<b.id?pair[k]:undefined,meaning=contextual||curated||compositionalPair(a,b,d);
+ const contextual=domainPairMeaning(a,b,d),curated=a.id<b.id?pair[k]:undefined,baseMeaning=contextual||curated||compositionalPair(a,b,d);
+ const meaning=baseMeaning.includes(a.name)&&baseMeaning.includes(b.name)?baseMeaning:a.name+" → "+b.name+"："+baseMeaning;
  const domainAdvice={
  love:"感情问题以实际互动、回应频率和关系定位核验，不把好感牌直接等同承诺。",
  work:"工作问题重点核对岗位职责、招聘流程、上级决策与书面条件。",
