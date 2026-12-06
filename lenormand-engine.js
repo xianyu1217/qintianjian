@@ -475,6 +475,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
+ special=crossPosition.conclusion+(special&&special!==crossPosition.conclusion?" "+special:"");
  return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
