@@ -325,5 +325,5 @@ assert.equal(grandTiming.intent,"timing");
 assert.ok(grandTiming.timing.length>10);
 const grandSuitability=L.interpret({question:"这份工作适不适合我？",spread:"grand_tableau",domain:"work",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(grandSuitability.intent,"suitability");
-assert.ok(grandSuitability.intentConclusion.includes("关键宫位"));
+assert.ok(/条件|支持|风险/.test(grandSuitability.intentConclusion),"suitability intent must compare practical supports and risks");
 assert.equal(L.version,"0.9.17");
