@@ -51,7 +51,7 @@ const E=window.LENORMAND_ENGINE,$=id=>document.getElementById(id),esc=s=>String(
 let selectedSpread="three",mode="auto",manualDeck=[],manualSlots=[],currentReading=null;
 const symbols=["🐎","🍀","⛵","⌂","🌳","☁","🐍","⚰","💐","⚔","⚡","🐦","🧒","🦊","🐻","✦","🕊","🐕","🏛","🌷","⛰","⑂","🐁","♥","💍","📖","✉","👨","👩","⚜","☀","☾","🗝","🐟","⚓","✝"];
 const allSpreads=E.spreadDefinitions;
-function category(id){if(/love|relationship|feelings|contact|reconciliation|romance|thirdparty/.test(id))return"love";if(/work|money|investment|decision/.test(id))return"work";if(/exam/.test(id))return"study";if(/timing/.test(id))return"time";return"life"}
+function category(id){if(/love|relationship|feelings|contact|reconciliation|romance|thirdparty/.test(id))return"love";if(/work|money|investment|decision|housing/.test(id))return"work";if(/exam/.test(id))return"study";if(/timing/.test(id))return"time";if(/lost|petlost/.test(id))return"life";if(/car|travel/.test(id))return"life";return"life"}
 function renderSpreadChoices(){const entries=Object.entries(allSpreads);$("spreadList").innerHTML=entries.map(([id,s])=>'<button class="spread '+(id===selectedSpread?"active":"")+'" data-spread="'+id+'" data-category="'+category(id)+'" onclick="chooseSpread(this.dataset.spread)"><strong>'+esc(s.name)+'</strong><small>'+esc(s.count===36?"36张全景牌阵":s.positions.slice(0,3).join(" · "))+'</small></button>').join("");$("spreadCount").textContent="当前收录 "+entries.length+" 种牌阵｜可按主题筛选或搜索";showSpreadDetail();filterSpreads("all")}
 function showSpreadDetail(){const s=allSpreads[selectedSpread];$("spreadDetail").textContent=s.name+"｜共"+s.count+"张牌\n"+(s.count===36?"按4行×9列展开，综合观察人物牌、宫位、邻牌、镜像与整体结构。":s.positions.map((p,i)=>(i+1)+". "+p).join("\n"))}
 function filterSpreads(f){document.querySelectorAll("#spreadFilter button").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));const q=$("spreadSearch").value.trim().toLowerCase();document.querySelectorAll("#spreadList .spread").forEach(b=>{const match=!q||b.textContent.toLowerCase().includes(q);b.style.display=match&&(f==="all"||b.dataset.category===f)?"block":"none"})}
@@ -86,7 +86,7 @@ if(r.person?.around)html+=block("问卜者周围八张",r.person.around.map(x=>x
 if(r.rows)html+=block("四行发展",r.rows.map(x=>x.row+"行："+x.line).join("\n"));
 if(r.columns)html+=block("九列贯穿",r.columns.map(x=>x.column+"列："+x.cards.join(" → ")).join("\n"));
 if(r.houses)html+=block("宫位落牌",r.houses.map(x=>x.house+"宫（"+x.houseTheme+"）："+x.occupant+"；"+x.reading).join("\n"));
-html+=block("解读方法",r.method||(r.methodNotes||[]).join("\\n")||"本报告采用雷诺曼36张牌义、牌位与相邻组合进行独立判断。");
+html+=block("解读方法",r.method||(r.methodNotes||[]).join("\n")||"本报告采用雷诺曼36张牌义、牌位与相邻组合进行独立判断。");
 html+='<div class="actions"><button class="secondary" onclick="copyResult()">复制完整报告</button><button class="secondary" onclick="mainAction()">重新自动抽牌</button><button class="secondary" onclick="setMode(\'manual\');shuffleForManual()">重新人工选牌</button></div>';
 $("result").innerHTML=html;$("result").classList.add("show");if(!fromHistory)saveHistory(r);$("result").scrollIntoView({behavior:"smooth",block:"start"})}
 function plain(r){return ["所问："+r.question,"牌阵："+allSpreads[r.spread].name,"判断："+r.answer,...(r.positions||[]).map((p,i)=>(i+1)+"｜"+p.label+"｜"+p.card+"："+p.reading),"组合："+(r.pairReadings||[]).map(p=>p.cards.join("＋")+"："+(p.meaning||p.syntax)).join("\n"),"时间："+(r.timing||""),"风险："+(r.cautions||""),"方法："+(r.method||"")].join("\n\n")}
