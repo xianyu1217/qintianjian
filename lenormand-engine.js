@@ -266,7 +266,32 @@ function positionLabel(spread,index,domain){
  const def=spreadDefinitions[spread]; if(!def)return "第"+(index+1)+"张";
  return def.positions[index]||"第"+(index+1)+"张";
 }
-function positionRole(label){
+const spreadPositionRoles={
+ three:["neutral","trigger","outcome"],
+ five:["neutral","support","risk","support","outcome"],
+ seven:["neutral","neutral","trigger","neutral","risk","support","outcome"],
+ nine:["neutral","neutral","neutral","neutral","neutral","trigger","support","support","outcome"],
+ relationship:["neutral","neutral","neutral","action","support","risk","outcome"],
+ decision:["neutral","outcome","neutral","outcome","risk"],
+ timing:["neutral","trigger","risk","trigger","outcome"],
+ lost:["neutral","neutral","location","location","movement","person","location","risk","outcome"],
+ work:["neutral","opportunity","action","risk","support","risk","trigger","contract","outcome"],
+ money:["neutral","support","opportunity","expense","risk","collection","support","risk","outcome"],
+ exam:["neutral","support","support","risk","risk","action","support","support","outcome"],
+ car:["neutral","support","opportunity","risk","person","contract","negotiation","trigger","outcome"],
+ travel:["neutral","risk","person","contract","risk","movement","outcome"],
+ feelings:["neutral","neutral","motivation","risk","action"],
+ contact:["neutral","action","risk","trigger","outcome"],
+ reconciliation:["neutral","neutral","neutral","risk","support","risk","outcome"],
+ romance:["neutral","opportunity","location","person","trigger","risk","outcome"],
+ thirdparty:["neutral","neutral","risk","risk","risk","risk","evidence","risk","outcome"],
+ housing:["neutral","support","opportunity","risk","person","contract","risk","trigger","outcome"],
+ investment:["neutral","neutral","neutral","support","risk","risk","evidence","risk","outcome"],
+ petlost:["neutral","neutral","location","location","person","movement","location","risk","outcome"]
+};
+function positionRole(label,spread,index){
+ const role=spreadPositionRoles[spread]&&spreadPositionRoles[spread][index];
+ if(role)return role;
  if(/阻碍|风险|薄弱|隐性损耗|延误|卡点|挑战|顾虑|问题根源/.test(label))return "risk";
  if(/优势|有利|支持|资源|提升|解决|应对|帮助/.test(label))return "support";
  if(/结果|趋势|走向|最终|落实|能否|可能性/.test(label))return "outcome";
@@ -274,8 +299,8 @@ function positionRole(label){
  return "neutral";
 }
 function positionInterpretation(c,domain,label){
- const impact=cardImpact(c,domain),role=positionRole(label);
- let reading="这张牌指向"+impact.note+"。";
+ const impact=cardImpact(c,domain),role=positionRole(label,arguments[3],arguments[4]);
+ let reading="本牌位的职责是「"+label+"」，"+c.name+"在"+domains[domain][0]+"问题中具体指向"+impact.note+"。";
  if(role==="risk"){
   reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
  }else if(role==="support"){
@@ -291,7 +316,7 @@ function positionInterpretation(c,domain,label){
 }
 function readPositions(cs,spread,domain){
  const def=spreadDefinitions[spread]; if(!def||spread==="grand_tableau")return [];
- return cs.map((c,i)=>{const label=positionLabel(spread,i,domain),x=positionInterpretation(c,domain,label);return{position:i+1,label,card:c.name,keyword:c.keyword,role:x.role,impact:x.value,reading:"在「"+label+"」这个位置，"+c.name+"主要指向"+x.note+"。"+x.reading+" 仍需结合相邻牌与现实条件判断，不能只凭单张牌下结论。"};});
+ return cs.map((c,i)=>{const label=positionLabel(spread,i,domain),x=positionInterpretation(c,domain,label,spread,i);return{position:i+1,label,card:c.name,keyword:c.keyword,role:x.role,duty:label,impact:x.value,reading:"第"+(i+1)+"张的判断职责是「"+label+"」。"+x.reading+" 仍需结合相邻牌与现实条件判断，不能只凭单张牌下结论。"};});
 }
 
 
@@ -438,5 +463,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.7",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.8",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
