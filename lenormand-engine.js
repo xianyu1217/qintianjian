@@ -82,6 +82,11 @@ const domainPairRules={
  timing:{"1-27":"消息或正式通知成为事件启动信号，重点观察通知是否明确给出下一步安排。","2-31":"短暂机会与明确进展相连，窗口可能不长，出现条件后宜及时确认。","21-27":"延迟因素先出现，正式消息可能晚到；不要把等待中的口头预告当作最终通知。","8-1":"原有进程暂时停下，后续需等新的消息或重新启动条件。","27-33":"收到关键通知后，流程出现突破或明确解决方向。"}
 };
 function domainPairMeaning(a,b,d){const rules=domainPairRules[d];return rules&&rules[a.id+"-"+b.id]||null;}
+function domainCardEvent(c,d){
+ const note=cardImpact(c,d).note||"";
+ const match=note.match(/对应「([^」]+)」/);
+ return match?match[1]:c.keyword;
+}
 function compositionalPair(a,b,d){
  const ca=pairClass(a,d),cb=pairClass(b,d),domain=domains[d][0];
  const clauses={
@@ -106,7 +111,11 @@ function compositionalPair(a,b,d){
  if(clauses[key])return clauses[key];
  const subject=ca==="message"?"消息／沟通":ca==="relationship"?"关系互动":ca==="resource"?"资金与资源":ca==="movement"?"行程／环境变化":ca==="institution"?"正式流程":ca==="opportunity"?"机会窗口":ca==="complication"?"现实阻碍":ca==="ending"?"阶段结束":a.keyword;
  const outcome=cb==="message"?"通过通知或沟通表现":cb==="relationship"?"落到关系态度与互动上":cb==="resource"?"影响资金、资源或成本":cb==="movement"?"引发行程、搬动或环境变化":cb==="institution"?"进入制度、合同或审批环节":cb==="opportunity"?"形成机会或推进窗口":cb==="complication"?"形成延迟、疑点或额外成本":cb==="ending"?"导向暂停、切断或阶段收尾":b.keyword+"所代表的现实环节";
- return subject+"进一步发展为"+outcome+"；在"+domain+"问题中，应核对这是否已经出现具体的人、消息、文件、资金或行动。";
+ const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);
+ const sequence=ca===cb
+  ? "先出现"+firstEvent+"，随后转向"+nextEvent
+  : subject+"先成为事情的起点，接着"+outcome;
+ return sequence+"。具体表现为「"+a.name+"」对应"+firstEvent+"，「"+b.name+"」对应"+nextEvent+"；在"+domain+"问题中，应核对这一先后变化是否已经落实为可观察的人、消息、文件、资金或行动。";
 }
 function pairRead(a,b,d){
  const k=a.id+"-"+b.id;
@@ -214,7 +223,8 @@ function tripletRead(a,b,c,d,index){
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
  const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
- const chain=contextual||lead+"，"+middle+"，最后"+end+"。";
+ const eventChain="先出现"+domainCardEvent(a,d)+"，随后发展为"+domainCardEvent(b,d)+"，最后落到"+domainCardEvent(c,d)+"。";
+ const chain=contextual||eventChain;
  const check={petlost:"将熟悉环境、安静藏身处、邻里目击、社区消息与移动路线逐项核实；同步联系附近兽医、收容机构和动物救援组织。",love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",investment:"核对标的基本面、交易费用、仓位规模、流动性和退出条件；牌面不能替代独立研究或风险管理。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
  return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":"事件起点")+" → "+(y==="complication"?"受阻":y==="movement"?"变化":y==="message"?"沟通": "过程发展")+" → "+(z==="ending"?"收尾":z==="opportunity"?"突破":z==="complication"?"风险显现":"结果落点")};
 }
@@ -717,5 +727,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.20",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.21",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
