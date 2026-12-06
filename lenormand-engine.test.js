@@ -393,7 +393,7 @@ assert.equal(L.version,"0.9.22");
 // 0.9.22: spread geometry and position ownership must drive concrete scenario narratives.
 const nineGrid=L.interpret({question:"我最近的感情发展如何？",spread:"nine",cards:[1,6,20,24,33,21,18,25,31]});
 assert.ok(nineGrid.spreadAnalysis.gridAnalysis);
-assert.equal(nineGrid.spreadAnalysis.gridAnalysis.center.card,"太阳");
+assert.equal(nineGrid.spreadAnalysis.gridAnalysis.center.card,"钥匙");
 assert.match(nineGrid.spreadAnalysis.special,/中心第5张/);
 assert.match(nineGrid.scenario,/左列|中列|右列/);
 const nineSwap=L.interpret({question:"我最近的感情发展如何？",spread:"nine",cards:[1,6,20,24,21,33,18,25,31]});
