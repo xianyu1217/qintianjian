@@ -122,14 +122,14 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
-assert.equal(L.version,"0.9.6");
+assert.equal(L.version,"0.9.7");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
 
-assert.equal(L.version,"0.9.6");
+assert.equal(L.version,"0.9.7");
 const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
 const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
 assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
@@ -153,3 +153,18 @@ assert.equal(L.pairRead(L.cards[14],L.cards[33],"money").source,"domain-curated"
 assert.match(L.pairRead(L.cards[14],L.cards[33],"money").meaning,/现金流|资金/);
 assert.equal(L.pairRead(L.cards[20],L.cards[26],"car").source,"domain-curated");
 assert.match(L.pairRead(L.cards[20],L.cards[26],"car").meaning,/延迟|手续/);
+
+assert.equal(L.version,"0.9.7");
+const loveTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"love",0);
+const workTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"work",0);
+assert.equal(loveTrip.source,"domain-curated");
+assert.match(loveTrip.reading,/关系|情感|承诺/);
+assert.notEqual(loveTrip.reading,workTrip.reading,"triplet meaning must be domain-sensitive");
+assert.equal(L.tripletRead(L.cards[14],L.cards[33],L.cards[30],"money",0).source,"domain-curated");
+assert.match(L.tripletRead(L.cards[14],L.cards[33],L.cards[30],"money",0).syntax,/现金流|收入/);
+assert.equal(L.tripletRead(L.cards[18],L.cards[13],L.cards[34],"work",0).source,"domain-curated");
+assert.equal(L.tripletRead(L.cards[18],L.cards[13],L.cards[34],"love",0).source,"compositional");
+const tripReport=L.interpret({question:"这段感情会怎样发展？",spread:"three",cards:[9,24,25]});
+assert.equal(tripReport.pairReadings.length,3);
+assert.ok(tripReport.pairReadings.some(x=>x.source==="domain-curated"));
+assert.match(tripReport.pairReadings.find(x=>x.cards.length===3).reading,/示好|邀约|关系/);
