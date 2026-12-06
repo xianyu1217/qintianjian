@@ -479,27 +479,3 @@ for(const domain of pairDomains){
  assert.notEqual(triForward.syntax,triReverse.syntax,domain+" triplet sequence must preserve order");
 }
 assert.equal(L.version,"0.9.23");
- must preserve each card's domain event and sequence.
-const pairDomains=["love","work","money","investment","exam","car","home","travel","lost","petlost","timing","general"];
-for(const domain of pairDomains){
- for(const a of L.cards){
-  for(const b of L.cards){
-   const reading=L.pairRead(a,b,domain);
-   assert.ok(reading.meaning.length>2,domain+" "+a.id+"-"+b.id+" pair must have a concrete reading");
-   assert.ok(["domain-curated","curated","compositional"].includes(reading.source));
-   if(reading.source==="compositional"){
-    assert.match(reading.meaning,new RegExp(a.name));
-    assert.match(reading.meaning,new RegExp(b.name));
-   }
-  }
- }
-}
-for(const domain of pairDomains){
- const forward=L.pairRead(L.cards[26],L.cards[32],domain).meaning;
- const reverse=L.pairRead(L.cards[32],L.cards[26],domain).meaning;
- assert.notEqual(forward,reverse,domain+" ordered pair must not silently reuse reversed meaning");
- const triForward=L.tripletRead(L.cards[0],L.cards[26],L.cards[32],domain,0);
- const triReverse=L.tripletRead(L.cards[32],L.cards[26],L.cards[0],domain,0);
- assert.notEqual(triForward.syntax,triReverse.syntax,domain+" triplet sequence must preserve order");
-}
-assert.equal(L.version,"0.9.23");
