@@ -298,8 +298,8 @@ function positionRole(label,spread,index){
  if(/触发|消息|通知|沟通|契机/.test(label))return "trigger";
  return "neutral";
 }
-function positionInterpretation(c,domain,label){
- const impact=cardImpact(c,domain),role=positionRole(label,arguments[3],arguments[4]);
+function positionInterpretation(c,domain,label,spread,index){
+ const impact=cardImpact(c,domain),role=positionRole(label,spread,index);
  let reading="本牌位的职责是「"+label+"」，"+c.name+"在"+domains[domain][0]+"问题中具体指向"+impact.note+"。";
  if(role==="risk"){
   reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
