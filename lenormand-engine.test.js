@@ -302,7 +302,7 @@ assert.ok(grandLove.mirrorAnalysis.includes("横向镜像"));
 assert.ok(grandLove.knightAnalysis.includes("骑士跳位"));
 assert.ok(grandLove.keyHouses.some(x=>x.house===24),"the Heart house must be included in relationship-domain houses");
 assert.ok(grandLove.summary.includes("关键宫位"));
-assert.equal(grandLove.judgement.score,grandLove.keyHouses.reduce((n,x)=>n+x.impact,0));
+assert.equal(grandLove.judgement.score,grandLove.keyHouses.reduce((n,x)=>n+x.weightedImpact,0));
 const grandInvestment=L.interpret({question:"这笔投资最终如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(grandInvestment.domain,"投资交易");
 assert.ok(grandInvestment.keyHouses.some(x=>x.house===34));
