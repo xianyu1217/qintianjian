@@ -125,6 +125,8 @@ assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread sh
 assert.equal(L.version,"0.9.7");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
+assert.equal(L.questionIntent("我丢失的东西能找回来吗？"),"success");
+assert.equal(L.questionIntent("我的钥匙现在在哪里？"),"location");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
