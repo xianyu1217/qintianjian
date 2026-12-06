@@ -123,14 +123,71 @@ function pairRead(a,b,d){
  };
  return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a,d),pairClass(b,d)],source:contextual?"domain-curated":curated?"curated":"compositional"};
 }
+const domainTripletRules={
+ love:{
+ "7-24-25":"关系里有复杂因素或竞争，但双方仍有情感牵连；后续会谈到关系定位，能否稳定取决于是否愿意坦诚并兑现承诺。",
+ "9-24-25":"先出现示好、邀约或浪漫互动，随后情感升温；若互动持续，关系有机会进一步明确。",
+ "24-6-21":"有好感却伴随疑虑，信息不透明使距离感加重；短期更像观望，不宜把沉默解释成承诺。",
+ "18-24-31":"从朋友式支持或熟悉感开始，逐渐出现真诚好感，关系互动有望变得明朗。",
+ "24-25-31":"情感表达走向明确，双方有机会确认关系或兑现约定；重点看是否有持续行动。",
+ "24-23-8":"感情持续消耗，热度逐步下降，最后容易进入冷却或结束阶段。"
+ },
+ work:{
+ "14-27-35":"工作安排或求职策略通过正式消息传达，后续有机会落到稳定岗位；要核对职责、薪资和入职条件。",
+ "19-21-27":"机构流程或审批先遇到卡点，通知因此延迟；后续仍可能有消息，但进度不会很快。",
+ "15-27-31":"上级、资源或资金支持带来正式进展，收到有利通知，工作事项较容易得到认可。",
+ "14-23-21":"工作方式或职场关系造成持续消耗，随后形成实际阻碍；需要调整策略或厘清职责边界。",
+ "18-14-35":"熟人、同事或可靠协助带来工作机会，经过实际执行后，有望形成较稳定的合作或岗位。",
+ "27-31-35":"先收到正面反馈或录用消息，随后逐步落实为稳定安排；仍以书面条件和正式入职为准。"
+ },
+ money:{
+ "15-34-31":"可调动资源转化为现金流或收入，收益趋势偏正面；最终仍要以款项实际到账为准。",
+ "34-23-21":"资金先出现持续损耗，随后回款或周转受阻；短期应优先控制支出、查清欠款。",
+ "27-34-33":"收到付款、账单或交易消息后，资金问题出现解决渠道；核实金额、账户和到账时间。",
+ "15-21-34":"资金资源暂时被卡住，导致现金流受限；先解决审批、冻结或交易条件，资金才可能释放。",
+ "34-31-23":"收入或交易一度改善，但后续仍有费用侵蚀；不要把阶段性进账等同于净收益。"
+ },
+ exam:{
+ "26-16-31":"已有知识储备逐渐找到正确复习方向，发挥有望转好，成绩偏向明朗。",
+ "6-26-21":"理解混乱影响知识掌握，最终形成明显瓶颈；先补基础和错题，不宜盲目赶进度。",
+ "11-26-31":"反复练习和系统复习逐渐转化为熟练度，考试发挥有改善机会；注意避免疲劳失误。",
+ "26-27-31":"学习准备进入考试或成绩通知环节，结果有望较清楚地呈现；以正式成绩为准。",
+ "23-26-21":"复习精力被琐事分散，知识掌握不牢，难点因此拖延；需要重新安排时间和重点。"
+ },
+ car:{
+ "15-34-27":"购车预算与资金安排进入付款或贷款文件环节；逐项核对金额、利率、附加费用和合同条款。",
+ "3-17-27":"车源或购车计划发生调整，随后通过消息、订单或文件重新安排；留意异地调车和交期变化。",
+ "19-21-27":"车管、金融或机构手续先受阻，相关通知延后；审批未完成前不要把预计交付当成确定日期。",
+ "14-27-31":"销售或车商提供正式报价、合同或手续消息，交易条件趋于明朗；仍需独立核验车况。",
+ "23-34-21":"维修、保险或其他隐性费用侵蚀预算，资金安排进一步受阻；先算清总成本再决定。",
+ "27-33-31":"关键文件或手续问题得到解决，交易条件明朗，购车流程有望顺利推进；最终确认交付与过户。"
+ },
+ home:{
+ "4-17-25":"居住安排出现变化，随后进入租售或长期居住约定；搬迁前要确认合同和交接责任。",
+ "15-34-21":"购房资金或贷款安排受到限制，交易进度因此放慢；先确认首付、贷款审批和现金流。",
+ "25-27-31":"合同与书面通知逐步明确，房屋交易或租赁条件有望落实；重点核对条款及交付清单。",
+ "4-23-21":"房屋或居住环境存在持续损耗，进一步形成维修、费用或交接阻碍；应先做现场检查。"
+ },
+ travel:{
+ "3-21-27":"出行路线或交通先受阻，之后才会收到改期、延误或重新安排的通知；出发前再次确认。",
+ "20-9-3":"社交活动或邀约促成出行，随后出现实际移动安排；核对交通和同行计划。",
+ "10-3-21":"突发变化影响行程，交通或路线进一步受阻；需要准备替代方案，不宜按原计划硬赶。"
+ },
+ lost:{
+ "4-23-27":"物品可能在家中固定空间被杂物遮挡，寻找时留意纸袋、收纳盒、抽屉夹层及相关记录。",
+ "20-27-18":"物品线索与公共场所或活动通知有关，可询问现场人员、同行朋友或失物招领处。",
+ "19-4-23":"优先检查单位、机构或家中固定收纳区域，尤其文件柜、抽屉和杂物堆中被压住的位置。"
+ }
+};
+function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
 function tripletRead(a,b,c,d,index){
- const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];
+ const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];\n const contextual=domainTripletMeaning(a,b,c,d);
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
  const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
- const chain=lead+"，"+middle+"，最后"+end+"。";
+ const chain=contextual||lead+"，"+middle+"，最后"+end+"。";
  const check={love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
- return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (check[d]||check.general),classes:[x,y,z],flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":"事件起点")+" → "+(y==="complication"?"受阻":y==="movement"?"变化":y==="message"?"沟通": "过程发展")+" → "+(z==="ending"?"收尾":z==="opportunity"?"突破":z==="complication"?"风险显现":"结果落点")};
+ return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":"事件起点")+" → "+(y==="complication"?"受阻":y==="movement"?"变化":y==="message"?"沟通": "过程发展")+" → "+(z==="ending"?"收尾":z==="opportunity"?"突破":z==="complication"?"风险显现":"结果落点")};
 }
 function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
 function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
@@ -368,5 +425,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.6",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.7",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
