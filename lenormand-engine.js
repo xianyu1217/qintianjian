@@ -226,38 +226,46 @@ function tableau(cs,d,opts){
  const locate=n=>{const i=cs.findIndex(c=>c.name===n);return i<0?null:{i,r:Math.floor(i/9),c:i%9};};
  const who=opts.querent||"女人",p=locate(who),other=locate(who==="女人"?"男人":"女人");
  const at=(r,c)=>r>=0&&r<4&&c>=0&&c<9?cs[r*9+c]:null;
- const around=x=>{if(!x)return null;const out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const z=at(x.r+dr,x.c+dc);if(z)out.push({direction:(dr<0?"上":dr>0?"下":"")+(dc<0?"左":dc>0?"右":""),card:z.name,id:z.id,core:z.core});}return out;};
- const mirror=x=>x?{horizontal:at(x.r,8-x.c)?.name,vertical:at(3-x.r,x.c)?.name,diagonalOpposite:at(3-x.r,8-x.c)?.name}:null;
- const knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([r,c])=>at(x.r+r,x.c+c)).filter(Boolean).map(c=>c.name):[];
+ const coord=x=>x?{row:x.r+1,column:x.c+1,index:x.i+1}:null;
+ const around=x=>{if(!x)return null;const out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const z=at(x.r+dr,x.c+dc);if(z)out.push({direction:(dr<0?"上":dr>0?"下":"")+(dc<0?"左":dc>0?"右":""),card:z.name,id:z.id,core:z.core,position:Math.floor((x.r+dr)*9+(x.c+dc))+1});}return out;};
+ const mirror=x=>x?{horizontal:at(x.r,8-x.c)?.name||null,vertical:at(3-x.r,x.c)?.name||null,diagonalOpposite:at(3-x.r,8-x.c)?.name||null}:null;
+ const knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dr,dc])=>({r:x.r+dr,c:x.c+dc})).filter(z=>at(z.r,z.c)).map(z=>({card:at(z.r,z.c).name,id:at(z.r,z.c).id,core:at(z.r,z.c).core,position:z.r*9+z.c+1,row:z.r+1,column:z.c+1})):null;
  const row=x=>x?grid[x.r].map(c=>c.name):null,col=x=>x?grid.map(r=>r[x.c].name):null;
- const houses=cs.map((c,i)=>({house:i+1,houseTheme:cards[i].name,houseMeaning:cards[i].core,occupant:c.name,occupantMeaning:c.core,match:c.id===i+1,reading:c.id===i+1?"本牌归入本宫，主题较直接、自然显现。":c.core+"落入"+cards[i].name+"宫，表示该宫主题通过"+c.name+"的方式表现。"}));
+ const houses=cs.map((c,i)=>({house:i+1,houseTheme:cards[i].name,houseMeaning:cards[i].core,occupant:c.name,occupantId:c.id,occupantMeaning:c.core,match:c.id===i+1,reading:c.id===i+1?"本牌归入本宫，宫位主题直接显现。":cards[i].core+"落入"+cards[i].name+"宫，宫位主题通过"+c.name+"的方式表现。"}));
  const houseOfCard=cs.map((c,i)=>({card:c.name,cardId:c.id,fallsInHouse:c.id,houseName:cards[c.id-1].name,houseTheme:cards[c.id-1].core,position:i+1}));
  const nearest=(x,ids)=>x?cs.map((c,i)=>({c,i,dist:Math.abs(Math.floor(i/9)-x.r)+Math.abs(i%9-x.c)})).filter(o=>ids.includes(o.c.id)).sort((a,b)=>a.dist-b.dist).slice(0,6).map(o=>({card:o.c.name,distance:o.dist,position:o.i+1})):null;
  const corners=[cs[0],cs[8],cs[27],cs[35]].map((c,i)=>({corner:["左上","右上","左下","右下"][i],card:c.name,meaning:c.core}));
- const diagonals=[
- {name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},
- {name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}
- ];
+ const diagonals=[{name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},{name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}];
  const lines=grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")}));
  const columns=Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name),line:grid.map(r=>r[i].keyword).join(" → ")}));
  const countIds=ids=>cs.filter(c=>ids.includes(c.id)).length;
  const themeCounts={relationship:countIds([7,12,18,24,25,28,29,30,32]),work:countIds([14,15,19,27,35]),money:countIds([15,23,34]),movement:countIds([1,3,17,20,22]),obstacles:countIds([6,7,8,10,21,23,36]),opportunities:countIds([2,9,16,31,33])};
- const rr=result(cs,d);
- const domainImpacts=cs.map(c=>cardImpact(c,d));
- const domainPoints=domainImpacts.reduce((sum,x)=>sum+x.value,0);
- const domainSupports=cs.filter((c,i)=>domainImpacts[i].value>0).map(c=>c.name);
- const domainRisks=cs.filter((c,i)=>domainImpacts[i].value<0).map(c=>c.name);
- const domainStatus=domainPoints>=3?"positive":domainPoints<=-3?"negative":"neutral";
- const focal= p?{card:who,position:{row:p.r+1,column:p.c+1,index:p.i+1},around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
- const counterpart={card:who==="女人"?"男人":"女人",position:other?{row:other.r+1,column:other.c+1,index:other.i+1}:null,distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,around:around(other),mirror:mirror(other),knight:knight(other)};
- const proximity=p&&other?{sameRow:p.r===other.r,sameColumn:p.c===other.c,manhattanDistance:Math.abs(p.r-other.r)+Math.abs(p.c-other.c),between:cs.filter((c,i)=>{const r=Math.floor(i/9),col=i%9;return (r===p.r&&r===other.r&&col>Math.min(p.c,other.c)&&col<Math.max(p.c,other.c))||(col===p.c&&col===other.c&&r>Math.min(p.r,other.r)&&r<Math.max(p.r,other.r));}).map(c=>c.name)}:null;
+ const houseFocus={love:[7,12,18,24,25,28,29,30],work:[14,15,19,27,35],money:[15,23,31,33,34],exam:[6,16,23,26,27,31,33],car:[3,19,21,23,25,27,33,34],lost:[4,6,20,21,27,33],travel:[1,3,17,20,21,27],timing:[1,3,8,10,17,27,31],investment:[7,15,16,21,23,26,27,31,33,34],home:[4,19,21,23,25,27,33,34],petlost:[3,4,5,18,20,21,27,33],general:[1,4,6,21,27,31,33]};
+ const focusIds=houseFocus[d]||houseFocus.general;
+ const keyHouses=houses.filter(x=>focusIds.includes(x.house)).map(x=>{const impact=cardImpact(cs[x.house-1],d);return{...x,impact:impact.value,impactNote:impact.note,priority:[24,25,28,29,35,34,26,4,27,33].includes(x.house)?"核心":"辅助"};});
+ const keyPoints=keyHouses.reduce((n,x)=>n+x.impact,0);
+ const keySupports=keyHouses.filter(x=>x.impact>0),keyRisks=keyHouses.filter(x=>x.impact<0);
+ const domainStatus=keyPoints>=2?"positive":keyPoints<=-2?"negative":"neutral";
+ const focal=p?{card:who,position:coord(p),around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
+ const counterpart={card:who==="女人"?"男人":"女人",position:coord(other),distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,around:around(other),mirror:mirror(other),knight:knight(other)};
+ const proximity=p&&other?{sameRow:p.r===other.r,sameColumn:p.c===other.c,manhattanDistance:Math.abs(p.r-other.r)+Math.abs(p.c-other.c),between:cs.filter((c,i)=>{const r=Math.floor(i/9),col=i%9;return(r===p.r&&r===other.r&&col>Math.min(p.c,other.c)&&col<Math.max(p.c,other.c))||(col===p.c&&col===other.c&&r>Math.min(p.r,other.r)&&r<Math.max(p.r,other.r));}).map(c=>c.name)}:null;
+ const personImpact=p?around(p).map(x=>({...x,...cardImpact(cs[x.position-1],d)})): [];
+ const personPositive=personImpact.filter(x=>x.value>0),personNegative=personImpact.filter(x=>x.value<0);
+ const personInterpretation=!p?"未找到问卜者人物牌，不能建立人物周围的现实环境判断。":"问卜者人物牌在第"+(p.r+1)+"行第"+(p.c+1)+"列。周围八张中，支持信号为"+(personPositive.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；压力信号为"+(personNegative.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。这些相邻牌描述当事人眼前环境，不直接等同最终结果。";
+ const counterpartInterpretation=!other?"未找到另一张人物牌，双方互动距离无法判断。":"另一人物牌位于第"+(other.r+1)+"行第"+(other.c+1)+"列"+(p?"，与问卜者相距"+counterpart.distance+"个横纵步数":"")+"。人物牌之间的距离只表示牌面布局上的接近或分离，必须再看两人周围牌及中间牌，不能单独断定感情深浅。";
+ const mirrorAnalysis=p?["横向镜像："+(mirror(p).horizontal||"边缘无对应牌"),"纵向镜像："+(mirror(p).vertical||"边缘无对应牌"),"对角镜像："+(mirror(p).diagonalOpposite||"边缘无对应牌")].join("；")+"。镜像用于比较对照主题，不视为人物的真实想法或必然事件。":"没有问卜者人物牌，暂不生成镜像判断。";
+ const knightAnalysis=p?(knight(p).length?knight(p).map(x=>x.card+"（第"+x.position+"位）").join("、")+"。骑士跳位表示非直接、旁支或间接影响，需与人物周围八张及领域宫位互证，不可单独当作结果。":"人物牌位于边缘，骑士跳位可读取范围有限。"):"没有人物牌，无法读取骑士跳位。";
+ const corners=[cs[0],cs[8],cs[27],cs[35]].map((c,i)=>({corner:["左上","右上","左下","右下"][i],card:c.name,meaning:c.core}));
+ const diagonals=[{name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},{name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}];
+ const lines=grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")}));
+ const columns=Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name),line:grid.map(r=>r[i].keyword).join(" → ")}));
  const evidence=[{theme:"关系",count:themeCounts.relationship},{theme:"工作",count:themeCounts.work},{theme:"财务",count:themeCounts.money},{theme:"变化与消息",count:themeCounts.movement},{theme:"阻碍压力",count:themeCounts.obstacles},{theme:"机会",count:themeCounts.opportunities}];
- const verdict=domainStatus==="positive"?domains[d][1]:domainStatus==="negative"?domains[d][2]:"全局信号有利有弊，暂时不能把结果视为定局";
- const focusText=d==="love"?"重点核对双方人物牌的距离、周围互动牌，以及心、戒指、蛇、云、山等关系牌是否形成连续结构。":d==="work"?"重点核对狐狸、熊、高塔、信、锚等工作与机构牌，尤其看人物牌附近是否出现实际岗位、通知和阻碍。":d==="money"?"重点核对鱼、熊、老鼠、太阳、钥匙等资金牌，区分收入机会、持续损耗与真正到账。":d==="car"?"重点核对鱼／熊所示预算、信／高塔所示手续、船／骑士所示车源与交付动态，以及山／老鼠所示延迟和额外成本。":d==="exam"?"重点核对书、信、星星、太阳、钥匙与山、云、老鼠，判断知识准备能否转化为成绩。":d==="home"?"重点核对房子、戒指、高塔、鱼、钥匙与山、老鼠，分别判断房屋、合同、资金和交接。":"以人物牌周围、对应领域牌和阻碍牌的实际组合为主，不用主题数量单独定结果。";
- const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 支持信号："+(domainSupports.join("、")||"不集中")+"；风险信号："+(domainRisks.join("、")||"不突出")+"。"+(p?"问卜者人物牌位于第"+(p.r+1)+"行第"+(p.c+1)+"列，周围相邻牌显示其眼前环境；":"未找到所选问卜者人物牌，人物视角需谨慎。")+(other&&p?"另一人物牌与问卜者相距"+counterpart.distance+"格，需结合两张人物牌之间的牌判断关系远近与互动条件。":"");
- return{type:"grand_tableau",question:opts.question||"",cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...rr,status:domainStatus,score:domainPoints,judgement:verdict,supports:domainSupports,blockers:domainRisks},summary,answer:summary,methodNotes:["人物牌周围八张是当事人眼前环境；上方偏背景／思虑，下方偏现实落地，左右反映临近发展与外部互动。","镜像分别检查横向、纵向及对角对照；骑士跳位只作旁支关联，不能取代周围相邻牌。","宫位有双向关系：某张牌落入哪一宫，以及某一宫被哪张牌占据，必须同时读取。","四角概括全局边界；对角线与行列用于追踪跨区域主题，须结合领域和人物牌位置。","主题计数只作全局密度提示，不能单凭数量下结论；需检查具体落点与相邻组合。"]};
+ const verdict=domainStatus==="positive"?domains[d][1]:domainStatus==="negative"?domains[d][2]:"关键宫位有利与受阻信号并存，暂时不能把结果视为定局";
+ const focusText=d==="love"?"重点看心、戒指、人物牌与蛇、云、鸟、狗之间的宫位落牌和人物周围组合。":d==="work"?"重点看狐狸、熊、高塔、信、锚宫位，确认岗位、机构、通知和实际稳定性。":d==="money"?"重点看鱼、熊、老鼠、太阳、钥匙宫位，区分进账、损耗、改善与真正兑现。":d==="car"?"重点看船、鱼、戒指、信、高塔、山与老鼠宫位，分别核对车源、预算、合同、手续、延迟和额外成本。":d==="exam"?"重点看书、信、星星、太阳、钥匙、云与老鼠宫位，区分知识准备、信息、发挥和失分风险。":d==="home"?"重点看房子、戒指、鱼、高塔、钥匙、山与老鼠宫位，分别核对房屋、合同、资金、审批和交接。":d==="investment"?"重点看鱼、熊、书、星星、信、老鼠与山宫位，区分本金、研究信息、收益信号、损耗和退出限制。":d==="petlost"?"重点看房子、树、狗、花园、信、船、山宫位，并结合人物牌周围环境寻找熟悉藏身处、目击者与移动线索。":"结合问卜者人物牌周围、领域关键宫位和阻碍宫位判断，不以全盘吉牌数量单独定结果。";
+ const houseSummary=keyHouses.map(x=>x.house+"宫"+x.houseTheme+"由"+x.occupant+"落入（"+(x.impact>0?"支持":x.impact<0?"受压":"中性")+"："+x.impactNote+"）").join("；");
+ const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位："+houseSummary+"。支持信号："+(keySupports.map(x=>x.occupant).join("、")||"不集中")+"；风险信号："+(keyRisks.map(x=>x.occupant).join("、")||"不突出")+"。"+personInterpretation+" "+counterpartInterpretation;
+ return{type:"grand_tableau",question:opts.question||"",cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
-
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
 five:{name:"五张十字牌阵",count:5,positions:["核心现状","有利因素","阻碍因素","建议采取的方向","可能结果"]},
@@ -577,5 +585,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.15",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.16",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
