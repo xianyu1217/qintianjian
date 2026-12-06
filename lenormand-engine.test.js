@@ -122,7 +122,7 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
-assert.equal(L.version,"0.9.4");
+assert.equal(L.version,"0.9.5");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
