@@ -446,7 +446,7 @@ function spreadAnalysis(cs,spread,d,q){
  }else if(intent==="location"){
   verdict=cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
- if(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked"){
+ if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
  }
  let special=crossPosition.conclusion;
