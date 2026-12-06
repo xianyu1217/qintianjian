@@ -572,7 +572,8 @@ function spreadAnalysis(cs,spread,d,q){
   let value=x.value;
   if(role==="risk"&&value>0)value=0;
   if(role==="support"&&value<0)value=-2;
-  const scoreWeight=role==="outcome"?2:criticalIndexes.includes(i)?1.5:1;
+  if(role==="outcome")value*=2;
+  const scoreWeight=criticalIndexes.includes(i)?1.5:1;
   return{card:cs[i].name,position,value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
  });
  const points=weighted.reduce((n,x)=>n+x.value*x.scoreWeight,0);
