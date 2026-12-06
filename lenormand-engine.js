@@ -68,6 +68,17 @@ function pairClass(c,d){
  if([22].includes(c.id))return "choice";
  return "process";
 }
+const domainPairRules={
+ love:{"7-24":"关系里有隐情、竞争或绕不开的复杂情绪，不能只凭甜蜜表现判断专一度。","14-24":"一方在感情中有所保留，更倾向先观察利弊，不急着坦白心意。","18-24":"朋友式支持与好感并存，关系有从熟悉走向亲近的空间。","24-25":"感情有机会谈到承诺或明确关系，但要看双方是否愿意兑现。","24-6":"喜欢与不安同时存在，沟通不透明容易引发猜测。","24-21":"感情受到距离、现实条件或冷处理阻隔，推进速度慢。","24-31":"情感表达趋于明朗，双方更容易确认彼此心意。","24-8":"热度下降或关系进入收尾阶段，短期内不宜强行挽回。","9-24":"出现示好、邀约或浪漫互动，适合观察对方是否持续主动。"},
+ work:{"14-35":"工作策略与岗位稳定性相连，适合靠专业能力和执行力争取位置。","14-27":"求职、排班或工作安排通过正式消息传达，注意核对具体条件。","19-27":"单位或机构发出正式通知，流程信息比口头承诺更关键。","19-21":"审批、制度或组织层级形成卡点，事情不是单靠个人努力就能推进。","15-35":"管理权、资源或上级支持影响职位稳定与职责范围。","27-31":"收到有利反馈或明确进展，工作结果逐渐清楚。","23-35":"岗位存在消耗感，工作量、待遇或团队支持可能不平衡。","18-35":"熟人、同事或稳定合作关系带来实际支持。"},
+ money:{"15-34":"较大资源与现金流相连，可能涉及资金调度、资本或较大金额交易。","34-31":"收入、回款或交易收益出现改善，仍需以实际到账为准。","34-23":"资金持续流失或账目缩水，需查明隐性支出。","34-21":"回款、转账或资金周转被拖延，短期流动性受限。","27-34":"付款通知、账单或交易信息出现，核实金额与收款方。","33-34":"资金问题找到解决办法，款项或资源有望落实。","15-21":"资金被占用或资源审批受阻，不能只看账面规模。"},
+ exam:{"26-31":"知识掌握转化为较好的发挥，成绩有望得到正面体现。","26-21":"遇到知识瓶颈或难点卡关，需要针对薄弱章节补强。","26-23":"复习效率被分散或细节遗漏，容易因粗心失分。","11-26":"反复练习、刷题或高压备考，注意避免疲劳与焦虑。","27-31":"成绩、录取或考试通知带来明确结果。","16-26":"学习目标清楚，适合依照计划持续积累。","6-26":"知识点理解不牢或复习重点不清，先厘清概念再做题。"},
+ car:{"15-34":"购车预算与资金安排是核心，重点看首付、贷款和后续养车成本。","3-17":"车源或购车计划出现变动，可能涉及异地看车、调车或换选择。","14-27":"销售、车商或中介通过消息沟通车源与报价，需防信息不完整。","19-27":"车辆登记、保险、贷款或官方手续出现正式通知。","21-27":"审批或文件手续延迟，交付时间容易往后推。","10-27":"交易或手续中出现突然变更，签字付款前重新核对。","27-31":"收到有利的手续或交易消息，购车流程出现明确进展。","23-34":"购车预算被额外费用侵蚀，注意维修、保险及隐性收费。","5-14":"车辆状态与卖方诚信需要长期、细致核验，不能只听口头介绍。"},
+ home:{"4-17":"居住安排发生变化，可能搬迁、换房或家庭成员调整。","4-19":"房屋与机构、物业或正式管理规定有关，手续流程重要。","15-34":"房产决策牵涉较大资金、贷款或家庭资源调度。","25-27":"租售合同、协议或书面通知成为关键依据。","21-25":"合同条件或交易流程受阻，条款尚需协商。","4-23":"居住环境或房屋维护存在持续损耗，需查维修成本。"},
+ travel:{"3-21":"行程受到距离、交通或外部限制，容易延误或改期。","3-27":"出行安排通过车票、订单或通知落实，留意信息变更。","20-9":"社交活动、聚会或邀约构成出行目的。","10-3":"行程突然改变或临时取消，出发前确认交通安排。","27-31":"收到确认信息，预订或行程安排较为明朗。"},
+ lost:{"4-23":"物品可能留在家中常用区域，尤其检查杂物堆、收纳处及家具附近。","27-23":"遗失与文件、票据或信息遗漏有关，检查夹层、纸袋和电子记录。","19-4":"优先排查单位、机构或家中固定收纳位置。","20-27":"留意公共场所、活动场地及相关通知，询问现场工作人员。","21-23":"物品被遮挡、压住或夹在不易看到的位置，寻找过程较费时。"}
+};
+function domainPairMeaning(a,b,d){const rules=domainPairRules[d];return rules&&rules[a.id+"-"+b.id]||null;}
 function compositionalPair(a,b,d){
  const ca=pairClass(a,d),cb=pairClass(b,d),domain=domains[d][0];
  const clauses={
@@ -97,7 +108,7 @@ function compositionalPair(a,b,d){
 function pairRead(a,b,d){
  const k=a.id+"-"+b.id;
  // 人工组合库按先后顺序记录；反向出现时必须重新按牌序合成，不能沿用正向含义。
- const curated=a.id<b.id?pair[k]:undefined,meaning=curated||compositionalPair(a,b,d);
+ const contextual=domainPairMeaning(a,b,d),curated=a.id<b.id?pair[k]:undefined,meaning=contextual||curated||compositionalPair(a,b,d);
  const domainAdvice={
  love:"感情问题以实际互动、回应频率和关系定位核验，不把好感牌直接等同承诺。",
  work:"工作问题重点核对岗位职责、招聘流程、上级决策与书面条件。",
@@ -110,7 +121,7 @@ function pairRead(a,b,d){
  timing:"时间问题以触发消息、手续推进和阻碍解除为观察节点。",
  general:"把组合落到现实事件、相关人物和可观察变化上。"
  };
- return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a,d),pairClass(b,d)],source:curated?"curated":"compositional"};
+ return{cards:[a.name,b.name],order:"先牌为起因／主体，后牌为发展／落点",meaning,context:domainAdvice[d]||domainAdvice.general,classes:[pairClass(a,d),pairClass(b,d)],source:contextual?"domain-curated":curated?"curated":"compositional"};
 }
 function tripletRead(a,b,c,d,index){
  const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];
@@ -357,5 +368,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.5",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.6",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
