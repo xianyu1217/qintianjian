@@ -122,7 +122,7 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
-assert.equal(L.version,"0.9.9");
+assert.equal(L.version,"0.9.10");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
@@ -139,7 +139,7 @@ const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
 
-assert.equal(L.version,"0.9.9");
+assert.equal(L.version,"0.9.10");
 const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
 const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
 assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
@@ -164,7 +164,7 @@ assert.match(L.pairRead(L.cards[14],L.cards[33],"money").meaning,/现金流|资�
 assert.equal(L.pairRead(L.cards[20],L.cards[26],"car").source,"domain-curated");
 assert.match(L.pairRead(L.cards[20],L.cards[26],"car").meaning,/延迟|手续/);
 
-assert.equal(L.version,"0.9.9");
+assert.equal(L.version,"0.9.10");
 const loveTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"love",0);
 const workTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"work",0);
 assert.equal(loveTrip.source,"domain-curated");
@@ -199,7 +199,21 @@ assert.match(roleMoney.answer,/财务|收入|资金|现金流/);
 const roleExam=L.interpret({question:"考试能通过吗？",spread:"exam",cards:[26,16,9,21,6,12,27,33,31]});
 assert.equal(roleExam.positions[5].role,"action");
 assert.equal(roleExam.positions[8].role,"outcome");
-assert.equal(L.version,"0.9.9");
+assert.equal(L.version,"0.9.10");
 
 assert.equal(roleCar.question,"我能顺利买到车吗？","report must preserve the exact question for the rendered report");
 assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)}).question,"我什么时候能买到车？");
+
+const carCross=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,23,22,8,33]});
+assert.equal(carCross.spreadAnalysis.crossPosition.level,"critical_blockers");
+assert.equal(carCross.spreadAnalysis.crossPosition.criticalBlockers.length,3);
+assert.match(carCross.spreadAnalysis.verdict,/关键环节存在多处阻碍/);
+assert.match(carCross.spreadAnalysis.summary,/结果位的好牌直接解释/);
+const carMixed=L.interpret({question:"我能买到这辆车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,33]});
+assert.equal(carMixed.spreadAnalysis.crossPosition.level,"mixed");
+assert.match(carMixed.spreadAnalysis.verdict,/关键环节尚未打通/);
+const moneyCross=L.interpret({question:"我的财务状况如何？",spread:"money",cards:[34,15,2,4,23,27,33,21,31]});
+assert.ok(moneyCross.spreadAnalysis.crossPosition.criticalBlockers.length>=1);
+assert.equal(moneyCross.spreadAnalysis.crossPosition.outcome.card,"太阳");
+assert.ok(moneyCross.spreadAnalysis.special.includes("关键检查位"));
+assert.equal(L.version,"0.9.10");
