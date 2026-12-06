@@ -372,10 +372,34 @@ function cardImpact(c,d){
  const cfg=domainCardNotes[d]||{good:[2,9,16,17,31,33],bad:[6,8,21,23,36],notes:{}};
  return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||c.core};
 }
+const criticalPositionsBySpread={
+ car:[3,5,7],money:[4,7],exam:[3,4],work:[3,5],investment:[4,5,7],
+ housing:[3,5,6],travel:[1,4],reconciliation:[3,5],contact:[2],
+ thirdparty:[2,3,4,5,7],lost:[7],petlost:[7],timing:[2],relationship:[5]
+};
+function crossPositionAnalysis(cs,spread,weighted){
+ const indexes=criticalPositionsBySpread[spread]||[];
+ const critical=indexes.map(i=>weighted[i]).filter(Boolean);
+ const blocked=critical.filter(x=>x.value<0);
+ const supported=critical.filter(x=>x.value>0);
+ const outcome=weighted[weighted.length-1]||null;
+ const outcomePositive=!!outcome&&outcome.value>0;
+ const outcomeNegative=!!outcome&&outcome.value<0;
+ const conflict=outcomePositive&&blocked.length>0;
+ let level="balanced",conclusion="";
+ if(blocked.length>=2){level="critical_blockers";conclusion="虽然部分牌位有利，但"+blocked.map(x=>x.position+"出现"+x.card).join("、")+"同时形成关键环节阻碍，不能把结果位的好牌直接解释为事情顺利完成。";}
+ else if(blocked.length===1&&outcomePositive){level="mixed";conclusion="结果位有利，但"+blocked[0].position+"的"+blocked[0].card+"仍卡在关键环节，属于有机会、但需要先解决具体问题的局面。";}
+ else if(blocked.length===1&&outcomeNegative){level="blocked";conclusion="关键环节的"+blocked[0].card+"与结果位的阻碍信号相互印证，事情推进难度偏高。";}
+ else if(blocked.length===0&&outcomePositive){level="supported";conclusion="关键检查位暂未出现明显负面信号，且结果位偏有利，事情具备向前落实的条件。";}
+ else if(blocked.length===0&&outcomeNegative){level="late_block";conclusion="过程中的关键检查位尚可，但结果位仍偏弱，问题更可能出在最后落实或外部变化。";}
+ else {conclusion="关键检查位暂时没有形成一致的强烈信号，仍需结合牌组和现实条件判断。";}
+ return {level,criticalPositions:critical,criticalBlockers:blocked,criticalSupports:supported,outcome,conflict,conclusion};
+}
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
  const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,note:x.note,role,weight:1};});
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
+ const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
  let intentEvidence=null;
@@ -422,7 +446,10 @@ function spreadAnalysis(cs,spread,d,q){
  }else if(intent==="location"){
   verdict=cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
- let special="";
+ if(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked"){
+  verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
+ }
+ let special=crossPosition.conclusion;
  if(spread==="decision"&&cs.length===5){
   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value;
   const b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
@@ -448,7 +475,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
- return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 function interpret(input){
@@ -468,5 +495,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.9",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.10",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
