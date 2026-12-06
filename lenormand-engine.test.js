@@ -113,3 +113,11 @@ assert.match(timingSoon.spreadAnalysis.verdict,/窗口打开|触发条件较近/
 const timingDelayed=L.interpret({question:"我什么时候能买到车？",spread:"timing",cards:[1,6,21,8,36]});
 assert.ok(timingDelayed.spreadAnalysis.intentEvidence.total<=-2);
 assert.match(timingDelayed.spreadAnalysis.verdict,/延迟因素/);
+
+const ordinaryLove=L.interpret({question:"我们关系会怎样发展？",spread:"three",cards:[24,18,25]});
+assert.equal(ordinaryLove.timing,null,"non-timing questions must not receive an unrelated timing forecast");
+assert.equal(ordinaryLove.intent,"general");
+const explicitTiming=L.interpret({question:"我什么时候能买到车？",spread:"car",cards:[15,34,3,31,14,27,22,21,33]});
+assert.equal(typeof explicitTiming.timing,"string","timing questions should receive a timing section");
+const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
+assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
