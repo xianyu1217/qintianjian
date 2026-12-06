@@ -122,14 +122,14 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
-assert.equal(L.version,"0.9.5");
+assert.equal(L.version,"0.9.6");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
 
-assert.equal(L.version,"0.9.5");
+assert.equal(L.version,"0.9.6");
 const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
 const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
 assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
@@ -143,3 +143,13 @@ const fishMoney=L.interpret({question:"这笔钱能到账吗？",spread:"three",
 const fishLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[34,24,25]});
 assert.equal(fishMoney.positions[0].impact,1);
 assert.equal(fishLove.positions[0].impact,0);
+
+const domainPairLove=L.pairRead(L.cards[23],L.cards[24],"love");
+const domainPairWork=L.pairRead(L.cards[23],L.cards[24],"work");
+assert.equal(domainPairLove.source,"domain-curated");
+assert.match(domainPairLove.meaning,/承诺|关系/);
+assert.notEqual(domainPairLove.meaning,domainPairWork.meaning,"the same pair must change meaning by domain");
+assert.equal(L.pairRead(L.cards[14],L.cards[33],"money").source,"domain-curated");
+assert.match(L.pairRead(L.cards[14],L.cards[33],"money").meaning,/现金流|资金/);
+assert.equal(L.pairRead(L.cards[20],L.cards[26],"car").source,"domain-curated");
+assert.match(L.pairRead(L.cards[20],L.cards[26],"car").meaning,/延迟|手续/);
