@@ -122,7 +122,7 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
-assert.equal(L.version,"0.9.7");
+assert.equal(L.version,"0.9.8");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
@@ -139,7 +139,7 @@ const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
 
-assert.equal(L.version,"0.9.7");
+assert.equal(L.version,"0.9.8");
 const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
 const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
 assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
@@ -164,7 +164,7 @@ assert.match(L.pairRead(L.cards[14],L.cards[33],"money").meaning,/现金流|资�
 assert.equal(L.pairRead(L.cards[20],L.cards[26],"car").source,"domain-curated");
 assert.match(L.pairRead(L.cards[20],L.cards[26],"car").meaning,/延迟|手续/);
 
-assert.equal(L.version,"0.9.7");
+assert.equal(L.version,"0.9.8");
 const loveTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"love",0);
 const workTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"work",0);
 assert.equal(loveTrip.source,"domain-curated");
@@ -181,3 +181,22 @@ const tripReport=L.interpret({question:"这段感情会怎样发展？",spread:"
 assert.equal(tripReport.pairReadings.length,3);
 assert.ok(tripReport.pairReadings.some(x=>x.source==="domain-curated"));
 assert.match(tripReport.pairReadings.find(x=>x.cards.length===3).reading,/示好|邀约|关系/);
+
+const roleFive=L.interpret({question:"这笔钱能到账吗？",spread:"five",cards:[34,15,21,27,31]});
+assert.deepEqual(roleFive.positions.map(x=>x.role),["neutral","support","risk","support","outcome"]);
+assert.equal(roleFive.spreadAnalysis.positionEvidence[2].value,-1,"risk slot must preserve negative signal");
+assert.equal(roleFive.spreadAnalysis.positionEvidence[4].value,2,"outcome slot gets exactly one outcome multiplier");
+const roleContact=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[28,24,21,1,27]});
+assert.deepEqual(roleContact.positions.map(x=>x.role),["neutral","action","risk","trigger","outcome"]);
+assert.match(roleContact.positions[1].reading,/想联系/);
+const roleCar=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,33]});
+assert.deepEqual(roleCar.positions.map(x=>x.role),["neutral","support","opportunity","risk","person","contract","negotiation","trigger","outcome"]);
+assert.match(roleCar.positions[3].reading,/车辆状况/);
+assert.match(roleCar.positions[5].reading,/贷款与手续/);
+const roleMoney=L.interpret({question:"我的财运怎么样？",spread:"money",cards:[34,15,2,4,23,27,33,21,31]});
+assert.deepEqual(roleMoney.positions.map(x=>x.role),["neutral","support","opportunity","expense","risk","collection","support","risk","outcome"]);
+assert.match(roleMoney.answer,/财务|收入|资金|现金流/);
+const roleExam=L.interpret({question:"考试能通过吗？",spread:"exam",cards:[26,16,9,21,6,12,27,33,31]});
+assert.equal(roleExam.positions[5].role,"action");
+assert.equal(roleExam.positions[8].role,"outcome");
+assert.equal(L.version,"0.9.8");
