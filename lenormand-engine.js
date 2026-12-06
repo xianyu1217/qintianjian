@@ -181,7 +181,8 @@ const domainTripletRules={
 };
 function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
 function tripletRead(a,b,c,d,index){
- const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];\n const contextual=domainTripletMeaning(a,b,c,d);
+ const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];
+ const contextual=domainTripletMeaning(a,b,c,d);
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
  const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
