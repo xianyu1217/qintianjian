@@ -574,7 +574,7 @@ function spreadAnalysis(cs,spread,d,q){
   if(role==="support"&&value<0)value=-2;
   if(role==="outcome")value*=2;
   const scoreWeight=criticalIndexes.includes(i)?1.5:1;
-  return{card:cs[i].name,position,value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
+  return{card:cs[i].name,position,positionNumber:i+1,value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
  });
  const points=weighted.reduce((n,x)=>n+x.value*x.scoreWeight,0);
  const totalWeight=weighted.reduce((n,x)=>n+x.scoreWeight,0);
@@ -616,7 +616,7 @@ function spreadAnalysis(cs,spread,d,q){
    const processScore=processCards.reduce((n,c)=>n+signal(c)*0.5,0);
    const outcomeScore=signal(last)*2;
    const total=actionScore+triggerScore+processScore+outcomeScore;
-   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore,outcome:last.name,outcomeScore,total,actionSubject:subject};
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore,outcome:last.name,outcomeScore,total,actionSubject:subject};
    verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
   }
  }else if(intent==="thirdparty"){
