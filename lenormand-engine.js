@@ -405,7 +405,7 @@ function crossPositionAnalysis(cs,spread,weighted){
  else {conclusion="关键检查位暂时没有形成一致的强烈信号，仍需结合牌组和现实条件判断。";}
  return {level,criticalPositions:critical,criticalBlockers:blocked,criticalSupports:supported,outcome,conflict,conclusion};
 }
-function contradictionAnalysis(cs,spread,weighted,intent){
+function contradictionAnalysis(cs,spread,weighted,intent,crossPosition){
  const outcome=weighted[weighted.length-1]||null;
  const blockers=weighted.filter(x=>x.rawValue<0&&["risk","contract","negotiation","trigger","action","neutral"].includes(x.role));
  const supports=weighted.filter(x=>x.rawValue>0&&["support","opportunity","trigger","action","contract","neutral"].includes(x.role));
@@ -416,6 +416,17 @@ function contradictionAnalysis(cs,spread,weighted,intent){
  }
  if(outcome&&outcome.value<0&&supports.length){
   add("support_not_enough","medium","有支持条件，但暂时不足以扭转结果","前面的"+supports.map(x=>x.position+"的"+x.card).join("、")+"提供机会或资源，但结果位仍偏弱，说明有条件不等于最终落实。",supports.map(x=>x.card).concat(outcome.card));
+ }
+ const critical=crossPosition?.criticalPositions||[];
+ const criticalBlockers=critical.filter(x=>x.value<0);
+ const criticalSupports=critical.filter(x=>x.value>0);
+ if(criticalBlockers.length&&criticalSupports.length){
+  add("critical_positions_opposed","high","关键牌位内部出现正反对冲","关键检查位同时出现支持与阻碍："+criticalSupports.map(x=>x.position+"的"+x.card+"（"+x.note+"）").join("、")+"；但"+criticalBlockers.map(x=>x.position+"的"+x.card+"（"+x.note+"）").join("、")+"又形成相反信号。不能简单相加成吉或凶，应先处理阻碍牌对应的现实环节，再判断支持条件能否兑现。",criticalSupports.map(x=>x.card).concat(criticalBlockers.map(x=>x.card)));
+ }
+ if(outcome&&outcome.value>0&&criticalBlockers.length){
+  add("critical_blocker_vs_outcome","high","关键环节受阻与最终结果牌相冲","结果牌虽偏正面，但关键检查位"+criticalBlockers.map(x=>x.position+"的"+x.card).join("、")+"仍有阻碍。更合理的判断是“有结果机会，但需要先排除卡点”，不能直接断成已经成功。",criticalBlockers.map(x=>x.card).concat(outcome.card));
+ }else if(outcome&&outcome.value<0&&criticalSupports.length){
+  add("critical_support_vs_outcome","medium","过程有利与最终结果偏弱","关键检查位"+criticalSupports.map(x=>x.position+"的"+x.card).join("、")+"提供条件，但结果位"+outcome.card+"仍偏弱。说明准备或资源存在，不代表最后一定落实，需继续核查收尾环节。",criticalSupports.map(x=>x.card).concat(outcome.card));
  }
  const roleReversals=weighted.filter(x=>(x.role==="support"&&x.rawValue<0)||(x.role==="risk"&&x.rawValue>0));
  for(const x of roleReversals){
@@ -444,7 +455,9 @@ function spreadAnalysis(cs,spread,d,q){
  const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,rawValue:x.value,note:x.note,role,weight:1};});
  const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
- const contradictions=contradictionAnalysis(cs,spread,weighted,intent);
+ const criticalIndexes=criticalPositionsBySpread[spread]||[];
+ weighted.forEach((x,i)=>{x.critical=criticalIndexes.includes(i);x.cardId=cs[i].id;});
+ const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
  let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
  let intentEvidence=null;
@@ -542,5 +555,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.11",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.12",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
