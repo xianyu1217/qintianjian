@@ -388,7 +388,35 @@ for(const domain of domainAudit){
   assert.notEqual(note,card.core,domain+" card "+card.id+" must not fall back to the generic core keyword");
  }
 }
-assert.equal(L.version,"0.9.21");
+assert.equal(L.version,"0.9.22");
+
+// 0.9.22: spread geometry and position ownership must drive concrete scenario narratives.
+const nineGrid=L.interpret({question:"我最近的感情发展如何？",spread:"nine",cards:[1,6,20,24,33,21,18,25,31]});
+assert.ok(nineGrid.spreadAnalysis.gridAnalysis);
+assert.equal(nineGrid.spreadAnalysis.gridAnalysis.center.card,"太阳");
+assert.match(nineGrid.spreadAnalysis.special,/中心第5张/);
+assert.match(nineGrid.scenario,/左列|中列|右列/);
+const nineSwap=L.interpret({question:"我最近的感情发展如何？",spread:"nine",cards:[1,6,20,24,21,33,18,25,31]});
+assert.notEqual(nineGrid.spreadAnalysis.gridAnalysis.center.card,nineSwap.spreadAnalysis.gridAnalysis.center.card);
+const relationScene=L.interpret({question:"我和对方的关系会怎样发展？",spread:"relationship",cards:[24,6,25,27,12,21,31]});
+assert.equal(relationScene.positions[4].role,"neutral");
+assert.match(relationScene.spreadAnalysis.special,/双方互动/);
+assert.match(relationScene.scenario,/问卜者|对方|双方互动/);
+const thirdPartyScene=L.interpret({question:"对方是不是有第三者？",spread:"thirdparty",cards:[24,28,7,20,6,22,27,21,31]});
+assert.equal(thirdPartyScene.positions[2].role,"evidence");
+assert.equal(thirdPartyScene.positions[3].role,"neutral");
+assert.ok(thirdPartyScene.spreadAnalysis.intentEvidence.proofRequired);
+assert.match(thirdPartyScene.scenario,/不是事实证明/);
+const decisionScene=L.interpret({question:"这两个方案哪个更好？",spread:"decision",cards:[15,31,21,8,33]});
+assert.ok(Number.isFinite(decisionScene.spreadAnalysis.intentEvidence.optionA));
+assert.ok(Number.isFinite(decisionScene.spreadAnalysis.intentEvidence.optionB));
+assert.match(decisionScene.scenario,/A方案|B方案/);
+for(const spread of Object.keys(L.spreadDefinitions).filter(x=>x!=="grand_tableau")){
+ const count=L.spreadDefinitions[spread].count;
+ const sample=L.interpret({question:"这件事接下来会怎样发展？",spread,cards:Array.from({length:count},(_,i)=>i+1)});
+ assert.ok(sample.scenario&&sample.scenario.length>40,spread+" must produce a concrete scenario narrative");
+}
+assert.equal(L.version,"0.9.22");
 
 // 0.9.21: ordered pair/triplet fallback must preserve each card's domain event and sequence.
 const pairDomains=["love","work","money","investment","exam","car","home","travel","lost","petlost","timing","general"];
