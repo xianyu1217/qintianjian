@@ -128,3 +128,18 @@ assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
+
+assert.equal(L.version,"0.9.5");
+const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
+const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
+assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
+assert.match(snakeLove.positions[0].reading,/竞争|纠葛|复杂/);
+assert.match(snakeWork.positions[0].reading,/职场竞争|复杂人际/);
+const foxWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[14,27,35]});
+const foxLove=L.interpret({question:"我的感情发展如何？",spread:"three",cards:[14,24,25]});
+assert.equal(foxWork.positions[0].impact,1,"Fox in a work question should reflect work strategy and execution");
+assert.equal(foxLove.positions[0].impact,-1,"Fox in a love question should reflect guarded or strategic behavior");
+const fishMoney=L.interpret({question:"这笔钱能到账吗？",spread:"three",cards:[34,27,31]});
+const fishLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[34,24,25]});
+assert.equal(fishMoney.positions[0].impact,1);
+assert.equal(fishLove.positions[0].impact,0);
