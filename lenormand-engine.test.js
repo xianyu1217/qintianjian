@@ -122,6 +122,18 @@ assert.equal(typeof explicitTiming.timing,"string","timing questions should rece
 const timingSpread=L.interpret({question:"这件事发展如何？",spread:"timing",cards:[1,2,3,27,31]});
 assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread should retain its timing section");
 
+
+// 0.9.20: action questions use spread-defined action/trigger positions and subject-specific evidence.
+const relationshipAction=L.interpret({question:"他会主动联系我吗？",spread:"relationship",cards:[24,28,7,12,18,21,31]});
+assert.equal(relationshipAction.intent,"action");
+assert.ok(relationshipAction.spreadAnalysis.intentEvidence.actionPositions.some(x=>x.position===4),"relationship spread's explicit action position must drive the action judgement");
+assert.ok(relationshipAction.spreadAnalysis.intentEvidence.triggerPositions.length>0,"trigger positions must be reported separately from action and outcome");
+const paymentAction=L.interpret({question:"对方会不会把钱打给我？",spread:"money",cards:[15,34,27,23,21,33,31,8,34]});
+assert.equal(paymentAction.intent,"action");
+assert.equal(paymentAction.spreadAnalysis.intentEvidence.actionSubject,"付款");
+assert.ok(Array.isArray(paymentAction.spreadAnalysis.intentEvidence.actionPositions));
+assert.ok(paymentAction.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
+assert.equal(L.version,"0.9.20");
 assert.equal(L.version,"0.9.19");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
