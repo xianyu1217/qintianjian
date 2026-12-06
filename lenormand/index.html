@@ -78,8 +78,8 @@ if(!grand)html+='<div class="block"><h3>二、逐张牌面与牌位解读</h3><p
 if(grand){html+='<div class="block"><h3>二、36张大牌阵全景</h3><div class="tableau">'+r.cards.map(c=>art(c.id)).join("")+'</div></div>'}
 if(r.spreadAnalysis)html+=block("三、牌阵专项判断",r.spreadAnalysis.summary+(r.spreadAnalysis.special?"\n\n"+r.spreadAnalysis.special:""));
 if(r.spreadAnalysis?.contradictions?.conflicts?.length)html+=block("四、矛盾牌位与冲突处理",r.spreadAnalysis.contradictions.conflicts.map(x=>x.title+"\n"+x.detail).join("\n\n"));
-if(r.pairReadings?.length)html+='<div class="block"><h3>四、相邻双牌组合</h3><p>'+r.pairReadings.map(p=>p.cards.join(" ＋ ")+"\n"+p.meaning+(p.context?"\n"+p.context:"")).join("\n\n")+'</p></div>';
-if(r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>五、三牌连续句法</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+p.syntax+"\n"+p.reading).join("\n\n")+'</p></div>';
+if(r.pairReadings?.length)html+='<div class="block"><h3>五、相邻双牌组合</h3><p>'+r.pairReadings.map(p=>p.cards.join(" ＋ ")+"\n"+p.meaning+(p.context?"\n"+p.context:"")).join("\n\n")+'</p></div>';
+if(r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>六、三牌连续句法</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+p.syntax+"\n"+p.reading).join("\n\n")+'</p></div>';
 if(r.timing)html+=block("时间节奏",r.timing);if(r.cautions)html+=block("风险与核验",r.cautions);
 if(r.corners)html+=block("四角总览",r.corners.map(x=>x.corner+"："+x.card+"（"+x.meaning+"）").join("\n"));
 if(r.diagonals)html+=block("对角线",r.diagonals.map(x=>x.name+"："+x.cards.join(" → ")).join("\n"));
@@ -90,7 +90,7 @@ if(r.houses)html+=block("宫位落牌",r.houses.map(x=>x.house+"宫（"+x.houseT
 html+=block("解读方法",r.method||(r.methodNotes||[]).join("\n")||"本报告采用雷诺曼36张牌义、牌位与相邻组合进行独立判断。");
 html+='<div class="actions"><button class="secondary" onclick="copyResult()">复制完整报告</button><button class="secondary" onclick="mainAction()">重新自动抽牌</button><button class="secondary" onclick="setMode(\'manual\');shuffleForManual()">重新人工选牌</button></div>';
 $("result").innerHTML=html;$("result").classList.add("show");if(!fromHistory)saveHistory(r);$("result").scrollIntoView({behavior:"smooth",block:"start"})}
-function plain(r){return ["所问："+r.question,"牌阵："+allSpreads[r.spread].name,"判断："+r.answer,...(r.positions||[]).map((p,i)=>(i+1)+"｜"+p.label+"｜"+p.card+"："+p.reading),"组合："+(r.pairReadings||[]).map(p=>p.cards.join("＋")+"："+(p.meaning||p.syntax)).join("\n"),"时间："+(r.timing||""),"风险："+(r.cautions||""),"方法："+(r.method||"")].join("\n\n")}
+function plain(r){return ["所问："+r.question,"牌阵："+allSpreads[r.spread].name,"判断："+r.answer,"矛盾牌位："+(r.spreadAnalysis?.contradictions?.conflicts||[]).map(x=>x.title+"："+x.detail).join("\\n"),...(r.positions||[]).map((p,i)=>(i+1)+"｜"+p.label+"｜"+p.card+"："+p.reading),"组合："+(r.pairReadings||[]).map(p=>p.cards.join("＋")+"："+(p.meaning||p.syntax)).join("\n"),"时间："+(r.timing||""),"风险："+(r.cautions||""),"方法："+(r.method||"")].join("\n\n")}
 async function copyResult(){if(!currentReading)return;try{await navigator.clipboard.writeText(plain(currentReading));alert("完整报告已复制")}catch(e){alert("当前浏览器不支持自动复制")}}
 function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_lenormand_history")||"[]")}catch(e){}a.unshift({...r,drawnAt:new Date().toISOString()});localStorage.setItem("qintianjian_lenormand_history",JSON.stringify(a.slice(0,20)));showHistory()}
 function openHistory(i){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_lenormand_history")||"[]")}catch(e){}if(a[i])render(a[i],true)}
