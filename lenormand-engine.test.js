@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict");const fs=require("node:fs");const vm=require("node:vm");const L=require("./lenormand-engine.js");
 const page=fs.readFileSync(require("node:path").join(__dirname,"lenormand/index.html"),"utf8");
-const inlineScripts=[...page.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]);
+const inlineScripts=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 assert.equal(inlineScripts.length,1,"Lenormand page must have one inline application script");
 new vm.Script(inlineScripts[0],{filename:"lenormand/index.html"});
 assert.equal(L.cards.length,36);assert.equal(Object.keys(L.spreadDefinitions).length,22);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
