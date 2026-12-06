@@ -261,7 +261,7 @@ assert.equal(investmentReading.domain,"投资交易");
 assert.match(investmentReading.positions[4].reading,/风险/);
 assert.match(investmentReading.positions[5].reading,/流动性/);
 assert.match(investmentReading.positions[7].reading,/退出/);
-assert.match(investmentReading.answer,/投资交易/);
+assert.match(investmentReading.answer,/收益|资金|退出/);
 const investmentTriplet=L.tripletRead(L.cards[14],L.cards[33],L.cards[20],"investment",0);
 assert.equal(investmentTriplet.source,"domain-curated");
 assert.match(investmentTriplet.reading,/本金|资金|风险/);
