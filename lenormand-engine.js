@@ -349,7 +349,7 @@ const spreadPositionRoles={
  seven:["neutral","neutral","trigger","neutral","risk","support","outcome"],
  nine:["neutral","neutral","neutral","neutral","neutral","trigger","support","support","outcome"],
  relationship:["neutral","neutral","neutral","action","neutral","risk","outcome"],
- decision:["neutral","outcome","neutral","outcome","risk"],
+ decision:["neutral","outcome","neutral","outcome","neutral"],
  timing:["neutral","trigger","risk","trigger","outcome"],
  lost:["neutral","neutral","location","location","movement","person","location","risk","outcome"],
  work:["neutral","opportunity","action","risk","support","risk","trigger","contract","outcome"],
@@ -512,6 +512,11 @@ const criticalPositionsBySpread={
  investment:[4,5,7],petlost:[2,7]
 };
 function crossPositionAnalysis(cs,spread,weighted){
+ if(spread==="decision"&&weighted.length===5){
+  const optionA=weighted[0].rawValue+2*weighted[1].rawValue,optionB=weighted[2].rawValue+2*weighted[3].rawValue,decisionFactor=weighted[4],preferred=optionA>optionB?"A":optionB>optionA?"B":"平衡";
+  return {level:"decision_comparison",criticalPositions:weighted.filter(x=>x.critical),criticalBlockers:weighted.filter(x=>x.critical&&x.rawValue<0),criticalSupports:weighted.filter(x=>x.critical&&x.rawValue>0),outcome:null,conflict:false,decisionOptions:{optionA,optionB,preferred,decisionFactor:{card:decisionFactor.card,note:decisionFactor.note}},conclusion:preferred==="平衡"?"A、B两方案各有得失，最后一张牌提示的取舍因素是"+decisionFactor.note+"。":"对照各自条件与发展落点，"+preferred+"方案目前更占优势；仍需权衡"+decisionFactor.note+"。"};
+ }
+
  const indexes=criticalPositionsBySpread[spread]||[];
  const critical=indexes.map(i=>weighted[i]).filter(Boolean);
  const blocked=critical.filter(x=>x.value<0);
@@ -590,20 +595,69 @@ function nineGridAnalysis(cs,d){
  return {center:{card:cs[4].name,meaning:impact(cs[4]).note},lines:lines.map(x=>({...x,cardNames:x.cards.map(c=>c.name),score:score(x.cards),reading:x.purpose+"："+x.cards.map(c=>c.name+"（"+impact(c).note+"）").join("→")+"。"})),columns:{background:score([cs[0],cs[3],cs[6]]),core:score([cs[1],cs[4],cs[7]]),outcome:score([cs[2],cs[5],cs[8]])},rows:{influences:score(rows[0]),current:score(rows[1]),landing:score(rows[2])}};
 }
 function scenarioNarrative(cs,spread,d,analysis){
- const event=c=>cardImpact(c,d).note,first=cs[0],middle=cs[Math.floor((cs.length-1)/2)],last=cs[cs.length-1],context=domains[d][0];
+ const e=i=>cardImpact(cs[i],d).note,n=i=>"「"+cs[i].name+"」";
  let story="";
  if(spread==="decision"&&cs.length===5){
-  story="把两个选择放进现实场景比较：A方案先面对「"+cs[0].name+"」所代表的条件，后续由「"+cs[1].name+"」显示发展；B方案则先经过「"+cs[2].name+"」，再由「"+cs[3].name+"」显示走向。最后的「"+cs[4].name+"」提示真正需要权衡的因素是"+event(cs[4])+"。";
+  const A=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,B=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
+  story="把两个选择放进同一个现实场景比较：A方案先要处理"+e(0)+"，后续走向由"+n(1)+"体现（"+e(1)+"）；B方案先面对"+e(2)+"，之后由"+n(3)+"显示结果（"+e(3)+"）。";
+  story+=A>B?"目前A方案的条件与发展更连贯，但仍要权衡"+n(4)+"提示的因素："+e(4)+"。":B>A?"目前B方案的条件与发展更连贯，但仍要权衡"+n(4)+"提示的因素："+e(4)+"。":"两个方案各有得失，真正需要权衡的是"+e(4)+"；建议把成本、时间和可执行性放在一起比较。";
  }else if(spread==="relationship"&&cs.length===7){
-  story="放到两个人的互动里看：问卜者这边是「"+cs[0].name+"」，对方当前呈现「"+cs[1].name+"」；你期待的方向由「"+cs[2].name+"」体现。真正要观察的是对方的可见行为「"+cs[3].name+"」以及双方互动「"+cs[4].name+"」。关系若要往前，必须先面对「"+cs[5].name+"」所代表的阻碍，近期走向落在「"+cs[6].name+"」。";
+  story="放到两个人的相处过程里看，问卜者目前处于"+e(0)+"的状态，对方呈现"+e(1)+"；问卜者真正期待的是"+e(2)+"。接下来不要只听口头态度，要观察对方会不会通过"+e(3)+"表现出来，以及双方互动是否出现"+e(4)+"。";
+  story+="如果"+n(5)+"所代表的问题没有处理，关系容易停在有想法却难推进的阶段；近期走向看"+n(6)+"（"+e(6)+"）。";
  }else if(spread==="thirdparty"&&cs.length===9){
-  story="这组牌呈现的是关系边界与信息透明度的排查过程：先看双方现状和对方态度，再观察外部互动、隐瞒感与竞争信号是否彼此呼应。第7张「"+cs[6].name+"」只作为现实核验入口，不是事实证明；需要用明确沟通、可核对时间线和实际行为确认。最后第9张「"+cs[8].name+"」描述的是关系后续趋势，而不是对第三方存在与否的单独定论。";
- }else if(spread==="nine"){
-  story="九宫格的场景主线是：左列从背景「"+cs[3].name+"」延伸到可用资源「"+cs[6].name+"」；中列由潜在因素「"+cs[1].name+"」穿过中心「"+cs[4].name+"」，落到发展基础「"+cs[7].name+"」；右列则从外部环境「"+cs[2].name+"」经过即将发生的变化「"+cs[5].name+"」，最后落在趋势牌「"+cs[8].name+"」。中心牌提示当前最值得处理的是"+event(cs[4])+"。";
+  story="这组牌更适合当作关系边界与信息透明度的排查图：先看双方现状（"+e(0)+"）和对方态度（"+e(1)+"），再检查外部互动迹象（"+e(2)+"）是否落实为具体互动（"+e(3)+"），以及信息是否不透明（"+e(4)+"）。";
+  story+="第七张"+n(6)+"提供现实核验入口（"+e(6)+"），应通过明确沟通、可核对时间线和实际行为确认；蛇、鸟、花园也可能只是复杂社交或传闻，不能据此认定第三者。第九张"+n(8)+"只描述关系趋势，不证明事实。";
+ }else if(spread==="nine"&&cs.length===9){
+  story="九宫格要看位置如何互相解释，而不是把九张牌简单排成一条线。左列从背景"+n(3)+"（"+e(3)+"）延伸到应对资源"+n(6)+"（"+e(6)+"）；中列由潜在因素"+n(1)+"（"+e(1)+"）穿过中心"+n(4)+"（"+e(4)+"），再落到发展基础"+n(7)+"（"+e(7)+"）；右列从外部环境"+n(2)+"（"+e(2)+"）经过临近变化"+n(5)+"（"+e(5)+"），最后落在趋势"+n(8)+"（"+e(8)+"）。";
+  story+="中心牌是当前要处理的主题，右列决定事情接下来如何显现，左列说明已有条件和可调用资源。";
+ }else if(spread==="work"&&cs.length===9){
+  story="工作机会要经过招聘方评估、竞争、沟通和合同才能落地。当前职业处境是"+e(0)+"，目标岗位是"+e(1)+"，招聘方或上级态度看"+n(2)+"（"+e(2)+"）；竞争与自身优势分别看"+e(3)+"、"+e(4)+"。";
+  story+="若"+e(5)+"所代表的阻碍未解决，即使出现"+e(6)+"这样的沟通进展，也要等合同条件"+e(7)+"确认，才接近最终落实（"+e(8)+"）。";
+ }else if(spread==="money"&&cs.length===9){
+  story="财务局面要把进账和留存分开看。现有资金状况是"+e(0)+"，主要收入与额外进账分别看"+e(1)+"、"+e(2)+"；固定支出"+e(3)+"和隐性损耗"+e(4)+"会影响最后能留下多少。";
+  story+="回款或债务因素看"+e(5)+"，可用资源看"+e(6)+"，风险控制重点看"+e(7)+"。即使有进账机会，也要等实际到账并扣除支出后，才能判断近期财务结果（"+e(8)+"）。";
+ }else if(spread==="exam"&&cs.length===9){
+  story="考试结果要看知识能否转化成答题表现。当前基础与知识掌握分别是"+e(0)+"、"+e(1)+"，复习效率看"+e(2)+"，薄弱环节看"+e(3)+"，考试难度或外部条件看"+e(4)+"。";
+  story+="临场状态由"+n(5)+"体现（"+e(5)+"），资料准备和关键提升点分别看"+e(6)+"、"+e(7)+"；最后是否通过要以第九张"+n(8)+"为落点，准备充分不等于临场一定发挥出来。";
+ }else if(spread==="car"&&cs.length===9){
+  story="购车过程要经过选车、验车、谈价、付款和交付。预算资金看"+e(1)+"，车源选择看"+e(2)+"，重点核验车辆状况"+n(3)+"（"+e(3)+"）和卖方情况"+e(4)+"。";
+  story+="之后还要确认贷款手续"+e(5)+"、价格谈判"+e(6)+"及交付时间"+e(7)+"。车况、合同、费用和过户未确认前，不能把喜欢的车当作已经买成；最终趋势看"+e(8)+"。";
+ }else if(spread==="housing"&&cs.length===9){
+  story="房屋交易要从需求、资金、房源和房屋实况一路核对到合同交接。当前需求是"+e(0)+"，预算看"+e(1)+"，房源与房屋状况分别看"+e(2)+"、"+e(3)+"，卖方／房东／中介配合度看"+e(4)+"。";
+  story+="能否落实取决于合同手续"+e(5)+"、交易或搬迁阻碍"+e(6)+"及时间安排"+e(7)；最后趋势"+e(8)+"要结合前面条件判断，不能忽略隐性成本。";
+ }else if(spread==="investment"&&cs.length===9){
+  story="投资牌阵把收益来源和风险控制分开。先看资金与标的状况（"+e(0)+"；"+e(1)+"），再看市场环境"+e(2)+"及潜在收益来源"+e(3)+"；第五张"+n(4)+"是主要风险，不能被收益信号盖过去。";
+  story+="还要检查资金流动性"+e(5)+"、信息与判断依据"+e(6)+"及退出／止损条件"+e(7)。只有这些环节互相支持，最后交易趋势"+e(8)+"才有现实参考价值；牌面不构成收益保证。";
+ }else if(spread==="petlost"&&cs.length===9){
+  story="寻宠先分开判断宠物状态和熟悉范围：当前状态看"+e(0)+"，是否仍在熟悉范围看"+e(1)+"，藏身环境和周边空间分别看"+e(2)+"、"+e(3)+"，这些只是搜索方向，不是精确坐标。";
+  story+="再核实是否有人接触或收留"+e(4)+"、是否出现移动迹象"+e(5)+"，优先搜索区域看"+e(6)+"；同时处理"+e(7)+"所示阻碍，并联系邻里、兽医、收容机构和动物救援组织。";
+ }else if(spread==="lost"&&cs.length===9){
+  story="找东西先分清仍在原处、被挪动，还是被其他物品遮住。当前状态看"+e(0)+"，是否仍在原处看"+e(1)+"；环境与附近特征分别看"+e(2)+"、"+e(3)+"。";
+  story+="第五张看移动迹象（"+e(4)+"），第六张看经手人或接触因素（"+e(5)+"），再按第七张提示的方向排查（"+e(6)+"），并留意第八张带来的寻找障碍（"+e(7)+"）。";
+ }else if(spread==="travel"&&cs.length===7){
+  story="出行要看准备、交通、同行安排和手续能否衔接。出行准备是"+e(0)+"，交通状况看"+e(1)+"，同行者或外部环境看"+e(2)+"，手续与预订核对"+e(3)+"。";
+  story+="真正可能改变行程的是"+e(4)+"，之后可能出现"+e(5)+"这样的调整；最后能否成行看"+e(6)+"，建议把交通、住宿、证件和备用安排逐项确认。";
+ }else if(spread==="romance"&&cs.length===7){
+  story="桃花不只看有没有人出现，还要看相识场景能否转成持续互动。当前感情状态是"+e(0)+"，桃花是否靠近看"+e(1)+"；可能出现的场景看"+e(2)+"，对方特征线索看"+e(3)+"。";
+  story+="第五张显示相识或互动契机（"+e(4)+"），可能先从邀约、共同活动、朋友介绍或日常接触开始；第六张提示时间顾虑或延迟（"+e(5)+"），最后看第七张能否发展成实际恋爱机会（"+e(6)+"）。";
+ }else if(spread==="feelings"&&cs.length===5){
+  story="这组牌要把对方心里的关注点与现实表现分开。表层态度是"+e(0)+"，真实关注点是"+e(1)+"，情感或利益动机由"+n(2)+"体现（"+e(2)+"）；第四张提示对方不愿直接表达的顾虑（"+e(3)+"）。";
+  story+="最后一张"+n(4)+"不是内心独白，而是近期可观察表现（"+e(4)+"）；即使前面有好感，也要看对方是否主动沟通、持续回应并兑现说过的话。";
+ }else if(spread==="contact"&&cs.length===5){
+  story="联系这件事分成意愿、阻碍、触发和真正发出消息几个环节。对方当前状态是"+e(0)+"，是否想联系看"+n(1)+"（"+e(1)+"）；阻止联系的因素是"+e(2)+"。";
+  story+="如果第四张"+n(3)+"带来契机，可能先出现试探、回复或间接消息；但是否真的联系仍以第五张"+n(4)+"为准（"+e(4)+"），不能把心里想联系等同于行动。";
+ }else if(spread==="reconciliation"&&cs.length===7){
+  story="复合要看双方是否还保留连接，也要看当初分开的问题有没有变化。当前关系状态和双方态度分别是"+e(0)+"、"+e(1)+"、"+e(2)+"；第四张追查分开或冷淡根源（"+e(3)+"）。";
+  story+="第五张看是否仍有情感或现实连接（"+e(4)+"），第六张看复合阻碍（"+e(5)+"）；即使还有牵挂，旧问题未处理、双方没有持续沟通，最后也未必重新在一起，近期趋势落在"+e(6)+"。";
+ }else if(spread==="timing"&&cs.length===5){
+  story="时间判断先看事情是否已经启动（"+e(0)+"），再看什么消息、邀约或手续会触发下一步（"+e(1)+"）。第三张是主要延迟因素（"+e(2)+"），第四张提示下一阶段能观察到的信号（"+e(3)+"）。";
+  story+="第五张给出时间节奏（"+e(4)+"），应结合前面的触发和延迟理解：快节奏表示条件可能较快出现，慢节奏更像等待流程或现实条件成熟，不机械换算成具体日期。";
  }else{
-  story="把这次"+context+"问题放进一个现实过程：开头由「"+first.name+"」带出，"+event(first)+"；事情推进到中段，关键转折落在「"+middle.name+"」，表现为"+event(middle)+"；最后由「"+last.name+"」收束，显示"+event(last)+"。因此更像是先经历前面的条件与变化，再看最后一步能否真正落地，而不是只凭一张结果牌定论。";
+  const m=Math.floor((cs.length-1)/2),z=cs.length-1;
+  story="把这次"+(d==="love"?"感情":domains[d][0])+"问题放进现实过程：开头由"+n(0)+"带出"+e(0)+"；推进到中段，关键转折落在"+n(m)+"，表现为"+e(m)+"；最后由"+n(z)+"收束，显示"+e(z)+"。中途若出现沟通、手续、资金或现实安排变化，应重新核对后续走向，而不是只凭结果牌定论。";
  }
- return story+(analysis.contradictions?.conflicts?.length?" 这条发展线并非毫无阻力：牌阵同时出现相互牵制的信号，尤其要把过程中的卡点与最后结果分开看。":" 这只是牌面提供的一种情境推演，不代表现实必然照此发生；应把它当作观察接下来消息、行动、手续或条件变化的线索。");
+ const conflict=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
+ return story+(conflict?" 这条发展线并非毫无阻力：牌阵出现相互牵制的信号，要把过程卡点与最后结果分开看。":" 以上是牌面组合给出的情境推演，不代表现实必然照此发生；应以实际消息、行动、手续、资金或可核实环境变化为准。");
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
@@ -764,5 +818,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,scenario:analysis.scenario,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.22",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.23",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
