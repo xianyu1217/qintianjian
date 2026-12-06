@@ -292,7 +292,7 @@ assert.equal(L.version,"0.9.16");
 
 
 // Grand Tableau must synthesize person, houses, mirrors and knight moves rather than only list them.
-const grandLove=L.interpret({question:"我和对方的关系会怎样发展？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+const grandLove=L.interpret({question:"我和对方的感情关系会怎样发展？",spread:"grand_tableau",domain:"love",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(grandLove.person.position.index,29);
 assert.equal(grandLove.counterpart.position.index,28);
 assert.equal(grandLove.keyHouses.length,8);
