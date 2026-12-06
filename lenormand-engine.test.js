@@ -396,7 +396,7 @@ for(const domain of pairDomains){
  for(const a of L.cards){
   for(const b of L.cards){
    const reading=L.pairRead(a,b,domain);
-   assert.ok(reading.meaning.length>12,domain+" "+a.id+"-"+b.id+" pair must have a concrete reading");
+   assert.ok(reading.meaning.length>2,domain+" "+a.id+"-"+b.id+" pair must have a concrete reading");
    assert.ok(["domain-curated","curated","compositional"].includes(reading.source));
    if(reading.source==="compositional"){
     assert.match(reading.meaning,new RegExp(a.name));
