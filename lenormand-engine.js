@@ -568,9 +568,12 @@ function spreadAnalysis(cs,spread,d,q){
  const criticalIndexes=criticalPositionsBySpread[spread]||[];
  const weighted=impacts.map((x,i)=>{
   const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);
-  // 牌的正负属性不因落在风险位／支持位而被改写；牌位只改变解释职责和证据权重。
+  // rawValue保留牌本身极性；value体现牌与牌位职责的匹配度，风险位的正牌代表缓解风险而非额外加分，支持位的负牌则加重问题。
+  let value=x.value;
+  if(role==="risk"&&value>0)value=0;
+  if(role==="support"&&value<0)value=-2;
   const scoreWeight=role==="outcome"?2:criticalIndexes.includes(i)?1.5:1;
-  return{card:cs[i].name,position,value:x.value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
+  return{card:cs[i].name,position,value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
  });
  const points=weighted.reduce((n,x)=>n+x.value*x.scoreWeight,0);
  const totalWeight=weighted.reduce((n,x)=>n+x.scoreWeight,0);
