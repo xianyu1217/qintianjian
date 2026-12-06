@@ -77,6 +77,7 @@ let html='<h2 class="report-title">雷诺曼占断报告</h2><p class="notice">�
 if(!grand)html+='<div class="block"><h3>二、逐张牌面与牌位解读</h3><p>'+esc(s.positions.map((x,i)=>(i+1)+". "+x).join("\n"))+'</p></div><div class="reading-cards">'+cards+'</div>';
 if(grand){html+='<div class="block"><h3>二、36张大牌阵全景</h3><div class="tableau">'+r.cards.map(c=>art(c.id)).join("")+'</div></div>'}
 if(r.spreadAnalysis)html+=block("三、牌阵专项判断",r.spreadAnalysis.summary+(r.spreadAnalysis.special?"\n\n"+r.spreadAnalysis.special:""));
+if(r.spreadAnalysis?.contradictions?.conflicts?.length)html+=block("四、矛盾牌位与冲突处理",r.spreadAnalysis.contradictions.conflicts.map(x=>x.title+"\n"+x.detail).join("\n\n"));
 if(r.pairReadings?.length)html+='<div class="block"><h3>四、相邻双牌组合</h3><p>'+r.pairReadings.map(p=>p.cards.join(" ＋ ")+"\n"+p.meaning+(p.context?"\n"+p.context:"")).join("\n\n")+'</p></div>';
 if(r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>五、三牌连续句法</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+p.syntax+"\n"+p.reading).join("\n\n")+'</p></div>';
 if(r.timing)html+=block("时间节奏",r.timing);if(r.cautions)html+=block("风险与核验",r.cautions);
