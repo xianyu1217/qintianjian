@@ -305,6 +305,11 @@ function positionInterpretation(c,domain,label){
   reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
  }else if(role==="support"){
   reading+=impact.value>0?"它落在支持位，能为事情提供实际助力。":impact.value<0?"它落在支持位却出现消耗／阻碍信号，表示原本可依靠的条件不够稳。":"它落在支持位，代表资源或助力尚不明确，需要现实核实。";
+ }else if(role==="action"){
+  const active=[1,9,12,17,27,31,33].includes(c.id),passive=[6,7,8,21,23,36].includes(c.id);
+  reading+=active?"作为行动位，这张牌偏向出现可观察的联系、沟通、推进或实际动作，但仍要看后续是否持续。":passive?"作为行动位，这张牌显示行动容易被顾虑、拖延、距离或现实阻碍压住。":"作为行动位，单凭此牌尚不能确认对方会采取动作，需要结合触发牌与结果位。";
+ }else if(["location","person","contract","negotiation","opportunity","expense","collection","evidence","motivation","movement"].includes(role)){
+  reading+="此位置不是泛论吉凶，而是专门核对「"+label+"」对应的现实环节；"+c.name+"提供的是该环节的象征线索，应与相邻牌交叉确认。";
  }else if(role==="outcome"){
   reading+=impact.value>0?"作为结果位，这是偏向落实或改善的信号。":impact.value<0?"作为结果位，显示结果仍受风险牵制，不能只看前面的好牌。":"作为结果位，结局仍有变数，取决于过程中的实际选择。";
  }else if(role==="trigger"){
@@ -463,5 +468,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.8",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.9",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
