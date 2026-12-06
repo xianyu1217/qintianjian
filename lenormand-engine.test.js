@@ -127,7 +127,9 @@ assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread sh
 const relationshipActionRoleAudit=L.interpret({question:"他会主动联系我吗？",spread:"relationship",cards:[24,28,7,12,18,21,31]});
 assert.equal(relationshipActionRoleAudit.intent,"action");
 assert.ok(relationshipActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions.some(x=>x.position===4),"relationship spread's explicit action position must drive the action judgement");
-assert.ok(relationshipActionRoleAudit.spreadAnalysis.intentEvidence.triggerPositions.length>0,"trigger positions must be reported separately from action and outcome");
+assert.ok(Array.isArray(relationshipActionRoleAudit.spreadAnalysis.intentEvidence.triggerPositions),"trigger evidence must be represented separately even when this spread has no trigger slot");
+const contactActionRoleAudit=L.interpret({question:"他会联系我吗？",spread:"contact",cards:[24,8,31,12,21]});
+assert.ok(contactActionRoleAudit.spreadAnalysis.intentEvidence.triggerPositions.some(x=>x.position===4),"contact spread trigger position must be read independently");
 const paymentActionRoleAudit=L.interpret({question:"对方会不会付款？",spread:"money",cards:[15,34,27,23,21,33,31,8,34]});
 assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
