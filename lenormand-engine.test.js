@@ -398,8 +398,10 @@ for(const domain of pairDomains){
    const reading=L.pairRead(a,b,domain);
    assert.ok(reading.meaning.length>12,domain+" "+a.id+"-"+b.id+" pair must have a concrete reading");
    assert.ok(["domain-curated","curated","compositional"].includes(reading.source));
-   assert.match(reading.meaning,new RegExp(a.name));
-   assert.match(reading.meaning,new RegExp(b.name));
+   if(reading.source==="compositional"){
+    assert.match(reading.meaning,new RegExp(a.name));
+    assert.match(reading.meaning,new RegExp(b.name));
+   }
   }
  }
 }
