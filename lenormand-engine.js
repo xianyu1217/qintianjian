@@ -414,12 +414,13 @@ function questionIntent(q=""){
  // 先识别时间、地点和决策型意图，避免被宽泛的“能不能”吞掉。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
  if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点|宠物.*在哪|猫.*在哪|狗.*在哪|在哪.*(猫|狗|宠物)/.test(q))return "location";
- if(/第三者|第三方|是否出轨|有没有别人|有别人吗|暧昧对象/.test(q))return "thirdparty";
- if(/复合|重新在一起|重新开始这段关系/.test(q))return "reconciliation";
+ if(/第三者|第三方|是否出轨|有没有别人|有别人吗|暧昧对象|新欢|另有对象|是否有对象/.test(q))return "thirdparty";
+ if(/复合|重新在一起|重新开始这段关系|还能在一起|重新交往/.test(q))return "reconciliation";
  if(/哪个更好|哪一个更好|二选一|比较.*方案|方案.*比较|选哪个|哪个更适合/.test(q))return "comparison";
+ // 行动判断优先于“要不要／是否适合”，避免“他要不要联系我”被误判成适合性。
+ if(/会不会联系|会联系|还能联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息/.test(q))return "action";
+ if(/怎么想|什么想法|真实想法|对我什么态度|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实/.test(q))return "action";
- if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
  if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
  return "general";
 }
@@ -449,11 +450,47 @@ const domainOverrides={
  home:{4:[1,"房屋本身、住所条件与家庭居住基础"],15:[1,"购房预算、资金实力或资源支持"],17:[1,"搬迁、换房或居住环境变化"],19:[1,"房产机构、审批或正式流程"],25:[1,"购房合同、租约或长期居住约定"],21:[-1,"房源、审批或交接卡点"],23:[-1,"维修、额外支出或隐性成本"]},
  general:{31:[1,"事情明朗、取得进展或获得成功"],33:[1,"关键问题出现解决办法"],21:[-1,"现实阻碍或进展延迟"],23:[-1,"持续损耗或资源流失"]}
 };
+const cardEventNotes={
+ 1:"消息到达、事情启动或有人主动接触",2:"短暂机会出现，但窗口不一定持久",3:"跨区域、远距离或外部环境发生移动",4:"家庭、固定场所或基础条件成为焦点",5:"长期积累、恢复过程或缓慢变化",6:"情况不清、信息混乱或判断受干扰",7:"竞争、绕行、复杂关系或利益纠葛",8:"停止、结束、暂停或旧阶段收尾",9:"邀约、认可、礼物或善意表达",10:"突然决定、切断、变更或即时风险",11:"重复劳动、争执、压力或反复拉扯",12:"谈话、电话、短讯或焦虑沟通",13:"新尝试、小规模起步或尚未成熟的阶段",14:"策略选择、谨慎处理或自利考量",15:"资源掌控、重要人物、资金实力或权力",16:"目标规划、网络渠道、远景或信息指引",17:"环境调整、迁移、改善或状态转换",18:"熟人支持、可信协助或稳定陪伴",19:"机构、制度、边界或正式流程",20:"公开环境、社交圈、群体或公共场所",21:"门槛、距离、延迟或难以突破的限制",22:"分岔选择、多方案或犹豫不决",23:"持续消耗、遗漏、损耗或小问题累积",24:"情感投入、喜好、吸引或热情",25:"承诺、合同、约定或长期绑定",26:"资料、知识、研究或尚未公开的信息",27:"书面通知、明确答复、邮件或凭证",28:"男性当事人或男性相关角色成为焦点",29:"女性当事人或女性相关角色成为焦点",30:"成熟态度、长期相处或稳定关系",31:"进展清晰、正面反馈、成功表现或认可",32:"情绪反应、声誉评价、公众反馈或直觉",33:"关键突破、确认、决定或解决办法",34:"现金流、收入、交易金额或可用资金",35:"长期岗位、稳定状态或持续投入",36:"责任负担、压力、考验或不得不承担的事"
+};
+const domainEventFrames={
+ love:"放在感情关系里，重点看双方互动、关系定位、回应方式和情绪变化",
+ work:"放在工作求职里，重点看岗位职责、招聘流程、团队关系和正式条件",
+ money:"放在财务问题里，重点看收入支出、欠款回收、实际到账和现金流",
+ investment:"放在投资交易里，重点看标的资料、仓位风险、费用、流动性和退出条件",
+ exam:"放在考试问题里，重点看知识掌握、复习节奏、答题发挥和正式成绩",
+ car:"放在购车问题里，重点看预算、车源、车况、贷款手续和实际交付",
+ home:"放在房产居住问题里，重点看房源、房屋质量、资金合同和交接",
+ travel:"放在出行问题里，重点看路线交通、订单手续、同行安排和临时变更",
+ lost:"放在失物问题里，重点看物品状态、收纳环境、经手环节和移动路径",
+ petlost:"放在宠物寻回问题里，重点看熟悉环境、受惊躲藏、接触者和搜寻路线",
+ timing:"放在时间问题里，重点看触发消息、流程节点、延迟因素和阶段窗口",
+ general:"放在当前问事里，重点看现实人物、具体事件、外部条件和结果变化"
+};
+function contextualCardNote(c,d){
+ const frame=domainEventFrames[d]||domainEventFrames.general;
+ const event=cardEventNotes[c.id]||"某个现实环节发生变化";
+ const implication={
+  love:"它描述的是关系中可能出现的互动情境，不可直接当成对方内心事实",
+  work:"它需要对应到岗位、人员、制度或书面反馈等具体环节",
+  money:"要区分账面数字、应收款与真正到账的现金",
+  investment:"必须再核对原始资料、最大可承受损失和退出条件",
+  exam:"要看它是否真正影响知识掌握、答题过程或正式成绩",
+  car:"必须落实到车源、检测报告、合同、贷款和交付凭证",
+  home:"应落实到实地看房、产权资料、合同条款和资金安排",
+  travel:"应落实到交通订单、证件、天气和同行安排",
+  lost:"它只能缩小寻找方向，仍需按最后出现地点逐项排查",
+  petlost:"它只能提供搜寻线索，不能替代实地寻找和联系救援资源",
+  timing:"它代表事件阶段或触发条件，不应机械换算成某个日期",
+  general:"仍需与牌位职责及相邻牌互相验证"
+ };
+ return frame+"；"+c.name+"在本领域对应「"+event+"」。"+(implication[d]||implication.general)+"。";
+}
 function cardImpact(c,d){
  const override=domainOverrides[d]&&domainOverrides[d][c.id];
  if(override)return {value:override[0],note:override[1]};
  const cfg=domainCardNotes[d]||{good:[2,9,16,17,31,33],bad:[6,8,21,23,36],notes:{}};
- return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||c.core};
+ return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||contextualCardNote(c,d)};
 }
 const criticalPositionsBySpread={
  three:[1],five:[2],seven:[4],nine:[4,5],
@@ -528,14 +565,20 @@ function contradictionAnalysis(cs,spread,weighted,intent,crossPosition){
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
- const weighted=impacts.map((x,i)=>{const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);let value=x.value;if(role==="risk"&&value>0)value=0;if(role==="support"&&value<0)value=-2;if(role==="outcome")value*=2;return{card:cs[i].name,position,value,rawValue:x.value,note:x.note,role,weight:1};});
- const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
- const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const criticalIndexes=criticalPositionsBySpread[spread]||[];
- weighted.forEach((x,i)=>{x.critical=criticalIndexes.includes(i);x.cardId=cs[i].id;});
+ const weighted=impacts.map((x,i)=>{
+  const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);
+  // 牌的正负属性不因落在风险位／支持位而被改写；牌位只改变解释职责和证据权重。
+  const weight=role==="outcome"?2:criticalIndexes.includes(i)?1.5:1;
+  return{card:cs[i].name,position,value:x.value,rawValue:x.value,note:x.note,role,weight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
+ });
+ const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
+ const totalWeight=weighted.reduce((n,x)=>n+x.weight,0);
+ const scoreRatio=totalWeight?points/totalWeight:0;
+ const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
- let verdict=points>=2?"偏向有利":points<=-2?"偏向受阻":"利弊并见，暂不宜下绝对结论";
+ let verdict=scoreRatio>=0.22?"整体条件偏向有利":scoreRatio<=-0.22?"整体条件偏向受阻":"利弊并见，暂不宜下绝对结论";
  let intentEvidence=null;
  if(intent==="action"){
   const active=[1,9,12,17,27,31,33],passive=[6,7,8,21,23,36];
@@ -599,7 +642,7 @@ function spreadAnalysis(cs,spread,d,q){
  }else if(intent==="location"){
   verdict=d==="petlost"?"宠物位置不能只靠牌面锁定；先回到最后出现地点，检查附近可藏身空间，并同步询问邻里、商户、兽医与收容机构。":cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
- if(["general","success","suitability","comparison"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
+ if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
  }
  let special=crossPosition.conclusion;
@@ -632,7 +675,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
- return {intent,verdict,points,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 function interpret(input){
@@ -652,5 +695,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.18",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.19",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
