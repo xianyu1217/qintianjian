@@ -560,7 +560,7 @@ function spreadAnalysis(cs,spread,d,q){
   const corroborating=cs.filter(c=>[7,12,20,27,32].includes(c.id)).length;
   const hardEvidence=evidenceCard&&[19,26,27,33].includes(evidenceCard.id);
   intentEvidence={evidenceCard:evidenceCard?.name||null,corroboratingSignals:corroborating,hardEvidence:!!hardEvidence};
-  verdict=hardEvidence&&corroborating>=2?"牌面提示需要核查关系边界与信息透明度，但仍须以真实、可验证的事实为准":corroborating>=2?"有复杂社交或信息不透明的象征，尚不足以证明存在第三者": "第三方线索并不集中，不能据此认定对方出轨或另有对象";
+  verdict=hardEvidence&&corroborating>=2?"牌面提示需要核查关系边界与信息透明度，但仍须以真实、可验证的现实证据为准":corroborating>=2?"有复杂社交或信息不透明的象征，尚不足以证明存在第三者": "第三方线索并不集中，不能据此认定对方出轨或另有对象";
  }else if(intent==="reconciliation"){
   const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=spread==="reconciliation"?cs[6]:cs[cs.length-1];
   const rootOpen=root&&![8,21,23,36].includes(root.id),linkPresent=link&&[18,24,25,30,31].includes(link.id),blocked=block&&[6,7,8,21,23,36].includes(block.id);
