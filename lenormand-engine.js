@@ -255,10 +255,6 @@ function tableau(cs,d,opts){
  const counterpartInterpretation=!other?"未找到另一张人物牌，双方互动距离无法判断。":"另一人物牌位于第"+(other.r+1)+"行第"+(other.c+1)+"列"+(p?"，与问卜者相距"+counterpart.distance+"个横纵步数":"")+"。人物牌之间的距离只表示牌面布局上的接近或分离，必须再看两人周围牌及中间牌，不能单独断定感情深浅。";
  const mirrorAnalysis=p?["横向镜像："+(mirror(p).horizontal||"边缘无对应牌"),"纵向镜像："+(mirror(p).vertical||"边缘无对应牌"),"对角镜像："+(mirror(p).diagonalOpposite||"边缘无对应牌")].join("；")+"。镜像用于比较对照主题，不视为人物的真实想法或必然事件。":"没有问卜者人物牌，暂不生成镜像判断。";
  const knightAnalysis=p?(knight(p).length?knight(p).map(x=>x.card+"（第"+x.position+"位）").join("、")+"。骑士跳位表示非直接、旁支或间接影响，需与人物周围八张及领域宫位互证，不可单独当作结果。":"人物牌位于边缘，骑士跳位可读取范围有限。"):"没有人物牌，无法读取骑士跳位。";
- const corners=[cs[0],cs[8],cs[27],cs[35]].map((c,i)=>({corner:["左上","右上","左下","右下"][i],card:c.name,meaning:c.core}));
- const diagonals=[{name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},{name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}];
- const lines=grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")}));
- const columns=Array.from({length:9},(_,i)=>({column:i+1,cards:grid.map(r=>r[i].name),line:grid.map(r=>r[i].keyword).join(" → ")}));
  const evidence=[{theme:"关系",count:themeCounts.relationship},{theme:"工作",count:themeCounts.work},{theme:"财务",count:themeCounts.money},{theme:"变化与消息",count:themeCounts.movement},{theme:"阻碍压力",count:themeCounts.obstacles},{theme:"机会",count:themeCounts.opportunities}];
  const verdict=domainStatus==="positive"?domains[d][1]:domainStatus==="negative"?domains[d][2]:"关键宫位有利与受阻信号并存，暂时不能把结果视为定局";
  const focusText=d==="love"?"重点看心、戒指、人物牌与蛇、云、鸟、狗之间的宫位落牌和人物周围组合。":d==="work"?"重点看狐狸、熊、高塔、信、锚宫位，确认岗位、机构、通知和实际稳定性。":d==="money"?"重点看鱼、熊、老鼠、太阳、钥匙宫位，区分进账、损耗、改善与真正兑现。":d==="car"?"重点看船、鱼、戒指、信、高塔、山与老鼠宫位，分别核对车源、预算、合同、手续、延迟和额外成本。":d==="exam"?"重点看书、信、星星、太阳、钥匙、云与老鼠宫位，区分知识准备、信息、发挥和失分风险。":d==="home"?"重点看房子、戒指、鱼、高塔、钥匙、山与老鼠宫位，分别核对房屋、合同、资金、审批和交接。":d==="investment"?"重点看鱼、熊、书、星星、信、老鼠与山宫位，区分本金、研究信息、收益信号、损耗和退出限制。":d==="petlost"?"重点看房子、树、狗、花园、信、船、山宫位，并结合人物牌周围环境寻找熟悉藏身处、目击者与移动线索。":"结合问卜者人物牌周围、领域关键宫位和阻碍宫位判断，不以全盘吉牌数量单独定结果。";
