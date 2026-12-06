@@ -1,4 +1,8 @@
-const assert=require("node:assert/strict");const L=require("./lenormand-engine.js");
+const assert=require("node:assert/strict");const fs=require("node:fs");const vm=require("node:vm");const L=require("./lenormand-engine.js");
+const page=fs.readFileSync(require("node:path").join(__dirname,"lenormand/index.html"),"utf8");
+const inlineScripts=[...page.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]);
+assert.equal(inlineScripts.length,1,"Lenormand page must have one inline application script");
+new vm.Script(inlineScripts[0],{filename:"lenormand/index.html"});
 assert.equal(L.cards.length,36);assert.equal(Object.keys(L.spreadDefinitions).length,22);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
 const r=L.interpret({question:"我能顺利通过考试吗？",spread:"three",cards:[26,31,33]});assert.equal(r.domain,"考试");assert.equal(r.cards.length,3);assert.ok(r.pairReadings.length>=3);assert.match(r.answer,/考试|成绩|知识/);
 const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});assert.equal(gt.type,"grand_tableau");assert.equal(gt.rows.length,4);assert.equal(gt.columns.length,9);assert.ok(gt.person.knight.length>0);assert.equal(gt.houses.length,36);
