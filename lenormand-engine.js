@@ -596,10 +596,28 @@ function spreadAnalysis(cs,spread,d,q){
    intentEvidence={desire:desire.name,obstacle:obstacle.name,trigger:trigger.name,outcome:outcome.name,score:total};
    verdict=total>=2?"对方有联系意愿，且近期存在实际行动或消息落地的迹象":total<=-2?"联系意愿或行动条件偏弱，近期更像观望、拖延或保持距离":"存在联系可能，但意愿、触发条件或最终行动尚未同时形成";
   }else{
-   const last=cs[cs.length-1],outcome=active.includes(last.id)?2:passive.includes(last.id)?-2:0;
-   const middle=cs.slice(0,-1).reduce((n,c)=>n+(active.includes(c.id)?1:passive.includes(c.id)?-1:0),0);
-   const total=middle+outcome,subject=actionSubject(q);intentEvidence={intermediateScore:middle,outcome:last.name,outcomeScore:outcome,total,actionSubject:subject};
-   verdict=total>=2?"牌面显示"+subject+"较有机会发生，但仍要看最后的实际落实":total<=-2?"目前"+subject+"的行动条件偏弱，更像拖延、观望或受阻":"存在"+subject+"的可能，但行动意愿、触发条件或最终落实尚不充分";
+   const subject=actionSubject(q),last=cs[cs.length-1];
+   const signals={
+    "联系或见面":{good:[1,9,12,18,24,27,31,33],bad:[6,7,8,21,23,36]},
+    "回复消息":{good:[1,12,27,31,33],bad:[6,7,8,21,23,36]},
+    "付款":{good:[1,15,27,31,33,34],bad:[6,7,8,21,23,36]},
+    "交付":{good:[1,17,27,31,33,35],bad:[6,8,10,21,23,36]},
+    "录用或录取通知":{good:[1,14,15,19,27,31,33,35],bad:[6,8,21,23,36]},
+    "推进事情":{good:[1,2,9,12,17,27,31,33],bad:[6,7,8,21,23,36]},
+    "实际行动":{good:active,bad:passive}
+   };
+   const rule=signals[subject]||signals["实际行动"];
+   const signal=c=>rule.good.includes(c.id)?1:rule.bad.includes(c.id)?-1:0;
+   const actionSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="action");
+   const triggerSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="trigger");
+   const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0);
+   const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
+   const processCards=cs.slice(0,-1).filter((c,i)=>weighted[i].role!=="action"&&weighted[i].role!=="trigger");
+   const processScore=processCards.reduce((n,c)=>n+signal(c)*0.5,0);
+   const outcomeScore=signal(last)*2;
+   const total=actionScore+triggerScore+processScore+outcomeScore;
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore,outcome:last.name,outcomeScore,total,actionSubject:subject};
+   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
   }
  }else if(intent==="thirdparty"){
   const evidenceIndex=spread==="thirdparty"?6:-1;
@@ -699,5 +717,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.19",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.20",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
