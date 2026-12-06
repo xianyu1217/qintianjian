@@ -362,7 +362,7 @@ function actionSubject(q=""){
 function questionIntent(q=""){
  // 先识别时间／地点限定，避免“什么时候能买到”“何时会联系”被成功或行动意图抢先匹配。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
- if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点/.test(q))return "location";
+ if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点|宠物.*在哪|猫.*在哪|狗.*在哪|在哪.*(猫|狗|宠物)/.test(q))return "location";
  if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
  if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
@@ -524,7 +524,7 @@ function spreadAnalysis(cs,spread,d,q){
    verdict=slow>fast+1||[8,21,36].includes(final.id)?"时间容易延后，先处理停滞因素":fast>=2||[1,2,9,12,27,31].includes(final.id)?"近期存在触发点，留意消息、邀约或手续动静":"节奏偏渐进，需要等待条件逐步成熟";
   }
  }else if(intent==="location"){
-  verdict=cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
+  verdict=d==="petlost"?"宠物位置不能只靠牌面锁定；先回到最后出现地点，检查附近可藏身空间，并同步询问邻里、商户、兽医与收容机构。":cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
  if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
@@ -577,5 +577,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.14",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.15",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
