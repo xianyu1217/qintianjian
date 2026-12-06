@@ -200,3 +200,6 @@ const roleExam=L.interpret({question:"考试能通过吗？",spread:"exam",cards
 assert.equal(roleExam.positions[5].role,"action");
 assert.equal(roleExam.positions[8].role,"outcome");
 assert.equal(L.version,"0.9.9");
+
+assert.equal(roleCar.question,"我能顺利买到车吗？","report must preserve the exact question for the rendered report");
+assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)}).question,"我什么时候能买到车？");
