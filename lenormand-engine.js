@@ -298,11 +298,11 @@ function readPositions(cs,spread,domain){
 function questionIntent(q=""){
  // 先识别时间／地点限定，避免“什么时候能买到”“何时会联系”被成功或行动意图抢先匹配。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
- if(/在哪里|哪儿|什么地方|位置|找得到吗|找回|在哪个位置/.test(q))return "location";
+ if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点/.test(q))return "location";
  if(/适不适合|是否适合|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
  if(/会不会联系|会联系|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度/.test(q))return "feelings";
- if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|能买到|能通过|能成吗|会落实|能实现|找回|找得到|寻回/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
