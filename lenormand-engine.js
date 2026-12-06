@@ -569,11 +569,11 @@ function spreadAnalysis(cs,spread,d,q){
  const weighted=impacts.map((x,i)=>{
   const position=positionLabel(spread,i,d),role=positionRole(position,spread,i);
   // 牌的正负属性不因落在风险位／支持位而被改写；牌位只改变解释职责和证据权重。
-  const weight=role==="outcome"?2:criticalIndexes.includes(i)?1.5:1;
-  return{card:cs[i].name,position,value:x.value,rawValue:x.value,note:x.note,role,weight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
+  const scoreWeight=role==="outcome"?2:criticalIndexes.includes(i)?1.5:1;
+  return{card:cs[i].name,position,value:x.value,rawValue:x.value,note:x.note,role,weight:1,scoreWeight,critical:criticalIndexes.includes(i),cardId:cs[i].id};
  });
- const points=weighted.reduce((n,x)=>n+x.value*x.weight,0);
- const totalWeight=weighted.reduce((n,x)=>n+x.weight,0);
+ const points=weighted.reduce((n,x)=>n+x.value*x.scoreWeight,0);
+ const totalWeight=weighted.reduce((n,x)=>n+x.scoreWeight,0);
  const scoreRatio=totalWeight?points/totalWeight:0;
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
