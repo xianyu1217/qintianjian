@@ -295,6 +295,15 @@ function readPositions(cs,spread,domain){
 }
 
 
+function actionSubject(q=""){
+ if(/付款|打款|转账|汇款|回款/.test(q))return "付款";
+ if(/交付|提车|发货|到货|交车/.test(q))return "交付";
+ if(/录用|offer|入职|聘用|录取通知/.test(q))return "录用或录取通知";
+ if(/回复|回消息|回信息/.test(q))return "回复消息";
+ if(/联系|找我|见面|约我/.test(q))return "联系或见面";
+ if(/推进|落实|采取行动|行动/.test(q))return "推进事情";
+ return "实际行动";
+}
 function questionIntent(q=""){
  // 先识别时间／地点限定，避免“什么时候能买到”“何时会联系”被成功或行动意图抢先匹配。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
@@ -354,8 +363,8 @@ function spreadAnalysis(cs,spread,d,q){
   }else{
    const last=cs[cs.length-1],outcome=active.includes(last.id)?2:passive.includes(last.id)?-2:0;
    const middle=cs.slice(0,-1).reduce((n,c)=>n+(active.includes(c.id)?1:passive.includes(c.id)?-1:0),0);
-   const total=middle+outcome;intentEvidence={intermediateScore:middle,outcome:last.name,outcomeScore:outcome,total};
-   verdict=total>=2?"牌面显示主动联系或实际动作较有机会发生":total<=-2?"对方更像观望、拖延或保持距离，近期行动力偏弱":"有联系可能，但主动性与落实程度不强";
+   const total=middle+outcome,subject=actionSubject(q);intentEvidence={intermediateScore:middle,outcome:last.name,outcomeScore:outcome,total,actionSubject:subject};
+   verdict=total>=2?"牌面显示"+subject+"较有机会发生，但仍要看最后的实际落实":total<=-2?"目前"+subject+"的行动条件偏弱，更像拖延、观望或受阻":"存在"+subject+"的可能，但行动意愿、触发条件或最终落实尚不充分";
   }
  }else if(intent==="feelings"){
   const warmth=cs.slice(0,-1).filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
