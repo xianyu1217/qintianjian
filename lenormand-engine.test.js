@@ -125,6 +125,14 @@ assert.equal(typeof timingSpread.timing,"string","the dedicated timing spread sh
 assert.equal(L.version,"0.9.7");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
+const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
+assert.equal(paymentAction.intent,"action");
+assert.equal(paymentAction.spreadAnalysis.intentEvidence.actionSubject,"付款");
+assert.match(paymentAction.spreadAnalysis.verdict,/付款/);
+const deliveryAction=L.interpret({question:"车商会不会交付车辆？",domain:"car",spread:"three",cards:[15,27,35]});
+assert.equal(deliveryAction.spreadAnalysis.intentEvidence.actionSubject,"交付");
+assert.match(deliveryAction.spreadAnalysis.verdict,/交付/);
+
 assert.equal(L.questionIntent("我丢失的东西能找回来吗？"),"success");
 assert.equal(L.questionIntent("我的钥匙现在在哪里？"),"location");
 const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:"three",cards:[1,4,18]});
