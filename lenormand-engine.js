@@ -244,7 +244,20 @@ const domainCardNotes={
  home:{good:[4,15,17,19,25,31,33,35],bad:[6,8,10,21,23,36],notes:{4:"住所、房屋本身或家庭居住条件",15:"购房预算、资金实力或资源支持",17:"搬迁、换房或居住变化",19:"房产机构、审批或正式流程",25:"购房合同、租约或长期约定",21:"房源、审批或交接卡点",23:"维修、额外支出或隐性成本"}},
  timing:{good:[1,2,9,10,12,27,31],bad:[6,8,21,23,36],notes:{1:"消息触发",27:"通知或文件触发",21:"明显延迟",8:"阶段结束或停摆",2:"短暂窗口、机会稍纵即逝"}}
 };
+const domainOverrides={
+ love:{7:[-1,"关系中的竞争、试探或复杂纠葛"],14:[-1,"感情中偏向自我保护、算计或保留真实意图"],18:[1,"朋友式支持、稳定陪伴与可信任感"],24:[1,"真实好感、情感投入与吸引"],25:[1,"关系定位、承诺或持续绑定"],34:[0,"现实条件、金钱观或资源议题影响关系"],35:[0,"关系中的稳定性与长期投入"]},
+ work:{7:[-1,"职场竞争、暗中较劲或复杂人际"],14:[1,"岗位职责、工作策略与专业执行"],15:[1,"管理权、资源调配或上级支持"],19:[1,"机构平台、制度资源与正式组织"],24:[0,"工作中的人情、热情或个人偏好"],26:[1,"专业知识、培训资料与业务学习"],27:[1,"工作通知、合同文件或录用消息"],34:[1,"业务收入、预算或可调配资金"],35:[1,"岗位稳定、长期任职与工作落实"]},
+ money:{7:[-1,"资金安排绕弯、交易复杂或隐藏成本"],15:[1,"可动用资金、资本实力或重要资源"],21:[-1,"资金被冻结、审批卡住或回款受阻"],23:[-1,"持续的小额流失、费用增加或账目缩水"],31:[1,"收益改善、交易成功或资金状况转好"],33:[1,"找到解决资金问题的关键渠道"],34:[1,"现金流、收入来源与实际到账"],35:[0,"收入稳定性或长期资金安排"]},
+ exam:{6:[-1,"知识理解混乱、重点不清或信息干扰"],11:[-1,"重复练习中的压力、粗心与失误"],12:[-1,"临场紧张、注意力分散或反复确认"],16:[1,"复习方向清晰、目标感增强"],21:[-1,"知识瓶颈、备考拖延或难点未突破"],26:[1,"知识储备、教材资料与系统学习"],27:[1,"考试安排、准考信息或成绩通知"],31:[1,"发挥顺利、成绩明朗或取得成功"],33:[1,"掌握关键方法、突破难点"],35:[0,"长期学习习惯与持续备考"]},
+ car:{3:[1,"异地车源、选车范围或车辆运输"],6:[-1,"车辆信息不透明、描述不清或资料疑点"],7:[-1,"卖方说法反复、交易绕弯或隐藏条件"],15:[1,"购车预算、资金实力或贷款支持"],19:[1,"车管、金融机构或正式审批流程"],21:[-1,"审批、手续、车源或交付环节受阻"],23:[-1,"维修、整备、保险或其他隐性成本"],27:[1,"车辆文件、合同、手续与书面确认"],31:[1,"交易顺利、车况明朗或购车成功"],33:[1,"关键手续解决、谈妥条件或完成过户"],34:[1,"购车款、贷款额度与现金流"],35:[1,"车辆交付后稳定使用或长期持有"]},
+ lost:{4:[1,"家中、固定住所或熟悉的室内空间"],20:[1,"公共场所、活动地点或人来人往处"],23:[-1,"物品被杂物遮挡、混放或不易察觉"],27:[1,"文件夹、纸张、信件或办公资料附近"],21:[-1,"被隔开、压住或暂时难以接近"]},
+ travel:{3:[1,"远行、跨区路线或交通移动"],17:[1,"行程调整后出现新安排"],20:[1,"公共场所、活动区域或人群聚集处"],21:[-1,"路程受阻、交通延误或行程卡点"],10:[-1,"临时取消、突发变更或安全风险"]},
+ home:{4:[1,"房屋本身、住所条件与家庭居住基础"],15:[1,"购房预算、资金实力或资源支持"],17:[1,"搬迁、换房或居住环境变化"],19:[1,"房产机构、审批或正式流程"],25:[1,"购房合同、租约或长期居住约定"],21:[-1,"房源、审批或交接卡点"],23:[-1,"维修、额外支出或隐性成本"]},
+ general:{31:[1,"事情明朗、取得进展或获得成功"],33:[1,"关键问题出现解决办法"],21:[-1,"现实阻碍或进展延迟"],23:[-1,"持续损耗或资源流失"]}
+};
 function cardImpact(c,d){
+ const override=domainOverrides[d]&&domainOverrides[d][c.id];
+ if(override)return {value:override[0],note:override[1]};
  const cfg=domainCardNotes[d]||{good:[2,9,16,17,31,33],bad:[6,8,21,23,36],notes:{}};
  return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||c.core};
 }
@@ -344,5 +357,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.4",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.5",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
