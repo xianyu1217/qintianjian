@@ -164,6 +164,9 @@ assert.equal(L.tripletRead(L.cards[14],L.cards[33],L.cards[30],"money",0).source
 assert.match(L.tripletRead(L.cards[14],L.cards[33],L.cards[30],"money",0).syntax,/现金流|收入/);
 assert.equal(L.tripletRead(L.cards[18],L.cards[13],L.cards[34],"work",0).source,"domain-curated");
 assert.equal(L.tripletRead(L.cards[18],L.cards[13],L.cards[34],"love",0).source,"compositional");
+assert.match(L.tripletRead(L.cards[18],L.cards[13],L.cards[34],"work").reading,/机构平台|正式组织/);
+assert.equal(L.tripletRead(L.cards[13],L.cards[14],L.cards[34],"work").source,"domain-curated");
+assert.equal(L.tripletRead(L.cards[26],L.cards[13],L.cards[34],"work").source,"domain-curated");
 const tripReport=L.interpret({question:"这段感情会怎样发展？",spread:"three",cards:[9,24,25]});
 assert.equal(tripReport.pairReadings.length,3);
 assert.ok(tripReport.pairReadings.some(x=>x.source==="domain-curated"));
