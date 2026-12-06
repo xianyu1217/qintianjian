@@ -387,7 +387,7 @@ function crossPositionAnalysis(cs,spread,weighted){
  const outcomeNegative=!!outcome&&outcome.value<0;
  const conflict=outcomePositive&&blocked.length>0;
  let level="balanced",conclusion="";
- if(blocked.length>=2){level="critical_blockers";conclusion="虽然部分牌位有利，但"+blocked.map(x=>x.position+"出现"+x.card).join("、")+"同时形成关键环节阻碍，不能把结果位的好牌直接解释为事情顺利完成。";}
+ if(blocked.length>=2){level="critical_blockers";conclusion="虽然部分牌位有利，但关键检查位"+blocked.map(x=>x.position+"出现"+x.card).join("、")+"同时形成关键环节阻碍，不能把结果位的好牌直接解释为事情顺利完成。";}
  else if(blocked.length===1&&outcomePositive){level="mixed";conclusion="结果位有利，但"+blocked[0].position+"的"+blocked[0].card+"仍卡在关键环节，属于有机会、但需要先解决具体问题的局面。";}
  else if(blocked.length===1&&outcomeNegative){level="blocked";conclusion="关键环节的"+blocked[0].card+"与结果位的阻碍信号相互印证，事情推进难度偏高。";}
  else if(blocked.length===0&&outcomePositive){level="supported";conclusion="关键检查位暂未出现明显负面信号，且结果位偏有利，事情具备向前落实的条件。";}
