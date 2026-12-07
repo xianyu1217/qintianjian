@@ -479,3 +479,16 @@ for(const domain of pairDomains){
  assert.notEqual(triForward.syntax,triReverse.syntax,domain+" triplet sequence must preserve order");
 }
 assert.equal(L.version,"0.9.23");
+
+const directCar=L.interpret({question:"我12月份能买到车吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]});
+assert.ok(directCar.answer.startsWith("直接回答："),"Lenormand report must answer the actual question first");
+assert.doesNotMatch(directCar.answer,/牌面主线|牌义词典|第1张|整体条件偏向/,"direct answer must not read like a card glossary");
+assert.ok(directCar.consultation.advice.includes("车况"),"car answer must provide domain-specific practical advice");
+assert.ok(directCar.positions.every(p=>!p.reading.includes("本牌位负责核对")),"position readings must be consultation language, not dictionary labels");
+const directContact=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,24,6,1,27]});
+assert.match(directContact.answer,/联系|消息/);
+assert.ok(!directContact.answer.includes("主线"));
+const directFeelings=L.interpret({question:"他对我是什么想法？",spread:"feelings",cards:[28,24,18,6,31]});
+assert.match(directFeelings.answer,/感受|情绪|行动|回应/);
+const directThird=L.interpret({question:"对方是不是有第三者？",spread:"thirdparty",cards:[24,28,7,12,6,22,27,21,31]});
+assert.match(directThird.answer,/不能|认定|核查/);
