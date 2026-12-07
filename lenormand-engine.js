@@ -279,7 +279,7 @@ function tableau(cs,d,opts){
  const houseSummary=keyHouses.map(x=>x.house+"宫"+x.houseTheme+"由"+x.occupant+"落入（"+(x.impact>0?"支持":x.impact<0?"受压":"中性")+"："+x.impactNote+"）").join("；");
  const intent=questionIntent(opts.question||"");
  const relationCardIds=[7,12,18,20,24,25,26,27,28,29,30,32];
- const relationHouseIds=d==="love"?[7,12,18,24,25,28,29,30]:[7,12,20,24,25,26,27,28,29,32];
+ const relationHouseIds=d==="love"?[6,7,12,18,20,24,25,26,27,28,29,30,32]:[6,7,12,20,24,25,26,27,28,29,32];
  const crossPersonEvidence=[{label:"问卜者",point:p},{label:"对方",point:other}].filter(x=>x.point).map(x=>{
   const m=mirror(x.point),k=knight(x.point)||[];
   const mirrorCards=[m?.horizontal,m?.vertical,m?.diagonalOpposite].filter(Boolean);
@@ -352,7 +352,7 @@ function tableau(cs,d,opts){
  else if(intent==="reconciliation"){
   const reconHouses=relationHouses.filter(h=>[12,18,24,25,27,30,31,33].includes(h.house));
   const reconLinks=reconHouses.filter(h=>[1,12,18,24,25,27,30,31,33].includes(h.occupantId));
-  const reconBlockers=keyHousesWeighted.filter(h=>[6,7,8,21,23,36].includes(h.occupantId));
+  const reconBlockers=houses.filter(h=>[6,7,8,21,23,36].includes(h.occupantId));
   const reconMirror=mirroredRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
   const reconKnight=knightRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
   const linkChannels=[reconLinks.length>0,reconMirror.length>0,reconKnight.length>0].filter(Boolean).length;
