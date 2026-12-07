@@ -1499,6 +1499,42 @@ function buildConsultation(cs,d,spread,q,analysis){
   const outcomeTone=cardImpact(out,d).value>0?"结果牌给出发展机会，但仍要看双方是否持续投入。":cardImpact(out,d).value<0?"结果牌显示关系发展受阻，前面即使有接触，也未必能走到恋爱。":"结果牌没有给出明确定局，现阶段更像有待观察，不能直接断定会脱单。";
   direct="直接回答：这组牌要区分「遇到人」和「确定恋爱」两件事。你目前的状态由"+self.name+"体现（"+selfText+"）；桃花靠近看"+approach.name+"（"+approachText+"）。相识渠道偏向"+sceneText+"；对方线索是"+personText+"。真正让双方接上的是"+meetingText+"，但进展还受"+delayText+"影响。最后"+out.name+"落在恋爱结果位（"+outcomeText+"），"+outcomeTone;
   if(analysis.intent==="timing")direct+=" 时间上先观察相识渠道对应的消息或邀约何时出现，再判断关系何时明确，两者不是同一个时间点。";
+ }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","reconciliation","feelings","contact","thirdparty","decision","timing","nine","five","seven","three"].includes(spread)){
+  const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
+  const cardAt=i=>cs[i]?cs[i].name+"（"+consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i)+"）":"";
+  const last=cs.length-1,finalCard=cs[last],finalImpact=finalCard?cardImpact(finalCard,d).value:0;
+  const opening={
+   work:"工作这件事，牌面重点不是有没有机会，而是机会能不能通过招聘方评估、沟通和合同真正落地。",
+   money:"财务方面，这组牌要看收入能否覆盖支出、回款能否到账，以及近期现金流是否稳得住。",
+   exam:"考试方面，重点是目前掌握程度、薄弱环节和临场发挥能否支撑通过，而不是只看有没有努力。",
+   car:"购车方面，重点不只是能不能买到车，而是车源、车况、价格、贷款手续和交付能否同时谈妥。",
+   housing:"房产方面，重点是房源条件、资金、房屋状况和合同手续能否匹配，不能把看中房子当作交易完成。",
+   investment:"投资方面，牌面要分开看收益机会、风险暴露和退出条件；有获利信号不等于值得加仓。",
+   travel:"出行方面，要看交通、同行安排、手续和临时变化能否协调，判断是否能按计划成行。",
+   lost:"寻物方面，牌面提供的是物品状态和优先排查方向，不是已经确认的具体位置。",
+   petlost:"寻宠方面，先按最后出现地点、可能藏身环境和移动线索缩小搜索范围，不能把牌面当作精确定位。",
+   relationship:"这段关系要看双方状态是否对得上、互动有没有实际回应，以及阻碍是否能被处理。",
+   reconciliation:"复合不能只看是否还有感情，还要看分开原因有没有改变、双方是否愿意采取实际行动。",
+   feelings:"对方的想法要区分表面态度、真实关注、情感动机和顾虑；牌面不能把猜测直接当成对方亲口表达。",
+   contact:"联系问题要分开看对方是否想联系、什么因素拦住、有没有触发机会，以及最后是否真的发出消息。",
+   thirdparty:"第三方问题只能判断牌面是否出现值得核查的线索，不能把象征牌直接当成出轨证据。",
+   decision:"两个选项要成对比较各自条件和发展结果，不能只挑一张看起来好的牌就替你决定。",
+   timing:"时间问题要看事情是否启动、触发信号、延迟因素和下一阶段窗口，不能机械把牌换算成日期。",
+   three:"这件事的起因、过程和近期结果要连起来看，不能只凭最后一张牌孤立断定。",
+   five:"这件事要把当前状况、有利条件、主要阻碍、可采取方向和可能结果放在一起判断。",
+   seven:"这件事的发展有先后过程，重点看目前变化、外部影响、主要阻碍和阶段结果是否连贯。",
+   nine:"九宫格要以中心现状为核心，结合背景、外部环境、临近变化和结果趋势判断。"
+  }[spread]||"这件事要结合牌位职责判断，不能只看单张牌的吉凶。";
+  const keyIndexes=spread==="decision"?[0,1,2,3,4]:spread==="relationship"?[0,1,3,5,6]:spread==="feelings"?[0,1,2,3,4]:spread==="contact"?[1,2,3,4]:spread==="reconciliation"?[0,2,3,5,6]:spread==="thirdparty"?[2,3,4,6,8]:spread==="timing"?[0,1,2,3,4]:[0,Math.floor(cs.length/2),last];
+  const details=keyIndexes.filter((i)=>cs[i]).map(i=>"第"+(i+1)+"张"+cardAt(i)).join("；");
+  let outcomeText=finalImpact>0?"末位「"+finalCard.name+"」偏向事情有机会推进或出现改善。":finalImpact<0?"末位「"+finalCard.name+"」显示最终落实仍受阻，前面的机会不能直接算成功。":"末位「"+finalCard.name+"」没有给出明确落定，仍要看过程条件是否兑现。";
+  if(spread==="decision"){
+   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
+   outcomeText=a>b?"目前A方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":b>a?"目前B方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":"A、B两方案各有得失，第五张牌指出真正需要权衡的条件，暂时不宜强行选边。";
+  }
+  direct="直接回答："+opening+" 关键牌位显示："+details+"。"+outcomeText;
+  if(blockers.length)direct+=" 当前最可能卡住进展的是"+blockers.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
+  if(supports.length)direct+=" 能推动事情的条件是"+supports.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
  }else if(analysis.intent==="action"){
   const ie=analysis.intentEvidence||{};
   if(spread==="contact"){
@@ -1555,5 +1591,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.29",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.30",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
