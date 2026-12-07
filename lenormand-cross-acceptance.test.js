@@ -23,6 +23,28 @@ assert.match(reports[0].answer, /成功|结果|落实|条件/);
 assert.match(reports[1].answer, /适合|承受|长期|成本/);
 assert.match(reports[2].answer, /行动|对方|采取|意愿/);
 assert.match(reports[3].answer, /时间|触发|延迟|窗口/);
+assert.equal(new Set(reports.map(x => x.scenario)).size, 4, "same cards must produce intent-specific scenario narratives");
+assert.ok(reports.every(x => x.scenario.includes("情景") || x.scenario.includes("推演")), "scenario must read like an event, not a card dictionary");
+
+// Domain-specific romance scene: meeting channel, person clues, interaction trigger and relationship outcome are separate.
+const romance = L.interpret({ question: "近期会遇到桃花并发展吗？", spread: "romance", cards: [29, 9, 20, 15, 12, 21, 25] });
+assert.match(romance.scenario, /相识场景|社交|邀约|对象|关系/);
+assert.match(romance.answer, /聚会|社交|邀约|见面|聊天/);
+assert.match(romance.answer, /结果|恋爱|关系/);
+
+// Grand Tableau must return a full scenario layer and all 36 house interpretations.
+const tableauScenario = L.interpret({
+  question: "近期工作能否落实？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => i + 1)
+});
+assert.equal(tableauScenario.positions.length, 36);
+assert.equal(tableauScenario.houses.length, 36);
+assert.ok(tableauScenario.scenario && tableauScenario.scenario.length > 100);
+assert.match(tableauScenario.scenario, /工作机会|正式沟通|合同条件/);
+assert.ok(tableauScenario.summary.includes(tableauScenario.scenario));
+
 
 // Position swap acceptance: move the outcome card into the risk slot and the risk card to outcome.
 const original = L.interpret({ question: "这件事能成功吗？", spread: "five", cards: [24, 21, 27, 1, 31] });
