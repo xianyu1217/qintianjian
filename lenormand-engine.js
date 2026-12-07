@@ -935,7 +935,11 @@ function buildConsultation(cs,d,spread,q,analysis){
  const blockers=evidence.filter(x=>x.value<0);
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"";
  let direct="";
- if(analysis.intent==="action"){
+ if(spread==="romance"){
+  const scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
+  direct="桃花并非完全没有动静，牌面更像是先出现认识或联系的机会，但还要经过了解才会定下来。场景牌「"+scene.name+"」指向"+consultationCardMeaning(scene,d,"桃花出现的场景",spread,2)+"；对象线索「"+person.name+"」显示"+consultationCardMeaning(person,d,"对方特征",spread,3)+"。真正促成认识的环节是「"+meeting.name+"」，对应"+consultationCardMeaning(meeting,d,"相识／互动契机",spread,4)+"；而「"+delay.name+"」说明过程仍有"+consultationCardMeaning(delay,d,"时间节奏与延迟因素",spread,5)+"。最后「"+out.name+"」落在"+consultationCardMeaning(out,d,"恋爱机会结果",spread,6)+"，所以这组牌更支持先有接触、再逐步看清对方，不宜解读成马上确定恋爱关系。";
+  if(analysis.intent==="timing")direct+=" 时间上更像先有消息或邀约，再经过一段了解期；不要把认识的时间和确定关系的时间混为一谈。";
+ }else if(analysis.intent==="action"){
   const ie=analysis.intentEvidence||{};
   if(spread==="contact"){
    direct=ie.score>=2?"对方并非完全没有联系意愿，牌面显示有机会出现主动联系或消息；但能否真正发出来，还要看阻碍是否松动、触发机会是否出现。":ie.score<=-2?"这次更偏向对方短期不会主动联系。即使心里有想法，现实中的顾虑或距离也压着行动，暂时不要把等待当成确定会有消息。":"对方是否联系还没有形成明确结果：有想法或触发机会，不代表一定会主动发消息，近期更像边观察边等待。";
@@ -951,10 +955,6 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=analysis.verdict+"。时间上先看"+(trigger.map(x=>x.card+"带来的"+note(x)).join("、")||"事情何时出现明确触发")+(delay.length?"；需要留意"+delay.map(x=>x.card+"所示"+note(x)).join("、"):"")+"。这表示节奏和条件，不硬编具体日期。";
  }else if(analysis.intent==="location"){
   direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
- }else if(spread==="romance"){
-  const scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
-  direct="桃花并非完全没有动静，牌面更像是先出现认识或联系的机会，但还要经过了解才会定下来。场景牌「"+scene.name+"」指向"+consultationCardMeaning(scene,d,"桃花出现的场景",spread,2)+"；对象线索「"+person.name+"」显示"+consultationCardMeaning(person,d,"对方特征",spread,3)+"。真正促成认识的环节是「"+meeting.name+"」，而「"+delay.name+"」说明过程仍有顾虑或现实压力。最后「"+out.name+"」落在"+consultationCardMeaning(out,d,"恋爱机会结果",spread,6)+"，所以这组牌更支持先有接触、再逐步看清对方，不宜解读成马上确定恋爱关系。";
-  if(analysis.intent==="timing")direct+=" 时间节奏上，触发机会可能先于关系确定；先留意消息、邀约或社交场合的接触，后续是否持续联系才是关键。";
  }else if(analysis.intent==="success"){
   const blocked=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
   if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+({exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，"}[d]||"目前来看，")+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
@@ -994,5 +994,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.24",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.25",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
