@@ -312,7 +312,8 @@ function tableau(cs,d,opts){
  const tripletReadings=edgeTriplets.map((e,i)=>({...tripletRead(e.a,e.b,e.c,d,i),axis:e.axis,positions:e.positions,priority:[e.a,e.b,e.c].filter(c=>priorityCardIds.has(c.id)).length+([p?.i,other?.i].filter(i=>i!==undefined).some(i=>e.positions.some(n=>Math.abs(n-1-i)<=4))?2:0)})).sort((x,y)=>y.priority-x.priority).slice(0,16);
  const rowDevelopment=lines.map(x=>({row:x.row,cards:x.cards,summary:"第"+x.row+"行牌面主题："+x.line+"。这一行只表示同一横排的组合关系，不单独等同过去、现在或未来。"}));
  const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位核心加权后："+keyPoints+"分；其中核心风险"+(coreRisks.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"，核心支持"+(coreSupports.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"。辅助宫位不能抵消核心宫位的明确阻碍。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion;
- return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
+ const tableauPositions=houses.map((h,i)=>{const c=cs[i],impact=cardImpact(c,d),houseCard=cards[i];const label="第"+(i+1)+"宫·"+houseCard.name+"宫（"+houseCard.core+"）";const reading="第"+(i+1)+"宫的"+houseCard.name+"主题落入"+c.name+"。在"+domains[d][0]+"问题中，这张牌具体对应"+impact.note+"；"+(impact.value>0?"此宫呈现支持或可利用条件。":impact.value<0?"此宫呈现风险、消耗或需要处理的阻碍。":"此宫暂不构成明确的利好或利空，需要结合周围牌与现实信息核实。")+"宫位主题与落牌共同说明该领域的这一环，不能单独当作最终结果。";return{position:i+1,label,card:c.name,keyword:c.keyword,impact:impact.value,role:impact.value>0?"support":impact.value<0?"risk":"neutral",reading};});
+ return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
@@ -1542,14 +1543,14 @@ function buildConsultation(cs,d,spread,q,analysis){
    seven:"这件事的发展有先后过程，重点看目前变化、外部影响、主要阻碍和阶段结果是否连贯。",
    nine:"九宫格要以中心现状为核心，结合背景、外部环境、临近变化和结果趋势判断。"
   }[spread]||"这件事要结合牌位职责判断，不能只看单张牌的吉凶。";
-  const keyIndexes=spread==="decision"?[0,1,2,3,4]:spread==="relationship"?[0,1,3,5,6]:spread==="feelings"?[0,1,2,3,4]:spread==="contact"?[1,2,3,4]:spread==="reconciliation"?[0,2,3,5,6]:spread==="thirdparty"?[2,3,4,6,8]:spread==="timing"?[0,1,2,3,4]:[0,Math.floor(cs.length/2),last];
-  const details=keyIndexes.filter((i)=>cs[i]).map(i=>"第"+(i+1)+"张"+cardAt(i)).join("；");
+  const details=cs.map((c,i)=>"第"+(i+1)+"张【"+(labels[i]||"牌位") +"】"+cardAt(i)).join("；");
+  const eventFlow=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i)).join("；");
   let outcomeText=finalImpact>0?"末位「"+finalCard.name+"」偏向事情有机会推进或出现改善。":finalImpact<0?"末位「"+finalCard.name+"」显示最终落实仍受阻，前面的机会不能直接算成功。":"末位「"+finalCard.name+"」没有给出明确落定，仍要看过程条件是否兑现。";
   if(spread==="decision"){
    const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
    outcomeText=a>b?"目前A方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":b>a?"目前B方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":"A、B两方案各有得失，第五张牌指出真正需要权衡的条件，暂时不宜强行选边。";
   }
-  direct="直接回答："+opening+" 关键牌位显示："+details+"。"+outcomeText;
+  direct="直接回答："+opening+" 牌阵逐位推演："+eventFlow+"。关键牌位显示："+details+"。"+outcomeText;
   if(blockers.length)direct+=" 当前最可能卡住进展的是"+blockers.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
   if(supports.length)direct+=" 能推动事情的条件是"+supports.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
  }else if(analysis.intent==="action"){
@@ -1608,5 +1609,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.31",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.32",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
