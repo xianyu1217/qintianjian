@@ -1405,7 +1405,7 @@ function consultationCardMeaning(c,d,label,spread,index){
  };
  const event=(domainCardEventFrames[d]&&domainCardEventFrames[d][id])||domainCardEventFrames.general[id];
  const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||event;
- return deepCardMeaning(c,d,base);
+ return base||c.core;
 }
 function cardInPosition(c,d,label,spread,index,q){
  const meaning=consultationCardMeaning(c,d,label,spread,index);
