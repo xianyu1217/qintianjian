@@ -866,7 +866,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
  }else if(analysis.intent==="success"){
   const blocked=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
-  if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答：目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
+  if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+({exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，"}[d]||"目前来看，")+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
   else if(outcome?.value>0&&blockers.length)direct="直接回答：有机会，但不是一路顺利。结果位有利，关键过程仍有卡点；先解决"+blockers.slice(0,2).map(x=>note(x)).join("、")+"，才有机会把结果真正落实。";
   else if(outcome?.value<0)direct="直接回答：目前偏向不顺，短期内成功条件不足。主要问题落在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"，不宜只凭前面的机会信号认定会成功。";
   else direct="直接回答：目前还不能下肯定或否定结论。牌面显示关键条件尚未完全落实，需继续核实"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"。";
