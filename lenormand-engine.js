@@ -876,7 +876,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else if(spread==="decision"&&analysis.intent==="comparison"){
   direct=analysis.verdict+"。最后还要把"+note(evidence[evidence.length-1])+"作为取舍条件，结合现实成本和可执行性决定。";
  }else{
-  direct=({love:"感情方面，",work:"工作方面，",money:"财务方面，",exam:"考试方面，",car:"购车方面，",home:"房产方面，investment:"投资方面，",lost:"失物方面，",petlost:"寻宠方面，travel:"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
+  direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
  const why=[];
  if(outcome)why.push("结果落点："+outcome.card+"——"+note(outcome));
