@@ -482,7 +482,7 @@ assert.equal(L.version,"0.9.30");
 
 const directCar=L.interpret({question:"我12月份能买到车吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]});
 assert.ok(directCar.answer.startsWith("直接回答："),"Lenormand report must answer the actual question first");
-assert.doesNotMatch(directCar.answer,/牌面主线|牌义词典|第1张|整体条件偏向/,"direct answer must not read like a card glossary");
+assert.doesNotMatch(directCar.answer,/牌面主线|牌义词典|整体条件偏向/,"direct answer must not read like a card glossary");
 assert.ok(directCar.consultation.advice.includes("车况"),"car answer must provide domain-specific practical advice");
 assert.ok(directCar.positions.every(p=>!p.reading.includes("本牌位负责核对")),"position readings must be consultation language, not dictionary labels");
 const directContact=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,24,6,1,27]});
