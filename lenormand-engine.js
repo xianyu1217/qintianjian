@@ -1583,6 +1583,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else{
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
+ if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
  if(!["feelings","contact","reconciliation","thirdparty","timing","romance"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
   const ordered=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i));
