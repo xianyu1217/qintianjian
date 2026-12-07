@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.41");
+assert.equal(L.version, "0.9.42");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,8 +240,43 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.41");
+assert.equal(L.version, "0.9.42");
 
+
+ // v0.9.42: Grand Tableau verdict is driven by domain result houses and hard blockers,
+ // not by a global good-card count or duplicated mirror/knight references.
+ const baseTableauDeck=Array.from({length:36},(_,i)=>i+1);
+ const swapAt=(deck,a,b)=>{const out=deck.slice();[out[a-1],out[b-1]]=[out[b-1],out[a-1]];return out;};
+ const workTableau=L.interpret({question:"我能拿到这份工作吗？",spread:"grand_tableau",domain:"work",querent:"女人",cards:baseTableauDeck});
+ const workOutcomeBlocked=L.interpret({question:"我能拿到这份工作吗？",spread:"grand_tableau",domain:"work",querent:"女人",cards:swapAt(baseTableauDeck,35,21)});
+ assert.equal(workTableau.tableauOutcomeAssessment.resultHouse,35);
+ assert.equal(workTableau.tableauOutcomeAssessment.outcomeCard,"锚");
+ assert.equal(workTableau.tableauOutcomeAssessment.verdictLevel,"conditional");
+ assert.equal(workOutcomeBlocked.tableauOutcomeAssessment.outcomeCard,"山");
+ assert.equal(workOutcomeBlocked.tableauOutcomeAssessment.verdictLevel,"blocked");
+ assert.notEqual(workTableau.answer,workOutcomeBlocked.answer,"changing the domain outcome house must change the final answer");
+ assert.equal(workTableau.tableauOutcomeAssessment.duplicateEvidenceAudit.uniquePhysicalCards,36);
+ assert.equal(workTableau.tableauOutcomeAssessment.physicalEvidenceLedger.length,36);
+ assert.equal(workTableau.tableauOutcomeAssessment.duplicateEvidenceAudit.uniqueStageHouses,
+   new Set(workTableau.tableauOutcomeAssessment.stageEvidence.flatMap(x=>x.positions)).size);
+ assert.match(workTableau.tableauOutcomeAssessment.duplicateEvidenceAudit.rule,/不叠加成额外分数/);
+ assert.ok(workTableau.tableauOutcomeAssessment.criticalBlockers.every(x=>x.value<0));
+ assert.ok(workTableau.scenario.includes(workTableau.tableauOutcomeAssessment.verdictText));
+ const homeTableau=L.interpret({question:"这套房子能买下来吗？",spread:"grand_tableau",domain:"home",querent:"女人",cards:baseTableauDeck});
+ const homeOutcomeBlocked=L.interpret({question:"这套房子能买下来吗？",spread:"grand_tableau",domain:"home",querent:"女人",cards:swapAt(baseTableauDeck,25,6)});
+ assert.equal(homeTableau.tableauOutcomeAssessment.resultHouse,25);
+ assert.equal(homeTableau.tableauOutcomeAssessment.outcomeCard,"戒指");
+ assert.equal(homeOutcomeBlocked.tableauOutcomeAssessment.outcomeCard,"云");
+ assert.equal(homeOutcomeBlocked.tableauOutcomeAssessment.verdictLevel,"blocked");
+ const examTableau=L.interpret({question:"这次考试能考过吗？",spread:"grand_tableau",domain:"exam",querent:"女人",cards:baseTableauDeck});
+ const moneyTableau=L.interpret({question:"我的财运如何？",spread:"grand_tableau",domain:"money",querent:"女人",cards:baseTableauDeck});
+ assert.equal(examTableau.tableauOutcomeAssessment.resultHouse,31);
+ assert.equal(moneyTableau.tableauOutcomeAssessment.resultHouse,34);
+ assert.notEqual(examTableau.tableauOutcomeAssessment.outcomeCard,moneyTableau.tableauOutcomeAssessment.outcomeCard);
+ assert.ok(workTableau.tableauOutcomeAssessment.stageEvidence.length===4);
+ assert.ok(workTableau.tableauOutcomeAssessment.stageEvidence.every(x=>new Set(x.positions).size===x.positions.length));
+ assert.ok(workTableau.positions.length===36&&workTableau.houseQuestionReport.length===36);
+ 
 console.log("Lenormand cross-question acceptance tests passed.");
 
 
@@ -282,7 +317,7 @@ const moneyRoles = L.interpret({
 assert.match(moneyRoles.positions[3].reading, /成本|支出|收费/);
 
 
-// v0.9.41: distinguish a positive final trend from a genuinely cleared process.
+// v0.9.42: distinguish a positive final trend from a genuinely cleared process.
 const houseSuccess = L.interpret({
   question: "这套房子能顺利买下来吗？",
   spread: "housing",
