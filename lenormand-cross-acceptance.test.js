@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.40");
+assert.equal(L.version, "0.9.41");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.40");
+assert.equal(L.version, "0.9.41");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -280,3 +280,46 @@ const moneyRoles = L.interpret({
   cards: [34, 15, 2, 23, 21, 27, 33, 21, 31]
 });
 assert.match(moneyRoles.positions[3].reading, /成本|支出|收费/);
+
+
+// v0.9.41: distinguish a positive final trend from a genuinely cleared process.
+const houseSuccess = L.interpret({
+  question: "这套房子能顺利买下来吗？",
+  spread: "housing",
+  cards: [4, 15, 2, 21, 18, 25, 23, 27, 31]
+});
+assert.equal(houseSuccess.intent, "success", "natural phrasing '买下来' must be recognized as a success question");
+assert.equal(houseSuccess.domain, "房产／居住");
+assert.equal(houseSuccess.spreadAnalysis.outcomeAssessment.outcomeCard, "太阳");
+assert.ok(houseSuccess.spreadAnalysis.outcomeAssessment.criticalBlockers.length > 0);
+assert.match(houseSuccess.answer, /有机会，但不能说稳成|真正卡点/);
+
+const houseBlocked = L.interpret({
+  question: "这套房子能顺利买下来吗？",
+  spread: "housing",
+  cards: [4, 15, 2, 21, 18, 25, 23, 27, 6]
+});
+assert.equal(houseBlocked.spreadAnalysis.outcomeAssessment.outcomeCard, "云");
+assert.ok(houseBlocked.answer.includes("目前偏向不顺"));
+assert.notEqual(houseSuccess.spreadAnalysis.verdict, houseBlocked.spreadAnalysis.verdict);
+
+const workSuccess = L.interpret({
+  question: "我能拿到这份工作吗？",
+  spread: "work",
+  cards: [14, 15, 19, 7, 31, 21, 27, 25, 33]
+});
+assert.equal(workSuccess.intent, "success");
+assert.equal(workSuccess.domain, "工作");
+assert.ok(workSuccess.spreadAnalysis.outcomeAssessment.positiveProcess.length > 0);
+assert.ok(workSuccess.answer.includes("正式通知"));
+
+const examSuccess = L.interpret({
+  question: "这次考试能考过吗？",
+  spread: "exam",
+  cards: [26, 16, 31, 6, 21, 32, 27, 33, 31]
+});
+assert.equal(examSuccess.intent, "success");
+assert.equal(examSuccess.domain, "考试");
+assert.ok(examSuccess.spreadAnalysis.outcomeAssessment.riskProcess.length > 0);
+assert.ok(examSuccess.answer.includes("成绩"));
+
