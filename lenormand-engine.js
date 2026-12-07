@@ -81,7 +81,29 @@ const domainPairRules={
  lost:{"4-23":"物品可能留在家中常用区域，尤其检查杂物堆、收纳处及家具附近。","27-23":"遗失与文件、票据或信息遗漏有关，检查夹层、纸袋和电子记录。","19-4":"优先排查单位、机构或家中固定收纳位置。","20-27":"留意公共场所、活动场地及相关通知，询问现场工作人员。","21-23":"物品被遮挡、压住或夹在不易看到的位置，寻找过程较费时。"},
  timing:{"1-27":"消息或正式通知成为事件启动信号，重点观察通知是否明确给出下一步安排。","2-31":"短暂机会与明确进展相连，窗口可能不长，出现条件后宜及时确认。","21-27":"延迟因素先出现，正式消息可能晚到；不要把等待中的口头预告当作最终通知。","8-1":"原有进程暂时停下，后续需等新的消息或重新启动条件。","27-33":"收到关键通知后，流程出现突破或明确解决方向。"}
 };
-function domainPairMeaning(a,b,d){const rules=domainPairRules[d];return rules&&rules[a.id+"-"+b.id]||null;}
+function personPairMeaning(a,b,d){
+ const personIds=[28,29],aPerson=personIds.includes(a.id),bPerson=personIds.includes(b.id);
+ if(!aPerson&&!bPerson)return null;
+ const person=aPerson?a:b,other=aPerson?b:a;
+ const position=aPerson?"先出现人物／当事方，后续由":"事情先围绕现实环节展开，随后涉及人物／当事方；";
+ const domainFocus={
+  love:"感情中这张人物牌只代表需要观察的当事方，不自动等于新对象、第三者或特定身份；另一张牌说明其互动方式或关系处境",
+  work:"工作中这张人物牌可指求职者、招聘方、上级、同事或经办人，具体身份要由问题背景确认；另一张牌说明其职责、态度或所处流程",
+  money:"财务中这张人物牌可指付款方、收款方、资源决策者或共同承担者，不能仅凭人物牌认定具体关系；另一张牌说明其资金行为或影响",
+  exam:"考试中这张人物牌可指考生、教师、评审或通知经办人，身份须结合问事对象确定；另一张牌说明其对备考、评估或结果的影响",
+  car:"购车中这张人物牌可指买方、卖方、销售、贷款或手续经办人，不能直接断定对方诚信；另一张牌提示需要核实的交易环节",
+  home:"房产中这张人物牌可指买卖双方、家人、中介或经办人员，身份不能脱离现实背景单独确定；另一张牌说明其与房屋、资金或合同的关联",
+  investment:"投资中这张人物牌可指投资决策者、交易对手或信息提供者，不代表其动机已经得到证实；另一张牌提示其行为或风险环节",
+  timing:"时间问题中的人物牌通常提示由某人推动、回复或经办，不单独构成时间单位；另一张牌说明触发动作",
+  lost:"寻物中人物牌可指最后经手者、目击者或协助寻找的人，不代表其拿走物品；另一张牌提示需要核对的地点或线索",
+  petlost:"寻宠中人物牌可指目击者、邻里、照看者或协助者，不代表宠物被人带走；另一张牌提示应向谁或哪类场景核实",
+  travel:"出行中人物牌可指同行者、接待方或交通服务经办人，另一张牌说明其对行程的影响",
+  general:"这张人物牌提示当事人或相关人物参与，不能仅凭牌面锁定身份、关系或动机；另一张牌说明其涉及的现实环节"
+ };
+ const detail=domainCardEvent(other,d);
+ return (position)+(person.name+"这一当事方，"+detail+"。"+(domainFocus[d]||domainFocus.general)+"。");
+}
+function domainPairMeaning(a,b,d){const rules=domainPairRules[d],curated=rules&&rules[a.id+"-"+b.id];return curated||personPairMeaning(a,b,d)||null;}
 function domainCardEvent(c,d){
  const profile=deepCardProfiles[c.id];
  return profile?profile[0]:(cardEventNotes[c.id]||c.keyword);
@@ -2095,5 +2117,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.45",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.46",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
