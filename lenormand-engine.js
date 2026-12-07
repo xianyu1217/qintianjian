@@ -1064,7 +1064,7 @@ function buildSpreadEventModel(cs,spread,d){
   work:[["职业处境、岗位机会与招聘方",[0,1,2]],["招聘方、竞争因素与自身优势",[2,3,4]],["优势如何面对阻碍并推动沟通",[4,5,6]],["沟通、合同条件与最终落实",[6,7,8]]],
   money:[["当前资金与收入来源",[0,1,2]],["进账如何被支出与损耗影响",[2,3,4]],["损耗、回款与可用资源",[4,5,6]],["资源、风险控制与财务趋势",[6,7,8]]],
   exam:[["基础、掌握程度与复习效率",[0,1,2]],["复习效率、薄弱环节与考试条件",[2,3,4]],["考试条件、临场表现与准备",[4,5,6]],["准备、提升重点与成绩趋势",[6,7,8]]],
-  car:[["预算、车源与车辆状况",[1,2,3]],["车辆状况、卖方与贷款手续",[3,4,5]],["手续、谈价与交付安排",[5,6,7]],["交付安排与交易结果",[6,7,8]]],
+  car:[["购车需求、预算与车源",[0,1,2]],["车源、车辆状况与卖方",[2,3,4]],["卖方、贷款手续与价格谈判",[4,5,6]],["谈价、交付安排与交易结果",[6,7,8]]],
   travel:[["出行准备、交通与外部环境",[0,1,2]],["外部环境、预订手续与延误风险",[2,3,4]],["风险变化、行程调整与能否成行",[4,5,6]]],
   relationship:[["双方处境与各自诉求",[0,1,2]],["对方态度与双方实际互动",[1,3,4]],["互动、阻碍与近期走向",[4,5,6]]],
   feelings:[["表层态度、关注点与内在动机",[0,1,2]],["动机、顾虑与可观察表现",[2,3,4]]],
@@ -1286,7 +1286,8 @@ function spreadAnalysis(cs,spread,d,q){
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  const eventModel=buildSpreadEventModel(cs,spread,d);
- const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence,eventModel});
+ const scenarioBase=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence,eventModel});
+ const scenario=(eventModel.narrative?eventModel.narrative+" "+eventModel.coverageNote+" ":"")+scenarioBase;
  return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
