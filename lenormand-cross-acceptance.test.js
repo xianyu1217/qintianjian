@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.34");
+assert.equal(L.version, "0.9.35");
 
 
 const houseSpecificLove = L.interpret({
@@ -204,6 +204,10 @@ const houseSpecificLove = L.interpret({
 assert.equal(houseSpecificLove.houseQuestionReport.length, 36);
 assert.equal(houseSpecificLove.positions.length, 36);
 assert.ok(houseSpecificLove.positions.every(p => p.reading.length > 90 && p.domainRole && Array.isArray(p.neighbors)));
+assert.equal(houseSpecificLove.eventChain.length, 4);
+assert.ok(houseSpecificLove.eventChainNarrative.includes("事件链推演"));
+assert.ok(houseSpecificLove.scenario.includes("事件链推演"));
+assert.ok(houseSpecificLove.houseQuestionReport.every(h => h.domainRole && !h.domainRole.includes("外围背景与相关条件")), "all 36 houses must receive a domain-specific role, not a generic fallback");
 assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 25 && h.reading.includes("关系定位和承诺")));
 assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 27 && h.reading.includes("消息、聊天与明确答复")));
 assert.ok(houseSpecificLove.houseReport.split("\n").length === 36);
@@ -215,6 +219,19 @@ const houseSpecificWork = L.interpret({
 });
 assert.ok(houseSpecificWork.houseQuestionReport.some(h => h.house === 19 && h.domainRole.includes("公司")));
 assert.notEqual(houseSpecificLove.positions[18].reading, houseSpecificWork.positions[18].reading);
-assert.equal(L.version, "0.9.34");
+assert.equal(houseSpecificWork.eventChain.length, 4);
+assert.ok(houseSpecificWork.eventChain[0].reading.includes("岗位"));
+const tableauDomains = [
+  ["我的财运如何？", "money"], ["考试能通过吗？", "exam"],
+  ["我能买到车吗？", "car"], ["这套房子能买成吗？", "home"],
+  ["这笔投资结果如何？", "investment"]
+];
+for (const [question, domain] of tableauDomains) {
+  const report = L.interpret({ question, spread: "grand_tableau", querent: "女人", cards: Array.from({ length: 36 }, (_, i) => (i * 7 + 3) % 36 + 1) });
+  assert.equal(report.eventChain.length, 4, domain + " must have a four-stage domain event chain");
+  assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
+  assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
+}
+assert.equal(L.version, "0.9.35");
 
 console.log("Lenormand cross-question acceptance tests passed.");
