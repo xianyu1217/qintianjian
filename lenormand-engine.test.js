@@ -11,6 +11,8 @@ const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",qu
  assert.match(page,/具体事件推演｜按牌阵结构串联/);
  assert.match(page,/r\.eventModel\?\.narrative/);
  assert.ok(page.includes("r.eventModel.stages"),"event stages must render in the browser report");
+assert.ok(page.includes("普通牌阵成败核验｜结果与过程不能混为一谈"),"regular spread result/process audit must render");
+assert.ok(page.includes("stageRiskEvidence"),"process risk evidence must be visible and copyable");
 
 console.log("Lenormand engine tests passed.");
 for(const [spread,def] of Object.entries(L.spreadDefinitions)){
