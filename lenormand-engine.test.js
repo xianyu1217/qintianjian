@@ -545,10 +545,10 @@ assert.match(directThird.answer,/不能|认定|核查/);
     cards:[id,(id%36)+1,((id+1)%36)+1]
    });
    const reading=report.positions[0].reading;
-   assert.ok(reading.includes("建设性一面是"),domain+" card "+id+" must include deep constructive meaning");
-   assert.ok(reading.includes("需要防的是"),domain+" card "+id+" must include shadow meaning");
-   assert.ok(reading.includes(frame),domain+" card "+id+" must be interpreted through the selected domain");
-   assert.ok(reading.length>100,domain+" card "+id+" deep reading too short");
+   assert.ok(!reading.includes("建设性一面是"),domain+" card "+id+" must not dump glossary boilerplate");
+   assert.ok(!reading.includes("实际判断应核对"),domain+" card "+id+" must not repeat generic verification boilerplate");
+   assert.ok(reading.length>45,domain+" card "+id+" must give a concrete consultation sentence");
+   assert.ok(!/本牌位负责核对|本领域对应|仍需与牌位职责及相邻牌互相验证/.test(reading),domain+" card "+id+" must avoid generic position boilerplate");
    readings.push(reading);
   }
   assert.equal(new Set(readings).size,36,domain+" all 36 card readings must be individually distinguishable");
