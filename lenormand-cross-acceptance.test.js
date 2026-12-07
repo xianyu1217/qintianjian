@@ -253,9 +253,9 @@ const decisionRegression = L.interpret({
 });
 assert.equal(decisionRegression.positions.length, 5);
 assert.ok(decisionRegression.positions.every(p => typeof p.reading === "string" && p.reading.length > 30));
-assert.match(decisionRegression.positions[0].reading, /方案A/);
-assert.match(decisionRegression.positions[1].reading, /方案A/);
-assert.match(decisionRegression.positions[2].reading, /方案B/);
-assert.match(decisionRegression.positions[3].reading, /方案B/);
+assert.match(decisionRegression.positions[0].reading, /A方案/);
+assert.match(decisionRegression.positions[1].reading, /A方案/);
+assert.match(decisionRegression.positions[2].reading, /B方案/);
+assert.match(decisionRegression.positions[3].reading, /B方案/);
 assert.ok(decisionRegression.positions.every(p => !/undefined|null/.test(p.reading)));
-assert.ok(decisionRegression.positions[0].reading.includes("对照"));
+assert.ok(decisionRegression.positions[0].reading.includes("横向比较"));
