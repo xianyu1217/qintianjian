@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.38");
+assert.equal(L.version, "0.9.39");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,6 +240,22 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.38");
+assert.equal(L.version, "0.9.39");
 
 console.log("Lenormand cross-question acceptance tests passed.");
+
+
+// Decision spread regression: each position must return a structured, domain-aware reading.
+const decisionRegression = L.interpret({
+  question: "买这辆车还是继续等？",
+  spread: "decision",
+  cards: [15, 34, 21, 27, 33]
+});
+assert.equal(decisionRegression.positions.length, 5);
+assert.ok(decisionRegression.positions.every(p => typeof p.reading === "string" && p.reading.length > 30));
+assert.match(decisionRegression.positions[0].reading, /方案A/);
+assert.match(decisionRegression.positions[1].reading, /方案A/);
+assert.match(decisionRegression.positions[2].reading, /方案B/);
+assert.match(decisionRegression.positions[3].reading, /方案B/);
+assert.ok(decisionRegression.positions.every(p => !/undefined|null/.test(p.reading)));
+assert.ok(decisionRegression.positions[0].reading.includes("对照"));
