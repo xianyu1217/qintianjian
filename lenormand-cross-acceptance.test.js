@@ -170,4 +170,28 @@ assert.match(tableauReconciliation.intentConclusion, /复合|联系|牵挂|阻�
 assert.ok(tableauReconciliation.crossEvidence.mirrorSignals);
 assert.ok(tableauReconciliation.crossEvidence.knightSignals);
 
+
+const structuralTableau = L.interpret({
+  question: "我们关系接下来会怎样？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1)
+});
+assert.ok(structuralTableau.eventStructure, "Grand Tableau must expose a structural event model");
+assert.ok(structuralTableau.eventStructure.focal.row.cards.length >= 9);
+assert.equal(structuralTableau.eventStructure.focal.column.cards.length, 4);
+assert.ok(structuralTableau.eventStructure.focal.diagonalDown.cards.length >= 1);
+assert.ok(structuralTableau.eventStructure.focal.diagonalUp.cards.length >= 1);
+assert.equal(structuralTableau.eventStructure.cornerFrame.topEdge.length, 9);
+assert.ok(structuralTableau.scenario.includes("全盘结构链"));
+assert.ok(structuralTableau.eventStructure.focal.row.pairs.every(x => x.reading && x.positions.length === 2));
+const reversedTableau = L.interpret({
+  question: "我们关系接下来会怎样？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
+});
+assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
+assert.equal(L.version, "0.9.33");
+
 console.log("Lenormand cross-question acceptance tests passed.");
