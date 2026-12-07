@@ -397,7 +397,8 @@ function positionInterpretation(c,domain,label,spread,index){
   reading+=active?"作为行动位，这张牌偏向出现可观察的联系、沟通、推进或实际动作，但仍要看后续是否持续。":passive?"作为行动位，这张牌显示行动容易被顾虑、拖延、距离或现实阻碍压住。":"作为行动位，单凭此牌尚不能确认对方会采取动作，需要结合触发牌与结果位。";
  }else if(["location","person","contract","negotiation","opportunity","expense","collection","evidence","motivation","movement"].includes(role)){
   reading+="此位置不是泛论吉凶，而是专门核对「"+label+"」对应的现实环节；"+c.name+"提供的是该环节的象征线索，应与相邻牌交叉确认。";
- }else if(role==="outcome"){
+ }else if(spread==="decision"&&index<4)return "这张牌属于方案比较，不能单独定输赢；要与另一方案的对应位置横向比较，重点看"+note+"是否更符合你的现实需求。";
+ if(role==="outcome"){
   reading+=impact.value>0?"作为结果位，这是偏向落实或改善的信号。":impact.value<0?"作为结果位，显示结果仍受风险牵制，不能只看前面的好牌。":"作为结果位，结局仍有变数，取决于过程中的实际选择。";
  }else if(role==="trigger"){
   reading+=c.tempo==="快"?"作为触发位，它更像较快出现的消息或动作。":c.tempo==="慢"?"作为触发位，它需要条件成熟或流程推进后才会显现。":"作为触发位，它通常要经过一段互动或变化才看得出来。";
@@ -825,7 +826,7 @@ function positionConsultationText(c,d,label,spread,index){
  if(role==="expense")return "需要把"+note+"算进实际成本，避免只看表面价格或收入。";
  if(role==="movement")return "这张牌提示"+note+"，事情可能出现位置、安排或进度上的变化。";
  if(role==="evidence")return "这里提供的是"+note+"的核验方向；没有现实证据前，不宜据此认定事实。";
- return "放在"+d+"这个问题里，这张牌主要落在"+note+"上。";
+ return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
 function consultationAdvice(d,intent,spread){
  if(intent==="action")return d==="love"?"别替对方补足没有发生的行动。给对方留出回应空间，观察是否主动发起联系、提出见面并持续兑现。":"把下一步落实为可核对的动作和时间点，不要只凭口头表示判断事情已经推进。";
