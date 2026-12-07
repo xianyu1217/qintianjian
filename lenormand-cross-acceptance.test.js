@@ -84,6 +84,8 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
   assert.ok(report.positions.every(p => p.reading && p.reading.length > 20), spread + " must explain every position");
   assert.doesNotMatch(report.answer, /undefined|null|本牌位负责核对|本领域对应/);
   assert.doesNotMatch(report.scenario || "", /undefined|null/);
+  assert.ok(report.spreadAnalysis.roleCrossCheck, spread + " must cross-check action/trigger/risk/outcome roles");
+  assert.ok(report.spreadAnalysis.roleCrossNarrative, spread + " must explain cross-position evidence");
 }
 
 const tableau = L.interpret({
@@ -100,4 +102,39 @@ assert.ok(Array.isArray(tableau.counterpartProfile.signals));
 assert.ok(tableau.scenario.includes("对象线索"), "love Tableau narrative must explain counterpart clues");
 assert.ok(tableau.scenario.includes("相识渠道"), "love Tableau narrative must distinguish meeting channel from relationship outcome");
 assert.ok(!/外貌|身高|具体职业/.test(tableau.counterpartProfile.temperament), "counterpart profile must not invent unsupported identity details");
+
+const thirdParty = L.interpret({
+  question: "对方是否有第三者？",
+  spread: "thirdparty",
+  cards: [29, 24, 7, 20, 26, 12, 27, 23, 31]
+});
+assert.equal(thirdParty.intent, "thirdparty");
+assert.equal(thirdParty.spreadAnalysis.intentEvidence.proofRequired, true);
+assert.ok(thirdParty.spreadAnalysis.intentEvidence.independentChannels >= 2);
+assert.ok(!("hardEvidence" in thirdParty.spreadAnalysis.intentEvidence), "no Lenormand card should be labeled as proof of infidelity");
+assert.match(thirdParty.spreadAnalysis.verdict, /核实|不能|不足/);
+
+const reconciliation = L.interpret({
+  question: "我们还有机会复合吗？",
+  spread: "reconciliation",
+  cards: [24, 29, 28, 11, 18, 21, 12]
+});
+assert.equal(reconciliation.intent, "reconciliation");
+assert.ok("rootObstructed" in reconciliation.spreadAnalysis.intentEvidence);
+assert.ok("contactEvidence" in reconciliation.spreadAnalysis.intentEvidence);
+assert.ok("outcomeSupport" in reconciliation.spreadAnalysis.intentEvidence);
+
+const tableauLove = L.interpret({
+  question: "我近期桃花和感情发展如何？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => (i * 7) % 36 + 1)
+});
+assert.ok(tableauLove.crossEvidence);
+assert.ok(tableauLove.crossEvidence.personAxes.length > 0);
+assert.ok(Array.isArray(tableauLove.crossEvidence.relevantHouses));
+assert.ok(tableauLove.crossEvidenceNarrative.includes("镜像"));
+assert.ok(tableauLove.scenario.includes("交叉核验"));
+assert.ok(tableauLove.summary.includes("骑士跳位"));
+
 console.log("Lenormand cross-question acceptance tests passed.");
