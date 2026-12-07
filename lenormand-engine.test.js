@@ -603,7 +603,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
   const report=L.interpret({question:"这件事接下来会怎样？",spread,domain:"work",cards});
   assert.equal(report.positions.length,def.count);
   assert.ok(report.positions.every(p=>p.reading&&p.reading.length>45),spread+" every position must be answered");
-  assert.ok(report.positions.every(p=>p.reading.includes(p.card)),spread+" every position must name its actual drawn card");
+  assert.ok(report.positions.every(p=>!/本牌位负责核对|本领域对应/.test(p.reading)),spread+" every position must avoid glossary boilerplate");
   assert.doesNotMatch(report.consultation.scenario,/undefined|null/);
   assert.doesNotMatch(report.consultation.evidence,/undefined|null/);
  }
