@@ -495,7 +495,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
 
  // 0.9.29: report must interpret each romance position as an answer to its actual sub-question.
  const peach=L.interpret({question:"我什么时候能遇到桃花？",spread:"romance",cards:[29,15,27,36,33,31,26]});
- assert.match(peach.answer,/桃花并非完全没有动静/);
+ assert.match(peach.answer,/直接回答：这组牌要区分/);
  assert.match(peach.answer,/私信|短信|聊天软件|明确邀约/);
  assert.match(peach.answer,/责任压力|现实负担|责任负担/);
  assert.match(peach.answer,/尚未公开|未知|不够熟悉/);
