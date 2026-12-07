@@ -1081,8 +1081,11 @@ function buildSpreadEventModel(cs,spread,d){
   const cardsAt=indexes.map(i=>cs[i]);
   const positions=indexes.map(i=>({position:i+1,label:labels[i]||("第"+(i+1)+"张"),card:cs[i].name,role:positionRole(labels[i]||"",spread,i),meaning:consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),impact:cardImpact(cs[i],d).value}));
   const combined=cardsAt.length===3?tripletRead(cardsAt[0],cardsAt[1],cardsAt[2],d,n):cardsAt.length===2?pairRead(cardsAt[0],cardsAt[1],d):null;
-  const reading=combined?combined.reading:positions.map(x=>x.label+"落"+x.card+"，"+x.meaning).join("；");
-  return{name,positions:positions.map(x=>x.position),cards:cardsAt.map(x=>x.name),reading,flow:combined?.flow||"牌位核验",source:combined?.source||"position-based",details:positions};
+  const positionNarrative=positions.map(x=>"第"+x.position+"位「"+x.label+"」落「"+x.card+"」"+(x.role==="risk"?"，承担风险核验":x.role==="outcome"?"，承担结果落点":x.role==="support"?"，承担助力条件":x.role==="trigger"?"，承担事件触发":"，承担背景或过程说明")+"："+x.meaning).join("；");
+  const reading=(combined?combined.reading:positions.map(x=>x.label+"落"+x.card+"，"+x.meaning).join("；"))+" 结合牌位职责核对："+positionNarrative+"。";
+  const riskPositions=positions.filter(x=>x.role==="risk"&&x.impact<0).map(x=>({position:x.position,card:x.card,role:x.role}));
+  const outcomePositions=positions.filter(x=>x.role==="outcome").map(x=>({position:x.position,card:x.card,impact:x.impact}));
+  return{name,positions:positions.map(x=>x.position),cards:cardsAt.map(x=>x.name),reading,flow:combined?.flow||"牌位核验",source:combined?.source||"position-based",details:positions,riskPositions,outcomePositions};
  });
  const covered=[...new Set(stages.flatMap(x=>x.positions))].sort((a,b)=>a-b);
  const uncovered=cs.map((_,i)=>i+1).filter(n=>!covered.includes(n));
@@ -1130,12 +1133,17 @@ function spreadAnalysis(cs,spread,d,q){
  const domainEvidence=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter(x=>domainEvidenceRule.positive.includes(x.cardId)||domainEvidenceRule.risk.includes(x.cardId));
  const domainPositive=domainEvidence.filter(x=>domainEvidenceRule.positive.includes(x.cardId));
  const domainRisk=domainEvidence.filter(x=>domainEvidenceRule.risk.includes(x.cardId));
+ // 过程风险必须落在风险职责位或关键核验位才升级为事件阻碍，避免仅凭牌名把任意位置都判凶。
+ const stageRisk=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter((x,i)=>i<cs.length-1&&x.rawValue<0&&domainEvidenceRule.risk.includes(x.cardId)&&(x.role==="risk"||x.critical));
+ const stageSupport=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter((x,i)=>i<cs.length-1&&x.rawValue>0&&domainEvidenceRule.positive.includes(x.cardId)&&["support","action","trigger","opportunity","contract","collection"].includes(x.role));
  const outcomeAssessment={
   domain:d,outcomeCard:outcomeCard.name,outcomeValue:outcomeImpact,
   criticalBlockers:(crossPosition.criticalBlockers||[]).map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
   positiveProcess:domainPositive.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
   riskProcess:domainRisk.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
-  rule:"结果位决定趋势方向；关键阻碍决定是否能落地；领域过程牌只作条件证据，不以吉牌数量代替现实核验。"
+  stageRiskEvidence:stageRisk.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role,critical:x.critical})),
+  stageSupportEvidence:stageSupport.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
+  rule:"结果位决定趋势方向；关键阻碍与落在风险职责位的领域风险共同核验能否落地；其他过程牌只作条件证据，不以吉牌数量代替现实核验。"
  };
  const roleGroups=Object.fromEntries(["action","trigger","risk","support","outcome","contract","evidence"].map(role=>[role,weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role===role)]));
  const outcomeSlots=roleGroups.outcome.length?roleGroups.outcome:[{...weighted[weighted.length-1],card:cs[cs.length-1]}];
@@ -1246,6 +1254,8 @@ function spreadAnalysis(cs,spread,d,q){
   if(outcomeImpact<0)verdict="结果位「"+outcomeCard.name+"」偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"最后落实环节")+"，不能把过程中的机会当成成功";
   else if(hard.length>=2)verdict="结果位虽有正面信号，但多个关键检查位同时受阻："+hard.map(x=>x.card).join("、")+"；当前属于有机会却难顺利落地，必须先逐项排除卡点";
   else if(outcomeImpact>0&&hard.length===1)verdict="结果位有利，但关键环节尚未打通："+hard[0].position+"位"+hard[0].card+"仍是必须解决的卡点；属于有机会、需先排除阻碍";
+  else if(outcomeImpact>0&&stageRisk.length>=2)verdict="结果位虽偏有利，但过程中的"+stageRisk.slice(0,3).map(x=>x.positionNumber+"位"+x.card).join("、")+"同时落在关键风险职责上；目前是有机会但过程不稳，必须先处理这些现实卡点，不能直接判定成功";
+  else if(outcomeImpact>0&&stageRisk.length===1)verdict="结果位偏有利，"+domains[d][1]+"；但第"+stageRisk[0].positionNumber+"位"+stageRisk[0].card+"显示一个尚未解决的过程风险，属于有机会、需带条件推进，不能把结果牌当作流程已经完成";
   else if(outcomeImpact>0)verdict="结果位偏有利，"+domains[d][1]+"；"+(processGood.length?"过程牌也出现"+processGood.slice(0,3).map(x=>x.card).join("、")+"等领域条件支持":"但过程证据尚不充分")+",最终仍以实际通知、付款、成绩、签约或交付为准";
   else verdict="结果位没有给出明确的成败信号，当前条件仍未定型；需要核实"+(processRisk.slice(0,2).map(x=>x.card).join("、")||"关键流程")+"，再判断能否落实";
  }
@@ -2085,5 +2095,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.44",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.45",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
