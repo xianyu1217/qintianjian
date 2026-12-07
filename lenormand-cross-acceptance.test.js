@@ -136,5 +136,38 @@ assert.ok(Array.isArray(tableauLove.crossEvidence.relevantHouses));
 assert.ok(tableauLove.crossEvidenceNarrative.includes("镜像"));
 assert.ok(tableauLove.scenario.includes("交叉核验"));
 assert.ok(tableauLove.summary.includes("骑士跳位"));
+const tableauAction = L.interpret({
+  question: "对方会主动联系我吗？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => i + 1)
+});
+assert.equal(tableauAction.intent, "action");
+assert.ok(tableauAction.targetAnalysis.action.evidenceChannels >= 0);
+assert.ok(Array.isArray(tableauAction.targetAnalysis.action.mirrorSignals));
+assert.ok(Array.isArray(tableauAction.targetAnalysis.action.knightSignals));
+assert.match(tableauAction.intentConclusion, /行动|联系|不能/);
+
+const tableauThirdParty = L.interpret({
+  question: "对方是否有第三者？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => i + 1)
+});
+assert.equal(tableauThirdParty.intent, "thirdparty");
+assert.match(tableauThirdParty.intentConclusion, /不能|核对|认定/);
+assert.ok(tableauThirdParty.crossEvidence.relevantHouses.some(h => h.house === 20));
+assert.ok(tableauThirdParty.crossEvidence.relevantHouses.some(h => h.house === 27));
+
+const tableauReconciliation = L.interpret({
+  question: "我们还有机会复合吗？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => i + 1)
+});
+assert.equal(tableauReconciliation.intent, "reconciliation");
+assert.match(tableauReconciliation.intentConclusion, /复合|联系|牵挂|阻碍/);
+assert.ok(tableauReconciliation.crossEvidence.mirrorSignals);
+assert.ok(tableauReconciliation.crossEvidence.knightSignals);
 
 console.log("Lenormand cross-question acceptance tests passed.");
