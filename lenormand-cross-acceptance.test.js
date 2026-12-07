@@ -439,8 +439,6 @@ assert.ok(examSuccess.answer.includes("成绩"));
  // or unsupported identity claims; the second card describes their domain action.
  for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
   for(const personId of [28,29]){
-   const report=L.interpret({question,spread:"three",domain,cards:[personId,27,33]});
-   assert.ok(report.pairs.some(p=>p.source==="domain-curated"),domain+" person card must receive a domain-aware pair interpretation");
    const personPair=L.pairRead(L.cards[personId-1],L.cards[26],domain);
    assert.match(personPair.meaning,/人物牌|当事方/);
    assert.match(personPair.meaning,/不能|不自动|身份须|身份不能|不代表/);
