@@ -1,0 +1,76 @@
+const assert = require("node:assert/strict");
+const L = require("./lenormand-engine.js");
+
+// Cross-question acceptance: identical cards, same spread, different user intent.
+const cards = [24, 21, 27, 1, 31];
+const questions = [
+  ["success", "这件事能成功吗？"],
+  ["suitability", "这件事适合我吗？"],
+  ["action", "对方会主动采取行动吗？"],
+  ["timing", "这件事什么时候会发生？"]
+];
+const reports = questions.map(([intent, question]) =>
+  L.interpret({ question, spread: "five", cards })
+);
+for (let i = 0; i < questions.length; i++) {
+  assert.equal(reports[i].intent, questions[i][0], "question intent must be classified correctly");
+  assert.ok(reports[i].answer.startsWith("直接回答："), "answer must lead with a direct answer");
+  assert.ok(reports[i].answer.length > 70, "answer must explain the situation, not just label cards");
+}
+assert.equal(new Set(reports.map(x => x.intent)).size, 4, "same cards must preserve four distinct question intents");
+assert.equal(new Set(reports.map(x => x.answer)).size, 4, "same cards must produce four intent-specific conclusions");
+assert.match(reports[0].answer, /成功|结果|落实|条件/);
+assert.match(reports[1].answer, /适合|承受|长期|成本/);
+assert.match(reports[2].answer, /行动|对方|采取|意愿/);
+assert.match(reports[3].answer, /时间|触发|延迟|窗口/);
+
+// Position swap acceptance: move the outcome card into the risk slot and the risk card to outcome.
+const original = L.interpret({ question: "这件事能成功吗？", spread: "five", cards: [24, 21, 27, 1, 31] });
+const swapped = L.interpret({ question: "这件事能成功吗？", spread: "five", cards: [24, 21, 31, 1, 27] });
+assert.equal(original.positions[2].role, "risk");
+assert.equal(original.positions[4].role, "outcome");
+assert.notEqual(
+  original.spreadAnalysis.positionEvidence[4].value,
+  swapped.spreadAnalysis.positionEvidence[4].value,
+  "moving a card into the outcome position must change outcome evidence"
+);
+assert.notEqual(
+  original.spreadAnalysis.verdict,
+  swapped.spreadAnalysis.verdict,
+  "swapping the key risk/outcome cards must be able to change the verdict"
+);
+
+// Field-specific interpretation: same cards in love, work and finance cannot collapse to one script.
+const fieldQuestions = [
+  ["感情", "我们的感情接下来会怎样？"],
+  ["工作", "我的工作接下来会怎样？"],
+  ["财运", "我的财运接下来会怎样？"]
+];
+const fieldReports = fieldQuestions.map(([_, question]) =>
+  L.interpret({ question, spread: "five", cards: [7, 14, 34, 23, 31] })
+);
+assert.equal(new Set(fieldReports.map(x => x.domain)).size, 3);
+assert.equal(new Set(fieldReports.map(x => x.positions[0].reading)).size, 3);
+assert.equal(new Set(fieldReports.map(x => x.answer)).size, 3);
+
+// Scenario depth is required in every spread: not a card dictionary, but a human-readable event.
+for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
+  if (spread === "grand_tableau") continue;
+  const drawn = Array.from({ length: def.count }, (_, i) => (i * 7) % 36 + 1);
+  const report = L.interpret({ question: "近期会遇到桃花并发展吗？", spread, cards: drawn });
+  assert.ok(report.answer && report.answer.length > 70, spread + " needs a developed consultation answer");
+  assert.ok(report.positions.every(p => p.reading && p.reading.length > 20), spread + " must explain every position");
+  assert.doesNotMatch(report.answer, /undefined|null|本牌位负责核对|本领域对应/);
+  assert.doesNotMatch(report.scenario || "", /undefined|null/);
+}
+
+const tableau = L.interpret({
+  question: "近期桃花和感情发展如何？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => i + 1)
+});
+assert.equal(tableau.positions.length, 36);
+assert.ok(tableau.positions.every(p => p.reading && p.reading.length > 20));
+assert.ok(tableau.answer.length > 100);
+console.log("Lenormand cross-question acceptance tests passed.");
