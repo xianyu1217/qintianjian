@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.35");
+assert.equal(L.version, "0.9.37");
 
 
 const houseSpecificLove = L.interpret({
@@ -220,6 +220,9 @@ const houseSpecificWork = L.interpret({
 assert.ok(houseSpecificWork.houseQuestionReport.some(h => h.house === 19 && h.domainRole.includes("公司")));
 assert.notEqual(houseSpecificLove.positions[18].reading, houseSpecificWork.positions[18].reading);
 assert.equal(houseSpecificWork.eventChain.length, 4);
+assert.equal(houseSpecificLove.spreadAnalysis.structural.evidenceLedger.length, 36);
+assert.ok(houseSpecificLove.spreadAnalysis.structural.relations.length >= 60, "Grand Tableau retains its own dense structural analysis");
+
 assert.ok(houseSpecificWork.eventChain[0].reading.includes("岗位"));
 const tableauDomains = [
   ["我的财运如何？", "money"], ["考试能通过吗？", "exam"],
@@ -232,6 +235,6 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.35");
+assert.equal(L.version, "0.9.37");
 
 console.log("Lenormand cross-question acceptance tests passed.");
