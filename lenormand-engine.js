@@ -919,7 +919,8 @@ function consultationCardMeaning(c,d,label,spread,index){
  travel:{3:"远行路线或跨区交通",17:"改期、路线变化或行程调整",20:"公共场所与活动地点",21:"交通延误或行程卡点",10:"临时取消或突发变化",27:"车票、订单或行程通知"},
  home:{4:"房屋本身与居住环境",15:"购房预算与资金实力",17:"搬迁或换房",19:"房产机构与审批流程",25:"租售合同与长期约定",21:"房源、审批或交接受阻",23:"维修与额外支出"}
  };
- const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||(d==="general"?cardEventNotes[id]:cardImpact(c,d).note)||cardEventNotes[id]||c.core;\n return deepCardMeaning(c,d,base);
+ const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||(d==="general"?cardEventNotes[id]:cardImpact(c,d).note)||cardEventNotes[id]||c.core;
+ return deepCardMeaning(c,d,base);
 }
 function cardInPosition(c,d,label,spread,index,q){
  const meaning=consultationCardMeaning(c,d,label,spread,index);
