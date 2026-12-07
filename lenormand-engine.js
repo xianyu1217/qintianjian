@@ -618,8 +618,16 @@ function nineGridAnalysis(cs,d){
 function scenarioNarrative(cs,spread,d,analysis){
  const e=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i),n=i=>"「"+cs[i].name+"」";
  if(spread==="romance"&&cs.length===7){
-  const story="这组桃花牌不是单纯说“有桃花”就结束。第一张「"+cs[0].name+"」先把焦点放回你自己：你目前仍在整理自己的感情状态，桃花还没有真正变成一段明确关系。第二张「"+cs[1].name+"」显示靠近的对象更可能是有主见、较成熟、现实条件或资源感较强的人，不太像只会说好听话、没有实际分量的类型。第三张「"+cs[2].name+"」把相识渠道指向消息、私信、聊天软件或线上沟通，可能先聊起来，再考虑见面；第四张「"+cs[3].name+"」则说明对方身上带着责任、压力或现实负担，个性可能比较严肃，时间和精力未必完全自由。第五张「"+cs[4].name+"」是关键契机，表示一次明确沟通、邀约或有人帮忙牵线，可能把原本停留在观察阶段的关系打开。第六张「"+cs[5].name+"」给出较明朗、积极的节奏，机会出现时不必过度悲观；但最后「"+cs[6].name+"」落在尚未公开的信息，说明即使认识了，也还需要了解对方的真实情况、感情状态和长期打算，不能把一次聊天或短暂热情直接当成恋爱确定。";
-  return story+"实际发展更像“先有消息或接触—再了解对方的现实处境—之后才决定是否继续”，而不是突然无条件进入稳定关系。";
+  const parts=[
+   "先看你目前的感情状态：「"+cs[0].name+"」落在自身位置，说明这次牌阵首先把焦点放在你本人；它不能单独证明你现在是否已经准备好恋爱，要结合第二张看机会有没有真正靠近。",
+   "桃花靠近的信号是「"+cs[1].name+"」："+e(1)+"。这张牌描述的是机会的性质，不等于对象已经出现或关系已经确定。",
+   "相识场景由「"+cs[2].name+"」指出："+e(2)+"。因此应优先留意这个渠道，而不是把它泛化成任何地方都可能认识。",
+   "对象线索是「"+cs[3].name+"」："+e(3)+"。这说的是相处特征或现实处境，不足以据此锁定某个人。",
+   "真正推动认识／互动的是「"+cs[4].name+"」："+e(4)+"。如果现实中没有对应的邀约、介绍、沟通或共同活动，机会仍停留在象征层面。",
+   "时间与延迟看「"+cs[5].name+"」："+e(5)+"。它说明机会出现后是否容易拖延，不能只拿快慢牌直接换算成某个日期。",
+   "最后看能否发展成恋爱：「"+cs[6].name+"」落在结果位，"+e(6)+"。这一张决定的是关系能否从认识走向明确交往，不能用前面出现桃花信号替代。"
+  ];
+  return parts.join("")+"综合来看，发展顺序是先看机会是否出现，再看是否发生真实互动，最后才判断能否确定关系；认识一个人不等于马上脱单。";
  }
  let story="";
  if(spread==="decision"&&cs.length===5){
@@ -1480,9 +1488,17 @@ function buildConsultation(cs,d,spread,q,analysis){
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"";
  let direct="";
  if(spread==="romance"){
-  const scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
-  direct="桃花并非完全没有动静，牌面更像是先出现认识或联系的机会，但还要经过了解才会定下来。场景牌「"+scene.name+"」指向"+consultationCardMeaning(scene,d,"桃花出现的场景",spread,2)+"；对象线索「"+person.name+"」显示"+consultationCardMeaning(person,d,"对方特征",spread,3)+"。真正促成认识的环节是「"+meeting.name+"」，对应"+consultationCardMeaning(meeting,d,"相识／互动契机",spread,4)+"；而「"+delay.name+"」说明过程仍有"+consultationCardMeaning(delay,d,"时间节奏与延迟因素",spread,5)+"。最后「"+out.name+"」落在"+consultationCardMeaning(out,d,"恋爱机会结果",spread,6)+"，所以这组牌更支持先有接触、再逐步看清对方，不宜解读成马上确定恋爱关系。";
-  if(analysis.intent==="timing")direct+=" 时间上更像先有消息或邀约，再经过一段了解期；不要把认识的时间和确定关系的时间混为一谈。";
+  const self=cs[0],approach=cs[1],scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
+  const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0);
+  const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1);
+  const sceneText=consultationCardMeaning(scene,d,"桃花出现的场景",spread,2);
+  const personText=consultationCardMeaning(person,d,"对方特征",spread,3);
+  const meetingText=consultationCardMeaning(meeting,d,"相识／互动契机",spread,4);
+  const delayText=consultationCardMeaning(delay,d,"时间节奏与延迟因素",spread,5);
+  const outcomeText=consultationCardMeaning(out,d,"恋爱机会结果",spread,6);
+  const outcomeTone=cardImpact(out,d).value>0?"结果牌给出发展机会，但仍要看双方是否持续投入。":cardImpact(out,d).value<0?"结果牌显示关系发展受阻，前面即使有接触，也未必能走到恋爱。":"结果牌没有给出明确定局，现阶段更像有待观察，不能直接断定会脱单。";
+  direct="直接回答：这组牌要区分「遇到人」和「确定恋爱」两件事。你目前的状态由"+self.name+"体现（"+selfText+"）；桃花靠近看"+approach.name+"（"+approachText+"）。相识渠道偏向"+sceneText+"；对方线索是"+personText+"。真正让双方接上的是"+meetingText+"，但进展还受"+delayText+"影响。最后"+out.name+"落在恋爱结果位（"+outcomeText+"），"+outcomeTone;
+  if(analysis.intent==="timing")direct+=" 时间上先观察相识渠道对应的消息或邀约何时出现，再判断关系何时明确，两者不是同一个时间点。";
  }else if(analysis.intent==="action"){
   const ie=analysis.intentEvidence||{};
   if(spread==="contact"){
@@ -1536,7 +1552,7 @@ function interpret(input){
  const intent=analysis.intent;
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);\n return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.28",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.29",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
