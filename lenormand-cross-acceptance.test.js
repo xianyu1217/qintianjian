@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.42");
+assert.equal(L.version, "0.9.43");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,10 +240,10 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.42");
+assert.equal(L.version, "0.9.43");
 
 
- // v0.9.42: Grand Tableau verdict is driven by domain result houses and hard blockers,
+ // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
  // not by a global good-card count or duplicated mirror/knight references.
  const baseTableauDeck=Array.from({length:36},(_,i)=>i+1);
  const swapAt=(deck,a,b)=>{const out=deck.slice();[out[a-1],out[b-1]]=[out[b-1],out[a-1]];return out;};
@@ -276,6 +276,21 @@ assert.equal(L.version, "0.9.42");
  assert.ok(workTableau.tableauOutcomeAssessment.stageEvidence.length===4);
  assert.ok(workTableau.tableauOutcomeAssessment.stageEvidence.every(x=>new Set(x.positions).size===x.positions.length));
  assert.ok(workTableau.positions.length===36&&workTableau.houseQuestionReport.length===36);
+ // v0.9.43: secondary outcome houses and unique stage risks must participate in the verdict.
+ assert.equal(workTableau.tableauOutcomeAssessment.isApplicable,true);
+ assert.equal(workTableau.tableauOutcomeAssessment.outcomeSupportEvidence.length,3);
+ assert.ok(Array.isArray(workTableau.tableauOutcomeAssessment.stageRiskEvidence));
+ assert.ok(workTableau.tableauOutcomeAssessment.outcomeEvidence.length===3);
+ const secondaryOutcomeRisk=L.interpret({question:"我能拿到这份工作吗？",spread:"grand_tableau",domain:"work",querent:"女人",cards:swapAt(baseTableauDeck,27,21)});
+ assert.equal(secondaryOutcomeRisk.tableauOutcomeAssessment.outcomeCard,"锚");
+ assert.ok(secondaryOutcomeRisk.tableauOutcomeAssessment.outcomeRiskEvidence.some(x=>x.house===27));
+ assert.equal(secondaryOutcomeRisk.tableauOutcomeAssessment.verdictLevel,"conditional",
+   "a favorable main result cannot erase a negative secondary outcome check");
+ const nonSuccessTableau=L.interpret({question:"我的工作发展情况如何？",spread:"grand_tableau",domain:"work",querent:"女人",cards:baseTableauDeck});
+ assert.equal(nonSuccessTableau.tableauOutcomeAssessment.isApplicable,false);
+ assert.equal(nonSuccessTableau.tableauOutcomeAssessment.verdictLevel,"not_applicable");
+ assert.match(nonSuccessTableau.tableauOutcomeAssessment.verdictText,/并非直接的成败判断/);
+ 
  
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -317,7 +332,7 @@ const moneyRoles = L.interpret({
 assert.match(moneyRoles.positions[3].reading, /成本|支出|收费/);
 
 
-// v0.9.42: distinguish a positive final trend from a genuinely cleared process.
+// v0.9.43: distinguish a positive final trend from a genuinely cleared process.
 const houseSuccess = L.interpret({
   question: "这套房子能顺利买下来吗？",
   spread: "housing",
