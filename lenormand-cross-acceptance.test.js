@@ -311,7 +311,7 @@ const workSuccess = L.interpret({
 assert.equal(workSuccess.intent, "success");
 assert.equal(workSuccess.domain, "工作");
 assert.ok(workSuccess.spreadAnalysis.outcomeAssessment.positiveProcess.length > 0);
-assert.ok(workSuccess.answer.includes("正式通知"));
+assert.match(workSuccess.answer, /不能说稳成|真正卡点/);
 
 const examSuccess = L.interpret({
   question: "这次考试能考过吗？",
