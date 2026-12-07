@@ -320,9 +320,16 @@ function tableau(cs,d,opts){
  const targetActive=targetCards.filter(x=>signal.active.includes(x.id));
  const targetPassive=targetCards.filter(x=>signal.passive.includes(x.id));
  const targetWarm=targetCards.filter(x=>signal.feelings.includes(x.id));
+ const otherAxis=crossEvidence.personAxes.find(x=>x.person==="对方");
+ const actionMirrorCards=(otherAxis?.mirror.cards||[]).filter(name=>signal.active.includes(cards.find(c=>c.name===name)?.id));
+ const actionKnightCards=(otherAxis?.knight.cards||[]).filter(name=>signal.active.includes(cards.find(c=>c.name===name)?.id));
+ const actionHouseCards=houses.filter(h=>[1,3,12,27,33].includes(h.house)&&signal.active.includes(h.occupantId));
+ const actionBlockHouseCards=houses.filter(h=>[6,8,21,23,36].includes(h.house)&&signal.passive.includes(h.occupantId));
+ const actionEvidenceChannels=[targetActive.length>0,actionMirrorCards.length>0,actionKnightCards.length>0,actionHouseCards.length>0].filter(Boolean).length;
+ const actionBlockChannels=[targetPassive.length>0,actionBlockHouseCards.length>0].filter(Boolean).length;
  const targetSignalScore=targetCards.reduce((n,x)=>n+(signal.active.includes(x.id)?(x.direction==="左"||x.direction==="右"?2:1):signal.passive.includes(x.id)?-1:0),0);
  const targetAnalysis={
-  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":targetActive.length>targetPassive.length?"对方人物牌周围的消息、移动或突破信号较多，存在采取行动的条件；仍需观察是否出现实际联系、邀约或明确答复。":targetPassive.length>targetActive.length?"对方人物牌周围的停滞、顾虑或阻碍信号较多，短期更像观望、拖延或行动受限。":"对方周围的行动与阻碍信号并不突出，暂时不能断定会主动行动。"},
+  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,evidenceChannels:actionEvidenceChannels,blockChannels:actionBlockChannels,mirrorSignals:actionMirrorCards,knightSignals:actionKnightCards,houseSignals:actionHouseCards.map(x=>({house:x.house,card:x.occupant})),signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":actionEvidenceChannels>=2&&actionBlockChannels===0?"对方周围、镜像／骑士或消息行动宫位至少有两条独立线索互相呼应，存在主动联系或推进的条件；仍须以实际联系、邀约或明确答复为准。":actionBlockChannels>0?"对方行动线索同时受到停滞牌或阻碍宫位牵制，短期更像观望、拖延或行动受限，不能把有想法当成会行动。":"对方行动线索尚未形成多通道呼应，暂时不能断定会主动行动。"},
   feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
  };
  let intentConclusion="";
@@ -335,8 +342,22 @@ function tableau(cs,d,opts){
  }else if(intent==="suitability")intentConclusion=keyRisks.length>keySupports.length?"目前不宜只看机会面，关键宫位的风险信号多于支持信号；先核查"+keyRisks.slice(0,3).map(x=>x.impactNote).join("、")+"。":keySupports.length>keyRisks.length?"条件面相对有利，但仍要把"+keySupports.slice(0,3).map(x=>x.impactNote).join("、")+"落实到现实核验。":"支持与风险接近，适合先补齐信息、核算成本，再决定是否推进。";
  else if(intent==="location")intentConclusion=d==="petlost"?"大牌阵只能提供搜索方向，不能定位宠物的精确位置。优先核查最后出现地点周边、熟悉藏身环境及邻里目击线索，并联系兽医和收容机构。":"位置线索应以相关环境牌及其邻近牌为主，按可核实的地点逐一排查，不把象征当作精确地址。";
  else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
- else if(intent==="thirdparty")intentConclusion="第三方判断必须把复杂关系象征与可核实证据分开。蛇、鸟、花园等牌可表示竞争、传闻或社交互动，不等于出轨事实；优先核实明确沟通、时间线和现实行为。";
- else if(intent==="reconciliation")intentConclusion="复合判断要同时检查双方人物牌、分开根源、仍存连接和现实阻碍。仍有感情不等于双方愿意复合，最终要看是否出现持续沟通与具体行动。";
+ else if(intent==="thirdparty"){
+  const thirdpartyHouses=relationHouses.filter(h=>[7,12,20,26,27,32].includes(h.house)&&[6,7,12,20,26,27,32].includes(h.occupantId));
+  const thirdpartyMirror=mirroredRelationSignals.filter(x=>[7,12,20,26,27,32].includes(cards.find(c=>c.name===x.card)?.id));
+  const thirdpartyKnight=knightRelationSignals.filter(x=>[7,12,20,26,27,32].includes(cards.find(c=>c.name===x.card)?.id));
+  const channels=[thirdpartyHouses.length>0,thirdpartyMirror.length>0,thirdpartyKnight.length>0].filter(Boolean).length;
+  intentConclusion=channels>=2?"第三方相关主题在关系宫位与人物镜像／骑士线索中有交叉呼应，值得核对关系边界、沟通时间线和实际互动；但牌面不能证明出轨，也不能仅凭象征认定第三者。":"第三方相关线索没有形成至少两条独立证据通道，蛇、鸟、花园或书等牌也可能代表竞争、社交、传闻或隐私；目前不能据此认定存在第三者。";
+ }
+ else if(intent==="reconciliation"){
+  const reconHouses=relationHouses.filter(h=>[12,18,24,25,27,30,31,33].includes(h.house));
+  const reconLinks=reconHouses.filter(h=>[1,12,18,24,25,27,30,31,33].includes(h.occupantId));
+  const reconBlockers=keyHousesWeighted.filter(h=>[6,7,8,21,23,36].includes(h.occupantId));
+  const reconMirror=mirroredRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
+  const reconKnight=knightRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
+  const linkChannels=[reconLinks.length>0,reconMirror.length>0,reconKnight.length>0].filter(Boolean).length;
+  intentConclusion=reconBlockers.length>=2?"仍有情感或联系线索，但分开根源／现实阻碍在关键宫位反复出现；短期复合条件偏弱，先看阻碍是否真正改变。":linkChannels>=2?"连接、沟通或关系承诺线索在宫位与镜像／骑士中有交叉呼应，存在重新联系的空间；但复合仍需双方持续沟通、明确态度和实际行动。":"可能仍有牵挂，但尚未形成多通道的联系与修复证据；不能把怀念或单张感情牌当成复合承诺。";
+ }
  else if(intent==="comparison")intentConclusion="比较问题不能只数吉牌；应把对应领域的核心条件、代价、风险和结果落点逐一对照。";
  else intentConclusion="大牌阵的结论以领域关键宫位、人物周围和全盘组合互证，不以单张吉凶或牌数统计单独定论。";
  const edgePairs=[];
@@ -350,7 +371,7 @@ function tableau(cs,d,opts){
  const rowDevelopment=lines.map(x=>({row:x.row,cards:x.cards,summary:"第"+x.row+"行牌面主题："+x.line+"。这一行只表示同一横排的组合关系，不单独等同过去、现在或未来。"}));
  const storyHouses=keyHousesWeighted.filter(x=>x.priority==="核心").slice(0,6);
  const houseStory=storyHouses.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant+"（"+x.impactNote+"）").join("；");
- const tableauScenario="情景化推演："+(d==="love"?"这段感情要先看双方是否进入彼此生活圈，再看接触能否转成稳定互动；问卜者周围的"+(focal?.around?.map(x=>x.card).join("、")||"相邻牌")+"描述眼前环境，对方周围的"+(counterpart?.around?.map(x=>x.card).join("、")||"相邻牌")+"描述对方所处环境。对象线索："+counterpartProfile.temperament+"；相识渠道："+counterpartProfile.meeting+" 这些只是牌面环境画像，不等于现实身份确认。":d==="work"?"工作机会需要经过岗位要求、招聘／上级态度、正式沟通和合同条件，不能把有人推荐或口头认可直接当成录用。":d==="money"?"财务结果要分清收入来源、回款时间、日常支出和持续损耗；账面有进项不代表最后有可支配结余。":d==="car"?"购车过程要把车源、车况、预算、贷款、合同和交付逐项核对；任何一个核心环节受阻，都可能让提车时间或总成本发生变化。":d==="home"?"房产与居住安排要把房屋本身、资金、合同、审批和交接连起来看；看中房源不等于交易完成。":d==="exam"?"考试结果要看知识准备、资料信息、临场状态和正式成绩是否连贯；准备努力与最终发挥需要分开判断。":d==="investment"?"投资判断必须把收益线索与风险、资金流动性、信息可靠性及退出条件同时放在一张图里，不能用单一吉牌代替风险评估。":d==="timing"?"时间上先观察触发消息或手续，再看阻碍是否松动；慢牌与流程宫位集中时，进展通常要等现实条件成熟。":"全盘事件要由人物周围、领域关键宫位、相邻组合和最终落点共同拼接。")+"关键事件链由"+(houseStory||"领域宫位与人物周围牌共同构成")+"串联；"+crossEvidenceNarrative+" "+(intent==="action"?targetAnalysis.action.text:intent==="feelings"?targetAnalysis.feelings.text:intentConclusion)+"。";
+ const tableauScenario="情景化推演："+(d==="love"?"桃花发展要分成机会出现、相识渠道、真实互动和关系落实四步。花园／鸟／狗等宫位线索可提示社交、熟人或沟通场景，心／戒指宫位则核对情感与承诺是否出现；人物周围只描述眼前环境，镜像与骑士跳位用来检查是否有间接呼应。问卜者周围："+(focal?.around?.map(x=>x.card).join("、")||"线索不足")+"；对方周围："+(counterpart?.around?.map(x=>x.card).join("、")||"未找到人物牌")+"。对象线索："+counterpartProfile.temperament+"；相识渠道："+counterpartProfile.meeting+" 只有机会、互动与关系落点相互支持，才适合判断有发展成恋爱的可能；认识桃花不等于确定恋爱。":d==="work"?"工作机会需要经过岗位要求、招聘／上级态度、正式沟通和合同条件，不能把有人推荐或口头认可直接当成录用。":d==="money"?"财务结果要分清收入来源、回款时间、日常支出和持续损耗；账面有进项不代表最后有可支配结余。":d==="car"?"购车过程要把车源、车况、预算、贷款、合同和交付逐项核对；任何一个核心环节受阻，都可能让提车时间或总成本发生变化。":d==="home"?"房产与居住安排要把房屋本身、资金、合同、审批和交接连起来看；看中房源不等于交易完成。":d==="exam"?"考试结果要看知识准备、资料信息、临场状态和正式成绩是否连贯；准备努力与最终发挥需要分开判断。":d==="investment"?"投资判断必须把收益线索与风险、资金流动性、信息可靠性及退出条件同时放在一张图里，不能用单一吉牌代替风险评估。":d==="timing"?"时间上先观察触发消息或手续，再看阻碍是否松动；慢牌与流程宫位集中时，进展通常要等现实条件成熟。":"全盘事件要由人物周围、领域关键宫位、相邻组合和最终落点共同拼接。")+"关键事件链由"+(houseStory||"领域宫位与人物周围牌共同构成")+"串联；"+crossEvidenceNarrative+" "+(intent==="action"?targetAnalysis.action.text:intent==="feelings"?targetAnalysis.feelings.text:intentConclusion)+"。";
  const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位核心加权后："+keyPoints+"分；其中核心风险"+(coreRisks.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"，核心支持"+(coreSupports.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"。辅助宫位不能抵消核心宫位的明确阻碍。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion+" "+crossEvidenceNarrative+" "+tableauScenario;
  const tableauPositions=houses.map((h,i)=>{const c=cs[i],impact=cardImpact(c,d),houseCard=cards[i];const label="第"+(i+1)+"宫·"+houseCard.name+"宫（"+houseCard.core+"）";const reading="第"+(i+1)+"宫的"+houseCard.name+"主题落入"+c.name+"。在"+domains[d][0]+"问题中，这张牌具体对应"+impact.note+"；"+(impact.value>0?"此宫呈现支持或可利用条件。":impact.value<0?"此宫呈现风险、消耗或需要处理的阻碍。":"此宫暂不构成明确的利好或利空，需要结合周围牌与现实信息核实。")+"宫位主题与落牌共同说明该领域的这一环，不能单独当作最终结果。";return{position:i+1,label,card:c.name,keyword:c.keyword,impact:impact.value,role:impact.value>0?"support":impact.value<0?"risk":"neutral",reading};});
  return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,counterpartProfile,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,crossEvidence,crossEvidenceNarrative,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,scenario:tableauScenario,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
