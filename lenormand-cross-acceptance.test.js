@@ -194,4 +194,27 @@ const reversedTableau = L.interpret({
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
 assert.equal(L.version, "0.9.33");
 
+
+const houseSpecificLove = L.interpret({
+  question: "我的桃花和恋爱发展如何？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => (i * 5 + 9) % 36 + 1)
+});
+assert.equal(houseSpecificLove.houseQuestionReport.length, 36);
+assert.equal(houseSpecificLove.positions.length, 36);
+assert.ok(houseSpecificLove.positions.every(p => p.reading.length > 90 && p.domainRole && Array.isArray(p.neighbors)));
+assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 25 && h.reading.includes("关系定位和承诺")));
+assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 27 && h.reading.includes("消息、聊天与明确答复")));
+assert.ok(houseSpecificLove.houseReport.split("\\n").length === 36);
+const houseSpecificWork = L.interpret({
+  question: "我的工作能否落实？",
+  spread: "grand_tableau",
+  querent: "女人",
+  cards: Array.from({ length: 36 }, (_, i) => (i * 5 + 9) % 36 + 1)
+});
+assert.ok(houseSpecificWork.houseQuestionReport.some(h => h.house === 19 && h.domainRole.includes("公司")));
+assert.notEqual(houseSpecificLove.positions[18].reading, houseSpecificWork.positions[18].reading);
+assert.equal(L.version, "0.9.34");
+
 console.log("Lenormand cross-question acceptance tests passed.");
