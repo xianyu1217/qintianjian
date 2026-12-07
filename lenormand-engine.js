@@ -466,6 +466,17 @@ function tableau(cs,d,opts){
  });
  const stageRiskHouses=[...new Set(stageEvidence.flatMap(x=>x.risk))];
  const stageSupportHouses=[...new Set(stageEvidence.flatMap(x=>x.support))];
+ const outcomeSupportEvidence=outcomeEvidence.filter(x=>x.value>0);
+ const outcomeRiskEvidence=outcomeEvidence.filter(x=>x.value<0);
+ const outcomeNeutralEvidence=outcomeEvidence.filter(x=>x.value===0);
+ const stageRiskEvidence=stageRiskHouses.filter(h=>!outcomeHouseIds.includes(h)).map(h=>{
+  const occupant=cs[h-1],impact=cardImpact(occupant,d);
+  return {house:h,houseName:cards[h-1].name,card:occupant.name,value:impact.value,note:impact.note};
+ });
+ const stageSupportEvidence=stageSupportHouses.filter(h=>!outcomeHouseIds.includes(h)).map(h=>{
+  const occupant=cs[h-1],impact=cardImpact(occupant,d);
+  return {house:h,houseName:cards[h-1].name,card:occupant.name,value:impact.value,note:impact.note};
+ });
  const duplicateEvidenceAudit={
   physicalCards:36,uniquePhysicalCards:new Set(physicalEvidenceLedger.map(x=>x.cardId)).size,
   stageHouseReferences:stageEvidence.reduce((n,x)=>n+x.positions.length,0),
@@ -474,19 +485,43 @@ function tableau(cs,d,opts){
   rule:"每张实体牌只按所在宫位计一次；人物周围、镜像、骑士跳位和相邻组合只作解释性互证，不叠加成额外分数。"
  };
  const outcomeValue=primaryOutcome.value;
- let tableauVerdictLevel="uncertain",tableauStatus="neutral",tableauVerdictText="结果宫位信号不够明确，暂时不能断定事情已经落实。";
- if(outcomeValue<0){tableauVerdictLevel="blocked";tableauStatus="negative";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"，最终落点偏受阻；即使过程有机会，也不能据此判成办成。";}
- else if(outcomeValue>0&&criticalBlockers.length>=2){tableauVerdictLevel="conditional";tableauStatus="neutral";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"，有落实机会，但"+criticalBlockers.slice(0,3).map(x=>x.houseName+"宫"+x.card).join("、")+"等关键环节仍有硬阻碍，不能说稳成。";}
- else if(outcomeValue>0&&criticalBlockers.length===1){tableauVerdictLevel="conditional";tableauStatus="neutral";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，但"+criticalBlockers[0].houseName+"宫的"+criticalBlockers[0].card+"仍卡住关键流程，属于有机会、需先排除卡点。";}
- else if(outcomeValue>0){tableauVerdictLevel="supported";tableauStatus="positive";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，关键过程宫位未见明显硬阻碍，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";}
+ let tableauVerdictLevel="not_applicable",tableauStatus="neutral",tableauVerdictText="本次提问并非直接的成败判断，不把结果宫位机械套用为成功或失败结论。";
+ if(intent==="success"){
+  tableauVerdictLevel="uncertain";tableauStatus="neutral";tableauVerdictText="结果宫位信号不够明确，暂时不能断定事情已经落实。";
+  if(outcomeValue<0){
+   tableauVerdictLevel="blocked";tableauStatus="negative";
+   tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"，最终落点偏受阻；即使过程有机会，也不能据此判成办成。";
+  }else if(outcomeValue>0){
+   const secondaryOutcomeRisks=outcomeRiskEvidence.filter(x=>x.house!==primaryOutcomeHouse);
+   const processRiskCount=stageRiskEvidence.length;
+   const riskReasons=[...criticalBlockers.slice(0,2).map(x=>x.houseName+"宫"+x.card),...secondaryOutcomeRisks.slice(0,2).map(x=>x.houseName+"宫"+x.card),...stageRiskEvidence.slice(0,2).map(x=>x.houseName+"宫"+x.card)];
+   if(criticalBlockers.length||secondaryOutcomeRisks.length||processRiskCount>=2){
+    tableauVerdictLevel="conditional";tableauStatus="neutral";
+    tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，但这不等于事情已经办成。"+(riskReasons.length?"仍需核对"+[...new Set(riskReasons)].join("、")+"等环节":"事件过程尚有未确认条件")+"；当前属于有机会、带条件推进，不能说稳成。";
+   }else if(outcomeSupportEvidence.length>=2&&stageRiskEvidence.length===0){
+    tableauVerdictLevel="supported";tableauStatus="positive";
+    tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，另外的结果核验宫位也形成支持，关键过程未见明显阻断，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";
+   }else{
+    tableauVerdictLevel="uncertain";tableauStatus="neutral";
+    tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"有利，但其他结果核验与过程牌未形成足够一致的支持，现阶段只能说有机会，不能直接定为成功。";
+   }
+  }else if(outcomeRiskEvidence.length>=2){
+   tableauVerdictLevel="blocked";tableauStatus="negative";
+   tableauVerdictText="三个结果核验宫位中有"+outcomeRiskEvidence.length+"处出现明显风险，最终落地条件偏弱；目前更倾向受阻，不宜按成功判断。";
+  }else if(outcomeSupportEvidence.length>=2&&criticalBlockers.length===0&&stageRiskEvidence.length===0){
+   tableauVerdictLevel="conditional";tableauStatus="neutral";
+   tableauVerdictText="主要结果宫位暂时不明确，但其他结果核验位置出现支持，且未见明显关键阻碍；属于有机会但结果尚未定，不宜直接判成成功。";
+  }
+ }
  const tableauOutcomeAssessment={
-  domain:d,resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,
+  domain:d,isApplicable:intent==="success",intent,resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,
   outcomeCard:primaryOutcome.card,outcomeCardId:primaryOutcome.cardId,outcomeValue,
-  outcomeEvidence,criticalBlockers,criticalSupports,stageEvidence,
+  outcomeEvidence,outcomeSupportEvidence,outcomeRiskEvidence,outcomeNeutralEvidence,
+  criticalBlockers,criticalSupports,stageEvidence,stageRiskEvidence,stageSupportEvidence,
   stageSupportHouses,stageRiskHouses,physicalEvidenceLedger,duplicateEvidenceAudit,
   independentEvidence:{personAroundPositions:[...new Set([...(p?around(p):[]),...(other?around(other):[])].map(x=>x.position))],mirrorAndKnightAreCorroborationOnly:true,crossEvidenceChannels:crossEvidence.corroborationCount},
   verdictLevel:tableauVerdictLevel,status:tableauStatus,verdictText:tableauVerdictText,
-  confidenceNote:"这是牌阵结构内的趋势判断，不是现实保证；关键宫位和过程证据只按实体牌位置计数，镜像、骑士跳位及人物周围不重复加权。"
+  confidenceNote:intent==="success"?"成败判断优先看主结果宫位，再用其他结果宫位、关键流程宫位和事件阶段核验；任何镜像、骑士跳位或人物周围均不重复加权。":"本次问题不是直接成败提问，因此结果宫位仅作结构数据，不将其当作最终成败结论。"
  };
  if(intent==="success")intentConclusion=tableauVerdictText;
  const tableauVerdict=intent==="success"?tableauVerdictText:verdict;
@@ -1990,5 +2025,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.42",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.43",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
