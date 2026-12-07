@@ -502,11 +502,27 @@ function contextualCardNote(c,d){
  };
  return frame+"；"+c.name+"在本领域对应「"+event+"」。"+(implication[d]||implication.general)+"。";
 }
+const domainCardPolarity={
+ love:{good:[2,9,12,16,18,24,25,30,31,33],bad:[6,7,8,10,11,21,23,36]},
+ work:{good:[1,2,9,14,15,17,18,19,26,27,31,33,34,35],bad:[6,7,8,10,11,21,23,36]},
+ money:{good:[2,9,15,27,31,33,34],bad:[6,7,8,10,21,23,36]},
+ exam:{good:[2,5,9,13,16,18,26,27,30,31,33],bad:[6,8,10,11,12,21,23,36]},
+ car:{good:[2,3,9,15,17,19,27,31,33,34,35],bad:[6,7,8,10,21,23,36]},
+ investment:{good:[2,15,16,17,26,31,33,34],bad:[6,7,8,10,21,23,36]},
+ home:{good:[2,4,9,15,17,19,25,27,31,33,35],bad:[6,8,10,21,23,36]},
+ lost:{good:[1,2,4,9,12,18,20,27,31,33],bad:[6,7,8,10,21,23,36]},
+ petlost:{good:[1,4,5,18,20,27,33],bad:[6,7,8,10,21,23,36]},
+ travel:{good:[1,2,3,9,17,20,27,31,33],bad:[6,8,10,21,23,36]},
+ timing:{good:[1,2,9,12,17,27,31,33],bad:[6,8,11,21,23,36]},
+ general:{good:[2,9,16,17,31,33],bad:[6,8,21,23,36]}
+};
 function cardImpact(c,d){
  const override=domainOverrides[d]&&domainOverrides[d][c.id];
  if(override)return {value:override[0],note:override[1]};
- const cfg=domainCardNotes[d]||{good:[2,9,16,17,31,33],bad:[6,8,21,23,36],notes:{}};
- return {value:cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:0,note:cfg.notes[c.id]||contextualCardNote(c,d)};
+ const cfg=domainCardNotes[d]||{good:[],bad:[],notes:{}};
+ const polarity=domainCardPolarity[d]||domainCardPolarity.general;
+ const value=cfg.good.includes(c.id)?1:cfg.bad.includes(c.id)?-1:polarity.good.includes(c.id)?1:polarity.bad.includes(c.id)?-1:0;
+ return {value,note:cfg.notes[c.id]||cardEventNotes[c.id]||contextualCardNote(c,d)};
 }
 const criticalPositionsBySpread={
  three:[1],five:[2],seven:[4],nine:[4,5],
@@ -919,7 +935,7 @@ function consultationCardMeaning(c,d,label,spread,index){
  travel:{3:"远行路线或跨区交通",17:"改期、路线变化或行程调整",20:"公共场所与活动地点",21:"交通延误或行程卡点",10:"临时取消或突发变化",27:"车票、订单或行程通知"},
  home:{4:"房屋本身与居住环境",15:"购房预算与资金实力",17:"搬迁或换房",19:"房产机构与审批流程",25:"租售合同与长期约定",21:"房源、审批或交接受阻",23:"维修与额外支出"}
  };
- const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||(d==="general"?cardEventNotes[id]:cardImpact(c,d).note)||cardEventNotes[id]||c.core;
+ const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||(cardEventNotes[id])||c.core;
  return deepCardMeaning(c,d,base);
 }
 function cardInPosition(c,d,label,spread,index,q){
@@ -1061,5 +1077,5 @@ function interpret(input){
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.26",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.27",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
