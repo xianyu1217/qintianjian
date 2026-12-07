@@ -422,9 +422,77 @@ function tableau(cs,d,opts){
   const selected=ids.map(id=>{const h=houses[id-1],c=cs[id-1],impact=cardImpact(c,d);return {house:h.house,houseName:h.houseTheme,occupant:h.occupant,impact:impact.value,impactNote:impact.note};});
   return {stage,houses:selected,reading:stage+"："+selected.map(x=>x.houseName+"宫落"+x.occupant+"，"+x.impactNote).join("；")};
  });
+
+ const tableauOutcomeHouses={
+  love:[25,24,31],work:[35,27,31],money:[34,31,33],exam:[31,26,33],
+  car:[33,25,31],home:[25,4,33],investment:[31,34,33],travel:[17,31,3],
+  timing:[31,27,17],lost:[33,27,4],petlost:[33,27,4],general:[31,33,27]
+ };
+ const tableauHardBlockerHouses={
+  love:[6,7,21,23,36],work:[19,21,23,27],money:[21,23,34],exam:[6,21,23,26],
+  car:[19,21,23,25],home:[19,21,23,25],investment:[7,21,23,26,34],
+  travel:[6,10,21,23],timing:[6,8,21,23],lost:[6,8,10,21,23],petlost:[6,7,8,10,21,23],general:[6,8,21,23,36]
+ };
+ const outcomeHouseIds=tableauOutcomeHouses[d]||tableauOutcomeHouses.general;
+ const primaryOutcomeHouse=outcomeHouseIds[0];
+ const outcomeEvidence=outcomeHouseIds.map(house=>{
+  const occupant=cs[house-1],impact=cardImpact(occupant,d);
+  return {house,houseName:cards[house-1].name,card:occupant.name,cardId:occupant.id,value:impact.value,note:impact.note};
+ });
+ const primaryOutcome=outcomeEvidence[0];
+ const hardBlockerIds=(tableauHardBlockerHouses[d]||tableauHardBlockerHouses.general).filter(h=>!outcomeHouseIds.includes(h));
+ const criticalBlockers=hardBlockerIds.map(house=>{
+  const occupant=cs[house-1],impact=cardImpact(occupant,d);
+  return {house,houseName:cards[house-1].name,card:occupant.name,value:impact.value,note:impact.note};
+ }).filter(x=>x.value<0);
+ const criticalSupports=hardBlockerIds.map(house=>{
+  const occupant=cs[house-1],impact=cardImpact(occupant,d);
+  return {house,houseName:cards[house-1].name,card:occupant.name,value:impact.value,note:impact.note};
+ }).filter(x=>x.value>0);
+ const stageEvidence=eventChain.map(stage=>{
+  const seen=new Set();
+  const unique=stage.houses.filter(h=>!seen.has(h.house)&&(seen.add(h.house),true));
+  return {stage:stage.stage,positions:unique.map(h=>h.house),support:unique.filter(h=>h.impact>0).map(h=>h.house),risk:unique.filter(h=>h.impact<0).map(h=>h.house),neutral:unique.filter(h=>h.impact===0).map(h=>h.house)};
+ });
+ const physicalEvidenceLedger=cs.map((card,index)=>{
+  const house=index+1,impact=cardImpact(card,d);
+  const roles=[];
+  if(outcomeHouseIds.includes(house))roles.push("结果核验");
+  if(hardBlockerIds.includes(house))roles.push("关键过程核验");
+  if(stageEvidence.some(x=>x.positions.includes(house)))roles.push("事件阶段");
+  if(p&&around(p).some(x=>x.position===house))roles.push("问卜者周围");
+  if(other&&around(other).some(x=>x.position===house))roles.push("对方周围");
+  return {position:house,card:card.name,cardId:card.id,impact:impact.value,roles:[...new Set(roles)]};
+ });
+ const stageRiskHouses=[...new Set(stageEvidence.flatMap(x=>x.risk))];
+ const stageSupportHouses=[...new Set(stageEvidence.flatMap(x=>x.support))];
+ const duplicateEvidenceAudit={
+  physicalCards:36,uniquePhysicalCards:new Set(physicalEvidenceLedger.map(x=>x.cardId)).size,
+  stageHouseReferences:stageEvidence.reduce((n,x)=>n+x.positions.length,0),
+  uniqueStageHouses:new Set(stageEvidence.flatMap(x=>x.positions)).size,
+  repeatedStageReferences:stageEvidence.reduce((n,x)=>n+x.positions.length,0)-new Set(stageEvidence.flatMap(x=>x.positions)).size,
+  rule:"每张实体牌只按所在宫位计一次；人物周围、镜像、骑士跳位和相邻组合只作解释性互证，不叠加成额外分数。"
+ };
+ const outcomeValue=primaryOutcome.value;
+ let tableauVerdictLevel="uncertain",tableauStatus="neutral",tableauVerdictText="结果宫位信号不够明确，暂时不能断定事情已经落实。";
+ if(outcomeValue<0){tableauVerdictLevel="blocked";tableauStatus="negative";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"，最终落点偏受阻；即使过程有机会，也不能据此判成办成。";}
+ else if(outcomeValue>0&&criticalBlockers.length>=2){tableauVerdictLevel="conditional";tableauStatus="neutral";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"，有落实机会，但"+criticalBlockers.slice(0,3).map(x=>x.houseName+"宫"+x.card).join("、")+"等关键环节仍有硬阻碍，不能说稳成。";}
+ else if(outcomeValue>0&&criticalBlockers.length===1){tableauVerdictLevel="conditional";tableauStatus="neutral";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，但"+criticalBlockers[0].houseName+"宫的"+criticalBlockers[0].card+"仍卡住关键流程，属于有机会、需先排除卡点。";}
+ else if(outcomeValue>0){tableauVerdictLevel="supported";tableauStatus="positive";tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，关键过程宫位未见明显硬阻碍，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";}
+ const tableauOutcomeAssessment={
+  domain:d,resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,
+  outcomeCard:primaryOutcome.card,outcomeCardId:primaryOutcome.cardId,outcomeValue,
+  outcomeEvidence,criticalBlockers,criticalSupports,stageEvidence,
+  stageSupportHouses,stageRiskHouses,physicalEvidenceLedger,duplicateEvidenceAudit,
+  independentEvidence:{personAroundPositions:[...new Set([...(p?around(p):[]),...(other?around(other):[])].map(x=>x.position))],mirrorAndKnightAreCorroborationOnly:true,crossEvidenceChannels:crossEvidence.corroborationCount},
+  verdictLevel:tableauVerdictLevel,status:tableauStatus,verdictText:tableauVerdictText,
+  confidenceNote:"这是牌阵结构内的趋势判断，不是现实保证；关键宫位和过程证据只按实体牌位置计数，镜像、骑士跳位及人物周围不重复加权。"
+ };
+ if(intent==="success")intentConclusion=tableauVerdictText;
+ const tableauVerdict=intent==="success"?tableauVerdictText:verdict;
  const eventChainNarrative="事件链推演："+eventChain.map(x=>x.reading).join("。")+"。这是一条按领域事项排列的条件链，不把宫位顺序冒充实际时间；前一环的条件若未落实，后一环即使出现利好也可能停留在机会阶段。";
  const tableauScenario=structuralNarrative+" "+eventChainNarrative+" 情景化推演："+(d==="love"?"桃花发展要分成机会出现、相识渠道、真实互动和关系落实四步。花园／鸟／狗等宫位线索可提示社交、熟人或沟通场景，心／戒指宫位则核对情感与承诺是否出现；人物周围只描述眼前环境，镜像与骑士跳位用来检查是否有间接呼应。问卜者周围："+(focal?.around?.map(x=>x.card).join("、")||"线索不足")+"；对方周围："+(counterpart?.around?.map(x=>x.card).join("、")||"未找到人物牌")+"。对象线索："+counterpartProfile.temperament+"；相识渠道："+counterpartProfile.meeting+" 只有机会、互动与关系落点相互支持，才适合判断有发展成恋爱的可能；认识桃花不等于确定恋爱。":d==="work"?"工作机会需要经过岗位要求、招聘／上级态度、正式沟通和合同条件，不能把有人推荐或口头认可直接当成录用。":d==="money"?"财务结果要分清收入来源、回款时间、日常支出和持续损耗；账面有进项不代表最后有可支配结余。":d==="car"?"购车过程要把车源、车况、预算、贷款、合同和交付逐项核对；任何一个核心环节受阻，都可能让提车时间或总成本发生变化。":d==="home"?"房产与居住安排要把房屋本身、资金、合同、审批和交接连起来看；看中房源不等于交易完成。":d==="exam"?"考试结果要看知识准备、资料信息、临场状态和正式成绩是否连贯；准备努力与最终发挥需要分开判断。":d==="investment"?"投资判断必须把收益线索与风险、资金流动性、信息可靠性及退出条件同时放在一张图里，不能用单一吉牌代替风险评估。":d==="timing"?"时间上先观察触发消息或手续，再看阻碍是否松动；慢牌与流程宫位集中时，进展通常要等现实条件成熟。":"全盘事件要由人物周围、领域关键宫位、相邻组合和最终落点共同拼接。")+"关键事件链由"+(houseStory||"领域宫位与人物周围牌共同构成")+"串联；"+crossEvidenceNarrative+" "+(intent==="action"?targetAnalysis.action.text:intent==="feelings"?targetAnalysis.feelings.text:intentConclusion)+"。";
- const summary="这组大牌阵的"+domains[d][0]+"判断为："+verdict+"。"+focusText+" 关键宫位核心加权后："+keyPoints+"分；其中核心风险"+(coreRisks.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"，核心支持"+(coreSupports.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"。辅助宫位不能抵消核心宫位的明确阻碍。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion+" "+crossEvidenceNarrative+" "+tableauScenario;
+ const summary="这组大牌阵的"+domains[d][0]+"判断为："+tableauVerdict+"。"+focusText+" 关键宫位核心加权后："+keyPoints+"分；其中核心风险"+(coreRisks.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"，核心支持"+(coreSupports.map(x=>x.house+"宫"+x.houseTheme+"落"+x.occupant).join("、")||"不集中")+"。辅助宫位不能抵消核心宫位的明确阻碍。"+personInterpretation+" "+counterpartInterpretation+" "+intentConclusion+" "+crossEvidenceNarrative+" "+tableauScenario;
  const houseLens={
   love:{6:"日常相处与关系细节",7:"复杂因素、嫉妒或边界问题",12:"牵挂、思绪与反复沟通",18:"朋友支持与熟人关系",20:"社交场合和公开互动",24:"真实好感与情绪表达",25:"关系定位和承诺",26:"尚未公开的信息",27:"消息、聊天与明确答复",28:"男性对象或对方行动",29:"女性当事人或女性影响",30:"成熟度、节奏与长期相处",32:"情绪起伏与被关注程度"},
   work:{14:"工作策略、岗位职责与职场沟通",15:"资源、管理权与薪酬",19:"公司、机构与组织流程",27:"面试通知、工作消息与文件",35:"稳定岗位、长期职责与持续性",6:"工作疑虑与信息不清",21:"审批、制度或流程阻碍",23:"消耗、成本与职场压力"},
@@ -456,7 +524,7 @@ function tableau(cs,d,opts){
  });
  const houseReport=houseQuestionReport.map(x=>x.reading).join("\n");
  const tableauPositions=houses.map((h,i)=>{const c=cs[i],impact=cardImpact(c,d),houseCard=cards[i];const label="第"+(i+1)+"宫·"+houseCard.name+"宫（"+houseCard.core+"）";const detailed=houseQuestionReport[i];const reading=detailed.reading;return{position:i+1,label,card:c.name,keyword:c.keyword,impact:impact.value,role:impact.value>0?"support":impact.value<0?"risk":"neutral",reading,domainRole:detailed.domainRole,neighbors:detailed.neighbors,impactNote:detailed.impactNote};});
- return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,counterpartProfile,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,crossEvidence,crossEvidenceNarrative,eventStructure:{focal:focalStructure,counterpart:counterpartStructure,betweenPersons:betweenPersonsStructure,cornerFrame,structuralNarrative},houseQuestionReport,houseReport,houseNeighborhood,eventChain,eventChainNarrative,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:domainStatus,score:keyPoints,judgement:verdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,scenario:tableauScenario,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
+ return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,tableauOutcomeAssessment,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,counterpartProfile,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,crossEvidence,crossEvidenceNarrative,eventStructure:{focal:focalStructure,counterpart:counterpartStructure,betweenPersons:betweenPersonsStructure,cornerFrame,structuralNarrative},houseQuestionReport,houseReport,houseNeighborhood,eventChain,eventChainNarrative,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:intent==="success"?tableauOutcomeAssessment.status:domainStatus,score:keyPoints,judgement:tableauVerdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,scenario:tableauScenario,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
@@ -1922,5 +1990,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.41",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.42",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
