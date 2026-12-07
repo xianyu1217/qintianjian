@@ -82,7 +82,7 @@ if(r.consultation?.scenario||r.scenario||r.spreadAnalysis?.scenario)html+=block(
 if(r.consultation?.advice)html+=block("五、给你的实际建议",r.consultation.advice);
 if(r.spreadAnalysis?.contradictions?.conflicts?.length)html+=block("六、矛盾牌位与冲突处理",r.spreadAnalysis.contradictions.conflicts.map(x=>x.title+"\n"+x.detail).join("\n\n"));
 if(r.pairReadings?.some(p=>!p.sequence))html+='<div class="block"><h3>七、相邻双牌组合</h3><p>'+r.pairReadings.filter(p=>!p.sequence).map(p=>p.cards.join(" ＋ ")+"\n"+(p.meaning||"这组牌需要结合前后牌位判断")+(p.context?"\n"+p.context:"")).join("\n\n")+'</p></div>';
-if(r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>八、三张牌连续发展</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+(p.reading||p.syntax||"这组三张牌需结合对应牌位理解")).join("\n\n")+'</p></div>';
+if(r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>八、三张牌连续发展</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+(p.reading||p.syntax||p.meaning||"这组三张牌需结合对应牌位理解")).join("\n\n")+'</p></div>';
 if(r.tripletReadings?.length)html+=block("大牌阵重点三牌连续句法",r.tripletReadings.map(p=>p.axis+"（第"+p.positions.join("、")+"位） "+p.cards.join(" → ")+"\n"+p.reading).join("\n\n"));
 if(r.timing)html+=block("时间节奏",r.timing);if(r.cautions)html+=block("风险与核验",r.cautions);
 if(r.corners)html+=block("四角总览",r.corners.map(x=>x.corner+"："+x.card+"（"+x.meaning+"）").join("\n"));
