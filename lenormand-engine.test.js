@@ -6,6 +6,12 @@ new vm.Script(inlineScripts[0],{filename:"lenormand/index.html"});
 assert.equal(L.cards.length,36);assert.equal(Object.keys(L.spreadDefinitions).length,22);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
 const r=L.interpret({question:"我能顺利通过考试吗？",spread:"three",cards:[26,31,33]});assert.equal(r.domain,"考试");assert.equal(r.cards.length,3);assert.ok(r.pairReadings.length>=3);assert.match(r.answer,/考试|成绩|知识/);
 const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});assert.equal(gt.type,"grand_tableau");assert.equal(gt.rows.length,4);assert.equal(gt.columns.length,9);assert.ok(gt.person.knight.length>0);assert.equal(gt.houses.length,36);
+
+ // v0.9.44: browser report and copied report must both expose the same event model.
+ assert.match(page,/具体事件推演｜按牌阵结构串联/);
+ assert.match(page,/r\.eventModel\?\.narrative/);
+ assert.match(page,/r\.eventModel\?\.stages/);
+
 console.log("Lenormand engine tests passed.");
 for(const [spread,def] of Object.entries(L.spreadDefinitions)){
  if(spread==="grand_tableau") continue;
