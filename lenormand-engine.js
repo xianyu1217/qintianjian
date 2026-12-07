@@ -871,6 +871,56 @@ function scenarioNarrative(cs,spread,d,analysis){
  const conflict=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
  return story+(conflict?" 这条发展线并非毫无阻力：牌阵出现相互牵制的信号，要把过程卡点与最后结果分开看。":" 以上是牌面组合给出的情境推演，不代表现实必然照此发生；应以实际消息、行动、手续、资金或可核实环境变化为准。");
 }
+function spreadStructureAnalysis(cs,spread,d,weighted){
+ const grid=spread==="nine";
+ const geometry=grid
+  ?{type:"3×3九宫格",axes:[{name:"横向发展",indexes:[[0,1,2],[3,4,5],[6,7,8]]},{name:"纵向根基",indexes:[[0,3,6],[1,4,7],[2,5,8]]},{name:"对角观察",indexes:[[0,4,8],[2,4,6]]}]}
+  :spread==="decision"
+   ?{type:"双方案对照",axes:[{name:"方案A",indexes:[[0,1]]},{name:"方案B",indexes:[[2,3]]},{name:"决策取舍",indexes:[[0,1,4],[2,3,4]]}]}
+   :{type:"按牌阵牌位职责推演",axes:[{name:"事件主线",indexes:[cs.map((_,i)=>i)]}]};
+ const relations=[];
+ const usedPairs=new Set();
+ const addRelation=(a,b,label)=>{
+  const key=a+":"+b+":"+label;if(usedPairs.has(key))return;usedPairs.add(key);
+  const reading=pairRead(cs[a],cs[b],d);
+  relations.push({from:a+1,to:b+1,label,cards:reading.cards,meaning:reading.meaning,source:reading.source});
+ };
+ if(grid){
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+   const at=r*3+c;if(c<2)addRelation(at,at+1,"横向相邻");
+   if(r<2)addRelation(at,at+3,"纵向相邻");
+  }
+  addRelation(0,4,"左上至中心");addRelation(4,8,"中心至右下");
+  addRelation(2,4,"右上至中心");addRelation(4,6,"中心至左下");
+ }else if(spread==="decision"){
+  addRelation(0,1,"方案A条件到趋势");addRelation(2,3,"方案B条件到趋势");
+  addRelation(1,4,"方案A趋势与决策因素");addRelation(3,4,"方案B趋势与决策因素");
+ }else{
+  for(let i=0;i<cs.length-1;i++)addRelation(i,i+1,"前后相邻");
+ }
+ const axisReadings=geometry.axes.map(axis=>{
+  const lines=axis.indexes.map(indexes=>indexes.map(i=>cs[i].name).join(" → "));
+  const details=axis.indexes.map(indexes=>{
+   const pairs=[];for(let i=0;i<indexes.length-1;i++){
+    const a=indexes[i],b=indexes[i+1],r=pairRead(cs[a],cs[b],d);pairs.push(r.meaning);
+   }
+   return {positions:indexes.map(i=>i+1),cards:indexes.map(i=>cs[i].name),pairMeanings:pairs};
+  });
+  return {name:axis.name,lines,details};
+ });
+ const roleStages=[];
+ const buckets=[["起因与现状",["neutral","motivation","person","location","opportunity"]],["触发与行动",["trigger","action","movement","negotiation"]],["现实条件与阻碍",["risk","expense","contract","evidence"]],["支持与落实",["support","collection","outcome"]]];
+ for(const [name,roles] of buckets){
+  const entries=weighted.filter(x=>roles.includes(x.role)).map(x=>({position:x.positionNumber,label:x.position,role:x.role,card:x.card,note:x.note,impact:x.value}));
+  if(entries.length)roleStages.push({name,entries,reading:name+"："+entries.map(x=>x.label+"落"+x.card+"（"+x.note+"）").join("；")});
+ }
+ const ledger=weighted.map(x=>({position:x.positionNumber,card:x.card,role:x.role,rawImpact:x.rawValue,positionImpact:x.value,weight:x.scoreWeight,usedOnce:true}));
+ const roleCounts=Object.fromEntries([...new Set(weighted.map(x=>x.role))].map(role=>[role,weighted.filter(x=>x.role===role).length]));
+ const structuralNarrative=(grid?"九宫结构核对：中心第5张为核心，横向观察同层条件，纵向观察背景到结果，斜线只作补充呼应；":spread==="decision"?"双方案结构核对：A方案第1、2张与B方案第3、4张分别比较，第5张只作为共同取舍条件；":"牌阵结构核对：每张牌先按自身牌位承担职责，再结合相邻牌的先后关系推演，不把所有牌简单累加成吉凶数量。")
+  + "事件分层："+roleStages.map(x=>x.reading).join("。")+"。"
+  + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。";
+ return {geometry,axisReadings,relations,roleStages,evidenceLedger:ledger,roleCounts,structuralNarrative,method:"每张牌以唯一牌位编号记账；相邻组合和交叉轴线用于解释关系，不重复计入总分。"};
+}
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
  const criticalIndexes=criticalPositionsBySpread[spread]||[];
@@ -888,6 +938,7 @@ function spreadAnalysis(cs,spread,d,q){
  const totalWeight=weighted.reduce((n,x)=>n+x.scoreWeight,0);
  const scoreRatio=totalWeight?points/totalWeight:0;
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
+ const structural=spreadStructureAnalysis(cs,spread,d,weighted);
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
@@ -996,7 +1047,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
  }
- let special=crossPosition.conclusion;
+ let special=structural.structuralNarrative+" "+crossPosition.conclusion;
  if(spread==="decision"&&cs.length===5){
   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value;
   const b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
@@ -1030,7 +1081,7 @@ function spreadAnalysis(cs,spread,d,q){
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
- return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 
@@ -1813,5 +1864,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.35",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.36",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
