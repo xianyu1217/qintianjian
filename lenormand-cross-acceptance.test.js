@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.43");
+assert.equal(L.version, "0.9.44");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.43");
+assert.equal(L.version, "0.9.44");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -292,6 +292,53 @@ assert.equal(L.version, "0.9.43");
  assert.match(nonSuccessTableau.tableauOutcomeAssessment.verdictText,/并非直接的成败判断/);
  
  
+
+ // v0.9.44: every non-tableau spread must use a spread-specific event model,
+ // cover its positions, and surface coherent two-/three-card event sequences.
+ const spreadCases=[
+  ["three",[1,27,33],"这件事接下来会怎样？",3],
+  ["five",[14,21,27,33,31],"这件事接下来会怎样？",5],
+  ["seven",[1,14,21,27,33,17,31],"这件事接下来会怎样？",7],
+  ["nine",[4,16,20,27,31,21,18,33,9],"这件事接下来会怎样？",9],
+  ["relationship",[29,28,24,27,18,21,31],"我们关系会如何发展？",7],
+  ["decision",[15,34,21,27,33],"买车还是继续等，哪个更好？",5],
+  ["timing",[14,1,21,27,31],"这件事什么时候发生？",5],
+  ["lost",[23,4,21,25,17,18,27,6,33],"丢失的物品能找回来吗？",9],
+  ["work",[14,15,19,7,31,21,27,25,33],"我能拿到这份工作吗？",9],
+  ["money",[34,15,2,23,21,27,33,6,31],"我的财务状况如何？",9],
+  ["exam",[26,16,31,6,21,32,27,33,31],"这次考试能考过吗？",9],
+  ["car",[15,34,3,21,14,27,22,17,31],"我能顺利买到车吗？",9],
+  ["travel",[3,21,18,27,6,17,31],"这次旅行能顺利吗？",7],
+  ["feelings",[24,6,15,21,27],"他对我真实想法是什么？",5],
+  ["contact",[28,24,21,27,1],"他会主动联系我吗？",5],
+  ["reconciliation",[24,29,28,21,25,36,31],"我们还能复合吗？",7],
+  ["romance",[29,2,20,15,27,21,25],"我什么时候会遇到桃花？",7],
+  ["thirdparty",[24,28,7,12,6,21,27,36,31],"他是否有第三者？",9],
+  ["housing",[4,15,2,21,18,25,23,27,31],"这套房子能买下来吗？",9],
+  ["investment",[15,34,16,31,21,23,26,33,31],"这笔投资风险如何？",9],
+  ["petlost",[6,4,5,21,18,17,27,23,33],"我的宠物在哪里？",9]
+ ];
+ for(const [spread,cards,question,count] of spreadCases){
+  const report=L.interpret({spread,cards,question});
+  assert.ok(report.eventModel,spread+" must expose an event model");
+  assert.ok(report.eventModel.stages.length>0,spread+" must produce concrete event stages");
+  assert.equal(report.eventModel.spread,spread);
+  assert.equal(report.eventModel.coveredPositions.length,count,spread+" must connect every spread position into an event stage");
+  assert.equal(report.eventModel.uncoveredPositions.length,0,spread+" must not leave positions unused");
+  assert.ok(report.eventModel.stages.every(stage=>stage.reading.length>12),spread+" stages must contain a readable event narrative");
+  assert.ok(report.answer.includes("具体事件推演"),spread+" event model must reach the user-facing answer");
+  assert.ok(report.scenario.includes(report.eventModel.stages[0].reading),spread+" event model must reach the scenario output");
+ }
+ const tripletSequence=L.tripletRead(L.cards[13],L.cards[20],L.cards[26],"work",0);
+ assert.match(tripletSequence.reading,/事情先从.+开始，.+，最后/);
+ assert.match(tripletSequence.flow,/→/);
+ const reversedTriplet=L.tripletRead(L.cards[26],L.cards[20],L.cards[13],"work",0);
+ assert.notEqual(reversedTriplet.reading,tripletSequence.reading,"reversing three cards must change the event sequence");
+ const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
+ const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
+ assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
+ assert.equal(L.version,"0.9.44");
+
 console.log("Lenormand cross-question acceptance tests passed.");
 
 
