@@ -139,8 +139,8 @@ assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
-assert.equal(L.version,"0.9.27");
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
+assert.equal(L.version,"0.9.28");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
@@ -157,7 +157,7 @@ const neutralLast=L.interpret({question:"这件事整体发展如何？",spread:
 assert.equal(neutralLast.spreadAnalysis.positionEvidence[2].weight,1,"a final card without an outcome role must not receive an arbitrary extra weight");
 assert.equal(neutralLast.spreadAnalysis.points,neutralLast.spreadAnalysis.positionEvidence.reduce((sum,x)=>sum+x.value*x.weight,0));
 
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 const snakeLove=L.interpret({question:"我们的感情发展如何？",spread:"three",cards:[7,24,25]});
 const snakeWork=L.interpret({question:"我的工作发展如何？",spread:"three",cards:[7,14,35]});
 assert.notEqual(snakeLove.positions[0].reading,snakeWork.positions[0].reading,"the same Snake card must be interpreted in the asked domain");
@@ -182,7 +182,7 @@ assert.match(L.pairRead(L.cards[14],L.cards[33],"money").meaning,/现金流|资�
 assert.equal(L.pairRead(L.cards[20],L.cards[26],"car").source,"domain-curated");
 assert.match(L.pairRead(L.cards[20],L.cards[26],"car").meaning,/延迟|手续/);
 
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 const loveTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"love",0);
 const workTrip=L.tripletRead(L.cards[6],L.cards[23],L.cards[24],"work",0);
 assert.equal(loveTrip.source,"domain-curated");
@@ -217,7 +217,7 @@ assert.match(roleMoney.answer,/财务|收入|资金|现金流/);
 const roleExam=L.interpret({question:"考试能通过吗？",spread:"exam",cards:[26,16,9,21,6,12,27,33,31]});
 assert.equal(roleExam.positions[5].role,"action");
 assert.equal(roleExam.positions[8].role,"outcome");
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 assert.equal(roleCar.question,"我能顺利买到车吗？","report must preserve the exact question for the rendered report");
 assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)}).question,"我什么时候能买到车？");
@@ -234,7 +234,7 @@ const moneyCross=L.interpret({question:"我的财务状况如何？",spread:"mon
 assert.ok(moneyCross.spreadAnalysis.crossPosition.criticalBlockers.length>=1);
 assert.equal(moneyCross.spreadAnalysis.crossPosition.outcome.card,"太阳");
 assert.ok(moneyCross.spreadAnalysis.special.includes("关键检查位"));
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 const contradictionCar=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,31,14,27,22,21,33]});
 assert.ok(contradictionCar.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="good_outcome_blocked"),"positive outcome must not erase a delayed critical step");
@@ -246,7 +246,7 @@ assert.ok(contactContradiction.spreadAnalysis.contradictions.conflicts.some(x=>x
 assert.match(contactContradiction.spreadAnalysis.contradictions.summary,/有行动迹象|结果位/);
 const roleSupportConflict=L.interpret({question:"这笔钱能到账吗？",spread:"five",cards:[34,21,23,27,31]});
 assert.ok(roleSupportConflict.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="support_slot_reversal"),"a negative card in a support slot must be surfaced");
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 const opposedCar=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,33]});
 assert.ok(opposedCar.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="critical_positions_opposed"),"critical support and blocker positions must be reported as a direct contradiction");
@@ -257,7 +257,7 @@ assert.equal(opposedCar.spreadAnalysis.crossPosition.level,"mixed");
 const negativeOutcomeWithSupport=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,27,14,31,22,21,8]});
 assert.ok(negativeOutcomeWithSupport.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="critical_support_vs_outcome"),"critical process support and a negative outcome must remain distinct");
 assert.match(opposedCar.spreadAnalysis.contradictions.summary,/关键检查位|结果牌/);
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 const crossBlocked=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,8]});
 assert.equal(crossBlocked.spreadAnalysis.crossPosition.level,"blocked","one critical blocker plus a negative outcome is the blocked state");
@@ -301,12 +301,12 @@ assert.match(petReading.positions[2].reading,/藏身|安静|遮蔽/);
 assert.match(petReading.positions[6].reading,/社区消息|寻宠|目击/);
 assert.match(petReading.spreadAnalysis.special,/最后出现地点|优先搜索区域/);
 assert.match(petReading.cautions,/老鼠|山|不确定性/);
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 assert.equal(L.questionIntent("我的狗狗现在可能在哪？"),"location");
 const petLocation=L.interpret({question:"我的狗狗现在可能在哪？",spread:"petlost",cards:[4,5,21,20,18,3,27,23,33]});
 assert.match(petLocation.spreadAnalysis.verdict,/最后出现地点|附近可藏身空间/);
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 
 // Grand Tableau must synthesize person, houses, mirrors and knight moves rather than only list them.
@@ -325,7 +325,7 @@ const grandInvestment=L.interpret({question:"这笔投资最终如何？",spread
 assert.equal(grandInvestment.domain,"投资交易");
 assert.ok(grandInvestment.keyHouses.some(x=>x.house===34));
 assert.ok(grandInvestment.summary.includes("研究信息"));
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 
 // Grand Tableau now reads horizontal/vertical adjacency and question intent as distinct evidence.
@@ -344,7 +344,7 @@ assert.ok(grandTiming.timing.length>10);
 const grandSuitability=L.interpret({question:"这份工作适不适合我？",spread:"grand_tableau",domain:"work",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
 assert.equal(grandSuitability.intent,"suitability");
 assert.ok(/条件|支持|风险/.test(grandSuitability.intentConclusion),"suitability intent must compare practical supports and risks");
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 
 // 0.9.19: intent routing, position-specific interpretation and Grand Tableau weighting.
@@ -392,9 +392,9 @@ for(const domain of domainAudit){
   assert.notEqual(note,card.core,domain+" card "+card.id+" must not fall back to the generic core keyword");
  }
 }
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
-// 0.9.27: spread geometry and position ownership must drive concrete scenario narratives.
+// 0.9.28: spread geometry and position ownership must drive concrete scenario narratives.
 const nineGrid=L.interpret({question:"我最近的感情发展如何？",spread:"nine",cards:[1,6,20,24,33,21,18,25,31]});
 assert.ok(nineGrid.spreadAnalysis.gridAnalysis);
 assert.equal(nineGrid.spreadAnalysis.gridAnalysis.center.card,"钥匙");
@@ -420,9 +420,9 @@ for(const spread of Object.keys(L.spreadDefinitions).filter(x=>x!=="grand_tablea
  const sample=L.interpret({question:"这件事接下来会怎样发展？",spread,cards:Array.from({length:count},(_,i)=>i+1)});
  assert.ok(sample.scenario&&sample.scenario.length>40,spread+" must produce a concrete scenario narrative");
 }
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
- // 0.9.27: expanded practical scenarios and corrected decision comparison semantics.
+ // 0.9.28: expanded practical scenarios and corrected decision comparison semantics.
  const scenarioCases=[
   ["work","工作求职九张牌阵",[14,15,19,7,31,21,27,25,33],"招聘方"],
   ["money","本月财务状况如何？",[15,34,2,4,23,27,31,21,33],"实际到账"],
@@ -453,9 +453,9 @@ assert.equal(L.version,"0.9.27");
  assert.match(decisionDeep.scenario,/A方案|B方案/);
  const swapDecision=L.interpret({question:"这两个方案哪个更好？",spread:"decision",cards:[21,8,15,31,33]});
  assert.notEqual(decisionDeep.spreadAnalysis.intentEvidence.optionA,swapDecision.spreadAnalysis.intentEvidence.optionA);
- assert.equal(L.version,"0.9.27");
+ assert.equal(L.version,"0.9.28");
  
- // 0.9.27: ordered pair/triplet fallback must preserve each card's domain event and sequence.
+ // 0.9.28: ordered pair/triplet fallback must preserve each card's domain event and sequence.
 const pairDomains=["love","work","money","investment","exam","car","home","travel","lost","petlost","timing","general"];
 for(const domain of pairDomains){
  for(const a of L.cards){
@@ -478,7 +478,7 @@ for(const domain of pairDomains){
  const triReverse=L.tripletRead(L.cards[32],L.cards[26],L.cards[0],domain,0);
  assert.notEqual(triForward.syntax,triReverse.syntax,domain+" triplet sequence must preserve order");
 }
-assert.equal(L.version,"0.9.27");
+assert.equal(L.version,"0.9.28");
 
 const directCar=L.interpret({question:"我12月份能买到车吗？",spread:"car",cards:[15,34,3,5,14,27,22,31,33]});
 assert.ok(directCar.answer.startsWith("直接回答："),"Lenormand report must answer the actual question first");
@@ -493,7 +493,7 @@ assert.match(directFeelings.answer,/感受|情绪|行动|回应/);
 const directThird=L.interpret({question:"对方是不是有第三者？",spread:"thirdparty",cards:[24,28,7,12,6,22,27,21,31]});
 assert.match(directThird.answer,/不能|认定|核查/);
 
- // 0.9.27: report must interpret each romance position as an answer to its actual sub-question.
+ // 0.9.28: report must interpret each romance position as an answer to its actual sub-question.
  const peach=L.interpret({question:"我什么时候能遇到桃花？",spread:"romance",cards:[29,15,27,36,33,31,26]});
  assert.match(peach.answer,/桃花并非完全没有动静/);
  assert.match(peach.answer,/私信|短信|聊天软件|明确邀约/);
@@ -520,7 +520,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
   assert.ok(report.positions.every(p=>!/本牌位负责核对|本领域对应|仍需与牌位职责及相邻牌互相验证/.test(p.reading)),spread+" must not use glossary boilerplate");
  }
 
- // 0.9.27: every one of the 36 cards must have a deep, domain-applied interpretation in every supported domain.
+ // 0.9.28: every one of the 36 cards must have a deep, domain-applied interpretation in every supported domain.
  const deepDomains={
   love:"感情里要落到双方真实互动",
   work:"工作里要落到岗位职责",
@@ -553,9 +553,9 @@ assert.match(directThird.answer,/不能|认定|核查/);
   }
   assert.equal(new Set(readings).size,36,domain+" all 36 card readings must be individually distinguishable");
  }
- assert.equal(L.version,"0.9.27");
+ assert.equal(L.version,"0.9.28");
 
- // 0.9.27: result polarity must be interpreted in the selected domain, not by one universal good/bad list.
+ // 0.9.28: result polarity must be interpreted in the selected domain, not by one universal good/bad list.
  const domainPolaritySamples={
   love:{positive:24,negative:8},
   work:{positive:14,negative:8},
@@ -579,4 +579,32 @@ assert.match(directThird.answer,/不能|认定|核查/);
    assert.ok(impact.note&&impact.note.length>3,domain+" card "+card.id+" must have a usable event note");
   }
  }
- assert.equal(L.version,"0.9.27");
+ assert.equal(L.version,"0.9.28");
+
+ // 0.9.28: every card has a concrete, field-specific event interpretation, not only generic core keywords.
+ const eventFrames=L.cards.map(c=>c.id);
+ const fullDomains=["love","work","money","exam","car","investment","home","lost","petlost","travel","timing","general"];
+ for(const domain of fullDomains){
+  const meanings=[];
+  for(const id of eventFrames){
+   const report=L.interpret({question:"这件事具体会怎样发展？",domain,spread:"three",cards:[id,((id)%36)+1,((id+1)%36)+1]});
+   const text=report.positions[0].reading;
+   assert.ok(text.length>120,domain+" card "+id+" must have a full consultation interpretation");
+   assert.ok(!/本牌位负责核对|本领域对应|仍需与牌位职责及相邻牌互相验证/.test(text),domain+" card "+id+" must not fall back to glossary language");
+   assert.ok(!/undefined|null/.test(text),domain+" card "+id+" must not contain missing values");
+   meanings.push(text);
+  }
+  assert.equal(new Set(meanings).size,36,domain+" must distinguish all 36 card meanings");
+ }
+ // Each spread's position text must apply the card to that position and field.
+ for(const [spread,def] of Object.entries(L.spreadDefinitions)){
+  if(spread==="grand_tableau")continue;
+  const cards=Array.from({length:def.count},(_,i)=>((i*5)%36)+1);
+  const report=L.interpret({question:"这件事接下来会怎样？",spread,domain:"work",cards});
+  assert.equal(report.positions.length,def.count);
+  assert.ok(report.positions.every((p,i)=>p.reading&&p.reading.length>45),spread+" position "+(i+1)+" must be answered");
+  assert.ok(report.positions.every(p=>p.reading.includes(p.card)),spread+" every position must name its actual drawn card");
+  assert.doesNotMatch(report.consultation.scenario,/undefined|null/);
+  assert.doesNotMatch(report.consultation.evidence,/undefined|null/);
+ }
+ assert.equal(L.version,"0.9.28");
