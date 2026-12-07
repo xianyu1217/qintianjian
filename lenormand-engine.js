@@ -809,10 +809,10 @@ function positionConsultationText(c,d,label,spread,index){
   return impact.value>0?"这件事的落点偏向"+note+"，有落实或改善的空间，但仍要看前面的关键环节能否走通。":impact.value<0?"最终卡在"+note+"这一类问题上；前面即使有机会，也不能直接当作已经办成。":"最后结果还没有定下来，重点要看"+note+"是否出现实际变化。";
  }
  if(role==="action"){
-  return active.includes(c.id)?"对方这边有机会出现"+note+"所代表的实际动作；要看是否主动、持续，而不是只看一时回应。":passive.includes(c.id)?"对方行动容易被"+note+"压住，短期更像犹豫、拖延或保持距离。":"这张牌还不足以确认对方会采取行动，需要结合触发条件和最终结果判断。";
+  return active.includes(c.id)?"对方这边有机会出现"+note+"所代表的实际动作；要看是否主动、持续，而不是只看一时回应。":passive.includes(c.id)?"对方行动容易被"+note+"压住，短期更像犹豫、拖延或保持距离。":"对方可能有想联系或考虑靠近的念头，但这张牌还不能证明会付诸行动，要结合触发条件和结果位判断。";
  }
  if(role==="risk"){
-  return impact.value<0?"眼下最需要处理的是"+note+"；它会直接拖慢事情，不能被其他有利牌带过。":impact.value>0?"这个原本需要留意的环节有缓冲空间，"+note+"反而可能成为解决入口。":"这里是需要核实的环节，重点确认"+note+"是否真的构成问题。";
+  return impact.value<0?"眼下最需要处理的是「"+label+"」："+note+"；它会直接拖慢事情，不能被其他有利牌带过。":impact.value>0?"「"+label+"」这个原本需要留意的环节有缓冲空间，"+note+"反而可能成为解决入口。":"「"+label+"」是需要核实的环节，重点确认"+note+"是否真的构成问题。";
  }
  if(role==="support"||role==="opportunity"){
   return impact.value>0?"能帮事情推进的是"+note+"，这是目前可以利用的条件。":impact.value<0?"原本可依靠的条件并不稳，"+note+"可能反过来消耗时间或资源。":"这项条件暂时没有明显助力，不能把它当作已经到位。";
@@ -820,7 +820,7 @@ function positionConsultationText(c,d,label,spread,index){
  if(role==="trigger")return "事情往下走的关键触发点是"+note+"；留意它是否出现，以及出现后有没有后续安排。";
  if(role==="location")return "优先核查"+note+"，把它当作排查方向，不当作已经确认的具体位置。";
  if(role==="person")return "这张牌指向"+note+"相关的人或接触环节，建议通过实际沟通和可核对信息确认。";
- if(role==="contract")return "这一环要落实到"+note+"，口头说法不够，最好核对书面条款和实际手续。";
+ if(role==="contract")return "「"+label+"」这一环要落实到"+note+"，口头说法不够，最好核对书面条款和实际手续。";
  if(role==="collection")return "这里重点看"+note+"是否真正到账或完成交接，不能只看对方承诺。";
  if(role==="expense")return "需要把"+note+"算进实际成本，避免只看表面价格或收入。";
  if(role==="movement")return "这张牌提示"+note+"，事情可能出现位置、安排或进度上的变化。";
@@ -876,7 +876,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else if(spread==="decision"&&analysis.intent==="comparison"){
   direct=analysis.verdict+"。最后还要把"+note(evidence[evidence.length-1])+"作为取舍条件，结合现实成本和可执行性决定。";
  }else{
-  direct="这次牌面反映的核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
+  direct=({love:"感情方面，",work:"工作方面，",money:"财务方面，",exam:"考试方面，",car:"购车方面，",home:"房产方面，investment:"投资方面，",lost:"失物方面，",petlost:"寻宠方面，travel:"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
  const why=[];
  if(outcome)why.push("结果落点："+outcome.card+"——"+note(outcome));
