@@ -44,11 +44,6 @@ assert.equal(tableauScenario.houses.length, 36);
 assert.ok(tableauScenario.scenario && tableauScenario.scenario.length > 100);
 assert.match(tableauScenario.scenario, /工作机会|正式沟通|合同条件/);
 assert.ok(tableauScenario.summary.includes(tableauScenario.scenario));
-assert.ok(tableauScenario.counterpartProfile, "Grand Tableau must expose an evidence-based counterpart profile");
-assert.ok(Array.isArray(tableauScenario.counterpartProfile.signals));
-assert.ok(tableauScenario.scenario.includes("对象线索"), "love Tableau narrative must explain counterpart clues");
-assert.ok(tableauScenario.scenario.includes("相识渠道"), "love Tableau narrative must distinguish meeting channel from relationship outcome");
-assert.ok(!/外貌|身高|具体职业/.test(tableauScenario.counterpartProfile.temperament), "counterpart profile must not invent unsupported identity details");
 
 
 // Position swap acceptance: move the outcome card into the risk slot and the risk card to outcome.
@@ -100,4 +95,9 @@ const tableau = L.interpret({
 assert.equal(tableau.positions.length, 36);
 assert.ok(tableau.positions.every(p => p.reading && p.reading.length > 20));
 assert.ok(tableau.answer.length > 100);
+assert.ok(tableau.counterpartProfile, "Grand Tableau must expose an evidence-based counterpart profile");
+assert.ok(Array.isArray(tableau.counterpartProfile.signals));
+assert.ok(tableau.scenario.includes("对象线索"), "love Tableau narrative must explain counterpart clues");
+assert.ok(tableau.scenario.includes("相识渠道"), "love Tableau narrative must distinguish meeting channel from relationship outcome");
+assert.ok(!/外貌|身高|具体职业/.test(tableau.counterpartProfile.temperament), "counterpart profile must not invent unsupported identity details");
 console.log("Lenormand cross-question acceptance tests passed.");
