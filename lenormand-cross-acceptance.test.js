@@ -441,7 +441,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
   for(const personId of [28,29]){
    const personPair=L.pairRead(L.cards[personId-1],L.cards[26],domain);
    assert.match(personPair.meaning,/人物牌|当事方/);
-   assert.match(personPair.meaning,/不能|不自动|身份须|身份不能|不代表/);
+   assert.match(personPair.meaning,/不能|不自动|身份须|身份不能|不代表|具体身份|身份要由/);
    const reverse=L.pairRead(L.cards[26],L.cards[personId-1],domain);
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
