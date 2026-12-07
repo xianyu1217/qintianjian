@@ -801,6 +801,91 @@ function spreadAnalysis(cs,spread,d,q){
  return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
+
+function positionConsultationText(c,d,label,spread,index){
+ const impact=cardImpact(c,d),role=positionRole(label,spread,index),note=impact.note;
+ const active=[1,9,12,17,27,31,33],passive=[6,7,8,21,23,36];
+ if(role==="outcome"){
+  return impact.value>0?"这件事的落点偏向"+note+"，有落实或改善的空间，但仍要看前面的关键环节能否走通。":impact.value<0?"最终卡在"+note+"这一类问题上；前面即使有机会，也不能直接当作已经办成。":"最后结果还没有定下来，重点要看"+note+"是否出现实际变化。";
+ }
+ if(role==="action"){
+  return active.includes(c.id)?"对方这边有机会出现"+note+"所代表的实际动作；要看是否主动、持续，而不是只看一时回应。":passive.includes(c.id)?"对方行动容易被"+note+"压住，短期更像犹豫、拖延或保持距离。":"这张牌还不足以确认对方会采取行动，需要结合触发条件和最终结果判断。";
+ }
+ if(role==="risk"){
+  return impact.value<0?"眼下最需要处理的是"+note+"；它会直接拖慢事情，不能被其他有利牌带过。":impact.value>0?"这个原本需要留意的环节有缓冲空间，"+note+"反而可能成为解决入口。":"这里是需要核实的环节，重点确认"+note+"是否真的构成问题。";
+ }
+ if(role==="support"||role==="opportunity"){
+  return impact.value>0?"能帮事情推进的是"+note+"，这是目前可以利用的条件。":impact.value<0?"原本可依靠的条件并不稳，"+note+"可能反过来消耗时间或资源。":"这项条件暂时没有明显助力，不能把它当作已经到位。";
+ }
+ if(role==="trigger")return "事情往下走的关键触发点是"+note+"；留意它是否出现，以及出现后有没有后续安排。";
+ if(role==="location")return "优先核查"+note+"，把它当作排查方向，不当作已经确认的具体位置。";
+ if(role==="person")return "这张牌指向"+note+"相关的人或接触环节，建议通过实际沟通和可核对信息确认。";
+ if(role==="contract")return "这一环要落实到"+note+"，口头说法不够，最好核对书面条款和实际手续。";
+ if(role==="collection")return "这里重点看"+note+"是否真正到账或完成交接，不能只看对方承诺。";
+ if(role==="expense")return "需要把"+note+"算进实际成本，避免只看表面价格或收入。";
+ if(role==="movement")return "这张牌提示"+note+"，事情可能出现位置、安排或进度上的变化。";
+ if(role==="evidence")return "这里提供的是"+note+"的核验方向；没有现实证据前，不宜据此认定事实。";
+ return "放在"+d+"这个问题里，这张牌主要落在"+note+"上。";
+}
+function consultationAdvice(d,intent,spread){
+ if(intent==="action")return d==="love"?"别替对方补足没有发生的行动。给对方留出回应空间，观察是否主动发起联系、提出见面并持续兑现。":"把下一步落实为可核对的动作和时间点，不要只凭口头表示判断事情已经推进。";
+ if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
+ if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
+ if(intent==="timing")return "先盯住牌面指出的触发信号，同时处理延迟因素；等通知、约定、手续或实际行动出现，再收窄时间判断。";
+ if(intent==="location")return d==="petlost"?"从最后出现地点向外逐段排查，并同步联系邻居、商户、兽医和收容机构；不要只依赖牌面定位。":"按最后确认的位置和时间倒推，优先检查牌面指向的环境与经手环节。";
+ if(d==="car")return "先核验车况、事故维修记录、贷款总成本、合同费用和过户条件；这些没有确认前，不要先付不可退的定金。";
+ if(d==="money"||d==="investment")return "把账面机会和实际到账分开，逐项核对本金、费用、现金流及退出条件，不要只凭乐观信号扩大投入。";
+ if(d==="exam")return "用模拟题和错题检验真实掌握程度，把时间优先留给最薄弱的知识点，并预留临场检查时间。";
+ if(d==="work")return "把岗位职责、薪酬、入职时间和书面合同问清楚，重要进展以正式通知为准。";
+ if(d==="home")return "核实房屋状况、产权或租赁资格、合同条款、贷款和额外费用，别只根据口头承诺做决定。";
+ if(d==="travel")return "再次确认交通、住宿、证件和预订信息，并准备延误或改期方案。";
+ if(d==="lost"||d==="petlost")return "按牌面提示的环境逐项实地排查，并询问可能接触过物品／宠物的人；把搜索范围建立在最后出现地点上。";
+ return "先处理报告中指出的关键阻碍，再推进最有把握的一步；每一步都以实际反馈核实，不要把可能性当成已经发生。";
+}
+function buildConsultation(cs,d,spread,q,analysis){
+ const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
+ const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
+ const blockers=evidence.filter(x=>x.value<0);
+ const note=x=>x?cardImpact(cs[x.positionNumber-1],d).note:"";
+ let direct="";
+ if(analysis.intent==="action"){
+  const ie=analysis.intentEvidence||{};
+  if(spread==="contact"){
+   direct=ie.score>=2?"对方并非完全没有联系意愿，牌面显示有机会出现主动联系或消息；但能否真正发出来，还要看阻碍是否松动、触发机会是否出现。":ie.score<=-2?"这次更偏向对方短期不会主动联系。即使心里有想法，现实中的顾虑或距离也压着行动，暂时不要把等待当成确定会有消息。":"对方是否联系还没有形成明确结果：有想法或触发机会，不代表一定会主动发消息，近期更像边观察边等待。";
+  }else{
+   direct=analysis.verdict+"。这次要判断的是"+(ie.actionSubject||"实际行动")+"能否真正发生，不把意愿、机会或口头表态当作已经行动。";
+  }
+ }else if(analysis.intent==="feelings"){
+  direct=analysis.verdict+"。这里反映的是牌面呈现的情绪倾向，不等于对方已经决定发展关系；最后仍要看可观察的回应和持续投入。";
+ }else if(analysis.intent==="thirdparty"){
+  direct=analysis.verdict+"。这组牌最多提示需要核查的关系线索，不能单凭牌面认定出轨或第三者存在。";
+ }else if(analysis.intent==="timing"){
+  const trigger=evidence.filter(x=>x.role==="trigger"),delay=evidence.filter(x=>x.role==="risk");
+  direct=analysis.verdict+"。时间上先看"+(trigger.map(x=>x.card+"带来的"+note(x)).join("、")||"事情何时出现明确触发")+(delay.length?"；需要留意"+delay.map(x=>x.card+"所示"+note(x)).join("、"):"")+"。这表示节奏和条件，不硬编具体日期。";
+ }else if(analysis.intent==="location"){
+  direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
+ }else if(analysis.intent==="success"){
+  const blocked=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
+  if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答：目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
+  else if(outcome?.value>0&&blockers.length)direct="直接回答：有机会，但不是一路顺利。结果位有利，关键过程仍有卡点；先解决"+blockers.slice(0,2).map(x=>note(x)).join("、")+"，才有机会把结果真正落实。";
+  else if(outcome?.value<0)direct="直接回答：目前偏向不顺，短期内成功条件不足。主要问题落在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"，不宜只凭前面的机会信号认定会成功。";
+  else direct="直接回答：目前还不能下肯定或否定结论。牌面显示关键条件尚未完全落实，需继续核实"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"。";
+  if(direct.indexOf("直接回答：")!==0)direct="直接回答："+direct;
+ }else if(analysis.intent==="suitability"){
+  direct=analysis.verdict+"。是否适合，关键不在表面机会，而在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"实际成本、长期稳定性和个人承受能力")+"能否接受。";
+ }else if(spread==="decision"&&analysis.intent==="comparison"){
+  direct=analysis.verdict+"。最后还要把"+note(evidence[evidence.length-1])+"作为取舍条件，结合现实成本和可执行性决定。";
+ }else{
+  direct="这次牌面反映的核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")。";
+ }
+ const why=[];
+ if(outcome)why.push("结果落点："+outcome.card+"——"+note(outcome));
+ if(supports.length)why.push("有利条件："+supports.slice(0,2).map(x=>x.card+"（"+note(x)+"）").join("、"));
+ if(blockers.length)why.push("主要卡点："+blockers.slice(0,3).map(x=>x.card+"（"+note(x)+"）").join("、"));
+ const scenario=analysis.scenario||"";
+ return {direct,evidence:why.join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
+}
+
 function interpret(input){
  let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
  if(!cs.length)throw Error("没有可识别的雷诺曼牌");
@@ -816,7 +901,7 @@ function interpret(input){
  const intent=analysis.intent;
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:readPositions(cs,spread,d),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,scenario:analysis.scenario,answer:analysis.summary+" 本题重点看"+r.focus+"。牌面主线："+chain+"。",timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i)})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.23",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.24",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
