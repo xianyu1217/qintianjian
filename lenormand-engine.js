@@ -83,8 +83,8 @@ const domainPairRules={
 };
 function domainPairMeaning(a,b,d){const rules=domainPairRules[d];return rules&&rules[a.id+"-"+b.id]||null;}
 function domainCardEvent(c,d){
- const note=consultationCardMeaning(c,d,"","",0)||cardImpact(c,d).note||"";
- return note.split("；")[0]||c.keyword;
+ const profile=deepCardProfiles[c.id];
+ return profile?profile[0]:(cardEventNotes[c.id]||c.keyword);
 }
 function compositionalPair(a,b,d){
  const ca=pairClass(a,d),cb=pairClass(b,d),domain=domains[d][0];
