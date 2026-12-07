@@ -690,6 +690,41 @@ function scenarioNarrative(cs,spread,d,analysis){
   const m=Math.floor((cs.length-1)/2),z=cs.length-1;
   story="把这次"+(d==="love"?"感情":domains[d][0])+"问题放进现实过程：开头由"+n(0)+"带出"+e(0)+"；推进到中段，关键转折落在"+n(m)+"，表现为"+e(m)+"；最后由"+n(z)+"收束，显示"+e(z)+"。中途若出现沟通、手续、资金或现实安排变化，应重新核对后续走向，而不是只凭结果牌定论。";
  }
+ // Question-intent layer: identical cards must tell a different event story when the user asks a different question.
+ const roles=cs.map((c,i)=>({card:c,index:i,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,label:positionLabel(spread,i,d)}));
+ const pick=(wanted,reverse=false)=>{const xs=roles.filter(x=>wanted.includes(x.role));return reverse?xs[xs.length-1]||null:xs[0]||null;};
+ const describe=x=>x?("第"+(x.index+1)+"张「"+x.card.name+"」"+e(x.index)):"牌阵没有单独设置这一职责位";
+ const resultSlot=pick(["outcome"],true)||roles[roles.length-1];
+ const riskSlots=roles.filter(x=>x.role==="risk"||x.impact<0).slice(0,2);
+ const supportSlots=roles.filter(x=>["support","opportunity","trigger","action","contract","collection"].includes(x.role)&&x.impact>0).slice(0,2);
+ const triggerSlots=roles.filter(x=>x.role==="trigger");
+ let intentStory="";
+ if(analysis.intent==="success"){
+  const domainScene={love:"关系能否从好感、接触走到明确交往",work:"机会能否经过面试反馈、岗位确认和书面条件后真正录用",money:"收入或回款能否扣除支出后真正留在手里",exam:"复习掌握能否转化为临场答题和正式成绩",car:"车源、车况、预算、贷款与交付能否逐项谈妥",home:"房屋实况、资金、合同和交接能否全部落实",investment:"收益机会能否经受风险、流动性和退出条件检验",travel:"交通、手续和行程安排能否衔接并按计划成行"}[d]||"事情能否从机会推进到最后落实";
+  intentStory="【按成功问题推演】这次真正要回答的是："+domainScene+"。结果落点由"+describe(resultSlot)+"决定";
+  if(supportSlots.length)intentStory+="；能把事情往前推的条件是"+supportSlots.map(describe).join("，");
+  if(riskSlots.length)intentStory+="；最容易让结果落空或延期的环节是"+riskSlots.map(describe).join("，");
+  intentStory+="。所以不能只看到中途出现机会就说成功，必须确认结果位所代表的最后一步是否兑现。";
+ }else if(analysis.intent==="suitability"){
+  const domainFit={love:"双方的相处方式、关系期待与投入是否匹配",work:"岗位内容、薪酬、团队环境和长期发展是否值得接受",money:"收入稳定性、资金占用和实际支出是否在承受范围内",exam:"目标难度、备考基础、时间投入与通过收益是否匹配",car:"车况、总价、贷款压力、养车成本和实际需求是否匹配",home:"房屋条件、地段、产权、贷款与长期居住需求是否匹配",investment:"标的风险、资金期限、波动承受力和退出机制是否匹配"}[d]||"机会、成本、风险和长期承受能力是否匹配";
+  intentStory="【按适合性问题推演】这次不是问能不能办成，而是问："+domainFit+"。可利用的条件是"+(supportSlots.map(describe).join("；")||"牌面暂未显示明确助力")+"；需要付出的代价或承受的风险是"+(riskSlots.map(describe).join("；")||"牌面未突出明显风险")+"。即使结果位有利，也不代表这件事一定适合长期选择；关键是风险和成本是否在你能接受的范围内。";
+ }else if(analysis.intent==="action"){
+  const actionSlot=pick(["action"],true)||pick(["trigger"],true)||resultSlot;
+  const triggerSlot=pick(["trigger"]);
+  intentStory="【按实际行动问题推演】这次判断的不是对方心里有没有想法，而是"+(analysis.intentEvidence?.actionSubject||"相关行动")+"会不会发生。行动线索集中在"+describe(actionSlot)+"；可能促成行动的契机是"+describe(triggerSlot)+"；最后是否真正做出来，仍要回到"+describe(resultSlot)+"。";
+  if(riskSlots.length)intentStory+="目前最可能让行动停在口头或想法阶段的是"+riskSlots.map(describe).join("；")+"。";
+  intentStory+="现实中要以主动联系、明确邀约、正式回复、付款或交付等可观察动作作为验证。";
+ }else if(analysis.intent==="feelings"){
+  const warm=roles.filter(x=>[9,18,24,25,30,31,32].includes(x.card.id));
+  const reserve=roles.filter(x=>[6,7,8,21,23,36].includes(x.card.id));
+  intentStory="【按情感态度问题推演】牌面中的情绪线索主要来自"+(warm.map(describe).slice(0,2).join("；")||"没有集中出现的情感牌")+"；保留、顾虑或距离感来自"+(reserve.map(describe).slice(0,2).join("；")||"没有特别突出的防备信号")+"。这更适合描述对方可能呈现的情绪状态，不能当作对方亲口承认；是否愿意发展关系，还要看后续行动位和结果位。";
+ }else if(analysis.intent==="timing"){
+  const tempo=cs.map((c,i)=>({card:c,index:i})).filter(x=>x.card.tempo==="快"||x.card.tempo==="慢");
+  const fast=tempo.filter(x=>x.card.tempo==="快").length,slow=tempo.filter(x=>x.card.tempo==="慢").length;
+  const pace=fast>slow?"整体节奏偏快，触发条件出现后较容易较快推进":slow>fast?"整体节奏偏慢，更像先经历等待、流程或现实条件成熟":"整体节奏中等，通常要先出现信号，再逐步落实";
+  intentStory="【按时间问题推演】最值得观察的启动信号是"+(triggerSlots.map(describe).join("；")||describe(roles[0]))+"；主要拖延因素是"+(riskSlots.map(describe).join("；")||"牌面没有指出单一的强延迟点")+"。"+pace+"。最终阶段由"+describe(resultSlot)+"收束。这里给的是节奏和触发条件，不把牌速硬换算成没有依据的具体日期。";
+ }
+ if(intentStory)story+=" "+intentStory;
  const conflict=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
  return story+(conflict?" 这条发展线并非毫无阻力：牌阵出现相互牵制的信号，要把过程卡点与最后结果分开看。":" 以上是牌面组合给出的情境推演，不代表现实必然照此发生；应以实际消息、行动、手续、资金或可核实环境变化为准。");
 }
@@ -831,7 +866,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
- const scenario=scenarioNarrative(cs,spread,d,{contradictions});
+ const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
  return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
