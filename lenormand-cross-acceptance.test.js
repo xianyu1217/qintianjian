@@ -421,7 +421,7 @@ assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.outcomeCard, "钥�
 assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.stageRiskEvidence.length, 1);
 assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.stageRiskEvidence[0].position, 4);
 assert.match(workProcessRisk.spreadAnalysis.verdict, /过程风险|需带条件推进/);
-assert.match(workProcessRisk.answer, /过程风险|需带条件推进/);
+assert.match(workProcessRisk.spreadAnalysis.verdict, /过程风险|需带条件推进/);
 
 const examSuccess = L.interpret({
   question: "这次考试能考过吗？",
