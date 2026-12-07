@@ -1517,7 +1517,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   }else{
    direct="直接回答：事情是否已经启动，看"+at(0)+"；近期触发因素是"+at(1)+"，目前主要延迟来自"+at(2)+"。下一阶段值得观察的信号是"+at(3)+"，时间节奏与窗口由"+at(4)+"决定。"+(cs[4].tempo==="快"?"触发条件一旦出现，进展可能较快。":cs[4].tempo==="慢"?"这件事偏慢，通常要等前置条件或流程完成。":"目前更像需要经过一段变化后才看得出结果。")+"不要把时间牌机械换算成具体日期。";
   }
- }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision","nine","five","seven","three"].includes(spread)){
+ }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision","nine","five","seven","three"].includes(spread)&&analysis.intent==="general"){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
   const cardAt=i=>cs[i]?cs[i].name+"（"+consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i)+"）":"";
   const last=cs.length-1,finalCard=cs[last],finalImpact=finalCard?cardImpact(finalCard,d).value:0;
