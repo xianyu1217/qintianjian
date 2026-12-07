@@ -51,7 +51,7 @@ const pair={
 "35-14":"工作岗位、职场稳定","35-31":"工作落实","35-21":"工作卡住","35-27":"工作合同",
 "36-21":"沉重阻碍","36-31":"考验后出现结果","36-24":"感情负担","36-35":"工作责任重"
 };
-function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚|第三者|出轨|暧昧|他对我|她对我/],["home",/买房|房子|房屋|租房|搬家|换房|居住/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用/],["investment",/投资|股票|基金|证券|买入|卖出|持仓|止盈|止损|交易标的|理财产品/],["money",/财运|钱|收入|赚钱|回款|欠款|生意|资金|工资|交易/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买.{0,3}车|车.{0,6}买|购车|车子|车辆|提车|贷款买车/],["petlost",/宠物|猫咪|猫|狗狗|小狗|小猫|走失|走丢|跑丢|不见了/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
+function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚|第三者|出轨|暧昧|他对我|她对我/],["home",/买房|房子|房屋|租房|搬家|换房|居住/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用|offer|聘用/],["investment",/投资|股票|基金|证券|买入|卖出|持仓|止盈|止损|交易标的|理财产品/],["money",/财运|钱|收入|赚钱|回款|欠款|生意|资金|工资|交易/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买.{0,3}车|车.{0,6}买|购车|车子|车辆|提车|贷款买车/],["petlost",/宠物|猫咪|猫|狗狗|小狗|小猫|走失|走丢|跑丢|不见了/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
 function normalize(input){return(input||[]).map((v,i)=>{let c=typeof v==="number"?cards[v-1]:typeof v==="string"?cards.find(x=>x.name===v):v&&cards[v.id-1];return c?{...c,position:i+1}:null}).filter(Boolean);}
 function score(cs){return cs.reduce((s,c)=>s+(c.tone==="吉"?1:c.tone==="凶"?-1:0),0);}
 function pairClass(c,d){
@@ -579,7 +579,7 @@ function questionIntent(q=""){
  if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进)|是否.*(联系|回复|见面|付款|交付)|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|适合.{0,8}吗|适合.{0,8}不|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/能不能|能否|会成功吗|能成功|能买到|能通过|通过考试|考试通过|顺利通过|能成吗|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|能买到|能买下来|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -952,6 +952,31 @@ function spreadAnalysis(cs,spread,d,q){
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
+ const outcomeCard=cs[cs.length-1],outcomeImpact=cardImpact(outcomeCard,d).value;
+ const domainEvidenceMap={
+  work:{positive:[14,15,19,27,31,33,35],risk:[6,7,8,10,21,23,36]},
+  money:{positive:[15,27,31,33,34],risk:[6,8,10,21,23,36]},
+  exam:{positive:[16,26,27,31,33],risk:[6,8,11,12,21,23,36]},
+  car:{positive:[3,15,19,25,27,31,33,34,35],risk:[6,7,8,10,21,23,36]},
+  home:{positive:[4,15,17,19,25,27,31,33,34,35],risk:[6,8,10,21,23,36]},
+  investment:{positive:[15,16,26,27,31,33,34],risk:[6,7,8,10,21,23,36]},
+  love:{positive:[9,18,24,25,27,30,31,33],risk:[6,7,8,11,21,23,36]},
+  travel:{positive:[2,3,9,17,20,27,31,33],risk:[6,8,10,21,23,36]},
+  lost:{positive:[1,4,18,20,27,33],risk:[6,8,10,21,23,36]},
+  petlost:{positive:[4,5,18,20,27,33],risk:[6,7,8,10,21,23,36]},
+  general:{positive:[1,2,9,12,17,27,31,33],risk:[6,7,8,10,21,23,36]}
+ };
+ const domainEvidenceRule=domainEvidenceMap[d]||domainEvidenceMap.general;
+ const domainEvidence=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter(x=>domainEvidenceRule.positive.includes(x.cardId)||domainEvidenceRule.risk.includes(x.cardId));
+ const domainPositive=domainEvidence.filter(x=>domainEvidenceRule.positive.includes(x.cardId));
+ const domainRisk=domainEvidence.filter(x=>domainEvidenceRule.risk.includes(x.cardId));
+ const outcomeAssessment={
+  domain:d,outcomeCard:outcomeCard.name,outcomeValue:outcomeImpact,
+  criticalBlockers:(crossPosition.criticalBlockers||[]).map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
+  positiveProcess:domainPositive.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
+  riskProcess:domainRisk.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
+  rule:"结果位决定趋势方向；关键阻碍决定是否能落地；领域过程牌只作条件证据，不以吉牌数量代替现实核验。"
+ };
  const roleGroups=Object.fromEntries(["action","trigger","risk","support","outcome","contract","evidence"].map(role=>[role,weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role===role)]));
  const outcomeSlots=roleGroups.outcome.length?roleGroups.outcome:[{...weighted[weighted.length-1],card:cs[cs.length-1]}];
  const actionSignalIds=[1,2,9,12,17,18,24,27,31,33],blockedSignalIds=[6,7,8,21,23,36];
@@ -1054,6 +1079,15 @@ function spreadAnalysis(cs,spread,d,q){
  }else if(intent==="location"){
   verdict=d==="petlost"?"宠物位置不能只靠牌面锁定；先回到最后出现地点，检查附近可藏身空间，并同步询问邻里、商户、兽医与收容机构。":cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
  }
+ if(intent==="success"){
+  const hard=outcomeAssessment.criticalBlockers;
+  const processRisk=outcomeAssessment.riskProcess;
+  const processGood=outcomeAssessment.positiveProcess;
+  if(outcomeImpact<0||hard.length>=2)verdict="结果位或多个关键检查位偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"关键流程")+"，不能把过程中的机会当成成功";
+  else if(outcomeImpact>0&&hard.length===1)verdict="结果位有利，但"+hard[0].position+"位"+hard[0].card+"仍是必须解决的卡点；属于有机会、需先排除阻碍";
+  else if(outcomeImpact>0)verdict="结果位偏有利，"+domains[d][1]+"；"+(processGood.length?"过程牌也出现"+processGood.slice(0,3).map(x=>x.card).join("、")+"等领域条件支持":"但过程证据尚不充分")+",最终仍以实际通知、付款、成绩、签约或交付为准";
+  else verdict="结果位没有给出明确的成败信号，当前条件仍未定型；需要核实"+(processRisk.slice(0,2).map(x=>x.card).join("、")||"关键流程")+"，再判断能否落实";
+ }
  if(["general","success","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
  }
@@ -1091,7 +1125,7 @@ function spreadAnalysis(cs,spread,d,q){
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
- return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 
@@ -1838,11 +1872,15 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
  }else if(analysis.intent==="success"){
    const fieldLead={exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，",travel:"出行方面，",lost:"寻物方面，",petlost:"寻宠方面，"}[d]||"这件事上，";
-   const blockerText=blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome)||"关键条件";
-   if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+fieldLead+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍要等关键手续、行动或实际结果完成，不能把机会提前当成已经成功。";
-   else if(outcome?.value>0&&blockers.length)direct="直接回答："+fieldLead+"有机会，但不是一路顺利。结果位有利，关键过程仍有卡点；先解决"+blockerText+"，才有机会把结果真正落实。";
-   else if(outcome?.value<0)direct="直接回答："+fieldLead+"目前偏向不顺，短期内成功条件不足。主要问题落在"+blockerText+"，不宜只凭前面的机会信号认定会成功。";
-   else direct="直接回答："+fieldLead+"目前还不能下肯定或否定结论。牌面显示关键条件尚未完全落实，需继续核实"+blockerText+"。";
+   const assessment=analysis.outcomeAssessment||{};
+   const hard=(assessment.criticalBlockers||[]);
+   const processRisk=(assessment.riskProcess||[]);
+   const processGood=(assessment.positiveProcess||[]);
+   const blockerText=hard.map(x=>x.card+"（"+x.note+"）").join("、")||processRisk.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||note(outcome)||"关键条件";
+   if(assessment.outcomeValue>0&&!hard.length)direct="直接回答："+fieldLead+"牌面倾向有机会办成，结果位「"+assessment.outcomeCard+"」给出正面落点"+(processGood.length?"，过程中的"+processGood.slice(0,3).map(x=>x.card).join("、")+"也提供了相应条件":"，但过程证据还不算充分")+"。这不是保证成功，仍要以正式通知、实际到账、成绩、合同或交付完成为准。";
+   else if(assessment.outcomeValue>0&&hard.length)direct="直接回答："+fieldLead+"有机会，但不能说稳成。结果位「"+assessment.outcomeCard+"」偏正面，真正卡点在"+blockerText+"；先把这个环节解决，结果才有机会落实。";
+   else if(assessment.outcomeValue<0)direct="直接回答："+fieldLead+"目前偏向不顺，短期成功条件不足。主要问题落在"+blockerText+"，不宜只凭前面的机会信号认定会成功。";
+   else direct="直接回答："+fieldLead+"目前还不能下肯定或否定结论。结果位没有明确落定，需继续核实"+blockerText+"，再判断能否落实。";
   }else if(analysis.intent==="suitability"){
   direct=analysis.verdict+"。是否适合，关键不在表面机会，而在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"实际成本、长期稳定性和个人承受能力")+"能否接受。";
  }else if(spread==="decision"&&analysis.intent==="comparison"){
@@ -1883,5 +1921,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.40",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.41",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
