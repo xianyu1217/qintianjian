@@ -10,7 +10,7 @@ const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",qu
  // v0.9.44: browser report and copied report must both expose the same event model.
  assert.match(page,/具体事件推演｜按牌阵结构串联/);
  assert.match(page,/r\.eventModel\?\.narrative/);
- assert.match(page,/r\.eventModel\?\.stages/);
+ assert.ok(page.includes("r.eventModel.stages"),"event stages must render in the browser report");
 
 console.log("Lenormand engine tests passed.");
 for(const [spread,def] of Object.entries(L.spreadDefinitions)){
