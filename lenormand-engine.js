@@ -228,10 +228,26 @@ function tripletRead(a,b,c,d,index){
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
  const end=z==="message"?"以消息、答复或文件显现":z==="opportunity"?"形成可推进的机会":z==="complication"?"以延迟、损耗或复杂情况收尾":z==="ending"?"走向阶段结束或中止":z==="relationship"?"落在关系态度与互动上":z==="resource"?"最终体现为资金或资源结果":z==="institution"?"由制度、合同或机构决定":"落到"+c.keyword+"所代表的现实结果";
- const eventChain="先出现"+domainCardEvent(a,d)+"，随后发展为"+domainCardEvent(b,d)+"，最后落到"+domainCardEvent(c,d)+"。";
+ const firstEvent=domainCardEvent(a,d),middleEvent=domainCardEvent(b,d),lastEvent=domainCardEvent(c,d);
+ const middleClause=y==="complication"?"但中间卡在"+middleEvent:
+  y==="message"?"随后通过"+middleEvent+"传递或确认":
+  y==="movement"?"接着发生"+middleEvent:
+  y==="institution"?"随后进入"+middleEvent:
+  y==="resource"?"接下来牵涉"+middleEvent:
+  y==="relationship"||y==="person"?"之后由"+middleEvent+"这一人物／互动环节承接":
+  y==="ending"?"中途出现"+middleEvent:
+  "接着经过"+middleEvent;
+ const endingClause=z==="complication"?"最后问题落在"+lastEvent:
+  z==="ending"?"最终走向"+lastEvent:
+  z==="message"?"最后以"+lastEvent+"显现":
+  z==="opportunity"?"由此打开"+lastEvent:
+  z==="institution"?"最终由"+lastEvent+"决定":
+  z==="resource"?"最后落实到"+lastEvent:
+  "最后表现为"+lastEvent;
+ const eventChain="事情先从"+firstEvent+"开始，"+middleClause+"，"+endingClause+"。这三张不是三个孤立关键词，而是起点、转折和落点的连续关系。";
  const chain=contextual||eventChain;
  const check={petlost:"将熟悉环境、安静藏身处、邻里目击、社区消息与移动路线逐项核实；同步联系附近兽医、收容机构和动物救援组织。",love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",investment:"核对标的基本面、交易费用、仓位规模、流动性和退出条件；牌面不能替代独立研究或风险管理。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
- return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":"事件起点")+" → "+(y==="complication"?"受阻":y==="movement"?"变化":y==="message"?"沟通": "过程发展")+" → "+(z==="ending"?"收尾":z==="opportunity"?"突破":z==="complication"?"风险显现":"结果落点")};
+ return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":x==="relationship"?"关系互动先行":x==="resource"?"资源条件先行":"事件起点")+" → "+(y==="complication"?"关键受阻":y==="movement"?"发生变化":y==="message"?"沟通确认":y==="institution"?"进入正式流程":y==="resource"?"资源调动":y==="relationship"?"互动发展":"过程推进")+" → "+(z==="ending"?"阶段收尾":z==="opportunity"?"出现突破":z==="complication"?"风险落地":z==="message"?"消息确认":z==="resource"?"资金／资源落点":"结果显现")};
 }
 function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
 function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
@@ -1034,6 +1050,47 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
   + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。牌间关系："+relationNarrative+"。三牌事件段："+tripletNarrative+"。";
  return {geometry,axisReadings,relations,relationNarrative,tripletChains,tripletNarrative,roleStages,evidenceLedger:ledger,roleCounts,structuralNarrative,method:"每张牌以唯一牌位编号记账；相邻组合和交叉轴线用于解释关系，不重复计入总分。"};
 }
+
+function buildSpreadEventModel(cs,spread,d){
+ const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
+ const specs={
+  three:[["起因到结果",[0,1,2]]],
+  five:[["当前条件与主要矛盾",[0,1,2]],["阻碍如何影响行动与结果",[2,3,4]]],
+  seven:[["事情如何启动",[0,1,2]],["外部变化与主要阻碍",[2,3,4]],["阻碍之后如何推进",[4,5,6]]],
+  nine:[["上排：背景与外部条件",[0,1,2]],["中排：当前核心与临近变化",[3,4,5]],["下排：应对资源与结果趋势",[6,7,8]],["左列：背景到可用资源",[0,3,6]],["中列：潜在因素到发展基础",[1,4,7]],["右列：外部环境到结果",[2,5,8]]],
+  decision:[["A方案：条件、趋势与共同取舍",[0,1,4]],["B方案：条件、趋势与共同取舍",[2,3,4]]],
+  timing:[["事件启动、触发与延迟",[0,1,2]],["延迟之后的信号与时间窗口",[2,3,4]]],
+  lost:[["物品状态与原处环境",[0,1,2]],["环境线索与移动／经手因素",[2,3,4]],["移动线索到寻找方向",[4,5,6]],["寻找阻碍与找回趋势",[6,7,8]]],
+  work:[["职业处境、岗位机会与招聘方",[0,1,2]],["招聘方、竞争因素与自身优势",[2,3,4]],["优势如何面对阻碍并推动沟通",[4,5,6]],["沟通、合同条件与最终落实",[6,7,8]]],
+  money:[["当前资金与收入来源",[0,1,2]],["进账如何被支出与损耗影响",[2,3,4]],["损耗、回款与可用资源",[4,5,6]],["资源、风险控制与财务趋势",[6,7,8]]],
+  exam:[["基础、掌握程度与复习效率",[0,1,2]],["复习效率、薄弱环节与考试条件",[2,3,4]],["考试条件、临场表现与准备",[4,5,6]],["准备、提升重点与成绩趋势",[6,7,8]]],
+  car:[["预算、车源与车辆状况",[1,2,3]],["车辆状况、卖方与贷款手续",[3,4,5]],["手续、谈价与交付安排",[5,6,7]],["交付安排与交易结果",[6,7,8]]],
+  travel:[["出行准备、交通与外部环境",[0,1,2]],["外部环境、预订手续与延误风险",[2,3,4]],["风险变化、行程调整与能否成行",[4,5,6]]],
+  relationship:[["双方处境与各自诉求",[0,1,2]],["对方态度与双方实际互动",[1,3,4]],["互动、阻碍与近期走向",[4,5,6]]],
+  feelings:[["表层态度、关注点与内在动机",[0,1,2]],["动机、顾虑与可观察表现",[2,3,4]]],
+  contact:[["对方状态、联系意愿与阻碍",[0,1,2]],["阻碍、触发契机与实际联系结果",[2,3,4]]],
+  reconciliation:[["双方状态与关系根源",[0,1,2]],["关系根源、情感连接与现实阻碍",[2,3,4]],["情感连接、阻碍与复合趋势",[4,5,6]]],
+  romance:[["当前状态、桃花信号与相识场景",[0,1,2]],["相识场景、对象特征与互动契机",[2,3,4]],["互动契机、时间阻力与恋爱结果",[4,5,6]]],
+  thirdparty:[["关系现状、对方态度与外部迹象",[0,1,2]],["外部迹象、实际互动与信息透明度",[2,3,4]],["信息透明度、竞争因素与现实核验",[4,5,6]],["现实核验、风险与关系趋势",[6,7,8]]],
+  housing:[["居住需求、预算与房源",[0,1,2]],["房源、房屋状况与卖方配合",[2,3,4]],["卖方、合同手续与交易阻碍",[4,5,6]],["阻碍、时间安排与最终落实",[6,7,8]]],
+  investment:[["资金、标的与市场环境",[0,1,2]],["市场环境、收益来源与主要风险",[2,3,4]],["风险、流动性与信息判断",[4,5,6]],["信息依据、退出条件与交易趋势",[6,7,8]]],
+  petlost:[["宠物状态、熟悉范围与藏身环境",[0,1,2]],["藏身环境、周边空间与接触者",[2,3,4]],["接触者、移动方向与优先搜索区域",[4,5,6]],["搜索区域、现实阻碍与寻回趋势",[6,7,8]]]
+ };
+ const groups=specs[spread]||[["事件起点、过程与结果",Array.from({length:cs.length},(_,i)=>i).slice(0,3)]];
+ const stages=groups.map(([name,indexes],n)=>{
+  const cardsAt=indexes.map(i=>cs[i]);
+  const positions=indexes.map(i=>({position:i+1,label:labels[i]||("第"+(i+1)+"张"),card:cs[i].name,role:positionRole(labels[i]||"",spread,i),meaning:consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),impact:cardImpact(cs[i],d).value}));
+  const combined=cardsAt.length===3?tripletRead(cardsAt[0],cardsAt[1],cardsAt[2],d,n):cardsAt.length===2?pairRead(cardsAt[0],cardsAt[1],d):null;
+  const reading=combined?combined.reading:positions.map(x=>x.label+"落"+x.card+"，"+x.meaning).join("；");
+  return{name,positions:positions.map(x=>x.position),cards:cardsAt.map(x=>x.name),reading,flow:combined?.flow||"牌位核验",source:combined?.source||"position-based",details:positions};
+ });
+ const covered=[...new Set(stages.flatMap(x=>x.positions))].sort((a,b)=>a-b);
+ const uncovered=cs.map((_,i)=>i+1).filter(n=>!covered.includes(n));
+ const coverageNote=uncovered.length?"另有第"+uncovered.join("、")+"张为独立核验位："+uncovered.map(n=>labels[n-1]+"落"+cs[n-1].name).join("；")+"。":"所有牌位均已进入至少一条事件关系链。";
+ const narrative=stages.map((x,i)=>"第"+(i+1)+"段「"+x.name+"」："+x.reading).join(" ");
+ return{spread,domain:d,stages,coveredPositions:covered,uncoveredPositions:uncovered,coverageNote,narrative,method:"双牌按先后顺序解释起因与落点；三牌按起点、转折、结果组织为事件句。不同轴线只作结构互证，同一实体牌不重复计分。"};
+}
+
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
  const criticalIndexes=criticalPositionsBySpread[spread]||[];
@@ -1228,8 +1285,9 @@ function spreadAnalysis(cs,spread,d,q){
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
- const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
- return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ const eventModel=buildSpreadEventModel(cs,spread,d);
+ const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence,eventModel});
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 
@@ -2025,5 +2083,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.43",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.44",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
