@@ -596,7 +596,7 @@ function nineGridAnalysis(cs,d){
  return {center:{card:cs[4].name,meaning:impact(cs[4]).note},lines:lines.map(x=>({...x,cardNames:x.cards.map(c=>c.name),score:score(x.cards),reading:x.purpose+"："+x.cards.map(c=>c.name+"（"+impact(c).note+"）").join("→")+"。"})),columns:{background:score([cs[0],cs[3],cs[6]]),core:score([cs[1],cs[4],cs[7]]),outcome:score([cs[2],cs[5],cs[8]])},rows:{influences:score(rows[0]),current:score(rows[1]),landing:score(rows[2])}};
 }
 function scenarioNarrative(cs,spread,d,analysis){
- const e=i=>cardImpact(cs[i],d).note,n=i=>"「"+cs[i].name+"」";
+ const e=i=>cardInPosition(cs[i],d,positionLabel(spread,i,d),spread,i,""),n=i=>"「"+cs[i].name+"」";
  let story="";
  if(spread==="decision"&&cs.length===5){
   const A=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,B=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
@@ -803,7 +803,91 @@ function spreadAnalysis(cs,spread,d,q){
 }
 
 
-function positionConsultationText(c,d,label,spread,index){
+function consultationCardMeaning(c,d,label,spread,index){
+ const id=c.id;
+ const love={
+ 1:"对方主动发消息、开启聊天或突然出现联系",
+ 2:"短暂的心动机会、轻松搭话或一次偶然的接触，机会来得快但未必持续",
+ 3:"异地、旅行、跨城市往来，或与生活圈之外的人产生联系",
+ 4:"家庭生活、熟悉环境、住处附近，或通过家庭与日常圈子认识",
+ 5:"慢热、长期观察、需要时间培养的关系，也可能代表对方目前把精力放在个人生活",
+ 6:"态度反复、信息不清，容易让人猜不透对方真实想法",
+ 7:"关系复杂、竞争、试探或不够直接的互动；不能单凭此牌断定第三者",
+ 8:"旧关系结束、感情停摆，或一段互动暂时没有发展",
+ 9:"收到邀约、被欣赏、有人示好，或在聚会中获得关注",
+ 10:"突然心动、快速决定，也可能是突然冷却或关系被打断，需看相邻牌",
+ 11:"反复争论、暧昧拉扯、话题重复，互动容易一热一冷",
+ 12:"聊天、电话、私讯、频繁交流，也可能是紧张试探或朋友间闲聊",
+ 13:"新的恋情苗头、年纪或心态较年轻、刚开始接触但尚未成熟",
+ 14:"谨慎观察、先衡量利弊，不会轻易暴露真实想法；也可能通过工作场合接触",
+ 15:"有存在感、主见强或较成熟务实的人；也可指经济条件、保护欲或控制感较强",
+ 16:"网络平台、社群、线上认识，或对未来伴侣抱有明确期待",
+ 17:"生活状态变化、搬迁、换工作或行程变化带来新接触",
+ 18:"朋友介绍、熟人牵线、同事朋友，或从熟悉关系慢慢发展",
+ 19:"单位、机构、正式场合，或边界感强、较独立的人",
+ 20:"聚会、活动、社交平台、公开场合或朋友圈扩展",
+ 21:"距离、现实门槛、时间安排不合，接触机会容易被拖延",
+ 22:"同时出现不同选择，或自己仍在比较、犹豫，不容易马上定下来",
+ 23:"热情被消耗、联系频率下降，或因为不安而反复内耗",
+ 24:"真实好感、心动、情绪吸引与想要亲近的愿望",
+ 25:"希望确定关系、建立稳定联系，或讨论承诺与关系边界",
+ 26:"尚未公开的信息、私下接触、线上资料或学习进修场景；对象目前可能还不够熟悉",
+ 27:"短信、私信、聊天软件、邮件或明确邀约，是通过消息建立联系的典型线索",
+ 28:"男性对象或男性相关人物成为重点，需结合其他牌判断是否就是恋爱对象",
+ 29:"女性当事人／女性本人是这次感情问题的焦点；若问桃花，先看你自身状态与选择",
+ 30:"成熟、慢热、重视相处品质，倾向稳定而有分寸的关系",
+ 31:"积极、坦率、容易被看见的好感，互动气氛明朗，见面机会增加",
+ 32:"情绪敏感、在意评价，或容易因对方反应而心情起伏",
+ 33:"关键机会出现、关系障碍被打开，或一次明确行动让关系有突破",
+ 34:"现实条件、金钱观、消费方式或工作收入会影响择偶与相处",
+ 35:"工作环境、固定日常、长期合作场景，也代表重视稳定与持续投入",
+ 36:"责任压力、现实负担或过去经历压在感情上；对方可能顾虑较多，进展不轻松"
+ };
+ const byDomain={
+ work:{1:"工作消息、面试通知或招聘方主动联系",2:"短期岗位机会或临时项目",3:"异地岗位、出差或跨地区业务",4:"固定单位、办公地点或家庭因素影响工作",5:"长期积累、资历与慢速成长",6:"岗位信息不清、职责模糊",7:"职场竞争、复杂人际或策略博弈",8:"项目结束、离职或岗位暂停",9:"认可、面试邀约或好评",10:"突然调整、裁撤或临时决策",11:"重复工作、冲突与高压",12:"会议、沟通与面试交流",13:"新岗位、实习或初级机会",14:"工作策略、专业执行与谨慎判断",15:"上级、管理权、预算或资源",16:"线上招聘、远程工作与长期目标",17:"调岗、转型或工作环境变化",18:"同事支持、熟人推荐",19:"公司制度、机构审批",20:"团队、人脉与公开招聘活动",21:"门槛、审批延迟或竞争阻力",22:"多个岗位选择",23:"工作消耗、隐性成本",24:"工作热情与团队氛围",25:"劳动合同、长期合作",26:"专业知识、培训和资质",27:"书面通知、录用邮件",28:"男性同事或男性上级",29:"女性同事或女性上级",30:"资深人员、稳定工作关系",31:"表现被认可、结果明朗",32:"评价、口碑与情绪状态",33:"关键问题解决、流程突破",34:"薪资、预算与业务资金",35:"长期岗位、稳定任职",36:"责任过重、压力与考核"},
+ money:{15:"可调动资金或重要资源",23:"持续的小额支出、费用增加",31:"收入改善或款项进展",33:"找到解决资金问题的办法",34:"现金流、收入、回款或交易金额",27:"账单、付款通知或转账凭证",21:"回款延迟、资金周转受阻",36:"债务压力或必须承担的支出"},
+ exam:{26:"教材、知识储备与复习资料",16:"复习方向、学习规划",31:"答题发挥与成绩表现",27:"考试安排或成绩通知",33:"突破难点、找到解题方法",21:"知识瓶颈或备考拖延",6:"概念混乱、重点不清",11:"刷题压力、反复失误",12:"临场紧张、注意力分散"},
+ car:{15:"购车预算与资金实力",34:"车款、贷款和现金流",27:"合同、车辆文件与手续通知",33:"谈妥条件、解决手续或完成关键步骤",31:"交易进展顺利",21:"审批、车源或交付延误",23:"维修、保险及隐性成本",14:"销售策略、卖方说法与谨慎核验",19:"车管、金融机构或正式审批"},
+ investment:{15:"本金与仓位规模",34:"资金投入、成交金额与现金流",26:"财报、研究资料与标的分析",16:"市场方向与投资预期",21:"流动性不足或退出受阻",23:"费用、回撤与资金损耗",31:"阶段性收益或行情改善",33:"关键判断与退出方案"},
+ lost:{4:"家中固定位置、家具或熟悉空间",23:"被杂物遮挡、混放或遗漏",27:"文件、纸张、信件附近",20:"公共场所或活动地点",21:"被隔开、压住或难以接近",18:"经手的熟人或愿意协助的人"},
+ petlost:{4:"家中、楼道、院落或熟悉活动范围",5:"安静、隐蔽、温暖或有遮蔽物的地方",18:"邻居、熟人、照料者或协助寻找的人",20:"公共区域、社区活动地点或目击者",27:"寻宠启事、社区消息或目击通知",33:"确认线索、找到突破方向",21:"围挡、狭窄空间或难以进入的位置",23:"受困、体力消耗或线索变弱"},
+ travel:{3:"远行路线或跨区交通",17:"改期、路线变化或行程调整",20:"公共场所与活动地点",21:"交通延误或行程卡点",10:"临时取消或突发变化",27:"车票、订单或行程通知"},
+ home:{4:"房屋本身与居住环境",15:"购房预算与资金实力",17:"搬迁或换房",19:"房产机构与审批流程",25:"租售合同与长期约定",21:"房源、审批或交接受阻",23:"维修与额外支出"}
+ };
+ return (byDomain[d]&&byDomain[d][id])|| (d==="love"?love[id]:null)||cardImpact(c,d).note||cardEventNotes[id]||c.core;
+}
+function cardInPosition(c,d,label,spread,index,q){
+ const meaning=consultationCardMeaning(c,d,label,spread,index);
+ if(spread==="romance"){
+  if(index===0)return c.id===29?"你目前更像把注意力放在自己的感情状态上，想遇到合适的人，但还没有明确进入一段稳定关系。": "你现在的感情状态受"+meaning+"影响，先看自己是否已经从旧关系或观望状态中走出来。";
+  if(index===1)return "桃花靠近的信号是"+meaning+"；这代表有接触机会，但要看后面是否出现持续互动。";
+  if(index===2)return "更可能在"+meaning+"这样的场景出现接触，不是凭空出现，而是通过这个渠道遇见或认识。";
+  if(index===3)return "对方给出的特征线索偏向"+meaning+"；这是性格／处境线索，不是精确身份或外貌断定。";
+  if(index===4)return "真正促成认识的契机是"+meaning+"；留意是否有人发起聊天、邀约、介绍或共同活动。";
+  if(index===5)return "时间节奏受"+meaning+"影响；它说明机会出现后仍有"+(c.id===36||c.id===21?"现实压力或延迟":"观察与磨合")+"，不要把认识等同于马上确定关系。";
+  if(index===6)return "最后能否发展成恋爱，落在"+meaning+"："+(c.id===26?"目前仍有未知和未公开部分，需要先了解对方真实情况，关系不会一开始就完全明朗。":c.id===31||c.id===33||c.id===24||c.id===25?"存在发展或明确关系的机会，但要以双方实际投入为准。":"结果仍取决于前面出现的对象是否愿意持续互动并明确关系。");
+ }
+ if(spread==="feelings"&&index===4)return "这张牌看的是近期能观察到的表现，不是对方心里的独白："+meaning+"；重点看对方是否真的发消息、约见面或持续投入。";
+ if(spread==="contact"&&index===4)return "这张牌才是近期是否真正联系的落点："+meaning+"；有想法或触发点不等于消息已经发出。";
+ if(spread==="relationship"&&index===3)return "对方的可观察态度表现为"+meaning+"；以实际主动、回应和兑现安排来核对。";
+ if(spread==="relationship"&&index===6)return "近期关系走向由"+meaning+"决定；它描述趋势，不替代双方后续选择。";
+ if(spread==="reconciliation"&&index===6)return "近期复合趋势落在"+meaning+"；若分开根源和现实阻碍没有改变，仍不能只凭牵挂认定会复合。";
+ if(spread==="thirdparty"&&index===6)return "这张牌是现实核验入口，指向"+meaning+"；没有具体证据不能认定第三者或出轨。";
+ if(spread==="decision"&&index<4)return "这张牌说明该方案的"+meaning+"；必须与另一方案相同位置比较，不能单独按吉凶选。";
+ const role=positionRole(label,spread,index);
+ if(role==="outcome")return "这件事最后落在"+meaning+"；"+(cardImpact(c,d).value>0?"牌面给出推进信号，但仍要看过程是否落实。":cardImpact(c,d).value<0?"这一环节会拖住结果，不能被前面的机会牌抵消。":"目前还不能仅凭这张牌定结果。");
+ if(role==="risk")return "这张牌落在「"+label+"」，实际要留意"+meaning+"；它是本牌阵需要重点处理的环节。";
+ if(role==="support"||role==="opportunity")return "这张牌显示可利用的条件是"+meaning+"；有机会不等于已经落实，要看能否真正用上。";
+ if(role==="trigger")return "事情往下推进的触发点是"+meaning+"；留意现实中是否出现相应消息、邀约或手续。";
+ if(role==="person")return "这张牌指向"+meaning+"相关的人物或接触渠道，需结合前后牌确认具体是谁。";
+ return "放在「"+label+"」这个位置，"+c.name+"具体指向"+meaning+"。结合相邻牌看，它影响的是这件事的这一环，而不是脱离问题单独解释牌义。";
+}
+
+function positionConsultationText(c,d,label,spread,index,q){
+ return cardInPosition(c,d,label,spread,index,q);
+}
+/* legacy implementation retained below for reference */
+function legacyPositionConsultationText(c,d,label,spread,index){
  const impact=cardImpact(c,d),role=positionRole(label,spread,index),note=d==="general"?(cardEventNotes[c.id]||impact.note):impact.note;
  const active=[1,9,12,17,27,31,33],passive=[6,7,8,21,23,36];
  if(spread==="decision"&&index<4)return "这张牌属于方案比较，不能单独定输赢；要与另一方案的对应位置横向比较，重点看"+note+"是否更符合你的现实需求。";
@@ -830,6 +914,7 @@ function positionConsultationText(c,d,label,spread,index){
  return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
 function consultationAdvice(d,intent,spread){
+ if(spread==="romance")return "不要只等着桃花自己出现。把社交范围打开，接受朋友介绍或活动邀约；如果有人先通过消息接近，先自然聊天、约一次轻松见面，观察对方是否持续主动。牌面提示对象或机会尚有未明之处，先了解对方的感情状态、现实责任和相处方式，不要因为一开始热情就急着投入。";
  if(intent==="action")return d==="love"?"别替对方补足没有发生的行动。给对方留出回应空间，观察是否主动发起联系、提出见面并持续兑现。":"把下一步落实为可核对的动作和时间点，不要只凭口头表示判断事情已经推进。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
  if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
@@ -848,7 +933,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
  const blockers=evidence.filter(x=>x.value<0);
- const note=x=>x?cardImpact(cs[x.positionNumber-1],d).note:"";
+ const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"";
  let direct="";
  if(analysis.intent==="action"){
   const ie=analysis.intentEvidence||{};
@@ -866,6 +951,10 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=analysis.verdict+"。时间上先看"+(trigger.map(x=>x.card+"带来的"+note(x)).join("、")||"事情何时出现明确触发")+(delay.length?"；需要留意"+delay.map(x=>x.card+"所示"+note(x)).join("、"):"")+"。这表示节奏和条件，不硬编具体日期。";
  }else if(analysis.intent==="location"){
   direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
+ }else if(spread==="romance"){
+  const scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
+  direct="桃花并非完全没有动静，牌面更像是先出现认识或联系的机会，但还要经过了解才会定下来。场景牌「"+scene.name+"」指向"+consultationCardMeaning(scene,d,"桃花出现的场景",spread,2)+"；对象线索「"+person.name+"」显示"+consultationCardMeaning(person,d,"对方特征",spread,3)+"。真正促成认识的环节是「"+meeting.name+"」，而「"+delay.name+"」说明过程仍有顾虑或现实压力。最后「"+out.name+"」落在"+consultationCardMeaning(out,d,"恋爱机会结果",spread,6)+"，所以这组牌更支持先有接触、再逐步看清对方，不宜解读成马上确定恋爱关系。";
+  if(analysis.intent==="timing")direct+=" 时间节奏上，触发机会可能先于关系确定；先留意消息、邀约或社交场合的接触，后续是否持续联系才是关键。";
  }else if(analysis.intent==="success"){
   const blocked=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
   if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+({exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，"}[d]||"目前来看，")+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
@@ -881,11 +970,11 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
  const why=[];
- if(outcome)why.push("结果落点："+outcome.card+"——"+note(outcome));
- if(supports.length)why.push("有利条件："+supports.slice(0,2).map(x=>x.card+"（"+note(x)+"）").join("、"));
- if(blockers.length)why.push("主要卡点："+blockers.slice(0,3).map(x=>x.card+"（"+note(x)+"）").join("、"));
+ if(outcome)why.push("最后要看「"+outcome.position+"」的"+outcome.card+"："+note(outcome)+"。它是结果位置，不能拿前面的机会牌替代最终判断。");
+ if(supports.length)why.push("真正能推动事情的是："+supports.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些条件要落实成实际接触、消息、安排或行动。");
+ if(blockers.length)why.push("目前最需要面对的是："+blockers.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些不是泛泛的坏牌，而是对应牌位里的具体卡点。");
  const scenario=analysis.scenario||"";
- return {direct,evidence:why.join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
+ return {direct,evidence:why.map(line=>line).join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
 }
 
 function interpret(input){
@@ -903,7 +992,7 @@ function interpret(input){
  const intent=analysis.intent;
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i)})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation:buildConsultation(cs,d,spread,input.question||"",analysis),scenario:analysis.scenario,answer:buildConsultation(cs,d,spread,input.question||"",analysis).direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
 const api={version:"0.9.24",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
