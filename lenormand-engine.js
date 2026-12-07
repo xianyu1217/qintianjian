@@ -788,6 +788,17 @@ function spreadAnalysis(cs,spread,d,q){
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
+ const roleGroups=Object.fromEntries(["action","trigger","risk","support","outcome","contract","evidence"].map(role=>[role,weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role===role)]));
+ const outcomeSlots=roleGroups.outcome.length?roleGroups.outcome:[{...weighted[weighted.length-1],card:cs[cs.length-1]}];
+ const actionSignalIds=[1,2,9,12,17,18,24,27,31,33],blockedSignalIds=[6,7,8,21,23,36];
+ const roleCrossCheck={
+  action:roleGroups.action.map(x=>({position:x.positionNumber,card:x.card.name,signal:actionSignalIds.includes(x.card.id)?1:blockedSignalIds.includes(x.card.id)?-1:0})),
+  trigger:roleGroups.trigger.map(x=>({position:x.positionNumber,card:x.card.name,signal:actionSignalIds.includes(x.card.id)?1:blockedSignalIds.includes(x.card.id)?-1:0})),
+  risks:roleGroups.risk.map(x=>({position:x.positionNumber,card:x.card.name,impact:x.value})),
+  outcome:outcomeSlots.map(x=>({position:x.positionNumber,card:x.card.name,impact:x.value,signal:actionSignalIds.includes(x.card.id)?1:blockedSignalIds.includes(x.card.id)?-1:0})),
+  note:"所有牌阵统一核对行动位、触发位、风险位与结果位；结果牌不能覆盖前面尚未解决的阻碍。"
+ };
+ const roleCrossNarrative="牌位交叉核验：行动位"+(roleCrossCheck.action.map(x=>x.card).join("、")||"未单独设置")+"；触发位"+(roleCrossCheck.trigger.map(x=>x.card).join("、")||"未单独设置")+"；风险位"+(roleCrossCheck.risks.map(x=>x.card).join("、")||"不突出")+"；结果位"+outcomeSlots.map(x=>x.card.name).join("、")+"。";
  let verdict=scoreRatio>=0.22?"整体条件偏向有利":scoreRatio<=-0.22?"整体条件偏向受阻":"利弊并见，暂不宜下绝对结论";
  let intentEvidence=null;
  if(intent==="action"){
@@ -826,17 +837,26 @@ function spreadAnalysis(cs,spread,d,q){
    verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
   }
  }else if(intent==="thirdparty"){
-  const evidenceIndex=spread==="thirdparty"?6:-1;
-  const evidenceCard=evidenceIndex>=0?cs[evidenceIndex]:null;
-  const relationSignals=spread==="thirdparty"?cs.slice(2,6).filter(c=>[7,12,20,32].includes(c.id)):[];
-  const hardEvidence=!!(evidenceCard&&[19,26,27,33].includes(evidenceCard.id));
-  intentEvidence={evidenceCard:evidenceCard?.name||null,relationSignals:relationSignals.map(c=>c.name),signalCount:relationSignals.length,hardEvidence,proofRequired:true};
-  verdict=hardEvidence&&relationSignals.length>=2?"牌面提示需要核查关系边界与信息透明度，但仍须以真实、可验证的现实证据为准":relationSignals.length>=2?"有复杂社交或信息不透明的象征，尚不足以证明存在第三者": "第三方线索并不集中，不能据此认定对方出轨或另有对象";
+  const has=ids=>c=>ids.includes(c.id);
+  const thirdPartySignals=cs.map((c,i)=>({card:c.name,position:i+1,role:weighted[i].role})).filter(x=>[7,12,20,32].includes(cs[x.position-1].id));
+  const interaction=cs.map((c,i)=>({card:c.name,position:i+1})).filter(x=>[12,18,20,25,27].includes(cs[x.position-1].id));
+  const opacity=cs.map((c,i)=>({card:c.name,position:i+1})).filter(x=>[6,7,26,27,32].includes(cs[x.position-1].id));
+  const evidenceSlot=spread==="thirdparty"?{card:cs[6].name,position:7}:null;
+  const outcome=cs[cs.length-1];
+  const channelCount=[thirdPartySignals.length>0,interaction.length>0,opacity.length>0,evidenceSlot&&[19,26,27,33].includes(cs[6].id)].filter(Boolean).length;
+  intentEvidence={thirdPartySignals,interaction,opacity,evidenceSlot,outcome:outcome.name,independentChannels:channelCount,proofRequired:true,warning:"牌面没有任何一张牌能证明现实中的出轨或第三者；所谓证据位只是提醒核查，不是事实证明。"};
+  verdict=channelCount>=3?"多条关系线索在不同牌位呼应，值得核实关系边界、沟通时间线与现实行为；仍不能仅凭牌面认定第三者":channelCount>=2?"出现部分复杂社交或信息不透明信号，但证据链不完整，不能据此认定存在第三者":"第三方线索不集中，当前牌面不足以支持存在第三者的判断";
  }else if(intent==="reconciliation"){
-  const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=spread==="reconciliation"?cs[6]:cs[cs.length-1];
-  const rootOpen=root&&![8,21,23,36].includes(root.id),linkPresent=link&&[18,24,25,30,31].includes(link.id),blocked=block&&[6,7,8,21,23,36].includes(block.id);
-  intentEvidence={root:root?.name||null,connection:link?.name||null,blocker:block?.name||null,outcome:out.name};
-  verdict=linkPresent&&!blocked&&![8,21,23,36].includes(out.id)?"仍有重新建立联系的空间，前提是分开根源得到处理、双方愿意实际沟通":blocked||[8,21,23,36].includes(out.id)?"即使仍有牵连，现实阻碍或结果位偏弱，短期复合条件不足":"复合信号不够完整，不能只凭留恋或单张感情牌判断会重新在一起";
+  const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=cs[cs.length-1];
+  const rootObstructed=!!(root&&[6,7,8,11,21,23,36].includes(root.id));
+  const rootRepair=!!(root&&[1,9,12,18,27,31,33].includes(root.id));
+  const emotionalTie=!!(link&&[18,24,25,30,32].includes(link.id));
+  const contactEvidence=!!(link&&[1,12,27,33].includes(link.id));
+  const blocked=!!(block&&[6,7,8,11,21,23,36].includes(block.id));
+  const outcomeSupport=[1,2,9,12,18,24,25,27,31,33].includes(out.id),outcomeBlock=[6,8,21,23,36].includes(out.id);
+  const channels=[emotionalTie,contactEvidence,rootRepair,outcomeSupport].filter(Boolean).length;
+  intentEvidence={root:root?.name||null,rootObstructed,rootRepair,connection:link?.name||null,emotionalTie,contactEvidence,blocker:block?.name||null,blocked,outcome:out.name,outcomeSupport,outcomeBlock,independentChannels:channels};
+  verdict=blocked||rootObstructed||outcomeBlock?"即使仍有感情牵连，分开根源、现实阻碍或结果位仍未打通；短期复合条件偏弱":channels>=3?"情感连接、沟通修复与结果信号有多处呼应，存在重新建立关系的空间，但仍需双方持续行动":emotionalTie?"仍可能有牵挂，但情感连接尚未转化为足够明确的沟通和复合条件":"复合依据不足，不能只凭单张感情牌推断会重新在一起";
  }else if(intent==="comparison"||spread==="decision"){
   if(spread==="decision"&&cs.length===5){
    const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value;
@@ -902,12 +922,12 @@ function spreadAnalysis(cs,spread,d,q){
  if(spread==="timing"&&cs.length===5){
   special="时间判断以第2张触发因素「"+cs[1].name+"」和第3张延迟因素「"+cs[2].name+"」为核心，不把牌速机械换算成具体日期。";
  }
- special=crossPosition.conclusion+(special&&special!==crossPosition.conclusion?" "+special:"");
+ special=crossPosition.conclusion+(special&&special!==crossPosition.conclusion?" "+special:"")+" "+roleCrossNarrative;
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
- return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 
