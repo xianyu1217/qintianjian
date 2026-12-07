@@ -1583,6 +1583,11 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else{
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
+ if(!["feelings","contact","reconciliation","thirdparty","timing","romance"].includes(spread)){
+  const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
+  const ordered=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i));
+  direct+=" 逐位推演："+ordered.join("；")+"。";
+ }
  const why=[];
  if(outcome)why.push("最后要看「"+outcome.position+"」的"+outcome.card+"："+note(outcome)+"。它是结果位置，不能拿前面的机会牌替代最终判断。");
  if(supports.length)why.push("真正能推动事情的是："+supports.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些条件要落实成实际接触、消息、安排或行动。");
