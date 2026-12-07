@@ -1083,7 +1083,8 @@ function spreadAnalysis(cs,spread,d,q){
   const hard=outcomeAssessment.criticalBlockers;
   const processRisk=outcomeAssessment.riskProcess;
   const processGood=outcomeAssessment.positiveProcess;
-  if(outcomeImpact<0)verdict="结果位「"+outcomeCard.name+"」偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"最后落实环节")+"，不能把过程中的机会当成成功";\n  else if(hard.length>=2)verdict="结果位虽有正面信号，但多个关键检查位同时受阻："+hard.map(x=>x.card).join("、")+"；当前属于有机会却难顺利落地，必须先逐项排除卡点";
+  if(outcomeImpact<0)verdict="结果位「"+outcomeCard.name+"」偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"最后落实环节")+"，不能把过程中的机会当成成功";
+  else if(hard.length>=2)verdict="结果位虽有正面信号，但多个关键检查位同时受阻："+hard.map(x=>x.card).join("、")+"；当前属于有机会却难顺利落地，必须先逐项排除卡点";
   else if(outcomeImpact>0&&hard.length===1)verdict="结果位有利，但"+hard[0].position+"位"+hard[0].card+"仍是必须解决的卡点；属于有机会、需先排除阻碍";
   else if(outcomeImpact>0)verdict="结果位偏有利，"+domains[d][1]+"；"+(processGood.length?"过程牌也出现"+processGood.slice(0,3).map(x=>x.card).join("、")+"等领域条件支持":"但过程证据尚不充分")+",最终仍以实际通知、付款、成绩、签约或交付为准";
   else verdict="结果位没有给出明确的成败信号，当前条件仍未定型；需要核实"+(processRisk.slice(0,2).map(x=>x.card).join("、")||"关键流程")+"，再判断能否落实";
