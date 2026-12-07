@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.39");
+assert.equal(L.version, "0.9.40");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.39");
+assert.equal(L.version, "0.9.40");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -259,3 +259,24 @@ assert.match(decisionRegression.positions[2].reading, /B方案/);
 assert.match(decisionRegression.positions[3].reading, /B方案/);
 assert.ok(decisionRegression.positions.every(p => !/undefined|null/.test(p.reading)));
 assert.ok(decisionRegression.positions[0].reading.includes("横向比较"));
+
+
+// Real-world process roles must be interpreted as their own concrete checks.
+const housingRoles = L.interpret({
+  question: "这套房子能顺利买下来吗？",
+  spread: "housing",
+  cards: [4, 15, 2, 21, 18, 25, 23, 27, 31]
+});
+assert.match(housingRoles.positions[5].reading, /正式条款|手续|合同/);
+const investmentRoles = L.interpret({
+  question: "这笔投资交易风险如何？",
+  spread: "investment",
+  cards: [15, 34, 16, 31, 21, 23, 26, 33, 31]
+});
+assert.match(investmentRoles.positions[6].reading, /核查|记录|信息/);
+const moneyRoles = L.interpret({
+  question: "我的财务状况如何？",
+  spread: "money",
+  cards: [34, 15, 2, 23, 21, 27, 33, 21, 31]
+});
+assert.match(moneyRoles.positions[3].reading, /成本|支出|收费/);
