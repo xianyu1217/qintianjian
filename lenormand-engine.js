@@ -845,7 +845,7 @@ function spreadAnalysis(cs,spread,d,q){
   const outcome=cs[cs.length-1];
   const channelCount=[thirdPartySignals.length>0,interaction.length>0,opacity.length>0,evidenceSlot&&[19,26,27,33].includes(cs[6].id)].filter(Boolean).length;
   intentEvidence={thirdPartySignals,interaction,opacity,evidenceSlot,outcome:outcome.name,independentChannels:channelCount,proofRequired:true,warning:"牌面没有任何一张牌能证明现实中的出轨或第三者；所谓证据位只是提醒核查，不是事实证明。"};
-  verdict=channelCount>=3?"多条关系线索在不同牌位呼应，值得核实关系边界、沟通时间线与现实行为；仍不能仅凭牌面认定第三者":channelCount>=2?"出现部分复杂社交或信息不透明信号，但证据链不完整，不能据此认定存在第三者":"第三方线索不集中，当前牌面不足以支持存在第三者的判断";
+  verdict=channelCount>=3?"多条关系线索在不同牌位呼应，值得核实关系边界、沟通时间线与现实行为；但仍不能据此认定第三者，牌面不是现实事实证明":channelCount>=2?"出现部分复杂社交或信息不透明信号，但证据链不完整，不能据此认定存在第三者":"第三方线索不集中，当前牌面不足以支持存在第三者的判断";
  }else if(intent==="reconciliation"){
   const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=cs[cs.length-1];
   const rootObstructed=!!(root&&[6,7,8,11,21,23,36].includes(root.id));
