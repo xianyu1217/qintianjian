@@ -596,7 +596,7 @@ function nineGridAnalysis(cs,d){
  return {center:{card:cs[4].name,meaning:impact(cs[4]).note},lines:lines.map(x=>({...x,cardNames:x.cards.map(c=>c.name),score:score(x.cards),reading:x.purpose+"："+x.cards.map(c=>c.name+"（"+impact(c).note+"）").join("→")+"。"})),columns:{background:score([cs[0],cs[3],cs[6]]),core:score([cs[1],cs[4],cs[7]]),outcome:score([cs[2],cs[5],cs[8]])},rows:{influences:score(rows[0]),current:score(rows[1]),landing:score(rows[2])}};
 }
 function scenarioNarrative(cs,spread,d,analysis){
- const e=i=>cardInPosition(cs[i],d,positionLabel(spread,i,d),spread,i,""),n=i=>"「"+cs[i].name+"」";
+ const e=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i),n=i=>"「"+cs[i].name+"」";
  let story="";
  if(spread==="decision"&&cs.length===5){
   const A=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,B=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
