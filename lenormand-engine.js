@@ -1692,6 +1692,14 @@ function cardInPosition(c,d,label,spread,index,q){
  if(role==="support"||role==="opportunity")return "这张牌显示可利用的条件是"+meaning+"；有机会不等于已经落实，要看能否真正用上。";
  if(role==="trigger")return "事情往下推进的触发点是"+meaning+"；留意现实中是否出现相应消息、邀约或手续。";
  if(role==="person")return "这张牌指向"+meaning+"相关的人物或接触渠道，需结合前后牌确认具体是谁。";
+ if(role==="contract")return "这一环要落实到"+meaning+"；口头承诺不算完成，需核对正式条款、手续、金额和双方确认。";
+ if(role==="negotiation")return "这里的关键是"+meaning+"能否谈妥；重点核对报价、附加条件、时间安排和双方底线。";
+ if(role==="evidence")return "这张牌提供的是"+meaning+"的核查入口；它提示去哪里找记录或信息，不等于现实证据已经成立。";
+ if(role==="expense")return "这部分要把"+meaning+"计入真实成本，尤其留意持续支出、隐性收费和后续维护负担。";
+ if(role==="collection")return "这里要确认"+meaning+"是否真正到账或完成交接；通知、账面数字和口头承诺都不能替代实际入账。";
+ if(role==="movement")return "这张牌提示"+meaning+"方面可能出现变化；要结合前后牌判断是主动调整、外部变动，还是被迫移动。";
+ if(role==="motivation")return "这张牌反映的内在推动因素偏向"+meaning+"；它说明对方或当事人的考量，不等于已经说出口或采取行动。";
+ if(role==="location")return d==="petlost"?"优先排查"+meaning+"相关的藏身环境，并从最后出现地点向外逐段核实；这不是精确定位。":"优先核查"+meaning+"相关环境或经手环节，把它作为排查方向而不是已经确认的地点。";
  return "在「"+label+"」这一环，"+c.name+"具体表现为"+meaning+"。它说明这一步的现实情况，不代表整件事已经定局；要看后续牌位是否把这项条件落实。";
 }
 
@@ -1875,5 +1883,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.39",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.40",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
