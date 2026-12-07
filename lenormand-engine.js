@@ -1692,7 +1692,7 @@ function cardInPosition(c,d,label,spread,index,q){
  if(role==="support"||role==="opportunity")return "这张牌显示可利用的条件是"+meaning+"；有机会不等于已经落实，要看能否真正用上。";
  if(role==="trigger")return "事情往下推进的触发点是"+meaning+"；留意现实中是否出现相应消息、邀约或手续。";
  if(role==="person")return "这张牌指向"+meaning+"相关的人物或接触渠道，需结合前后牌确认具体是谁。";
- if(role==="contract")return "这一环要落实到"+meaning+"；口头承诺不算完成，需核对正式条款、手续、金额和双方确认。";
+ if(role==="contract")return "这一环要落实到"+meaning+"；"+(d==="car"?"尤其核对贷款与手续、车辆文件、费用和过户条件。":d==="home"?"尤其核对产权、贷款、房屋交付和合同条款。":d==="work"?"尤其核对岗位职责、薪酬、入职日期和书面合同。":"需核对正式条款、手续、金额和双方确认。")+"口头承诺不算完成。";
  if(role==="negotiation")return "这里的关键是"+meaning+"能否谈妥；重点核对报价、附加条件、时间安排和双方底线。";
  if(role==="evidence")return "这张牌提供的是"+meaning+"的核查入口；它提示去哪里找记录或信息，不等于现实证据已经成立。";
  if(role==="expense")return "这部分要把"+meaning+"计入真实成本，尤其留意持续支出、隐性收费和后续维护负担。";
