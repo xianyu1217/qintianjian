@@ -1570,13 +1570,13 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else if(analysis.intent==="location"){
   direct=analysis.verdict+"。牌面给出的是优先排查方向，不是精确坐标；要结合最后出现地点和现实线索确认。";
  }else if(analysis.intent==="success"){
-  const blocked=analysis.contradictions?.conflicts?.length||["critical_blockers","mixed","blocked","late_block"].includes(analysis.contradictions?.level);
-  if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+({exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，"}[d]||"目前来看，")+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍以手续、行动或实际结果完成为准。";
-  else if(outcome?.value>0&&blockers.length)direct="直接回答：有机会，但不是一路顺利。结果位有利，关键过程仍有卡点；先解决"+blockers.slice(0,2).map(x=>note(x)).join("、")+"，才有机会把结果真正落实。";
-  else if(outcome?.value<0)direct="直接回答：目前偏向不顺，短期内成功条件不足。主要问题落在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"，不宜只凭前面的机会信号认定会成功。";
-  else direct="直接回答：目前还不能下肯定或否定结论。牌面显示关键条件尚未完全落实，需继续核实"+(blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome))+"。";
-  if(direct.indexOf("直接回答：")!==0)direct="直接回答："+direct;
- }else if(analysis.intent==="suitability"){
+   const fieldLead={exam:"考试方面，",car:"购车方面，",work:"工作方面，",money:"财务方面，",investment:"投资方面，",home:"房产方面，",love:"感情方面，",travel:"出行方面，",lost:"寻物方面，",petlost:"寻宠方面，"}[d]||"这件事上，";
+   const blockerText=blockers.slice(0,2).map(x=>note(x)).join("、")||note(outcome)||"关键条件";
+   if(outcome?.value>0&&!blockers.some(x=>x.critical))direct="直接回答："+fieldLead+"目前偏向能成，结果位有落实信号，过程中的条件也有一定支持；但仍要等关键手续、行动或实际结果完成，不能把机会提前当成已经成功。";
+   else if(outcome?.value>0&&blockers.length)direct="直接回答："+fieldLead+"有机会，但不是一路顺利。结果位有利，关键过程仍有卡点；先解决"+blockerText+"，才有机会把结果真正落实。";
+   else if(outcome?.value<0)direct="直接回答："+fieldLead+"目前偏向不顺，短期内成功条件不足。主要问题落在"+blockerText+"，不宜只凭前面的机会信号认定会成功。";
+   else direct="直接回答："+fieldLead+"目前还不能下肯定或否定结论。牌面显示关键条件尚未完全落实，需继续核实"+blockerText+"。";
+  else if(analysis.intent==="suitability"){
   direct=analysis.verdict+"。是否适合，关键不在表面机会，而在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"实际成本、长期稳定性和个人承受能力")+"能否接受。";
  }else if(spread==="decision"&&analysis.intent==="comparison"){
   direct=analysis.verdict+"。最后还要把"+note(evidence[evidence.length-1])+"作为取舍条件，结合现实成本和可执行性决定。";
