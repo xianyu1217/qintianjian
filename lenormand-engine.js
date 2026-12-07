@@ -818,7 +818,7 @@ function positionConsultationText(c,d,label,spread,index){
   return impact.value>0?"能帮事情推进的是"+note+"，这是目前可以利用的条件。":impact.value<0?"原本可依靠的条件并不稳，"+note+"可能反过来消耗时间或资源。":"这项条件暂时没有明显助力，不能把它当作已经到位。";
  }
  if(role==="trigger")return "事情往下走的关键触发点是"+note+"；留意它是否出现，以及出现后有没有后续安排。";
- if(role==="location")return "优先核查"+note+"，把它当作排查方向，不当作已经确认的具体位置。";
+ if(role==="location")return d==="petlost"?"优先排查"+note+"等藏身环境，并沿最后出现地点向外核实；这只是搜索方向，不是已经确认的具体位置。":"优先核查"+note+"，把它当作排查方向，不当作已经确认的具体位置。";
  if(role==="person")return "这张牌指向"+note+"相关的人或接触环节，建议通过实际沟通和可核对信息确认。";
  if(role==="contract")return "「"+label+"」这一环要落实到"+note+"，口头说法不够，最好核对书面条款和实际手续。";
  if(role==="collection")return "这里重点看"+note+"是否真正到账或完成交接，不能只看对方承诺。";
