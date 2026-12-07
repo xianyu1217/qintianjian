@@ -877,7 +877,7 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
   ?{type:"3×3九宫格",axes:[{name:"横向发展",indexes:[[0,1,2],[3,4,5],[6,7,8]]},{name:"纵向根基",indexes:[[0,3,6],[1,4,7],[2,5,8]]},{name:"对角观察",indexes:[[0,4,8],[2,4,6]]}]}
   :spread==="decision"
    ?{type:"双方案对照",axes:[{name:"方案A",indexes:[[0,1]]},{name:"方案B",indexes:[[2,3]]},{name:"决策取舍",indexes:[[0,1,4],[2,3,4]]}]}
-   :{type:"按牌阵牌位职责推演",axes:[{name:"事件主线",indexes:[cs.map((_,i)=>i)]}]};
+   :{type:"按牌阵牌位职责推演",axes:[{name:"牌阵主序",indexes:[cs.map((_,i)=>i)]}]};
  const relations=[];
  const usedPairs=new Set();
  const addRelation=(a,b,label)=>{
