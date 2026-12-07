@@ -804,8 +804,9 @@ function spreadAnalysis(cs,spread,d,q){
 
 
 function positionConsultationText(c,d,label,spread,index){
- const impact=cardImpact(c,d),role=positionRole(label,spread,index),note=impact.note;
+ const impact=cardImpact(c,d),role=positionRole(label,spread,index),note=d==="general"?(cardEventNotes[c.id]||impact.note):impact.note;
  const active=[1,9,12,17,27,31,33],passive=[6,7,8,21,23,36];
+ if(spread==="decision"&&index<4)return "这张牌属于方案比较，不能单独定输赢；要与另一方案的对应位置横向比较，重点看"+note+"是否更符合你的现实需求。";
  if(role==="outcome"){
   return impact.value>0?"这件事的落点偏向"+note+"，有落实或改善的空间，但仍要看前面的关键环节能否走通。":impact.value<0?"最终卡在"+note+"这一类问题上；前面即使有机会，也不能直接当作已经办成。":"最后结果还没有定下来，重点要看"+note+"是否出现实际变化。";
  }
