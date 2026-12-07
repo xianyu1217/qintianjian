@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.44");
+assert.equal(L.version, "0.9.45");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.44");
+assert.equal(L.version, "0.9.45");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -293,7 +293,7 @@ assert.equal(L.version, "0.9.44");
  
  
 
- // v0.9.44: every non-tableau spread must use a spread-specific event model,
+ // v0.9.45: every non-tableau spread must use a spread-specific event model,
  // cover its positions, and surface coherent two-/three-card event sequences.
  const spreadCases=[
   ["three",[1,27,33],"这件事接下来会怎样？",3],
@@ -326,6 +326,7 @@ assert.equal(L.version, "0.9.44");
   assert.equal(report.eventModel.coveredPositions.length,count,spread+" must connect every spread position into an event stage");
   assert.equal(report.eventModel.uncoveredPositions.length,0,spread+" must not leave positions unused");
   assert.ok(report.eventModel.stages.every(stage=>stage.reading.length>12),spread+" stages must contain a readable event narrative");
+  assert.ok(report.eventModel.stages.every(stage=>stage.details.length===stage.positions.length&&stage.details.every(p=>p.meaning&&p.role)),spread+" each event stage must explain every card through its actual position role");
   assert.ok(report.answer.includes("具体事件推演"),spread+" event model must reach the user-facing answer");
   assert.ok(report.scenario.includes(report.eventModel.stages[0].reading),spread+" event model must reach the scenario output");
  }
@@ -337,7 +338,7 @@ assert.equal(L.version, "0.9.44");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
- assert.equal(L.version,"0.9.44");
+ assert.equal(L.version,"0.9.45");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -409,6 +410,18 @@ assert.equal(workSuccess.intent, "success");
 assert.equal(workSuccess.domain, "工作");
 assert.ok(workSuccess.spreadAnalysis.outcomeAssessment.positiveProcess.length > 0);
 assert.match(workSuccess.answer, /不能说稳成|真正卡点/);
+
+// A positive final card must not erase a negative card occupying a non-critical but explicit risk position.
+const workProcessRisk = L.interpret({
+  question: "我能拿到这份工作吗？",
+  spread: "work",
+  cards: [14, 15, 19, 7, 31, 27, 25, 25, 33]
+});
+assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.outcomeCard, "钥匙");
+assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.stageRiskEvidence.length, 1);
+assert.equal(workProcessRisk.spreadAnalysis.outcomeAssessment.stageRiskEvidence[0].position, 4);
+assert.match(workProcessRisk.spreadAnalysis.verdict, /过程风险|需带条件推进/);
+assert.match(workProcessRisk.answer, /过程风险|需带条件推进/);
 
 const examSuccess = L.interpret({
   question: "这次考试能考过吗？",
