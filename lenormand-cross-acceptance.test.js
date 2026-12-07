@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.45");
+assert.equal(L.version, "0.9.46");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.45");
+assert.equal(L.version, "0.9.46");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -338,7 +338,7 @@ assert.equal(L.version, "0.9.45");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
- assert.equal(L.version,"0.9.45");
+ assert.equal(L.version,"0.9.46");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -433,3 +433,19 @@ assert.equal(examSuccess.domain, "考试");
 assert.ok(examSuccess.spreadAnalysis.outcomeAssessment.riskProcess.length > 0);
 assert.ok(examSuccess.answer.includes("成绩"));
 
+
+
+ // v0.9.46: person cards must be contextual actors, not automatic romantic rivals
+ // or unsupported identity claims; the second card describes their domain action.
+ for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
+  for(const personId of [28,29]){
+   const report=L.interpret({question,spread:"three",domain,cards:[personId,27,33]});
+   assert.ok(report.pairs.some(p=>p.source==="domain-curated"),domain+" person card must receive a domain-aware pair interpretation");
+   const personPair=L.pairRead(L.cards[personId-1],L.cards[26],domain);
+   assert.match(personPair.meaning,/人物牌|当事方/);
+   assert.match(personPair.meaning,/不能|不自动|身份须|身份不能|不代表/);
+   const reverse=L.pairRead(L.cards[26],L.cards[personId-1],domain);
+   assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
+  }
+ }
+ assert.equal(L.version,"0.9.46");
