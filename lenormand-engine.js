@@ -525,34 +525,32 @@ function positionRole(label,spread,index){
 }
 function positionInterpretation(c,domain,label,spread,index){
  const impact=cardImpact(c,domain),role=positionRole(label,spread,index);
- let reading="本牌位负责核对「"+label+"」。"+c.name+"在"+domains[domain][0]+"问题中对应"+impact.note+"。";
+ let reading="";
+ if(spread==="decision"&&index<4){
+  const side=index<2?"A":"B",kind=index%2===0?"当前条件":"后续趋势";
+  reading="方案"+side+"的"+kind+"由「"+c.name+"」呈现："+impact.note+"。这张牌要与另一方案相同职责的位置对照；单看它偏吉或偏凶，不能直接决定选哪一个。";
+ }else reading="「"+label+"」落「"+c.name+"」："+impact.note+"。";
  if(spread==="thirdparty"&&[2,3,4,5,6].includes(index)){
-  const evidence=index===6;
-  reading+=evidence?(c.id===27||c.id===33||c.id===19?"这一位置出现可核对的信息、文件或关键线索，仍要找到现实证据。":"这张牌只能提示调查方向，不能单独作为第三方存在或出轨的证据。"):"这里观察关系外部因素、互动与信息透明度；蛇、鸟、花园等牌也可能代表复杂社交或传闻，必须与第7张证据位互证。";
- } else if(spread==="decision"&&index<4){
-  reading+="这是方案比较位，必须与另一方案的对应位置横向比较：不能把单张吉凶直接当成最终选择。";
- } else if(spread==="reconciliation"&&index===3){
-  reading+="此位追查分开或冷淡的根源；若根源牌仍强烈受阻，单有感情连接并不足以支持复合。";
- } else if(spread==="petlost"&&[1,2,3,6].includes(index)){
-  reading+="此处只给出优先排查的环境线索，不代表宠物的精确坐标；应按最后出现地点逐项实地核查。";
+  reading+=index===6?(c.id===19||c.id===26||c.id===27||c.id===33?"这里出现文件、记录或可追查信息的象征，仍须找到现实材料核实。":"这张牌只能提示核查方向，不能单独作为第三者存在或出轨的证据。"):"这一段观察外部关系、实际互动与信息透明度；蛇、鸟、花园等牌也可能只是复杂社交、传闻或普通往来，必须与可核实信息分开。";
  }
- if(role==="risk"){
-  reading+=impact.value<0?"它落在阻碍位，说明这项风险确实需要正视。":impact.value>0?"它落在阻碍位，反而提示有条件缓冲或化解这一环节的困难。":"它落在阻碍位，说明问题焦点在此，但单凭牌面还不能判断严重程度。";
- }else if(role==="support"){
-  reading+=impact.value>0?"它落在支持位，能为事情提供实际助力。":impact.value<0?"它落在支持位却出现消耗／阻碍信号，表示原本可依靠的条件不够稳。":"它落在支持位，代表资源或助力尚不明确，需要现实核实。";
- }else if(role==="action"){
-  const active=[1,9,12,17,27,31,33].includes(c.id),passive=[6,7,8,21,23,36].includes(c.id);
-  reading+=active?"作为行动位，这张牌偏向出现可观察的联系、沟通、推进或实际动作，但仍要看后续是否持续。":passive?"作为行动位，这张牌显示行动容易被顾虑、拖延、距离或现实阻碍压住。":"作为行动位，单凭此牌尚不能确认对方会采取动作，需要结合触发牌与结果位。";
- }else if(["location","person","contract","negotiation","opportunity","expense","collection","evidence","motivation","movement"].includes(role)){
-  reading+="此位置不是泛论吉凶，而是专门核对「"+label+"」对应的现实环节；"+c.name+"提供的是该环节的象征线索，应与相邻牌交叉确认。";
- }else if(spread==="decision"&&index<4)return "这张牌属于方案比较，不能单独定输赢；要与另一方案的对应位置横向比较，重点看"+note+"是否更符合你的现实需求。";
- if(role==="outcome"){
-  reading+=impact.value>0?"作为结果位，这是偏向落实或改善的信号。":impact.value<0?"作为结果位，显示结果仍受风险牵制，不能只看前面的好牌。":"作为结果位，结局仍有变数，取决于过程中的实际选择。";
- }else if(role==="trigger"){
-  reading+=c.tempo==="快"?"作为触发位，它更像较快出现的消息或动作。":c.tempo==="慢"?"作为触发位，它需要条件成熟或流程推进后才会显现。":"作为触发位，它通常要经过一段互动或变化才看得出来。";
- }else{
-  reading+=impact.value>0?"在这个环节属于支持信号。":impact.value<0?"在这个环节属于需要留意的风险信号。":"这张牌本身不直接决定吉凶。";
- }
+ if(spread==="reconciliation"&&index===3)reading+="它对应分开或冷淡的根源；如果这个问题仍在持续，单有感情牵连并不足以支持复合。";
+ if(spread==="petlost"&&[1,2,3,6].includes(index))reading+="这只是优先排查的环境线索，不是宠物的精确坐标；应结合最后出现地点逐处实地核查。";
+ if(role==="risk")reading+=impact.value<0?"这张牌落在阻碍位，说明该环节确实需要先处理。":impact.value>0?"风险位出现缓和信号，表示这个环节可能有化解或补救空间。":"问题焦点落在这里，但牌面尚不足以判断风险程度。";
+ else if(role==="support")reading+=impact.value>0?"它能提供实际助力。":impact.value<0?"原本可依靠的条件并不稳，反而可能带来消耗。":"助力尚不明确，需要结合现实条件核实。";
+ else if(role==="action"){const active=[1,9,12,17,27,31,33].includes(c.id),passive=[6,7,8,21,23,36].includes(c.id);reading+=active?"行动位出现联系、沟通或推进信号，但仍要看后续是否持续并落实。":passive?"行动容易被顾虑、拖延、距离或现实阻碍压住。":"单凭这张牌还不能确认对方会采取动作，要结合触发位和结果位判断。";}
+ else if(role==="location")reading+="它给出的是环境类型或排查方向，不代表已经锁定具体地点。";
+ else if(role==="person")reading+="它描述相关人物可能承担的角色或互动方式，不能仅凭一张牌断定具体身份。";
+ else if(role==="contract")reading+="这一环节要落实到合同、手续、条款或书面确认，口头说法不能替代正式文件。";
+ else if(role==="negotiation")reading+="这里看的是条件协商与取舍，重点核对报价、边界和双方是否接受。";
+ else if(role==="opportunity")reading+="这代表可利用的机会或入口，但机会出现不等于已经成功。";
+ else if(role==="expense")reading+="这里要核对实际支出、隐性成本与持续消耗，避免只看表面价格。";
+ else if(role==="collection")reading+="这里重点看款项、回款或资源是否真正到位，不能把通知或承诺当作到账。";
+ else if(role==="evidence")reading+="它提供的是可追查线索，不等于现实证据已经成立。";
+ else if(role==="motivation")reading+="它反映推动对方态度的内在动机或现实考量，不等于对方已经明确表达。";
+ else if(role==="movement")reading+="它提示移动、变化或方向调整，需结合前后牌判断变化是否已经发生。";
+ else if(role==="outcome")reading+=impact.value>0?"作为结果位，趋势偏向推进或改善，但仍以实际落实为准。":impact.value<0?"作为结果位，最终落实仍受阻，前面的机会不能直接算成功。":"结果尚未定型，取决于过程条件能否兑现。";
+ else if(role==="trigger")reading+=c.tempo==="快"?"它更像较快出现的消息、动作或外部触发。":c.tempo==="慢"?"它需要前置条件成熟或流程推进后才会显现。":"它通常要经过一段互动或变化才看得出来。";
+ else if(role==="neutral")reading+=impact.value>0?"当前偏向支持信号。":impact.value<0?"当前偏向需要留意的风险信号。":"这张牌本身不直接决定吉凶，需看它与前后牌如何组合。";
  return{value:impact.value,note:impact.note,role,reading};
 }
 function readPositions(cs,spread,domain){
@@ -1877,5 +1875,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.38",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.39",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
