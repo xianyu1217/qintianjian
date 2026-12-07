@@ -1499,7 +1499,24 @@ function buildConsultation(cs,d,spread,q,analysis){
   const outcomeTone=cardImpact(out,d).value>0?"结果牌给出发展机会，但仍要看双方是否持续投入。":cardImpact(out,d).value<0?"结果牌显示关系发展受阻，前面即使有接触，也未必能走到恋爱。":"结果牌没有给出明确定局，现阶段更像有待观察，不能直接断定会脱单。";
   direct="直接回答：这组牌要区分「遇到人」和「确定恋爱」两件事。你目前的状态由"+self.name+"体现（"+selfText+"）；桃花靠近看"+approach.name+"（"+approachText+"）。相识渠道偏向"+sceneText+"；对方线索是"+personText+"。真正让双方接上的是"+meetingText+"，但进展还受"+delayText+"影响。最后"+out.name+"落在恋爱结果位（"+outcomeText+"），"+outcomeTone;
   if(analysis.intent==="timing")direct+=" 时间上先观察相识渠道对应的消息或邀约何时出现，再判断关系何时明确，两者不是同一个时间点。";
- }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","reconciliation","feelings","contact","thirdparty","decision","timing","nine","five","seven","three"].includes(spread)){
+ }else if(["feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
+  const at=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i);
+  const card=i=>"第"+(i+1)+"张「"+cs[i].name+"」";
+  if(spread==="feelings"){
+   direct="直接回答：对方目前呈现出来的态度是"+at(0)+"；真正牵动对方注意力的是"+at(1)+"。其内在动机更接近"+at(2)+"，但第4张显示"+at(3)+"是顾虑或保留。最后看近期可观察表现："+at(4)+"。因此，牌面更像在说明对方如何看待这段关系，不等于对方已经决定采取行动。";
+  }else if(spread==="contact"){
+   const desire=at(1),obstacle=at(2),trigger=at(3),resultText=at(4),v=cardImpact(cs[4],d).value;
+   direct="直接回答：对方是否想联系，先看"+card(1)+"，显示"+desire+"；但目前受到"+obstacle+"影响。真正可能促成联系的契机是"+trigger+"。最终是否发出消息要看"+card(4)+"："+resultText+"。"+(v>0?"所以近期有实际联系的机会，但仍以收到消息或明确邀约为准。":v<0?"所以短期主动联系的条件偏弱，不宜把有想法当成一定会来找你。":"所以目前还不能断定对方会主动联系，需等触发条件出现。");
+  }else if(spread==="reconciliation"){
+   const v=cardImpact(cs[6],d).value;
+   direct="直接回答：这段关系目前处于"+at(0)+"；你这边的态度是"+at(1)+"，对方的态度是"+at(2)+"。分开或冷淡的根源在"+at(3)+"，双方是否仍有连接看"+at(4)+"，但真正影响复合的是"+at(5)+"。结果位"+card(6)+"显示"+at(6)+"。"+(v>0?"因此存在重新接触或修复的空间，但要先解决分开时的核心问题。":v<0?"因此近期复合条件偏弱，即使仍有牵挂，也难直接恢复关系。":"因此目前仍处于未定状态，关键看双方是否愿意正面处理旧问题并采取行动。");
+  }else if(spread==="thirdparty"){
+   const v=cardImpact(cs[6],d).value;
+   direct="直接回答：这组牌不能单凭象征确认对方有第三者。第3、4张显示的外部迹象与互动是"+at(2)+"；"+at(3)+"。信息是否不透明看"+at(4)+"，竞争因素看"+at(5)+"。真正值得核查的是"+card(6)+"所指向的"+at(6)+"；第8张风险为"+at(7)+"。关系后续趋势是"+at(8)+"。"+(v>0?"牌面没有把怀疑直接坐实，重点应放在核实具体互动和信息。":"牌面提示有疑点需要查证，但疑点不等于事实，更不能据此直接指控。");
+  }else{
+   direct="直接回答：事情是否已经启动，看"+at(0)+"；近期触发因素是"+at(1)+"，目前主要延迟来自"+at(2)+"。下一阶段值得观察的信号是"+at(3)+"，时间节奏与窗口由"+at(4)+"决定。"+(cs[4].tempo==="快"?"触发条件一旦出现，进展可能较快。":cs[4].tempo==="慢"?"这件事偏慢，通常要等前置条件或流程完成。":"目前更像需要经过一段变化后才看得出结果。")+"不要把时间牌机械换算成具体日期。";
+  }
+ }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision","nine","five","seven","three"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
   const cardAt=i=>cs[i]?cs[i].name+"（"+consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i)+"）":"";
   const last=cs.length-1,finalCard=cs[last],finalImpact=finalCard?cardImpact(finalCard,d).value:0;
@@ -1591,5 +1608,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.30",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.31",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
