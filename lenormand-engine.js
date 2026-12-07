@@ -447,7 +447,7 @@ function tableau(cs,d,opts){
   return {position:i+1,neighbors};
  });
  const houseQuestionReport=houses.map((h,i)=>{
-  const occupant=cs[i],impact=cardImpact(occupant,d),lens=(houseLens[d]||houseLens.general)[h.house]||"外围背景与相关条件";
+  const occupant=cs[i],impact=cardImpact(occupant,d),lens=(houseLens[d]||houseLens.general)[h.house]||("本领域外围条件："+({love:"关系边界、互动背景与长期相处环境",work:"组织环境、岗位协作与职业稳定条件",money:"收支背景、资源调度与资金安全",exam:"学习环境、知识积累与备考节奏",car:"车源背景、交易环境与交付条件",home:"居住环境、房屋维护与交易背景",investment:"市场环境、信息质量与风险敞口",timing:"事件背景、阶段转换与后续触发",travel:"路线环境、同行安排与行程变化",lost:"物品周边环境、接触范围与寻找条件",petlost:"宠物活动环境、接触范围与搜索条件"}[d]||"事情背景、外部环境与后续条件"));
   const adjacent=houseNeighborhood[i].neighbors;
   const adjacentText=adjacent.length?adjacent.map(n=>n.direction+"「"+n.card+"」").join("、"):"处于边界位置，缺少完整四向邻接";
   const comboText=adjacent.length?adjacent.slice(0,2).map(n=>n.direction+"组合提示："+n.combination).join("；"):"需要结合同行、同列和镜像补充观察";
