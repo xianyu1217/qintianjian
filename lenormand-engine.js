@@ -916,10 +916,11 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
  }
  const ledger=weighted.map(x=>({position:x.positionNumber,card:x.card,role:x.role,rawImpact:x.rawValue,positionImpact:x.value,weight:x.scoreWeight,usedOnce:true}));
  const roleCounts=Object.fromEntries([...new Set(weighted.map(x=>x.role))].map(role=>[role,weighted.filter(x=>x.role===role).length]));
+ const relationNarrative=relations.map(x=>"第"+x.from+"张"+x.cards[0]+"→第"+x.to+"张"+x.cards[1]+"（"+x.label+"）："+x.meaning).join("；");
  const structuralNarrative=(grid?"九宫结构核对：中心第5张为核心，横向观察同层条件，纵向观察背景到结果，斜线只作补充呼应；":spread==="decision"?"双方案结构核对：A方案第1、2张与B方案第3、4张分别比较，第5张只作为共同取舍条件；":"牌阵结构核对：每张牌先按自身牌位承担职责，再结合相邻牌的先后关系推演，不把所有牌简单累加成吉凶数量。")
   + "事件分层："+roleStages.map(x=>x.reading).join("。")+"。"
-  + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。";
- return {geometry,axisReadings,relations,roleStages,evidenceLedger:ledger,roleCounts,structuralNarrative,method:"每张牌以唯一牌位编号记账；相邻组合和交叉轴线用于解释关系，不重复计入总分。"};
+  + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。牌间关系："+relationNarrative+"。";
+ return {geometry,axisReadings,relations,relationNarrative,roleStages,evidenceLedger:ledger,roleCounts,structuralNarrative,method:"每张牌以唯一牌位编号记账；相邻组合和交叉轴线用于解释关系，不重复计入总分。"};
 }
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
@@ -1833,6 +1834,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
+ if(analysis.structural?.structuralNarrative)direct+=" "+analysis.structural.structuralNarrative;
  if(!["feelings","contact","reconciliation","thirdparty","timing","romance"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
   const ordered=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i));
@@ -1862,7 +1864,7 @@ function interpret(input){
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>({position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")})),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,cards:cs.map(c=>({id:c.id,name:c.name,core:c.core,position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.36",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.37",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
