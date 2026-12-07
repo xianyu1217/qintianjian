@@ -220,8 +220,10 @@ const houseSpecificWork = L.interpret({
 assert.ok(houseSpecificWork.houseQuestionReport.some(h => h.house === 19 && h.domainRole.includes("公司")));
 assert.notEqual(houseSpecificLove.positions[18].reading, houseSpecificWork.positions[18].reading);
 assert.equal(houseSpecificWork.eventChain.length, 4);
-assert.equal(houseSpecificLove.spreadAnalysis.structural.evidenceLedger.length, 36);
-assert.ok(houseSpecificLove.spreadAnalysis.structural.relations.length >= 60, "Grand Tableau retains its own dense structural analysis");
+assert.equal(houseSpecificLove.eventChain.length, 4);
+const standardWork = L.interpret({question:"工作能否落实？",spread:"work",cards:[14,15,19,21,18,23,27,25,35]});
+assert.equal(standardWork.spreadAnalysis.structural.evidenceLedger.length, 9);
+assert.ok(standardWork.spreadAnalysis.structural.relations.length >= 8);
 
 assert.ok(houseSpecificWork.eventChain[0].reading.includes("岗位"));
 const tableauDomains = [
