@@ -362,6 +362,22 @@ assert.equal(L.version, "0.9.52");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
+
+ // v0.9.52: three-card sequences inherit the actual spread slots, while Grand Tableau geometry stays exclusive.
+ const threeTriplet=L.interpret({question:"考试能通过吗？",spread:"three",cards:[26,21,31]});
+ const threeSequence=threeTriplet.pairReadings.find(x=>x.cards.length===3);
+ assert.deepEqual(threeSequence.positions,["起因／当前背景","过程／关键变化","结果／近期走向"]);
+ assert.deepEqual(threeSequence.roles,["neutral","trigger","outcome"]);
+ assert.match(threeSequence.reading,/起因／当前背景.*过程／关键变化.*结果／近期走向/);
+ const tableauOnly=["houses","houseOfCard","crossEvidence","eventStructure","counterpartProfile","proximity"];
+ for(const spread of Object.keys(L.spreadDefinitions).filter(x=>x!=="grand_tableau")){
+  const def=L.spreadDefinitions[spread];
+  const ordinary=L.interpret({question:"测试牌阵结构",spread,cards:Array.from({length:def.count},(_,i)=>i+1)});
+  for(const key of tableauOnly) assert.equal(ordinary[key],undefined,spread+" must not inherit Grand Tableau field "+key);
+ }
+ const tableauIsolation=L.interpret({question:"近期工作能否落实？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(tableauIsolation.houses.length,36);
+ assert.ok(tableauIsolation.eventStructure);
  assert.equal(L.version,"0.9.52");
 
 
