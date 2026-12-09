@@ -143,6 +143,8 @@ function personPairMeaning(a,b,d){
 }
 function domainPairMeaning(a,b,d){const rules=domainPairRules[d],curated=rules&&rules[a.id+"-"+b.id];return curated||personPairMeaning(a,b,d)||null;}
 function domainCardEvent(c,d){
+ const frame=domainCardEventFrames[d];
+ if(frame&&frame[c.id])return frame[c.id];
  const profile=deepCardProfiles[c.id];
  return profile?profile[0]:(cardEventNotes[c.id]||c.keyword);
 }
@@ -176,11 +178,25 @@ function compositionalPair(a,b,d){
   : subject+"先成为事情的起点，接着"+outcome;
  return sequence+"。具体表现为「"+a.name+"」对应"+firstEvent+"，「"+b.name+"」对应"+nextEvent+"；在"+domain+"问题中，应核对这一先后变化是否已经落实为可观察的人、消息、文件、资金或行动。";
 }
+function pairFitsDomain(meaning,d){
+ const restrictions=[
+  {domains:["work"],re:/工作|岗位|职场|求职|招聘|录用|任职/},
+  {domains:["love"],re:/恋爱|分手|伴侣|暧昧|心意|桃花|婚约|第三者/},
+  {domains:["exam"],re:/考试|成绩单|备考|知识点|答题/},
+  {domains:["car"],re:/购车|提车|车源|车况|车辆登记/},
+  {domains:["home"],re:/房产|房屋|租房|产权|房源/},
+  {domains:["travel"],re:/旅行|行程|航班|路途|出行/},
+  {domains:["lost","petlost"],re:/失物|遗失|找回|丢失/}
+ ];
+ return !restrictions.some(rule=>rule.re.test(meaning)&&!rule.domains.includes(d));
+}
 function pairRead(a,b,d){
  const k=a.id+"-"+b.id;
  // 人工组合库按先后顺序记录；反向出现时必须重新按牌序合成，不能沿用正向含义。
- const contextual=domainPairMeaning(a,b,d),curated=a.id<b.id?pair[k]:undefined,baseMeaning=contextual||curated||compositionalPair(a,b,d);
- const meaning=baseMeaning.includes(a.name)&&baseMeaning.includes(b.name)?baseMeaning:a.name+" → "+b.name+"："+baseMeaning;
+ // 旧版全局组合表含有工作／恋爱／考试等领域专属语句，只允许与当前领域相容的条目复用。
+ const contextual=domainPairMeaning(a,b,d),legacy=a.id<b.id?pair[k]:undefined,curated=legacy&&pairFitsDomain(legacy,d)?legacy:undefined,baseMeaning=contextual||curated||compositionalPair(a,b,d);
+ let meaning=baseMeaning.includes(a.name)&&baseMeaning.includes(b.name)?baseMeaning:a.name+" → "+b.name+"："+baseMeaning;
+ if(meaning.length<78){const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);meaning=meaning.replace(/[。；;，,\\s]+$/,"");meaning+="。牌序落地：先是"+firstEvent+"，随后转向"+nextEvent+"。"+(domains[d]&&domains[d][3]?domains[d][3]:"结合现实情况核对")+"；重点确认后牌所示变化是否已经发生，而不是只停留在想法或口头表达。";}
  const domainAdvice={
  love:"感情问题以实际互动、回应频率和关系定位核验，不把好感牌直接等同承诺。",
  work:"工作问题重点核对岗位职责、招聘流程、上级决策与书面条件。",
@@ -2398,5 +2414,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.50",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.51",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
