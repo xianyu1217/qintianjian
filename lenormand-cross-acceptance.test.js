@@ -345,13 +345,20 @@ assert.equal(L.version, "0.9.54");
  ];
  for(const [spread,cards,question,count] of spreadCases){
   const report=L.interpret({spread,cards,question});
-  assert.equal(report.eventModel,null,spread+" must not inherit the Grand Tableau event-chain model");
-  assert.equal(report.spreadAnalysis.eventModel,null,spread+" must not build a hidden shared event-chain model");
-  assert.doesNotMatch(report.scenario,/事件链推演|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
+  const isDedicatedLine=["three","five","seven"].includes(spread);
+  assert.equal(!!report.eventModel,isDedicatedLine,spread+" event model must exist only for dedicated 3/5/7 line spreads");
+  assert.equal(!!report.spreadAnalysis.eventModel,isDedicatedLine,spread+" must not inherit another spread's hidden event model");
+  if(!isDedicatedLine){
+    assert.doesNotMatch(report.scenario,/事件链推演|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
+    assert.equal(report.pairReadings.filter(x=>x.cards.length===3).length,0,spread+" must not receive generic triplet chains");
+    assert.doesNotMatch(report.answer,/逐位推演|第1步|起点、转折和落点的连续关系/,spread+" must not inherit a generic continuous-event paragraph");
+  }else{
+    assert.ok(report.eventModel.stages.length>0,spread+" must use its own stage layout");
+    assert.equal(report.pairReadings.filter(x=>x.cards.length===3).length,count-2,spread+" must interpret its own ordered triplets");
+  }
   assert.ok(!report.answer.includes("具体事件推演"),spread+" answer must stay focused on its own spread positions");
   assert.equal(report.positions.length,count,spread+" must interpret every position through its own spread definition");
   assert.ok(report.positions.every(p=>p.label&&p.reading),spread+" every position must retain its own label and reading");
-  assert.doesNotMatch(report.answer,/逐位推演|第1步|起点、转折和落点的连续关系/,spread+" must not inherit a generic continuous-event paragraph");
 
  }
  const tripletSequence=L.tripletRead(L.cards[13],L.cards[20],L.cards[26],"work",0);
