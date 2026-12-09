@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.46");
+assert.equal(L.version, "0.9.47");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.46");
+assert.equal(L.version, "0.9.47");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -324,6 +324,8 @@ assert.equal(L.version, "0.9.46");
   assert.ok(!report.answer.includes("具体事件推演"),spread+" answer must stay focused on its own spread positions");
   assert.equal(report.positions.length,count,spread+" must interpret every position through its own spread definition");
   assert.ok(report.positions.every(p=>p.label&&p.reading),spread+" every position must retain its own label and reading");
+  assert.doesNotMatch(report.answer,/逐位推演|第1步|起点、转折和落点的连续关系/,spread+" must not inherit a generic continuous-event paragraph");
+
  }
  const tripletSequence=L.tripletRead(L.cards[13],L.cards[20],L.cards[26],"work",0);
  assert.match(tripletSequence.reading,/事情先从.+开始，.+，最后/);
@@ -333,8 +335,20 @@ assert.equal(L.version, "0.9.46");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
- assert.equal(L.version,"0.9.46");
+ assert.equal(L.version,"0.9.47");
 
+
+// Each spread must summarize according to its own layout and responsibilities,
+// rather than reusing a single event-chain template.
+const fiveReport=L.interpret({question:"这件事接下来会怎样？",spread:"five",cards:[14,21,27,33,31]});
+assert.match(fiveReport.answer,/核心问题|有利条件|阻碍因素|应对方向|最终趋势/);
+assert.doesNotMatch(fiveReport.answer,/第1步|第2步|第3步|起点、转折和落点/);
+const nineReport=L.interpret({question:"这件事接下来会怎样？",spread:"nine",cards:[4,16,20,27,31,21,18,33,9]});
+assert.match(nineReport.answer,/中心牌|左列|中列|右列/);
+const carReport=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,17,31]});
+assert.match(carReport.answer,/预算|车源|车况|贷款手续|价格谈判|交付/);
+const examReport=L.interpret({question:"这次考试能考过吗？",spread:"exam",cards:[26,16,31,6,21,32,27,33,31]});
+assert.match(examReport.answer,/知识掌握|薄弱|临场|成绩/);
 console.log("Lenormand cross-question acceptance tests passed.");
 
 
@@ -430,7 +444,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
 
 
 
- // v0.9.46: person cards must be contextual actors, not automatic romantic rivals
+ // v0.9.47: person cards must be contextual actors, not automatic romantic rivals
  // or unsupported identity claims; the second card describes their domain action.
  for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
   for(const personId of [28,29]){
@@ -441,4 +455,4 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.46");
+ assert.equal(L.version,"0.9.47");
