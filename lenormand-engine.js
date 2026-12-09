@@ -487,8 +487,10 @@ for (const [domain, additions] of Object.entries({
 })) Object.assign(domainTripletRules[domain] ||= {}, additions);
 
 function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
-function tripletRead(a,b,c,d,index){
+function tripletRead(a,b,c,d,index,spread){
  const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d),domain=domains[d][0];
+ const spreadDef=spread&&spreadDefinitions[spread],slotLabels=spreadDef?[spreadDef.positions[index],spreadDef.positions[index+1],spreadDef.positions[index+2]]:null;
+ const slotRoles=slotLabels?slotLabels.map((label,i)=>positionRole(label,spread,index+i)):null;
  const contextual=domainTripletMeaning(a,b,c,d);
  const lead=x==="message"?"消息／沟通":x==="relationship"?"关系互动":x==="resource"?"资金资源":x==="movement"?"行程变化":x==="complication"?"现实阻碍":x==="opportunity"?"机会窗口":a.keyword;
  const middle=y==="message"?"通过沟通或通知":y==="complication"?"遭遇阻碍或疑点":y==="movement"?"发生移动或环境变化":y==="relationship"?"转入人际互动":y==="resource"?"牵涉资金资源":y==="institution"?"进入正式流程":y==="ending"?"出现暂停或结束": "经过"+b.keyword+"这一环节";
@@ -510,9 +512,13 @@ function tripletRead(a,b,c,d,index){
   z==="resource"?"最后落实到"+lastEvent:
   "最后表现为"+lastEvent;
  const eventChain="事情先从"+firstEvent+"开始，"+middleClause+"，"+endingClause+"。这三张不是三个孤立关键词，而是起点、转折和落点的连续关系。";
- const chain=contextual||eventChain;
+ const slotContext=slotLabels&&slotLabels.every(Boolean)
+  ?"这组三张分别承担「"+slotLabels[0]+"」「"+slotLabels[1]+"」「"+slotLabels[2]+"」的职责"+
+   (slotRoles?"（"+slotRoles.join(" → ")+"）":"")+"，因此不能脱离各自牌位，把中间牌直接当成最终结果。"
+  :"";
+ const chain=(contextual||eventChain)+(slotContext?" "+slotContext:"");
  const check={petlost:"将熟悉环境、安静藏身处、邻里目击、社区消息与移动路线逐项核实；同步联系附近兽医、收容机构和动物救援组织。",love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",investment:"核对标的基本面、交易费用、仓位规模、流动性和退出条件；牌面不能替代独立研究或风险管理。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
- return{cards:[a.name,b.name,c.name],sequence:index+1,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":x==="relationship"?"关系互动先行":x==="resource"?"资源条件先行":"事件起点")+" → "+(y==="complication"?"关键受阻":y==="movement"?"发生变化":y==="message"?"沟通确认":y==="institution"?"进入正式流程":y==="resource"?"资源调动":y==="relationship"?"互动发展":"过程推进")+" → "+(z==="ending"?"阶段收尾":z==="opportunity"?"出现突破":z==="complication"?"风险落地":z==="message"?"消息确认":z==="resource"?"资金／资源落点":"结果显现")};
+ return{cards:[a.name,b.name,c.name],sequence:index+1,positions:slotLabels,roles:slotRoles,syntax:chain,reading:chain+ (contextual?"": " "+(check[d]||check.general)),classes:[x,y,z],source:contextual?"domain-curated":"compositional",flow:(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":x==="relationship"?"关系互动先行":x==="resource"?"资源条件先行":"事件起点")+" → "+(y==="complication"?"关键受阻":y==="movement"?"发生变化":y==="message"?"沟通确认":y==="institution"?"进入正式流程":y==="resource"?"资源调动":y==="relationship"?"互动发展":"过程推进")+" → "+(z==="ending"?"阶段收尾":z==="opportunity"?"出现突破":z==="complication"?"风险落地":z==="message"?"消息确认":z==="resource"?"资金／资源落点":"结果显现")};
 }
 function timing(cs){let fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;return fast>=2?"偏快：数日到数周内较容易出现触发消息或动作。":slow>=2?"偏慢：更像数周到数月的推进，遇阻可能继续拉长。":"中等：先出现过程或消息，再逐步落实；牌面不足以精确到某一天。";}
 function result(cs,d){let s=score(cs),status=s>=2?"positive":s<=-2?"negative":"neutral";if(cs.some(c=>c.id===33)&&cs.some(c=>[6,8,21,23,36].includes(c.id)))status="neutral";return{domain:domains[d][0],status,judgement:status==="positive"?domains[d][1]:status==="negative"?domains[d][2]:"目前仍有变数，尚不能视为已经确定",focus:domains[d][3],score:s,blockers:cs.filter(c=>[6,7,8,21,23,36].includes(c.id)).map(c=>c.name)};}
@@ -2405,7 +2411,7 @@ function interpret(input){
  if(spread==="grand_tableau")return tableau(cs,d,input);
  let pairs=[];
  for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));
- for(let i=0;i<cs.length-2;i++)pairs.push(tripletRead(cs[i],cs[i+1],cs[i+2],d,i));
+ for(let i=0;i<cs.length-2;i++)pairs.push(tripletRead(cs[i],cs[i+1],cs[i+2],d,i,spread));
  let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → "),analysis=spreadAnalysis(cs,spread,d,input.question||"");
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  const intent=analysis.intent;
@@ -2414,5 +2420,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.51",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.52",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
