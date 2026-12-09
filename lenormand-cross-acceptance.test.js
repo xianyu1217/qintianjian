@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.50");
+assert.equal(L.version, "0.9.51");
 
 
 const houseSpecificLove = L.interpret({
@@ -265,7 +265,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.50");
+assert.equal(L.version, "0.9.51");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -362,7 +362,7 @@ assert.equal(L.version, "0.9.50");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
- assert.equal(L.version,"0.9.50");
+ assert.equal(L.version,"0.9.51");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -378,7 +378,27 @@ const examReport=L.interpret({question:"这次考试能考过吗？",spread:"exa
 assert.match(examReport.answer,/知识掌握|薄弱|临场|成绩/);
 assert.ok(L.cards.every(c=>c.core&&c.core.length>25),"all 36 cards must expose expanded traditional meanings");
 assert.ok(carReport.cards.every(c=>c.core&&c.core.length>25),"card meanings must reach user-facing reports");
-console.log("Lenormand cross-question acceptance tests passed.");
+
+ // v0.9.51: all 36x35 ordered pairs must have substantial, domain-specific and directional readings.
+ const pairDomains=["love","work","money","exam","car","home","investment","timing","lost","petlost","travel"];
+ for(const domain of pairDomains){
+   for(let first=1;first<=36;first++)for(let second=1;second<=36;second++){
+     if(first===second)continue;
+     const forward=L.pairRead(L.cards[first-1],L.cards[second-1],domain);
+     const reverse=L.pairRead(L.cards[second-1],L.cards[first-1],domain);
+     assert.ok(forward.meaning.length>=78,domain+" pair "+first+"-"+second+" needs a developed reading");
+     assert.ok(reverse.meaning.length>=78,domain+" reverse pair "+second+"-"+first+" needs a developed reading");
+     assert.notEqual(forward.meaning,reverse.meaning,domain+" pair order must change the event direction");
+   }
+ }
+ const workFoxAnchor=L.pairRead(L.cards[13],L.cards[34],"work");
+ const loveFoxAnchor=L.pairRead(L.cards[13],L.cards[34],"love");
+ assert.match(workFoxAnchor.meaning,/岗位|工作|职业/);
+ assert.doesNotMatch(loveFoxAnchor.meaning,/工作安排|岗位职责|招聘流程/,
+   "a legacy work-specific pair must not leak into a love reading");
+ assert.notEqual(workFoxAnchor.meaning,loveFoxAnchor.meaning,
+   "the same ordered pair must be interpreted through the selected domain's event frame");
+\nconsole.log("Lenormand cross-question acceptance tests passed.");
 
 
 // Decision spread regression: each position must return a structured, domain-aware reading.
@@ -473,7 +493,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
 
 
 
- // v0.9.50: person cards must be contextual actors, not automatic romantic rivals
+ // v0.9.51: person cards must be contextual actors, not automatic romantic rivals
  // or unsupported identity claims; the second card describes their domain action.
  for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
   for(const personId of [28,29]){
@@ -484,4 +504,4 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.50");
+ assert.equal(L.version,"0.9.51");
