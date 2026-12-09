@@ -398,7 +398,7 @@ assert.equal(L.version, "0.9.56");
   const work=L.interpret({question:"工作发展如何？",spread:"three",cards:[id,14,35]});
   assert.match(love.cards[0].core,/建设性一面/);
   assert.match(love.cards[0].core,/需要防的是/);
-  assert.match(love.positions[0].reading,/实际判断应核对/);
+  assert.match(love.cards[0].core,/实际判断应核对/);
   assert.notEqual(love.cards[0].core,work.cards[0].core,"card "+id+" must carry domain-specific context");
  }
  assert.equal(L.version,"0.9.56");
