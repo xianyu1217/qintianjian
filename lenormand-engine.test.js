@@ -231,8 +231,8 @@ assert.deepEqual(roleFive.positions.map(x=>x.role),["neutral","support","risk","
 assert.equal(roleFive.spreadAnalysis.positionEvidence[2].value,-1,"risk slot must preserve negative signal");
 assert.equal(roleFive.spreadAnalysis.positionEvidence[4].value,2,"outcome slot gets exactly one outcome multiplier");
 const roleContact=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[28,24,21,1,27]});
-assert.deepEqual(roleContact.positions.map(x=>x.role),["neutral","action","risk","trigger","outcome"]);
-assert.match(roleContact.positions[1].reading,/想联系/);
+assert.deepEqual(roleContact.positions.map(x=>x.role),["neutral","motivation","risk","trigger","outcome"]);
+assert.match(roleContact.positions[1].reading,/内在推动因素|真实好感/);
 const roleCar=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,33]});
 assert.deepEqual(roleCar.positions.map(x=>x.role),["neutral","support","opportunity","risk","person","contract","negotiation","trigger","outcome"]);
 assert.match(roleCar.positions[3].reading,/车辆状况/);
