@@ -321,6 +321,8 @@ assert.equal(L.version, "0.9.49");
  for(const [spread,cards,question,count] of spreadCases){
   const report=L.interpret({spread,cards,question});
   assert.equal(report.eventModel,null,spread+" must not inherit the Grand Tableau event-chain model");
+  assert.equal(report.spreadAnalysis.eventModel,null,spread+" must not build a hidden shared event-chain model");
+  assert.doesNotMatch(report.scenario,/事件链推演|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
   assert.ok(!report.answer.includes("具体事件推演"),spread+" answer must stay focused on its own spread positions");
   assert.equal(report.positions.length,count,spread+" must interpret every position through its own spread definition");
   assert.ok(report.positions.every(p=>p.label&&p.reading),spread+" every position must retain its own label and reading");
