@@ -1978,6 +1978,42 @@ function consultationAdvice(d,intent,spread){
  if(d==="lost"||d==="petlost")return "按牌面提示的环境逐项实地排查，并询问可能接触过物品／宠物的人；把搜索范围建立在最后出现地点上。";
  return "先处理报告中指出的关键阻碍，再推进最有把握的一步；每一步都以实际反馈核实，不要把可能性当成已经发生。";
 }
+function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
+ const impact=i=>cs[i]?cardImpact(cs[i],d).value:0;
+ const card=i=>cs[i]?"「"+cs[i].name+"」":"";
+ const text=i=>cs[i]?cardAt(i):"";
+ const result=cs.length-1,rv=impact(result);
+ const resultLine=rv>0?"结果位给出推进或改善信号，但仍要看现实条件是否落实。":rv<0?"结果位显示最终落实仍有阻碍，前面的机会不能直接算成功。":"结果位尚未定型，暂时不能把可能性说成确定结果。";
+ if(spread==="three")return "直接回答：当前背景由"+card(0)+"说明，"+text(0)+"；事情的关键变化看"+card(1)+"，"+text(1)+"；近期结果落在"+card(2)+"，"+text(2)+"。"+resultLine;
+ if(spread==="five")return "直接回答：这件事的核心问题是"+card(0)+"所代表的"+text(0)+"。可利用的条件来自"+card(1)+"（"+text(1)+"）；目前最需要处理的是"+card(2)+"（"+text(2)+"）。牌阵给出的应对方向是"+card(3)+"（"+text(3)+"），最终趋势由"+card(4)+"决定。"+resultLine;
+ if(spread==="seven")return "直接回答：事情最初的背景是"+card(0)+"（"+text(0)+"）；目前状态看"+card(1)+"（"+text(1)+"），正在形成的变化由"+card(2)+"体现。外部环境是"+card(3)+"（"+text(3)+"），主要卡点在"+card(4)+"（"+text(4)+"）。下一步值得观察"+card(5)+"所代表的变化，阶段结果落在"+card(6)+"。"+resultLine;
+ if(spread==="nine"){
+  const center=4;
+  return "直接回答：九宫格的核心是中心牌"+card(center)+"，它说明"+text(center)+"。左列反映既有背景与可用资源（"+[0,3,6].map(i=>cs[i].name).join("、")+"）；中列显示潜在因素与发展基础（"+[1,4,7].map(i=>cs[i].name).join("、")+"）；右列是外部环境、临近变化与结果趋势（"+[2,5,8].map(i=>cs[i].name).join("、")+"）。上排与下排分别核对影响因素和落地条件，不能只凭右下角一张牌定论。"+resultLine;
+ }
+ if(spread==="relationship")return "直接回答：这段关系里，你目前的状态是"+text(0)+"；对方状态是"+text(1)+"。你真正想要的是"+text(2)+"，而对方可观察到的态度由"+card(3)+"体现："+text(3)+"。双方互动现状看"+text(4)+"，关系卡点是"+text(5)+"；近期走向由"+card(6)+"决定。"+resultLine;
+ if(spread==="decision"){
+  const a=impact(0)+2*impact(1),b=impact(2)+2*impact(3),winner=a>b?"A":b>a?"B":"暂时没有明显优势";
+  return "直接回答：A方案的现实条件是"+text(0)+"，后续趋势是"+text(1)+"；B方案的现实条件是"+text(2)+"，后续趋势是"+text(3)+"。按对应位置比较，"+winner+(winner==="暂时没有明显优势"?"，两边需要进一步核实成本与可执行性。":"方案目前更占优势，但仍需结合第五张「"+cs[4].name+"」所指出的取舍条件："+text(4))+"。";
+ }
+ const domainPlans={
+  work:"求职重点看目标岗位是否真实合适、招聘方是否认可、竞争与团队环境、面试反馈以及合同条件。牌面中岗位机会是"+text(1)+"；招聘方态度是"+text(2)+"；竞争与团队因素是"+text(3)+"；你的优势是"+text(4)+"；现实阻碍是"+text(5)+"；沟通进展和合同条件分别是"+text(6)+"、"+text(7)+"。最终能否入职看结果位"+card(8)+"："+text(8)+"。",
+  money:"财务判断要把收入、支出、回款和可动用资源分开。主要收入来源是"+text(1)+"，额外进账机会是"+text(2)+"；固定支出与隐性损耗分别看"+text(3)+"、"+text(4)+"；债务或回款因素是"+text(5)+"，可用资源是"+text(6)+"。风险控制重点在"+text(7)+"，近期财务趋势看"+card(8)+"："+text(8)+"。",
+  exam:"考试不能只看结果牌，要看基础是否足够、薄弱点能否补上以及临场发挥。当前基础是"+text(0)+"，知识掌握与复习效率分别是"+text(1)+"、"+text(2)+"；最薄弱的部分是"+text(3)+"，外部难度和临场状态看"+text(4)+"、"+text(5)+"。资料准备与提升方法是"+text(6)+"、"+text(7)+"；通过趋势由"+card(8)+"给出："+text(8)+"。",
+  car:"购车能否落地要同时满足预算、车源、车况、卖方可信度、手续和交付。预算资金是"+text(1)+"，车源选择是"+text(2)+"，车辆状况要重点核验"+text(3)+"；卖方或经销商表现为"+text(4)+"，贷款手续是"+text(5)+"，价格谈判看"+text(6)+"，交付时间看"+text(7)+"。交易结果落在"+card(8)+"："+text(8)+"。",
+  housing:"买房或搬家要分清需求、资金、房源质量、交易对手和手续。预算条件是"+text(1)+"，房源线索是"+text(2)+"，房屋状况是"+text(3)+"；卖方／房东／中介表现为"+text(4)+"，合同手续是"+text(5)+"，主要阻碍是"+text(6)+"，时间安排看"+text(7)+"。最终落实趋势是"+text(8)+"。",
+  investment:"投资判断必须把收益预期与风险、流动性、信息质量和退出条件分开。标的状况是"+text(1)+"，市场环境是"+text(2)+"，潜在收益来源是"+text(3)+"；最大风险看"+text(4)+"，资金流动性看"+text(5)+"，信息依据是"+text(6)+"，退出／止损条件是"+text(7)+"。整体交易趋势由"+card(8)+"体现："+text(8)+"。",
+  lost:"寻物先看物品状态和是否仍在原处，再用环境、容器、经手人和移动线索缩小范围。物品状态是"+text(0)+"，是否仍在原处看"+text(1)+"；优先检查的环境是"+text(2)+"，附近特征是"+text(3)+"；移动迹象与接触因素分别是"+text(4)+"、"+text(5)+"。优先寻找方向是"+text(6)+"，寻找阻碍是"+text(7)+"，找回趋势看"+text(8)+"。这提供排查方向，不是精确定位。",
+  petlost:"寻宠先以最后出现地点为中心，结合宠物状态、熟悉范围、藏身环境、目击者和移动迹象并行排查。当前状态是"+text(0)+"，是否仍在熟悉范围看"+text(1)+"；可能藏身环境是"+text(2)+"，周边空间特征是"+text(3)+"；是否有人接触或收留看"+text(4)+"，移动方向看"+text(5)+"。优先搜索区域是"+text(6)+"，寻回阻碍是"+text(7)+"，寻回趋势是"+text(8)+"。牌面不能定位精确坐标，请同步联系邻里、兽医和收容机构。",
+  travel:"出行要分别核对出行准备、交通、同行者、手续、延误风险和临时变化。交通状况是"+text(1)+"，同行者与外部环境是"+text(2)+"，手续和预订是"+text(3)+"；主要风险看"+text(4)+"，行程变化是"+text(5)+"，能否顺利成行看"+card(6)+"："+text(6)+"。",
+  feelings:"对方表层态度是"+text(0)+"，真正关注点是"+text(1)+"，内在情感／利益动机是"+text(2)+"；顾虑或未说出口的因素看"+text(3)+"。近期可观察表现由"+card(4)+"体现："+text(4)+"。这只能描述牌面倾向，不能代替对方亲口表达。",
+  contact:"对方目前状态是"+text(0)+"；是否有联系意愿看"+card(1)+"："+text(1)+"。阻止联系的因素是"+text(2)+"，可能触发联系的契机是"+text(3)+"；真正是否会发出消息，最终看"+card(4)+"："+text(4)+"。意愿、机会和实际联系必须分开判断。",
+  reconciliation:"双方目前关系状态是"+text(0)+"；你和对方各自的态度分别是"+text(1)+"、"+text(2)+"。分开或冷淡的根源是"+text(3)+"，是否仍有连接看"+text(4)+"；复合的现实阻碍是"+text(5)+"，近期复合趋势由"+card(6)+"体现："+text(6)+"。仍有感情不等于能够复合。",
+  thirdparty:"双方关系现状是"+text(0)+"，对方对你的态度是"+text(1)+"。外部异性／第三方迹象与互动分别看"+text(2)+"、"+text(3)+"；信息是否不透明看"+text(4)+"，关系竞争因素看"+text(5)+"。真正可核实的证据入口是"+text(6)+"，主要风险是"+text(7)+"，后续趋势是"+text(8)+"。牌面不能单独证明第三者或出轨。",
+  timing:"事情是否启动看"+text(0)+"，近期触发因素是"+text(1)+"，主要延迟因素是"+text(2)+"；下一阶段信号看"+text(3)+"，时间节奏与窗口由"+text(4)+"决定。以现实中出现的通知、邀约、手续或阻碍解除作为时间节点，不机械换算具体日期。"
+ };
+ return "直接回答："+(domainPlans[spread]||("这组牌阵的核心判断是"+text(0)+"；关键条件是"+text(1)+"；需要留意的是"+text(2)+"；最终趋势看"+text(result)+"。"+resultLine));
+}
 function buildConsultation(cs,d,spread,q,analysis){
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
@@ -2039,16 +2075,9 @@ function buildConsultation(cs,d,spread,q,analysis){
    seven:"这件事的发展有先后过程，重点看目前变化、外部影响、主要阻碍和阶段结果是否连贯。",
    nine:"九宫格要以中心现状为核心，结合背景、外部环境、临近变化和结果趋势判断。"
   }[spread]||"这件事要结合牌位职责判断，不能只看单张牌的吉凶。";
-  const details=cs.map((c,i)=>"第"+(i+1)+"张【"+(labels[i]||"牌位") +"】"+cardAt(i)).join("；");
-  const eventFlow=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i)).join("；");
-  let outcomeText=finalImpact>0?"末位「"+finalCard.name+"」偏向事情有机会推进或出现改善。":finalImpact<0?"末位「"+finalCard.name+"」显示最终落实仍受阻，前面的机会不能直接算成功。":"末位「"+finalCard.name+"」没有给出明确落定，仍要看过程条件是否兑现。";
-  if(spread==="decision"){
-   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
-   outcomeText=a>b?"目前A方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":b>a?"目前B方案的牌面条件更连贯，但仍需权衡第五张指出的取舍因素。":"A、B两方案各有得失，第五张牌指出真正需要权衡的条件，暂时不宜强行选边。";
-  }
-  direct="直接回答："+opening+" 牌阵逐位推演："+eventFlow+"。关键牌位显示："+details+"。"+outcomeText;
-  if(blockers.length)direct+=" 当前最可能卡住进展的是"+blockers.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
-  if(supports.length)direct+=" 能推动事情的条件是"+supports.slice(0,2).map(x=>"第"+x.positionNumber+"张"+x.card+"所代表的"+note(x)).join("；")+"。";
+  direct=spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note);
+  if(blockers.length)direct+=" 当前最需要处理的是"+blockers.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+note(x)).join("；")+"。";
+  if(supports.length)direct+=" 可利用的支持条件是"+supports.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+note(x)).join("；")+"。";
  }else if(analysis.intent==="action"){
   const ie=analysis.intentEvidence||{};
   if(spread==="contact"){
@@ -2085,11 +2114,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
  if(analysis.structural?.structuralNarrative)direct+=" "+analysis.structural.structuralNarrative;
- if(!["feelings","contact","reconciliation","thirdparty","timing","romance"].includes(spread)){
-  const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
-  const ordered=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i));
-  direct+=" 逐位推演："+ordered.join("；")+"。";
- }
+
  const why=[];
  if(outcome)why.push("最后要看「"+outcome.position+"」的"+outcome.card+"："+note(outcome)+"。它是结果位置，不能拿前面的机会牌替代最终判断。");
  if(supports.length)why.push("真正能推动事情的是："+supports.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些条件要落实成实际接触、消息、安排或行动。");
