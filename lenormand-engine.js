@@ -969,7 +969,7 @@ function questionIntent(q=""){
  if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进)|是否.*(联系|回复|见面|付款|交付)|主动联系|主动找|会找我|会主动|行动吗|采取行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息/.test(q))return "action";
  if(/怎么想|什么想法|真实想法|对我什么态度|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|适合.{0,8}吗|适合.{0,8}不|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/能不能|能否|会成功吗|能成功|能买到|能买下来|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -2255,7 +2255,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
    return "直接回答：这次判断的是事情会不会出现实际动作。"+actionText+"；可能促成行动的条件是"+triggerText+"。结果落点看"+resultText+"。"+(blockers.length?"目前容易让行动停住的是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有显示特别突出的行动阻碍。")+" 只有实际联系、明确回复、签约、付款或交付发生，才算行动落实。";
   }
   if(analysis.intent==="timing"){
-   const triggers=byRole("trigger"),delays=byRole("risk");
+   const triggers=byRole("trigger").concat(byRole("action"),byRole("contract")).slice(0,3),delays=byRole("risk");
    return "直接回答：时间上先看事情何时出现启动信号，而不是直接把牌换算成日期。触发点是"+(triggers.length?triggers.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"牌阵没有单独设置触发位")+"；延迟因素是"+(delays.length?delays.map(x=>x.card+"（"+x.note+"）").join("、"):"目前未见明确延迟牌")+"。结果阶段看"+resultText+"。观察对应的通知、邀约、手续或进度变化，再缩小时间窗口。";
   }
   if(analysis.intent==="feelings"){
