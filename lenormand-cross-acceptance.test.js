@@ -320,15 +320,10 @@ assert.equal(L.version, "0.9.46");
  ];
  for(const [spread,cards,question,count] of spreadCases){
   const report=L.interpret({spread,cards,question});
-  assert.ok(report.eventModel,spread+" must expose an event model");
-  assert.ok(report.eventModel.stages.length>0,spread+" must produce concrete event stages");
-  assert.equal(report.eventModel.spread,spread);
-  assert.equal(report.eventModel.coveredPositions.length,count,spread+" must connect every spread position into an event stage");
-  assert.equal(report.eventModel.uncoveredPositions.length,0,spread+" must not leave positions unused");
-  assert.ok(report.eventModel.stages.every(stage=>stage.reading.length>12),spread+" stages must contain a readable event narrative");
-  assert.ok(report.eventModel.stages.every(stage=>stage.details.length===stage.positions.length&&stage.details.every(p=>p.meaning&&p.role)),spread+" each event stage must explain every card through its actual position role");
-  assert.ok(report.answer.includes("具体事件推演"),spread+" event model must reach the user-facing answer");
-  assert.ok(report.scenario.includes(report.eventModel.stages[0].reading),spread+" event model must reach the scenario output");
+  assert.equal(report.eventModel,null,spread+" must not inherit the Grand Tableau event-chain model");
+  assert.ok(!report.answer.includes("具体事件推演"),spread+" answer must stay focused on its own spread positions");
+  assert.equal(report.positions.length,count,spread+" must interpret every position through its own spread definition");
+  assert.ok(report.positions.every(p=>p.label&&p.reading),spread+" every position must retain its own label and reading");
  }
  const tripletSequence=L.tripletRead(L.cards[13],L.cards[20],L.cards[26],"work",0);
  assert.match(tripletSequence.reading,/事情先从.+开始，.+，最后/);
