@@ -2340,6 +2340,30 @@ function buildConsultation(cs,d,spread,q,analysis){
  }else{
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
+ // Specialized layouts keep their own position meanings, but the asked question still controls the final judgment.
+ const nativeIntent={contact:"action",feelings:"feelings",thirdparty:"thirdparty",timing:"timing",reconciliation:"reconciliation"}[spread];
+ if(!["general",nativeIntent].includes(analysis.intent)&&["romance","feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
+  const actionEvidence=evidence.filter(x=>x.role==="action"||x.role==="trigger");
+  const riskEvidence=evidence.filter(x=>x.role==="risk"&&x.value<0);
+  const resultEvidence=outcome||evidence[evidence.length-1];
+  if(analysis.intent==="success"){
+   const a=analysis.outcomeAssessment||{},hard=a.criticalBlockers||[];
+   const obstacle=hard.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||riskEvidence.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、");
+   direct+=" 按「能否办成」来回答：结果位"+(a.outcomeCard||resultEvidence?.card||"")+(a.outcomeValue>0?"偏向有推进机会":a.outcomeValue<0?"偏向受阻":"尚未明确")+(obstacle?"，但过程中的关键卡点是"+obstacle:"")；"+(a.outcomeValue>0&&hard.length?"因此有机会，但不能说稳成，需先处理卡点。":a.outcomeValue>0?"仍须以实际行动或结果落实为准。":a.outcomeValue<0?"短期成功条件不足，不宜把前面的接触信号当成办成。":"目前不能下肯定结论，仍需观察关键条件。");
+  }else if(analysis.intent==="suitability"){
+   direct+=" 按「是否适合」来回答：这不是单看关系或机会有没有，而要看你能否接受它带来的现实成本。可利用的条件是"+(supports.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"目前没有明显助力")；需要慎重的是"+(riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"尚未出现特别突出的风险")+"。即使有发展空间，也要看双方投入、边界和长期稳定性是否匹配。";
+  }else if(analysis.intent==="action"){
+   const act=actionEvidence.filter(x=>x.role==="action").slice(-1)[0]||actionEvidence.slice(-1)[0];
+   direct+=" 按「会不会采取实际行动」来回答：最直接的行动线索是"+(act?("第"+act.positionNumber+"张「"+act.card+"」所代表的"+note(act)):"牌阵没有单独设置行动位")+"；结果落点看"+(resultEvidence?.card||"最后一张牌")+"。"+(riskEvidence.length?"目前"+riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("、")+"可能让行动延迟或停在想法阶段。":"暂未看到明确的强阻碍。")+"最终要以主动联系、明确邀约、回复或兑现安排等可观察行为验证。";
+  }else if(analysis.intent==="timing"){
+   const trigger=evidence.filter(x=>x.role==="trigger").slice(0,2),delay=riskEvidence.slice(0,2);
+   direct+=" 按「什么时候发生」来回答：值得观察的启动信号是"+(trigger.map(x=>x.card+"所代表的"+note(x)).join("；")||"现实中的明确消息、邀约或安排")+"；可能拖慢进度的是"+(delay.map(x=>x.card+"所代表的"+note(x)).join("；")||"前置条件尚未成熟")+"。牌面只能给出触发顺序和快慢倾向，不能凭空编造具体日期。";
+  }else if(analysis.intent==="feelings"){
+   direct+=" 按「对方真实想法」来回答：情绪与动机线索应看"+evidence.filter(x=>["motivation","person","action"].includes(x.role)).slice(0,2).map(x=>x.card+"（"+note(x)+"）").join("；")||"对应的人物与动机牌位")+"；这描述的是牌面倾向，不等于对方亲口承认，仍要与其实际回应核对。";
+  }else if(analysis.intent==="location"){
+   direct+=" 按「具体在哪里」来回答：牌面能提供的只是优先排查方向"+evidence.filter(x=>x.role==="location").slice(0,2).map(x=>"："+note(x)).join("；")+"，不是精确坐标；请结合最后出现地点逐处核查。";
+  }
+ }
  if(!["general"].includes(analysis.intent)&&["three","five","seven","nine","relationship","work","money","exam","car","travel","lost","housing","investment","petlost"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||[];
   const focused=spreadSpecificConclusion(cs,d,spread,analysis,labels,(i)=>consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),(x)=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"");
