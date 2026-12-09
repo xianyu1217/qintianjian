@@ -681,7 +681,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.match(timingAcceptance.answer,/延迟/);
  assert.match(timingAcceptance.answer,/时间节奏与窗口/);
 
- // 0.9.32: every non-specialized spread must narrate every position in order.
+ // 0.9.47: each spread keeps its own positional method; no shared Grand Tableau event-chain paragraph.
  for (const spread of ["three","five","seven","nine","work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision"]) {
   const def=L.spreadDefinitions[spread];
   const ids=Array.from({length:def.count},(_,i)=>[6,1,21,27,31,34,15,23,33][i%9]);
@@ -696,7 +696,8 @@ assert.match(directThird.answer,/不能|认定|核查/);
   assert.ok(report.spreadAnalysis.structural.structuralNarrative.length>100,spread+" must produce a detailed structural narrative");
   assert.ok(report.positions.every(p=>Array.isArray(p.relations)&&p.reading.includes("牌位关系")),spread+" must integrate relationships into each position reading");
 
-  for(let i=0;i<def.count;i++)assert.ok(report.answer.includes("第"+(i+1)+"步")||report.answer.includes("第"+(i+1)+"张"),spread+" answer must mention position "+(i+1));
+  assert.ok(report.answer.startsWith("直接回答："),spread+" answer must lead with a direct answer");
+  assert.doesNotMatch(report.answer,/逐位推演|事件分层|三牌事件段|连续事件段|第1步/,spread+" answer must not reuse a generic event-chain paragraph");
  }
  const reversedPairA=L.pairRead(L.cards[0],L.cards[26],"work");
  const reversedPairB=L.pairRead(L.cards[26],L.cards[0],"work");
