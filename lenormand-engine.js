@@ -2139,7 +2139,7 @@ function consultationCardMeaning(c,d,label,spread,index){
  };
  const event=(domainCardEventFrames[d]&&domainCardEventFrames[d][id])||domainCardEventFrames.general[id];
  const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||event;
- return base||c.core;
+ return deepCardMeaning(c,d,base)||c.core;
 }
 function cardInPosition(c,d,label,spread,index,q){
  const meaning=consultationCardMeaning(c,d,label,spread,index);
@@ -2460,7 +2460,7 @@ function interpret(input){
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.55",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.56",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
