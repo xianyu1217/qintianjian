@@ -485,13 +485,13 @@ assert.equal(L.version,"0.9.56");
  for(const domain of ["love","work","money","exam","car","home","investment","travel","lost","timing","general"]){
   const report=L.interpret({question:"事情发展如何？",domain,spread:"three",cards:Array.from({length:3},(_,i)=>i+1)});
   assert.ok(report.cards.every(x=>/建设性一面/.test(x.core)&&/需要防的是/.test(x.core)&&/实际判断应核对/.test(x.core)),domain+" must expose constructive, cautionary and real-world verification layers");
-  assert.ok(report.positions.every(x=>/建设性一面/.test(x.reading)),domain+" position readings must actually use the expanded card meanings");
+  assert.ok(report.positions.every(x=>!/建设性一面|实际判断应核对/.test(x.reading)),domain+" position prose must remain natural rather than dumping glossary text");
  }
  const foxLoveDomainReport=L.interpret({question:"感情发展如何？",spread:"three",cards:[14,24,25]});
  const foxWorkDomainReport=L.interpret({question:"工作发展如何？",spread:"three",cards:[14,24,25]});
  assert.notEqual(foxLoveDomainReport.cards[0].core,foxWorkDomainReport.cards[0].core,"same card must be interpreted through the selected domain, not one universal keyword");
- assert.match(foxLoveDomainReport.positions[0].reading,/感情里要落到/);
- assert.match(foxWorkDomainReport.positions[0].reading,/工作里要落到/);
+ assert.match(foxLoveDomainReport.cards[0].core,/感情里要落到/);
+ assert.match(foxWorkDomainReport.cards[0].core,/工作里要落到/);
  assert.equal(L.version,"0.9.56");
  
  // 0.9.32: ordered pair/triplet fallback must preserve each card's domain event and sequence.
