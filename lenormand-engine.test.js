@@ -248,7 +248,7 @@ assert.equal(L.interpret({question:"我什么时候能买到车？",spread:"gran
 const carCross=L.interpret({question:"我能顺利买到车吗？",spread:"car",cards:[15,34,3,21,14,23,22,8,33]});
 assert.equal(carCross.spreadAnalysis.crossPosition.level,"critical_blockers");
 assert.equal(carCross.spreadAnalysis.crossPosition.criticalBlockers.length,3);
-assert.match(carCross.spreadAnalysis.verdict,/关键环节存在多处阻碍/);
+assert.match(carCross.spreadAnalysis.verdict,/多个关键检查位同时受阻/);
 assert.match(carCross.spreadAnalysis.summary,/结果位的好牌直接解释/);
 const carMixed=L.interpret({question:"我能买到这辆车吗？",spread:"car",cards:[15,34,3,21,14,27,22,31,33]});
 assert.equal(carMixed.spreadAnalysis.crossPosition.level,"mixed");
