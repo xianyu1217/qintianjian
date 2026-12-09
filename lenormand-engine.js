@@ -283,7 +283,7 @@ const domainTripletRules={
 };
 
 /* Expanded domain-specific combinations: curated sequences take precedence over generic keyword composition. */
-Object.assign(domainPairRules,{
+for (const [domain, additions] of Object.entries({
  love:{
   "1-24":"先有主动消息或搭话，随后出现好感与情绪回应；这说明互动开始升温，但还要看对方是否持续联系，而不是只发一次消息。",
   "9-25":"先收到邀约、示好或友善表达，之后才谈到关系约定；有进一步发展的空间，但礼貌热情不等于已经承诺。",
@@ -397,8 +397,8 @@ Object.assign(domainPairRules,{
   "21-27":"先有延迟或门槛，正式通知随后才可能到达；时间判断应把等待和落实分开。",
   "27-33":"收到关键消息后出现突破；真正的推进点在问题被确认并解决之后。"
  }
-});
-Object.assign(domainTripletRules,{
+})) Object.assign(domainPairRules[domain] ||= {}, additions);
+for (const [domain, additions] of Object.entries({
  love:{
   "18-27-24":"先由朋友、熟人或共同圈子带来消息，之后出现情感兴趣；更像从熟悉渠道开始聊天，是否发展要看后续主动程度。",
   "20-27-9":"在社交活动或公开平台产生接触，随后转入私信或邀约；相识场景偏社交、活动或线上互动，需观察是否落实见面。",
