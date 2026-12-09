@@ -2229,6 +2229,48 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
  const text=i=>cs[i]?cardAt(i):"";
  const result=cs.length-1,rv=impact(result);
  const resultLine=rv>0?"结果位给出推进或改善信号，但仍要看现实条件是否落实。":rv<0?"结果位显示最终落实仍有阻碍，前面的机会不能直接算成功。":"结果位尚未定型，暂时不能把可能性说成确定结果。";
+ // The question intent changes the job of the spread: keep the layout's own slots,
+ // but do not append a second generic narrative to an intent-specific answer.
+ if(analysis.intent!=="general"){
+  const evidence=analysis.positionEvidence||[];
+  const byRole=role=>evidence.filter(x=>x.role===role);
+  const explain=i=>cs[i]?(card(i)+"（"+text(i)+"）"):"";
+  const blockers=byRole("risk").filter(x=>x.value<0).slice(0,2);
+  const supports=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
+  const resultText=explain(result);
+  if(analysis.intent==="success"){
+   const a=analysis.outcomeAssessment||{};
+   const hard=a.criticalBlockers||[];
+   const risks=hard.length?hard.map(x=>x.card+"（"+x.note+"）"):blockers.map(x=>x.card+"（"+x.note+"）");
+   const field={work:"录用／入职",money:"资金改善或款项落实",exam:"考试通过",car:"购车成交与交付",home:"房产交易或搬迁落实",investment:"交易结果",travel:"顺利成行",lost:"找回物品",petlost:"寻回宠物",love:"关系发展"}[d]||"事情办成";
+   return "直接回答：问的是「"+field+"能不能实现」。结果位"+resultText+"；"+(a.outcomeValue>0?"落点有推进信号":a.outcomeValue<0?"落点偏向受阻":"落点尚未明确")+"。"+(risks.length?"真正影响成败的是"+risks.join("、")+"，这些环节不解决，前面的机会不能算成功。":"牌阵没有显示突出的阻断条件，但仍要核对过程是否真正完成。")+" "+resultLine;
+  }
+  if(analysis.intent==="suitability"){
+   return "直接回答：是否适合，重点看这套安排能否长期承受，而不是眼前有没有机会。"+(supports.length?"可利用的条件是"+supports.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面暂未给出特别稳固的支持条件。")+(blockers.length?"需要慎重的是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"目前没有突出的风险牌位。")+" 最后还要结合"+resultText+"判断长期结果是否值得接受。";
+  }
+  if(analysis.intent==="action"){
+   const actions=byRole("action"),triggers=byRole("trigger");
+   const actionText=actions.length?actions.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"这个牌阵没有单独设置「实际行动位」";
+   const triggerText=triggers.length?triggers.map(x=>x.card+"（"+x.note+"）").join("、"):"没有明确的触发位";
+   return "直接回答：这次判断的是事情会不会出现实际动作。"+actionText+"；可能促成行动的条件是"+triggerText+"。结果落点看"+resultText+"。"+(blockers.length?"目前容易让行动停住的是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有显示特别突出的行动阻碍。")+" 只有实际联系、明确回复、签约、付款或交付发生，才算行动落实。";
+  }
+  if(analysis.intent==="timing"){
+   const triggers=byRole("trigger"),delays=byRole("risk");
+   return "直接回答：时间上先看事情何时出现启动信号，而不是直接把牌换算成日期。触发点是"+(triggers.length?triggers.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"牌阵没有单独设置触发位")+"；延迟因素是"+(delays.length?delays.map(x=>x.card+"（"+x.note+"）").join("、"):"目前未见明确延迟牌")+"。结果阶段看"+resultText+"。观察对应的通知、邀约、手续或进度变化，再缩小时间窗口。";
+  }
+  if(analysis.intent==="feelings"){
+   const motives=byRole("motivation").concat(byRole("person")).slice(0,2);
+   return "直接回答：牌面呈现的态度与动机，重点落在"+(motives.length?motives.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"对应的态度、动机牌位")+"。"+(blockers.length?"顾虑或保留因素是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有明显的强烈顾虑信号。")+"近期是否真心投入，仍要看"+resultText+"所代表的可观察表现；这不是对方亲口表达的事实。";
+  }
+  if(analysis.intent==="location"){
+   const places=byRole("location");
+   return "直接回答：牌面只能给出优先排查方向，不能提供精确坐标。优先检查"+(places.length?places.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"牌阵中与环境、位置有关的牌位")+"。再结合最后出现地点、时间和经手情况逐处核实。";
+  }
+  if(analysis.intent==="comparison"&&spread==="decision"){
+   const a=cardImpact(cs[0],d).value+2*cardImpact(cs[1],d).value,b=cardImpact(cs[2],d).value+2*cardImpact(cs[3],d).value;
+   return "直接回答：A方案的条件与趋势分别是"+explain(0)+"、"+explain(1)+"；B方案分别是"+explain(2)+"、"+explain(3)+"。按对应位置比较，"+(a>b?"A方案暂时更占优势":b>a?"B方案暂时更占优势":"两种方案暂时没有明显胜负")+"；共同取舍条件是"+explain(4)+"。";
+  }
+ }
  if(spread==="three")return "直接回答：当前背景由"+card(0)+"说明，"+text(0)+"；事情的关键变化看"+card(1)+"，"+text(1)+"；近期结果落在"+card(2)+"，"+text(2)+"。"+resultLine;
  if(spread==="five")return "直接回答：这件事的核心问题是"+card(0)+"所代表的"+text(0)+"。可利用的条件来自"+card(1)+"（"+text(1)+"）；目前最需要处理的是"+card(2)+"（"+text(2)+"）。牌阵给出的应对方向是"+card(3)+"（"+text(3)+"），最终趋势由"+card(4)+"决定。"+resultLine;
  if(spread==="seven")return "直接回答：事情最初的背景是"+card(0)+"（"+text(0)+"）；目前状态看"+card(1)+"（"+text(1)+"），正在形成的变化由"+card(2)+"体现。外部环境是"+card(3)+"（"+text(3)+"），主要卡点在"+card(4)+"（"+text(4)+"）。下一步值得观察"+card(5)+"所代表的变化，阶段结果落在"+card(6)+"。"+resultLine;
@@ -2385,7 +2427,7 @@ function buildConsultation(cs,d,spread,q,analysis){
  if(!["general"].includes(analysis.intent)&&["three","five","seven","nine","relationship","work","money","exam","car","travel","lost","housing","investment","petlost"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||[];
   const focused=spreadSpecificConclusion(cs,d,spread,analysis,labels,(i)=>consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),(x)=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"");
-  if(focused&&focused!=="直接回答：")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");
+  if(focused&&focused!=="直接回答："){if(analysis.intent==="general")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");else direct=focused;}
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
 
@@ -2418,5 +2460,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.53",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.54",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
