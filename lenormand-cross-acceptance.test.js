@@ -398,7 +398,8 @@ assert.ok(carReport.cards.every(c=>c.core&&c.core.length>25),"card meanings must
    "a legacy work-specific pair must not leak into a love reading");
  assert.notEqual(workFoxAnchor.meaning,loveFoxAnchor.meaning,
    "the same ordered pair must be interpreted through the selected domain's event frame");
-\nconsole.log("Lenormand cross-question acceptance tests passed.");
+
+console.log("Lenormand cross-question acceptance tests passed.");
 
 
 // Decision spread regression: each position must return a structured, domain-aware reading.
