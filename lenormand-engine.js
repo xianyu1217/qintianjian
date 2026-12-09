@@ -2118,7 +2118,6 @@ function buildConsultation(cs,d,spread,q,analysis){
   if(focused&&focused!=="直接回答：")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
- if(analysis.structural?.structuralNarrative)direct+=" "+analysis.structural.structuralNarrative;
 
  const why=[];
  if(outcome)why.push("最后要看「"+outcome.position+"」的"+outcome.card+"："+note(outcome)+"。它是结果位置，不能拿前面的机会牌替代最终判断。");
