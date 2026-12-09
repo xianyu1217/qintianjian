@@ -2243,7 +2243,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
    const hard=a.criticalBlockers||[];
    const risks=hard.length?hard.map(x=>x.card+"（"+x.note+"）"):blockers.map(x=>x.card+"（"+x.note+"）");
    const field={work:"录用／入职",money:"资金改善或款项落实",exam:"考试通过",car:"购车成交与交付",home:"房产交易或搬迁落实",investment:"交易结果",travel:"顺利成行",lost:"找回物品",petlost:"寻回宠物",love:"关系发展"}[d]||"事情办成";
-   const outcomeJudgment=a.outcomeValue>0?"落点有推进信号":a.outcomeValue<0?"落点偏向受阻，目前整体偏不顺":"落点尚未明确";
+   const outcomeJudgment=a.outcomeValue>0?"落点有推进信号":a.outcomeValue<0?"落点偏向受阻，目前偏向不顺":"落点尚未明确";
    const riskJudgment=risks.length?(a.outcomeValue>0?"有机会，但不能说稳成；真正卡点在":a.outcomeValue<0?"主要阻碍在":"仍需重点核实") + risks.join("、")+"，这些环节不解决，前面的机会不能算成功。":a.outcomeValue<0?"结果位本身已显示阻碍，暂时不宜按成功看待。":"牌阵没有显示突出的阻断条件，但仍要核对过程是否真正完成。";
    return "直接回答：问的是「"+field+"能不能实现」。结果位"+resultText+"；"+outcomeJudgment+"。"+riskJudgment;
   }
