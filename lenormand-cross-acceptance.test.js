@@ -224,7 +224,7 @@ assert.equal(houseSpecificLove.eventChain.length, 4);
 const standardWork = L.interpret({question:"工作能否落实？",spread:"work",cards:[14,15,19,21,18,23,27,25,35]});
 assert.equal(standardWork.spreadAnalysis.structural.evidenceLedger.length, 9);
 assert.ok(standardWork.spreadAnalysis.structural.relations.length >= 8);
-assert.ok(standardWork.spreadAnalysis.structural.tripletChains.length >= 7);
+assert.equal(standardWork.spreadAnalysis.structural.tripletChains.length, 0, "domain-specific work spread must not inherit generic triplet chains");
 assert.ok(standardWork.positions.every(p => p.reading.includes("牌位关系")));
 
 
