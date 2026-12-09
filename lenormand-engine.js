@@ -2085,7 +2085,6 @@ function buildConsultation(cs,d,spread,q,analysis){
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
  if(analysis.structural?.structuralNarrative)direct+=" "+analysis.structural.structuralNarrative;
- if(analysis.eventModel?.narrative)direct+=" 具体事件推演："+analysis.eventModel.narrative+" "+analysis.eventModel.coverageNote;
  if(!["feelings","contact","reconciliation","thirdparty","timing","romance"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
   const ordered=cs.map((c,i)=>"第"+(i+1)+"步"+(labels[i]||"牌位")+"由"+c.name+"体现为"+consultationCardMeaning(c,d,labels[i]||("第"+(i+1)+"张"),spread,i));
