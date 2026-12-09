@@ -268,8 +268,9 @@ assert.ok(contradictionCar.spreadAnalysis.contradictions.conflicts.some(x=>x.typ
 assert.equal(contradictionCar.spreadAnalysis.contradictions.status,"conflict");
 assert.match(contradictionCar.spreadAnalysis.special,/矛盾牌位处理/);
 const contactContradiction=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,27,6,1,8]});
-assert.ok(contactContradiction.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="action_not_landed"),"action signal and negative outcome must be separated");
-assert.match(contactContradiction.spreadAnalysis.contradictions.summary,/有行动迹象|结果位/);
+assert.equal(contactContradiction.positions[1].role,"motivation","the desire position must not be treated as an action position");
+assert.equal(contactContradiction.spreadAnalysis.roleCrossCheck.action.some(x=>x.position===2),false,"motivation must not create a false action signal");
+assert.equal(contactContradiction.spreadAnalysis.roleCrossCheck.trigger.some(x=>x.position===4),true,"the actual trigger position remains independently visible");
 const roleSupportConflict=L.interpret({question:"这笔钱能到账吗？",spread:"five",cards:[34,21,23,27,31]});
 assert.ok(roleSupportConflict.spreadAnalysis.contradictions.conflicts.some(x=>x.type==="support_slot_reversal"),"a negative card in a support slot must be surfaced");
 assert.equal(L.version,"0.9.56");
