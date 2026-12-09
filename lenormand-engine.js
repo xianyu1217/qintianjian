@@ -1309,7 +1309,7 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
  const ledger=weighted.map(x=>({position:x.positionNumber,card:x.card,role:x.role,rawImpact:x.rawValue,positionImpact:x.value,weight:x.scoreWeight,usedOnce:true}));
  const roleCounts=Object.fromEntries([...new Set(weighted.map(x=>x.role))].map(role=>[role,weighted.filter(x=>x.role===role).length]));
  const relationNarrative=relations.map(x=>"第"+x.from+"张"+x.cards[0]+"→第"+x.to+"张"+x.cards[1]+"（"+x.label+"）："+x.meaning).join("；");
- const tripletNarrative=tripletChains.map(x=>x.label+"（"+x.positions.join("、")+"位）："+x.reading).join("；");
+ // tripletNarrative intentionally remains empty outside dedicated line spreads.
  const structuralNarrative=(grid?"九宫结构核对：中心第5张为核心，横向观察同层条件，纵向观察背景到结果，斜线只作补充呼应；":spread==="decision"?"双方案结构核对：A方案第1、2张与B方案第3、4张分别比较，第5张只作为共同取舍条件；":"牌阵结构核对：每张牌先按自身牌位承担职责，再结合相邻牌的先后关系推演，不把所有牌简单累加成吉凶数量。")
   + "事件分层："+roleStages.map(x=>x.reading).join("。")+"。"
   + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。牌间关系："+relationNarrative+"。";
