@@ -1544,9 +1544,10 @@ function spreadAnalysis(cs,spread,d,q){
  if(contradictions.conflicts.length)special+=" 矛盾牌位处理："+contradictions.summary;
  const roleSummary=weighted.filter(x=>x.critical||["outcome","risk","support","action","contract","location","evidence"].includes(x.role)).map(x=>x.position+"位"+x.role+"："+x.card+"（"+x.note+"）").join("；");
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
- const eventModel=buildSpreadEventModel(cs,spread,d);
- const scenarioBase=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence,eventModel});
- const scenario=(eventModel.narrative?eventModel.narrative+" "+eventModel.coverageNote+" ":"")+scenarioBase;
+ // Non-Grand-Tableau spreads must use only their own position-specific narrative.
+ // The multi-stage event-chain model belongs exclusively to the 36-card Grand Tableau.
+ const eventModel=null;
+ const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
  return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
