@@ -2349,9 +2349,9 @@ function buildConsultation(cs,d,spread,q,analysis){
   if(analysis.intent==="success"){
    const a=analysis.outcomeAssessment||{},hard=a.criticalBlockers||[];
    const obstacle=hard.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||riskEvidence.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、");
-   direct+=" 按「能否办成」来回答：结果位"+(a.outcomeCard||resultEvidence?.card||"")+(a.outcomeValue>0?"偏向有推进机会":a.outcomeValue<0?"偏向受阻":"尚未明确")+(obstacle?"，但过程中的关键卡点是"+obstacle:"")；"+(a.outcomeValue>0&&hard.length?"因此有机会，但不能说稳成，需先处理卡点。":a.outcomeValue>0?"仍须以实际行动或结果落实为准。":a.outcomeValue<0?"短期成功条件不足，不宜把前面的接触信号当成办成。":"目前不能下肯定结论，仍需观察关键条件。");
+   direct+=" 按「能否办成」来回答：结果位"+(a.outcomeCard||resultEvidence?.card||"")+(a.outcomeValue>0?"偏向有推进机会":a.outcomeValue<0?"偏向受阻":"尚未明确")+(obstacle?"，但过程中的关键卡点是"+obstacle:"")+"；"+(a.outcomeValue>0&&hard.length?"因此有机会，但不能说稳成，需先处理卡点。":a.outcomeValue>0?"仍须以实际行动或结果落实为准。":a.outcomeValue<0?"短期成功条件不足，不宜把前面的接触信号当成办成。":"目前不能下肯定结论，仍需观察关键条件。");
   }else if(analysis.intent==="suitability"){
-   direct+=" 按「是否适合」来回答：这不是单看关系或机会有没有，而要看你能否接受它带来的现实成本。可利用的条件是"+(supports.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"目前没有明显助力")；需要慎重的是"+(riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"尚未出现特别突出的风险")+"。即使有发展空间，也要看双方投入、边界和长期稳定性是否匹配。";
+   direct+=" 按「是否适合」来回答：这不是单看关系或机会有没有，而要看你能否接受它带来的现实成本。可利用的条件是"+(supports.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"目前没有明显助力")+"；需要慎重的是"+(riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"尚未出现特别突出的风险")+"。即使有发展空间，也要看双方投入、边界和长期稳定性是否匹配。";
   }else if(analysis.intent==="action"){
    const act=actionEvidence.filter(x=>x.role==="action").slice(-1)[0]||actionEvidence.slice(-1)[0];
    direct+=" 按「会不会采取实际行动」来回答：最直接的行动线索是"+(act?("第"+act.positionNumber+"张「"+act.card+"」所代表的"+note(act)):"牌阵没有单独设置行动位")+"；结果落点看"+(resultEvidence?.card||"最后一张牌")+"。"+(riskEvidence.length?"目前"+riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("、")+"可能让行动延迟或停在想法阶段。":"暂未看到明确的强阻碍。")+"最终要以主动联系、明确邀约、回复或兑现安排等可观察行为验证。";
