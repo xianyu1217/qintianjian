@@ -192,7 +192,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.48");
+assert.equal(L.version, "0.9.49");
 
 
 const houseSpecificLove = L.interpret({
@@ -240,7 +240,7 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
-assert.equal(L.version, "0.9.48");
+assert.equal(L.version, "0.9.49");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -335,7 +335,7 @@ assert.equal(L.version, "0.9.48");
  const pairForward=L.pairRead(L.cards[13],L.cards[26],"work");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
- assert.equal(L.version,"0.9.48");
+ assert.equal(L.version,"0.9.49");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -446,7 +446,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
 
 
 
- // v0.9.48: person cards must be contextual actors, not automatic romantic rivals
+ // v0.9.49: person cards must be contextual actors, not automatic romantic rivals
  // or unsupported identity claims; the second card describes their domain action.
  for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
   for(const personId of [28,29]){
@@ -457,4 +457,4 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.48");
+ assert.equal(L.version,"0.9.49");
