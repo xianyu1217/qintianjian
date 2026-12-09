@@ -240,6 +240,23 @@ for (const [question, domain] of tableauDomains) {
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
   assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
 }
+
+ // Intent must override the layout's default summary without erasing its position-specific reading.
+ const specialSameCards=[
+  ["success","这件事能成功吗？"],
+  ["suitability","这件事适合我吗？"],
+  ["action","对方会主动采取行动吗？"],
+  ["timing","这件事什么时候发生？"]
+ ];
+ const specialReports=specialSameCards.map(([_,question])=>L.interpret({question,spread:"feelings",cards:[24,6,15,21,27]}));
+ assert.equal(new Set(specialReports.map(x=>x.intent)).size,4);
+ assert.equal(new Set(specialReports.map(x=>x.answer)).size,4,"specialized spread summary must still answer four different intents");
+ assert.ok(specialReports.every(x=>x.answer.startsWith("直接回答：")));
+ assert.match(specialReports[0].answer,/能否办成|成功条件|结果位/);
+ assert.match(specialReports[1].answer,/是否适合|现实成本|长期稳定/);
+ assert.match(specialReports[2].answer,/实际行动|主动联系|行动线索/);
+ assert.match(specialReports[3].answer,/什么时候|启动信号|具体日期/);
+ assert.match(specialReports[0].answer,/真实关注点|内在动机|顾虑/,"the feelings spread must retain its own position reading");
 assert.equal(L.version, "0.9.49");
 
 
