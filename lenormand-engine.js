@@ -2341,7 +2341,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
  // Specialized layouts keep their own position meanings, but the asked question still controls the final judgment.
- const nativeIntent={contact:"action",feelings:"feelings",thirdparty:"thirdparty",timing:"timing",reconciliation:"reconciliation"}[spread];
+ const nativeIntent={contact:"action",feelings:"feelings",thirdparty:"thirdparty",timing:"timing",romance:"timing",reconciliation:"reconciliation"}[spread];
  if(!["general",nativeIntent].includes(analysis.intent)&&["romance","feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
   const actionEvidence=evidence.filter(x=>x.role==="action"||x.role==="trigger");
   const riskEvidence=evidence.filter(x=>x.role==="risk"&&x.value<0);
