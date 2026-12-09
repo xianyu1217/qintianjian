@@ -196,7 +196,7 @@ function pairRead(a,b,d){
  // 旧版全局组合表含有工作／恋爱／考试等领域专属语句，只允许与当前领域相容的条目复用。
  const contextual=domainPairMeaning(a,b,d),legacy=a.id<b.id?pair[k]:undefined,curated=legacy&&pairFitsDomain(legacy,d)?legacy:undefined,baseMeaning=contextual||curated||compositionalPair(a,b,d);
  let meaning=baseMeaning.includes(a.name)&&baseMeaning.includes(b.name)?baseMeaning:a.name+" → "+b.name+"："+baseMeaning;
- if(meaning.length<78){const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);meaning=meaning.replace(/[。；;，,\\s]+$/,"");meaning+="。牌序落地：先是"+firstEvent+"，随后转向"+nextEvent+"。"+(domains[d]&&domains[d][3]?domains[d][3]:"结合现实情况核对")+"；重点确认后牌所示变化是否已经发生，而不是只停留在想法或口头表达。";}
+ if(meaning.length<78){const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);meaning=meaning.replace(/[。；;，,\s]+$/,"");meaning+="。牌序落地：先是"+firstEvent+"，随后转向"+nextEvent+"。"+(domains[d]&&domains[d][3]?domains[d][3]:"结合现实情况核对")+"；重点确认后牌所示变化是否已经发生，而不是只停留在想法或口头表达。";}
  const domainAdvice={
  love:"感情问题以实际互动、回应频率和关系定位核验，不把好感牌直接等同承诺。",
  work:"工作问题重点核对岗位职责、招聘流程、上级决策与书面条件。",
