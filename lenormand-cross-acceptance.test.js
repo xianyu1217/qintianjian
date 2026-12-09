@@ -257,6 +257,14 @@ for (const [question, domain] of tableauDomains) {
  assert.match(specialReports[2].answer,/实际行动|主动联系|行动线索/);
  assert.match(specialReports[3].answer,/什么时候|启动信号|具体日期/);
  assert.match(specialReports[0].answer,/真实关注点|内在动机|顾虑/,"the feelings spread must retain its own position reading");
+
+ // Romance is a dual meeting-and-timing spread: its own sixth/seventh positions already answer timing.
+ // Do not append a second generic timing verdict on top of that native reading.
+ const romanceTiming=L.interpret({question:"我什么时候会遇到桃花？",spread:"romance",cards:[29,9,20,15,12,21,25]});
+ assert.equal(romanceTiming.intent,"timing");
+ assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
+ assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
+   "romance timing must not receive a duplicated generic timing overlay");
 assert.equal(L.version, "0.9.49");
 
 
