@@ -1302,23 +1302,17 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
   const entries=weighted.filter(x=>roles.includes(x.role)).map(x=>({position:x.positionNumber,label:x.position,role:x.role,card:x.card,note:x.note,impact:x.value}));
   if(entries.length)roleStages.push({name,entries,reading:name+"："+entries.map(x=>x.label+"落"+x.card+"（"+x.note+"）").join("；")});
  }
- const tripletIndexes=[];
- const addTriplet=(indexes,label)=>{if(indexes.length!==3)return;const key=indexes.join("-");if(!tripletIndexes.some(x=>x.key===key))tripletIndexes.push({key,indexes,label});};
- if(grid){
-  [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].forEach((x,i)=>addTriplet(x,["第一横排","第二横排","第三横排","第一纵列","第二纵列","第三纵列","左上至右下斜线","右上至左下斜线"][i]));
- }else if(spread==="decision"){
-  addTriplet([0,1,4],"方案A与共同取舍");addTriplet([2,3,4],"方案B与共同取舍");
- }else{
-  for(let i=0;i<cs.length-2;i++)addTriplet([i,i+1,i+2],"连续事件段");
- }
- const tripletChains=tripletIndexes.map((x,i)=>({label:x.label,positions:x.indexes.map(n=>n+1),cards:x.indexes.map(n=>cs[n].name),...tripletRead(cs[x.indexes[0]],cs[x.indexes[1]],cs[x.indexes[2]],d,i)}));
+ // 三牌连续推演不属于通用结构层：只由三张、五张、七张直线事件牌阵专门生成。
+ // 九宫格、决策牌阵及领域专属牌阵各自使用轴线或专属牌位，不拼接成通用连续事件段。
+ const tripletChains=[];
+ const tripletNarrative="";
  const ledger=weighted.map(x=>({position:x.positionNumber,card:x.card,role:x.role,rawImpact:x.rawValue,positionImpact:x.value,weight:x.scoreWeight,usedOnce:true}));
  const roleCounts=Object.fromEntries([...new Set(weighted.map(x=>x.role))].map(role=>[role,weighted.filter(x=>x.role===role).length]));
  const relationNarrative=relations.map(x=>"第"+x.from+"张"+x.cards[0]+"→第"+x.to+"张"+x.cards[1]+"（"+x.label+"）："+x.meaning).join("；");
  const tripletNarrative=tripletChains.map(x=>x.label+"（"+x.positions.join("、")+"位）："+x.reading).join("；");
  const structuralNarrative=(grid?"九宫结构核对：中心第5张为核心，横向观察同层条件，纵向观察背景到结果，斜线只作补充呼应；":spread==="decision"?"双方案结构核对：A方案第1、2张与B方案第3、4张分别比较，第5张只作为共同取舍条件；":"牌阵结构核对：每张牌先按自身牌位承担职责，再结合相邻牌的先后关系推演，不把所有牌简单累加成吉凶数量。")
   + "事件分层："+roleStages.map(x=>x.reading).join("。")+"。"
-  + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。牌间关系："+relationNarrative+"。三牌事件段："+tripletNarrative+"。";
+  + "结构轴线："+axisReadings.map(x=>x.name+"（"+x.lines.join("；")+"）").join("；")+"。牌间关系："+relationNarrative+"。";
  return {geometry,axisReadings,relations,relationNarrative,tripletChains,tripletNarrative,roleStages,evidenceLedger:ledger,roleCounts,structuralNarrative,method:"每张牌以唯一牌位编号记账；相邻组合和交叉轴线用于解释关系，不重复计入总分。"};
 }
 
@@ -1351,7 +1345,7 @@ function buildSpreadEventModel(cs,spread,d){
  const stages=groups.map(([name,indexes],n)=>{
   const cardsAt=indexes.map(i=>cs[i]);
   const positions=indexes.map(i=>({position:i+1,label:labels[i]||("第"+(i+1)+"张"),card:cs[i].name,role:positionRole(labels[i]||"",spread,i),meaning:consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),impact:cardImpact(cs[i],d).value}));
-  const combined=cardsAt.length===3?tripletRead(cardsAt[0],cardsAt[1],cardsAt[2],d,n):cardsAt.length===2?pairRead(cardsAt[0],cardsAt[1],d):null;
+  const combined=cardsAt.length===3?tripletRead(cardsAt[0],cardsAt[1],cardsAt[2],d,indexes[0],spread):cardsAt.length===2?pairRead(cardsAt[0],cardsAt[1],d):null;
   const positionNarrative=positions.map(x=>"第"+x.position+"位「"+x.label+"」落「"+x.card+"」"+(x.role==="risk"?"，承担风险核验":x.role==="outcome"?"，承担结果落点":x.role==="support"?"，承担助力条件":x.role==="trigger"?"，承担事件触发":"，承担背景或过程说明")+"："+x.meaning).join("；");
   const reading=(combined?combined.reading:positions.map(x=>x.label+"落"+x.card+"，"+x.meaning).join("；"))+" 结合牌位职责核对："+positionNarrative+"。";
   const riskPositions=positions.filter(x=>x.role==="risk"&&x.impact<0).map(x=>({position:x.position,card:x.card,role:x.role}));
@@ -1383,6 +1377,7 @@ function spreadAnalysis(cs,spread,d,q){
  const scoreRatio=totalWeight?points/totalWeight:0;
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const structural=spreadStructureAnalysis(cs,spread,d,weighted);
+ const eventModel=["three","five","seven"].includes(spread)?buildSpreadEventModel(cs,spread,d):null;
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
@@ -2411,14 +2406,17 @@ function interpret(input){
  if(spread==="grand_tableau")return tableau(cs,d,input);
  let pairs=[];
  for(let i=0;i<cs.length-1;i++)pairs.push(pairRead(cs[i],cs[i+1],d));
- for(let i=0;i<cs.length-2;i++)pairs.push(tripletRead(cs[i],cs[i+1],cs[i+2],d,i,spread));
+ // Only the dedicated 3/5/7-card line spreads receive ordered triplet narratives.
+ if(["three","five","seven"].includes(spread)){
+  for(let i=0;i<cs.length-2;i++)pairs.push(tripletRead(cs[i],cs[i+1],cs[i+2],d,i,spread));
+ }
  let r=result(cs,d),chain=cs.map(c=>c.keyword).join(" → "),analysis=spreadAnalysis(cs,spread,d,input.question||"");
  r.status=analysis.points>=2?"positive":analysis.points<=-2?"negative":"neutral";r.judgement=analysis.verdict;
  const intent=analysis.intent;
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,c.core),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.52",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.53",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
