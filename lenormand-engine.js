@@ -466,7 +466,7 @@ for (const [domain, additions] of Object.entries({
   "21-8-36":"阻碍持续累积，原有流程容易停摆，短期内不宜期待突然落实。",
   "27-21-33":"先收到流程信息但仍遇卡点，之后才有解决办法；时间分成先通知、再处理、后突破几个阶段。"
  }
-});
+})) Object.assign(domainTripletRules[domain] ||= {}, additions);
 
 function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
 function tripletRead(a,b,c,d,index){
