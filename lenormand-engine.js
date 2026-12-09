@@ -2359,7 +2359,8 @@ function buildConsultation(cs,d,spread,q,analysis){
    const trigger=evidence.filter(x=>x.role==="trigger").slice(0,2),delay=riskEvidence.slice(0,2);
    direct+=" 按「什么时候发生」来回答：值得观察的启动信号是"+(trigger.map(x=>x.card+"所代表的"+note(x)).join("；")||"现实中的明确消息、邀约或安排")+"；可能拖慢进度的是"+(delay.map(x=>x.card+"所代表的"+note(x)).join("；")||"前置条件尚未成熟")+"。牌面只能给出触发顺序和快慢倾向，不能凭空编造具体日期。";
   }else if(analysis.intent==="feelings"){
-   direct+=" 按「对方真实想法」来回答：情绪与动机线索应看"+evidence.filter(x=>["motivation","person","action"].includes(x.role)).slice(0,2).map(x=>x.card+"（"+note(x)+"）").join("；")||"对应的人物与动机牌位")+"；这描述的是牌面倾向，不等于对方亲口承认，仍要与其实际回应核对。";
+    const motiveEvidence=evidence.filter(x=>["motivation","person","action"].includes(x.role)).slice(0,2);
+    direct+=" 按「对方真实想法」来回答：情绪与动机线索应看"+(motiveEvidence.length?motiveEvidence.map(x=>x.card+"（"+note(x)+"）").join("；"):"对应的人物与动机牌位")+"；这描述的是牌面倾向，不等于对方亲口承认，仍要与其实际回应核对。";
   }else if(analysis.intent==="location"){
    direct+=" 按「具体在哪里」来回答：牌面能提供的只是优先排查方向"+evidence.filter(x=>x.role==="location").slice(0,2).map(x=>"："+note(x)).join("；")+"，不是精确坐标；请结合最后出现地点逐处核查。";
   }
