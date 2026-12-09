@@ -1563,7 +1563,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(roleSummary)special+=" 重点牌位逐项核对："+roleSummary+"。";
  // Non-Grand-Tableau spreads must use only their own position-specific narrative.
  // The multi-stage event-chain model belongs exclusively to the 36-card Grand Tableau.
- const eventModel=null;
+ // Keep the dedicated line-spread eventModel declared above; all other spreads receive null.
  const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
  return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
