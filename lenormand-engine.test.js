@@ -696,23 +696,42 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.match(timingAcceptance.answer,/延迟/);
  assert.match(timingAcceptance.answer,/时间节奏与窗口/);
 
- // 0.9.51: each spread keeps its own positional method; no shared Grand Tableau event-chain paragraph.
- for (const spread of ["three","five","seven","nine","work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision"]) {
+ // v0.9.53: event-chain narratives belong only to dedicated three/five/seven line spreads.
+ const lineSpreadCases=[
+  ["three",[6,1,21],1],
+  ["five",[6,1,21,27,31],2],
+  ["seven",[6,1,21,27,31,34,15],3]
+ ];
+ for(const [spread,ids,expectedStages] of lineSpreadCases){
+  const report=L.interpret({question:"这件事具体能不能办成？",spread,cards:ids});
+  assert.ok(report.eventModel,spread+" must expose its dedicated event model");
+  assert.equal(report.eventModel.stages.length,expectedStages,spread+" must use its own stage structure");
+  assert.ok(report.eventModel.stages.every(stage=>stage.reading.length>60));
+  assert.ok(report.eventModel.coveredPositions.length===ids.length,spread+" must account for every card position");
+  assert.ok(report.pairReadings.filter(x=>x.cards.length===3).length===ids.length-2);
+ }
+ // Five- and seven-card line spreads must interpret each triplet by its actual slot labels.
+ const fiveEvent=L.interpret({question:"这件事能办成吗？",spread:"five",cards:[6,1,21,27,31]});
+ assert.deepEqual(fiveEvent.eventModel.stages[0].positions,[1,2,3]);
+ assert.deepEqual(fiveEvent.eventModel.stages[1].positions,[3,4,5]);
+ assert.match(fiveEvent.eventModel.stages[0].reading,/核心现状.*有利因素.*阻碍因素/);
+ assert.match(fiveEvent.eventModel.stages[1].reading,/阻碍因素.*建议采取的方向.*可能结果/);
+ const sevenEvent=L.interpret({question:"事情会怎样发展？",spread:"seven",cards:[6,1,21,27,31,34,15]});
+ assert.deepEqual(sevenEvent.eventModel.stages.map(x=>x.positions),[[1,2,3],[3,4,5],[5,6,7]]);
+ // Nine-grid and all domain-specific spreads retain their own positional/axis analysis and must not receive generic triplet chains.
+ for(const spread of ["nine","work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision","feelings","contact","reconciliation","romance","thirdparty","timing"]){
   const def=L.spreadDefinitions[spread];
   const ids=Array.from({length:def.count},(_,i)=>[6,1,21,27,31,34,15,23,33][i%9]);
-  const report=L.interpret({question:"这件事具体能不能办成？",spread,domain:spread==="housing"?"home":spread==="petlost"?"petlost":spread==="lost"?"lost":spread==="travel"?"travel":spread==="investment"?"investment":spread==="money"?"money":spread==="exam"?"exam":spread==="car"?"car":spread==="work"?"work":"general",cards:ids});
-  assert.equal(report.positions.length,def.count,spread+" must expose every position");
-  assert.ok(report.spreadAnalysis.structural,spread+" must run Grand Tableau-depth structural analysis");
-  assert.equal(report.spreadAnalysis.structural.evidenceLedger.length,def.count,spread+" must account for every card exactly once");
-  assert.ok(report.spreadAnalysis.structural.relations.length>0,spread+" must analyze positional card relationships");
-  assert.ok(report.spreadAnalysis.structural.tripletChains.length>0,spread+" must analyze ordered three-card event sequences");
-  assert.ok(report.spreadAnalysis.structural.tripletNarrative.length>40,spread+" must narrate three-card sequences");
-
-  assert.ok(report.spreadAnalysis.structural.structuralNarrative.length>100,spread+" must produce a detailed structural narrative");
-  assert.ok(report.positions.every(p=>Array.isArray(p.relations)&&p.reading.includes("牌位关系")),spread+" must integrate relationships into each position reading");
-
-  assert.ok(report.answer.startsWith("直接回答："),spread+" answer must lead with a direct answer");
-  assert.doesNotMatch(report.answer,/逐位推演|事件分层|三牌事件段|连续事件段|第1步/,spread+" answer must not reuse a generic event-chain paragraph");
+  const report=L.interpret({question:"这件事具体能不能办成？",spread,cards:ids});
+  assert.equal(report.eventModel,null,spread+" must not inherit the generic line-spread event model");
+  assert.equal(report.pairReadings.filter(x=>x.cards.length===3).length,0,spread+" must not receive generic sequential triplet narratives");
+  assert.equal(report.positions.length,def.count);
+  assert.equal(report.spreadAnalysis.structural.evidenceLedger.length,def.count);
+  assert.ok(report.spreadAnalysis.structural.relations.length>0);
+  assert.equal(report.spreadAnalysis.structural.tripletChains.length,0);
+  assert.doesNotMatch(report.spreadAnalysis.structural.structuralNarrative,/三牌事件段|连续事件段/);
+  assert.ok(report.positions.every(p=>Array.isArray(p.relations)&&p.reading.includes("牌位关系")));
+  assert.ok(report.answer.startsWith("直接回答："));
  }
  const reversedPairA=L.pairRead(L.cards[0],L.cards[26],"work");
  const reversedPairB=L.pairRead(L.cards[26],L.cards[0],"work");
@@ -723,4 +742,4 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.ok(grandFull.positions.every(x=>x.reading&&x.reading.length>40));
  assert.ok(grandFull.positions.some(x=>x.label.includes("宫")));
  assert.match(grandFull.answer,/工作/);
- assert.equal(L.version,"0.9.51");
+ assert.equal(L.version,"0.9.53");
