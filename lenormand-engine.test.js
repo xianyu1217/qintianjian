@@ -185,7 +185,7 @@ assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
-assert.equal(L.version,"0.9.62");
+assert.equal(L.version,"0.9.64");
 assert.equal(L.version,"0.9.62");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
@@ -836,3 +836,21 @@ assert.match(directThird.answer,/不能|认定|核查/);
  const roleReport=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
  assert.equal(roleReport.cards.find(c=>c.id===28).personRole.role,"love_object");
  assert.equal(roleReport.positions[4].personRole.role,"love_object");
+
+
+ // v0.9.64: identity must be connected to the Grand Tableau person card's house and local evidence.
+ const grandWoman=L.interpret({question:"我的工作发展如何？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(grandWoman.personIdentities.length,2);
+ assert.equal(grandWoman.personIdentities.find(x=>x.cardId===29).role,"querent");
+ assert.equal(grandWoman.personIdentities.find(x=>x.cardId===28).role,"work_handler");
+ assert.ok(grandWoman.personIdentities.every(x=>x.houseName&&Array.isArray(x.around)&&Array.isArray(x.knight)));
+ const grandMan=L.interpret({question:"我的感情发展如何？",domain:"love",spread:"grand_tableau",querent:"男人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(grandMan.person.card,"男人","explicit querent gender must select the correct significator");
+ assert.equal(grandMan.personIdentities.find(x=>x.cardId===28).role,"querent");
+ assert.equal(grandMan.personIdentities.find(x=>x.cardId===29).role,"love_object");
+ const grandThird=L.interpret({question:"这段关系是否有第三者介入？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(grandThird.personIdentities.find(x=>x.cardId===28).role,"rival");
+ const explicitCustomer=L.classifyPersonRole(L.cards[27],{question:"工作进展如何",domain:"work",spread:"grand_tableau",position:"客户／交易对手；鱼宫位"});
+ assert.equal(explicitCustomer.role,"customer");
+ const explicitColleague=L.classifyPersonRole(L.cards[27],{question:"我的工作发展如何",domain:"work",spread:"work",position:"同事／工作协作者"});
+ assert.equal(explicitColleague.role,"colleague");
