@@ -1257,7 +1257,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
  if(!parts.length)parts.push("这组牌的重点是："+rows.slice(0,3).map(read).join(" "));
  return parts.join("\n\n");
 }
-specializedReading=function(){return "";};
+// Keep the original question-specific supplementary analysis; do not blank the report field.
 
 
 /* Reader-style report layer: answer the question in ordinary spoken Chinese. */
