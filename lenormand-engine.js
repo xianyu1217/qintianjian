@@ -2519,7 +2519,7 @@ function classifyPersonRole(card,context={}) {
  };
  if(explicit&&roles[explicit])return {role:explicit,label:roles[explicit][0],description:roles[explicit][1],confidence:"user-specified"};
  let role="unknown",confidence="contextual";
- const isSelf=/我自己|本人|问卜者|我的状态|我目前|我这边/.test(q)||/当前状态|问卜者|本人/.test(label);
+ const isSelf=/(^我|[，,。 ]我(?:自己|本人|目前|这边|能|会|想|什么时候|是否|的)|本人|问卜者)/.test(q)||/当前状态|问卜者|本人/.test(label);
  const isRival=/第三者|情敌|竞争者|小三|外部竞争/.test(label)||(spread==="thirdparty"&&/第三者|竞争|外部|其他人/.test(label));
  const isObject=/对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|喜欢的人|前任|复合/.test(q)||["feelings","contact","reconciliation","relationship"].includes(spread)&&/对方|对象/.test(label);
  const isWork=/工作|求职|面试|招聘|录用|offer|岗位|上级|老板|同事|经办|审批/.test(q)||["work"].includes(spread);
