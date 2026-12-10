@@ -1094,8 +1094,8 @@ function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
  const guideText=String(guide||"").replace(/结合主问题/g,"围绕本次问题");
  let reading=humanCardAnswer(card,reversed,topic,question,position,guideText,role);
- if(position==="你的表达"||(questionIntent(question).love&&/你的状态/.test(position)))reading=relationshipSelfAnswer(card,reversed);
- if(/对方的表现|对方表现/.test(position)||(questionIntent(question).love&&/对方的恋爱表达/.test(position)))reading=relationshipCardAnswer(card,reversed,role);
+ if(questionIntent(question).love&&(position==="你的表达"||/你的状态/.test(position)))reading=relationshipSelfAnswer(card,reversed);
+ if(questionIntent(question).love&&(/对方的表现|对方表现/.test(position)||/对方的恋爱表达/.test(position)))reading=relationshipCardAnswer(card,reversed,role);
  const specific=questionSpecificLens(question,topic,card,role)
   .replace("【购车问题落点】","购车时，")
   .replace("【居住与房产落点】","涉及房产时，")
