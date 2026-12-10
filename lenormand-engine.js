@@ -2558,7 +2558,6 @@ function classifyPersonRole(card,context={}) {
   unknown:["相关人物（身份未定）","目前只能确认有一位相关人物参与；身份尚缺少足够证据，需结合人物牌所在宫位、周围牌、镜像和骑士跳位确认。"]
  };
  if(explicit&&roles[explicit])return {role:explicit,label:roles[explicit][0],description:roles[explicit][1],confidence:"user-specified",basis:{domain:d,spread,position:label,source:"用户明确指定"}};
- const isSelf=/问卜者|本人当前状态|自身状态|提问者本人/.test(label)||(/我|本人|自己/.test(q)&&!isObject&&!isFutureObject&&!isRival&&!isCustomer&&!isColleague&&!isFamily);
  const isRival=/第三者|第三方|情敌|竞争者|小三|外部竞争|竞争关系/.test(label)||spread==="thirdparty"&&/第三者|第三方|竞争|外部|其他人/.test(label);
  const isObject=/对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|喜欢的人|前任|复合/.test(q)||/感情对象|对方|伴侣|对象/.test(label);
  const isFutureObject=/脱单|桃花|正缘|未来对象|下一任|未来伴侣|遇到合适的人|会遇到.{0,6}(人|对象)/.test(q)||/未来感情对象|未来对象/.test(label);
@@ -2566,6 +2565,7 @@ function classifyPersonRole(card,context={}) {
  const isCustomer=/客户|顾客|买家|卖家|甲方|乙方|交易对手|委托方/.test(q)||/客户|买方|卖方|交易对手|委托方/.test(label);
  const isColleague=/同事|团队|合作伙伴|协作者/.test(q)||/同事|团队成员|合作伙伴/.test(label);
  const isFamily=/家人|父母|孩子|朋友|邻居|同学|熟人|介绍人|目击者/.test(q)||/家人|朋友|熟人|介绍人|协助者/.test(label);
+ const isSelf=/问卜者|本人当前状态|自身状态|提问者本人/.test(label)||(/我|本人|自己/.test(q)&&!isObject&&!isFutureObject&&!isRival&&!isCustomer&&!isColleague&&!isFamily);
  const workHandlerPosition=/招聘方|经办|面试官|hr|人事|上级|老板|审批|管理方|机构/.test(label.toLowerCase())||/招聘方|hr|人事|面试官|老板|上级|主管|审批人|经办人|管理者|雇主/.test(q);
  const colleaguePosition=/同事|团队成员|工作协作者/.test(label);
  const customerPosition=/客户|买方|卖方|交易|委托/.test(label);
