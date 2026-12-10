@@ -543,7 +543,8 @@ function tableau(cs,d,opts){
   else if(d==="work"&&/同事|团队成员|合作伙伴|协作者/.test(opts.question||""))position="同事／工作协作者；"+houseLabel;
   else if(d==="work")position="工作相关人物（身份待核）；"+houseLabel;
   else if(/朋友|家人|父母|同学|熟人/.test(opts.question||""))position="家人／朋友／熟人；"+houseLabel;
-  const unresolvedGenderRole=!who&&!explicit&&(!questionObjectCard||card.id!==questionObjectCard);
+  const firstPersonSelfOnly=/我|本人|自己/.test(String(opts.question||""))&&!/喜欢的人|对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|前任|复合|第三者|第三方|情敌|竞争者|小三|老板|上级|主管|hr|人事|面试官|招聘方|同事|团队成员|合作伙伴|客户|顾客|买家|卖家|甲方|乙方|朋友|家人|父母|同学|熟人|我和他|我和她/i.test(String(opts.question||""));
+  const unresolvedGenderRole=!explicit&&((!who&&(!questionObjectCard||card.id!==questionObjectCard))||(!!who&&!isQuerent&&firstPersonSelfOnly));
   if(unresolvedGenderRole||(!who&&!questionObjectCard&&!explicit))position="身份待核；"+houseLabel;
   const resolved=classifyPersonRole(card,{question:unresolvedGenderRole?"":opts.question,domain:d,spread:"grand_tableau",position,personRole:isQuerent?"querent":explicit});
   return {...resolved,card:card.name,cardId:card.id,house:point.i+1,houseName,gridPosition:coord(point),around:(around(point)||[]).map(x=>x.card),mirror:mirror(point),knight:(knight(point)||[]).map(x=>x.card),interpretation:"人物身份先按问事角色和所在宫位识别，再以周围牌、镜像和骑士跳位核对；牌的男女名称不等于现实中的性别或关系身份。"};
