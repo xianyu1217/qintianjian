@@ -76,3 +76,20 @@ assert.ok(/好感|吸引|不明确|不够/.test(attraction.conclusion),"direct a
 const partner=tarot.draw("下一任伴侣是什么性格？","nextPartner",["M0","M1","M3","M4","M5","M6","M7","M8","M9","M10","M11"].map(cardId=>({cardId,reversed:false})));
 const personalitySlot=partner.cards.find(x=>x.position.includes("性格"));
 assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独立|聪明|责任感|体贴/.test(personalitySlot.detail),"next-partner personality slot returns plain traits");
+
+
+// Domain regression: vehicle, property and investment questions must not collapse into generic money readings.
+assert.equal(tarot.classify("我什么时候能买到车？"),"car");
+assert.equal(tarot.classify("买房交易能落实吗？"),"home");
+assert.equal(tarot.classify("这笔投资能赚钱吗？"),"investment");
+const carDomain=tarot.draw("我什么时候能买到车？","one",[{cardId:"M0",reversed:false}]);
+const homeDomain=tarot.draw("买房交易能落实吗？","one",[{cardId:"M0",reversed:false}]);
+const investmentDomain=tarot.draw("这笔投资能赚钱吗？","one",[{cardId:"M0",reversed:false}]);
+assert.equal(carDomain.topic,"car");
+assert.equal(homeDomain.topic,"home");
+assert.equal(investmentDomain.topic,"investment");
+assert.ok(carDomain.cards[0].meaning.includes("购车与车辆层面"),"car reading must discuss vehicle-specific realities");
+assert.ok(homeDomain.cards[0].meaning.includes("房产与居住层面"),"property reading must discuss title, contract and housing conditions");
+assert.ok(investmentDomain.cards[0].meaning.includes("投资层面"),"investment reading must discuss liquidity, drawdown and exit conditions");
+assert.ok(homeDomain.analysis.specialized.includes("房产与居住专项分析"),"property report must expose its dedicated decision checks");
+assert.ok(investmentDomain.analysis.specialized.includes("投资专项分析"),"investment report must expose its dedicated risk checks");
