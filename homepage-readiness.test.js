@@ -1,0 +1,20 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const html = fs.readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+
+assert.match(html, /const availableSystems\s*=\s*\{/);
+assert.match(html, /divination:new Set\(\["塔罗","六爻","雷诺曼"\]\)/);
+assert.match(html, /natal:new Set\(\[\]\)/);
+assert.match(html, /const crossEngineReady\s*=\s*\{divination:false,natal:false\}/);
+assert.match(html, /available\?"已接入":"开发中"/);
+assert.match(html, /available\?"":"disabled"/);
+assert.match(html, /if\(mode==="cross"&&!crossEngineReady\[type\]\)/);
+assert.match(html, /if\(type==="natal"\)\s*\{/);
+assert.match(html, /if\(type==="divination"&&!availableSystems\.divination\.has\(selected\[0\]\)\)/);
+
+const crossGuard = html.indexOf('if(mode==="cross"&&!crossEngineReady[type])');
+const natalGuard = html.indexOf('if(type==="natal")', crossGuard);
+const fakeTemplate = html.indexOf("此处将展示");
+assert.ok(crossGuard > 0 && natalGuard > crossGuard && fakeTemplate > natalGuard,
+  "真实功能拦截必须先于原型报告模板，避免把占位内容当作真实推演");
+console.log("Homepage readiness checks passed: only connected engines are selectable; unsupported natal and cross reports are blocked.");
