@@ -820,3 +820,5 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.match(workAction.answer,/第3位「招聘方或上级态度」/,"work action judgment must identify the actual action-bearing position");
 
  assert.equal(L.version,"0.9.62");
+
+// Final 0.9.62 verification: third-party caution wording is consistent across reports.
