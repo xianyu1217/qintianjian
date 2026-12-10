@@ -691,8 +691,9 @@ function showHome(){
   document.getElementById("divination").classList.remove("show");
   document.getElementById("natal").classList.remove("show");
 
-  document.querySelectorAll(".nav-btn")[0]
-    .classList.add("active");
+  // 返回首页时先清除中心页状态，避免导航同时高亮多个入口。
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".nav-btn")[0]?.classList.add("active");
 
   window.scrollTo({top:0,behavior:"smooth"});
 
