@@ -1,0 +1,53 @@
+const assert = require("node:assert/strict");
+const tarot = require("./tarot-engine.js");
+const spreads = tarot.getSpreads();
+
+const loveCards = [
+  { cardId: "M0", reversed: false },
+  { cardId: "M6", reversed: false },
+  { cardId: "M2", reversed: false },
+  { cardId: "M3", reversed: false },
+  { cardId: "M4", reversed: false }
+];
+
+const action = tarot.draw("对方会主动联系我吗？", "love", loveCards);
+const changedAdvice = tarot.draw("对方会主动联系我吗？", "love", [
+  ...loveCards.slice(0, 4),
+  { cardId: "M16", reversed: false }
+]);
+const changedCounterpart = tarot.draw("对方会主动联系我吗？", "love", [
+  loveCards[0],
+  { cardId: "M9", reversed: false },
+  ...loveCards.slice(2)
+]);
+
+assert.match(action.conclusion, /主动|联系|回应/);
+assert.ok(!action.conclusion.includes("建议行动"), "counterpart action verdict must not be replaced by advice-position language");
+assert.equal(action.conclusion, changedAdvice.conclusion, "changing only the advice card must not change the other person's action verdict");
+assert.notEqual(action.conclusion, changedCounterpart.conclusion, "changing the counterpart behavior card must change or qualify the action verdict");
+
+// A spread without a counterpart behavior position must not infer the other person's actions from advice/support cards.
+const noCounterpartSlot = tarot.draw("对方会主动联系我吗？", "five", [
+  { cardId: "M0", reversed: false },
+  { cardId: "M6", reversed: false },
+  { cardId: "M2", reversed: false },
+  { cardId: "M3", reversed: false },
+  { cardId: "M4", reversed: false }
+]);
+assert.match(noCounterpartSlot.conclusion, /没有设置对方主动联系或行动的专属位置/);
+assert.doesNotMatch(noCounterpartSlot.conclusion, /偏向对方有一定主动|对方主动行动的信号偏弱/);
+
+// The ex spread has an explicit observable counterpart behavior position.
+const ex = tarot.draw("前任会主动重新联系我吗？", "ex", [
+  { cardId: "M0", reversed: false },
+  { cardId: "M1", reversed: false },
+  { cardId: "M2", reversed: false },
+  { cardId: "M6", reversed: false },
+  { cardId: "M3", reversed: false },
+  { cardId: "M4", reversed: false },
+  { cardId: "M5", reversed: false }
+]);
+assert.ok(ex.conclusion.includes("对方现实行为线索") || ex.conclusion.includes("对方"));
+assert.match(ex.conclusion, /主动|联系|回应/);
+
+console.log("Tarot counterpart-action acceptance tests passed.");
