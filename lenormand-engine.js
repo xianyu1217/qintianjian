@@ -1135,18 +1135,46 @@ function contradictionAnalysis(cs,spread,weighted,intent,crossPosition){
 }
 function nineGridAnalysis(cs,d){
  const rows=[cs.slice(0,3),cs.slice(3,6),cs.slice(6,9)],impact=c=>cardImpact(c,d);
+ const rowSpecs=[
+  {key:"influences",name:"上排：潜在影响",cards:rows[0],purpose:"潜在因素与外部环境如何共同影响事情"},
+  {key:"current",name:"中排：现实进程",cards:rows[1],purpose:"已经发生的情况如何连接当前核心与即将发生的变化"},
+  {key:"landing",name:"下排：落地条件",cards:rows[2],purpose:"可调用资源与发展基础能否支撑最终趋势"}
+ ];
+ const columnSpecs=[
+  {key:"background",name:"左列：背景与资源",indexes:[0,3,6],purpose:"从过去影响、已发生情况看到可用资源"},
+  {key:"core",name:"中列：潜在因素与核心",indexes:[1,4,7],purpose:"从潜在因素穿过核心问题，检查后续基础"},
+  {key:"outcome",name:"右列：外部环境与走向",indexes:[2,5,8],purpose:"从外部环境观察临近变化及最终趋势"}
+ ];
+ const diagonalSpecs=[
+  {key:"main",name:"主对角线",indexes:[0,4,8],purpose:"背景经过核心后如何走向结果"},
+  {key:"counter",name:"副对角线",indexes:[2,4,6],purpose:"外部环境如何牵动核心，以及资源能否回应"}
+ ];
+ const describe=(card,index)=>({position:index+1,card:card.name,role:positionRole(positionLabel("nine",index,d),"nine",index),event:domainCardEvent(card,d),impact:impact(card).value,note:impact(card).note});
+ const summarize=(name,purpose,indexes)=>{
+  const entries=indexes.map(i=>describe(cs[i],i));
+  const score=entries.reduce((n,x)=>n+x.impact,0);
+  return{name,purpose,positions:entries.map(x=>x.position),cards:entries.map(x=>x.card),score,entries,
+   reading:purpose+"："+entries.map(x=>"第"+x.position+"张「"+x.card+"」对应"+x.event).join("；")+"。"+
+    (score>0?"这条线提供的支持较多。":score<0?"这条线的现实条件偏受阻，需要优先处理其中的卡点。":"这条线利弊并见，暂时没有形成单一方向。")};
+ };
+ const rowReadings=rowSpecs.map(x=>summarize(x.name,x.purpose,x.cards.map((_,i)=>i+rows.indexOf(x.cards)*3)));
+ const columnReadings=columnSpecs.map(x=>summarize(x.name,x.purpose,x.indexes));
+ const diagonalReadings=diagonalSpecs.map(x=>summarize(x.name,x.purpose,x.indexes));
+ const center=describe(cs[4],4);
  const lines=[
-  {name:"中心核心",cards:[cs[4]],purpose:"事情眼下真正聚焦的地方"},
-  {name:"左列背景",cards:[cs[0],cs[3],cs[6]],purpose:"既有背景、已经发生的情况与可调用资源"},
-  {name:"中列主轴",cards:[cs[1],cs[4],cs[7]],purpose:"潜在因素、核心问题与发展基础"},
-  {name:"右列走向",cards:[cs[2],cs[5],cs[8]],purpose:"外部环境、临近变化与结果趋势"},
-  {name:"上排影响",cards:rows[0],purpose:"潜在因素与外部环境如何影响当前局面"},
-  {name:"下排落地",cards:rows[2],purpose:"资源、基础与最终趋势能否衔接"},
-  {name:"主对角线",cards:[cs[0],cs[4],cs[8]],purpose:"从背景经过核心问题走向结果"},
-  {name:"副对角线",cards:[cs[2],cs[4],cs[6]],purpose:"外部环境如何牵动核心，以及资源能否回应"}
+  {name:"中心核心",cards:[cs[4]],purpose:"事情眼下真正聚焦的地方",entries:[center],score:center.impact,reading:"中心第5张「"+center.card+"」是本局焦点："+center.event+"。"},
+  ...columnReadings,...rowReadings,...diagonalReadings
  ];
  const score=list=>list.reduce((n,c)=>n+impact(c).value,0);
- return {center:{card:cs[4].name,meaning:impact(cs[4]).note},lines:lines.map(x=>({...x,cardNames:x.cards.map(c=>c.name),score:score(x.cards),reading:x.purpose+"："+x.cards.map(c=>c.name+"（"+impact(c).note+"）").join("→")+"。"})),columns:{background:score([cs[0],cs[3],cs[6]]),core:score([cs[1],cs[4],cs[7]]),outcome:score([cs[2],cs[5],cs[8]])},rows:{influences:score(rows[0]),current:score(rows[1]),landing:score(rows[2])}};
+ return{
+  center:{card:cs[4].name,meaning:center.note,event:center.event,role:center.role},
+  lines,
+  rows:Object.fromEntries(rowSpecs.map(x=>[x.key,score(x.cards)])),
+  rowReadings,
+  columns:Object.fromEntries(columnSpecs.map(x=>[x.key,score(x.indexes.map(i=>cs[i]))])),
+  columnReadings,diagonalReadings,
+  reading:"九宫格必须同时看三排、三列和两条对角线：中排描述现实进程，三列检查背景／核心／结果的纵向条件，两条对角线只作交叉验证。中心牌定主题，不能用某一条线的吉凶替代全盘判断。"
+ };
 }
 function scenarioNarrative(cs,spread,d,analysis){
  const e=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i),n=i=>"「"+cs[i].name+"」";
@@ -1175,7 +1203,7 @@ function scenarioNarrative(cs,spread,d,analysis){
   story+="第七张"+n(6)+"提供现实核验入口（"+e(6)+"），这不是事实证明，仍应通过明确沟通、可核对时间线和实际行为确认；蛇、鸟、花园也可能只是复杂社交或传闻，不能据此认定第三者。第九张"+n(8)+"只描述关系趋势，不证明事实。";
  }else if(spread==="nine"&&cs.length===9){
   story="九宫格要看位置如何互相解释，而不是把九张牌简单排成一条线。左列从背景"+n(3)+"（"+e(3)+"）延伸到应对资源"+n(6)+"（"+e(6)+"）；中列由潜在因素"+n(1)+"（"+e(1)+"）穿过中心"+n(4)+"（"+e(4)+"），再落到发展基础"+n(7)+"（"+e(7)+"）；右列从外部环境"+n(2)+"（"+e(2)+"）经过临近变化"+n(5)+"（"+e(5)+"），最后落在趋势"+n(8)+"（"+e(8)+"）。";
-  story+="中心牌是当前要处理的主题，右列决定事情接下来如何显现，左列说明已有条件和可调用资源。";
+  story+="中排把已经发生、当前核心与即将发生连成现实进程："+n(3)+"（"+e(3)+"）→"+n(4)+"（"+e(4)+"）→"+n(5)+"（"+e(5)+"）。中心牌是当前要处理的主题，右列决定事情接下来如何显现，左列说明已有条件和可调用资源；上下两排分别补充潜在影响与最终落地条件，不能把九张牌误读成单一时间线。";
  }else if(spread==="work"&&cs.length===9){
   story="工作机会要经过招聘方评估、竞争、沟通和合同才能落地。当前职业处境是"+e(0)+"，目标岗位是"+e(1)+"，招聘方或上级态度看"+n(2)+"（"+e(2)+"）；竞争与自身优势分别看"+e(3)+"、"+e(4)+"。";
   story+="若"+e(5)+"所代表的阻碍未解决，即使出现"+e(6)+"这样的沟通进展，也要等合同条件"+e(7)+"确认，才接近最终落实（"+e(8)+"）。";
@@ -2472,5 +2500,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.60",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.61",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
