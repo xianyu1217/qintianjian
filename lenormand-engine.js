@@ -2537,7 +2537,7 @@ function classifyPersonRole(card,context={}) {
  if(explicit&&roles[explicit])return {role:explicit,label:roles[explicit][0],description:roles[explicit][1],confidence:"user-specified",basis:{domain:d,spread,position:label,source:"用户明确指定"}};
  const isSelf=/(^我|[，,。 ]我(?:自己|本人|目前|这边|能|会|想|什么时候|是否|的)|本人|问卜者)/.test(q)||/问卜者|本人当前状态|自身状态/.test(label);
  const isRival=/第三者|第三方|情敌|竞争者|小三|外部竞争|竞争关系/.test(label)||(["thirdparty"].includes(spread)&&/第三者|第三方|竞争|外部|其他人/.test(label));
- const isObject=/对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|喜欢的人|前任|复合/.test(q)||["feelings","contact","reconciliation","relationship"].includes(spread)&&/对方|对象/.test(label);
+ const isObject=/对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|喜欢的人|前任|复合/.test(q)||/感情对象|对方|伴侣|对象/.test(label)||["feelings","contact","reconciliation","relationship"].includes(spread)&&/对方|对象/.test(label);
  const isWork=/工作|求职|面试|招聘|录用|offer|岗位|上级|老板|同事|经办|审批/.test(q)||d==="work"||spread==="work";
  const isCustomer=/客户|顾客|买家|卖家|甲方|乙方|订单|成交|销售|采购|交易对手|委托方/.test(q)||/客户|买方|卖方|交易对手|委托方/.test(label);
  const isColleague=/同事|团队|合作伙伴|协作者/.test(q)||/同事|团队成员|合作伙伴/.test(label);
