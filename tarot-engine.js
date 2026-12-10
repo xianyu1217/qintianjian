@@ -645,9 +645,11 @@ function buildNarrativeSynthesis(question,result,spreadId){
 
 
 questionIntent=function(q){
+ const suitability=/适合|合不合适|合适吗|值得|该不该|是否应该|是否值得|适配|匹配度/.test(q);
  return {
   time:/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q),
-  yesno:/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
+  suitability,
+  yesno:!suitability&&/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
   profile:/下一任|未来伴侣|伴侣画像|对象画像|下一段恋情/.test(q),
@@ -1207,6 +1209,22 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.how){
   const todo=actions.length?actions:obstacles;
   return todo.length?"这件事先从这里处理："+todo.map(read).join("。")+"。":"先把眼前最影响结果的一件事处理好，再根据实际反馈决定下一步。";
+ }
+ if(intent.suitability){
+  const fitRows=rows.filter(x=>/适合|适配|匹配|价值|长期|现实条件|需求|成本|风险|挑战|阻碍|优势|资源|结果|发展潜力/.test(x.position+" "+x.positionGuide));
+  const evidence=(fitRows.length?fitRows:rows).filter(x=>!["行动","阶段","他人","原因"].includes(x.role));
+  const scored=evidence.map(x=>{let n=outcomeTone({card:x.card,reversed:x.reversed});if(n===0&&x.role==="支持"&&!x.reversed)n=1;if(n===0&&x.role==="阻碍"&&!x.reversed)n=-1;return {row:x,score:n};});
+  const positive=scored.filter(x=>x.score>0),negative=scored.filter(x=>x.score<0);
+  const total=scored.reduce((sum,x)=>sum+x.score,0);
+  let verdict;
+  if(total>=2&&positive.length>negative.length)verdict="整体看比较适合，牌面支持点多于明显的限制；但适合不等于一定能成功，仍要看现实条件是否匹配。";
+  else if(total<=-2&&negative.length>positive.length)verdict="目前看不太适合，主要问题不是能不能勉强做到，而是需要承担的代价或不匹配因素偏多。";
+  else if(positive.length>negative.length)verdict="有一定适配度，但属于有条件适合；先确认关键条件，再决定是否投入。";
+  else if(negative.length>positive.length)verdict="适配度偏低，现阶段不宜只因为有机会就急着选择。";
+  else verdict="适合与否暂时不鲜明，优势和顾虑并存，需要结合实际需求逐项核对。";
+  const plus=positive.slice(0,2).map(x=>x.row.position+"："+read(x.row));
+  const minus=negative.slice(0,2).map(x=>x.row.position+"："+read(x.row));
+  return verdict+(plus.length?" 有利之处："+plus.join("；")+"。":"")+(minus.length?" 需要权衡："+minus.join("；")+"。":"");
  }
  if(intent.time){
   if(!stages.length)return "这副牌没有专门的时间位置，不能负责任地硬报月份。牌面目前只能看出事情的倾向，若要断具体时间，需要改用带有近期、中期、后期或月份位置的时间牌阵。";
