@@ -469,7 +469,7 @@ footer{
 
 <button class="mode" id="divCross" onclick="setMode('divination','cross')">
 <strong>多术交叉分析</strong>
-<small>自主选择两种或以上体系，先独立推演，再进行交叉验证。</small>
+<small>交叉引擎开发中；完成证据适配与冲突审计前，不生成模拟交叉结论。</small>
 </button>
 </div>
 
@@ -676,9 +676,9 @@ function openCenter(type){
 
   document.getElementById(type).classList.add("show");
 
-  document.querySelectorAll(".nav-btn").forEach(
-    b=>b.classList.remove("active")
-  );
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  const navIndex=type==="divination"?1:2;
+  document.querySelectorAll(".nav-btn")[navIndex]?.classList.add("active");
 
   window.scrollTo({top:0,behavior:"smooth"});
 
@@ -699,6 +699,11 @@ function showHome(){
 }
 
 function generateReport(type){
+
+  // 每次尝试生成新报告时先清除旧结果，避免拦截提示后仍残留上一份报告。
+  const output=document.getElementById(type==="divination"?"divReport":"natalReport");
+  output.classList.remove("show");
+  output.innerHTML="";
 
   const selected=[...document.querySelectorAll(
     `input[name="${type}System"]:checked`
