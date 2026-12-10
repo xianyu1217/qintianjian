@@ -1262,7 +1262,7 @@ buildDirectAnswer=function(q,result,spreadId){
    verdict=n>0?"结果偏向能成，但仍要看现实条件能不能跟上。":n<0?"结果偏向暂时不成，或会拖延；眼下不宜急着认定能成。":"结果没有明显偏向，不能只凭这张结果牌说一定能或不能。";
   }else if(score>=2)verdict="整体偏向能成，但不是毫无阻碍，得先把关键条件落实。";
   else if(score<=-2)verdict="整体偏向不容易成，眼下的阻力比机会更明显。";
-  else if(up.length&&down.length)verdict=classify(q)==="money"?"有机会，但眼下还不稳，能不能买成主要看预算、贷款和车况等现实条件能否落实。":"不是完全没机会，但眼下机会和阻力并存，关键看阻碍能不能解决。";
+  else if(up.length&&down.length){const domain=classify(q);verdict=domain==="car"?"有机会，但眼下还不稳，能不能买成主要看预算、贷款、车况和交付条件能否落实。":domain==="home"?"有机会，但眼下还不稳，能否成交主要看产权、房屋状况、贷款审批和合同条件。":domain==="investment"?"机会与风险并存，不能直接断定获利；关键看标的依据、仓位、流动性与退出条件。":domain==="money"?"有机会，但眼下还不稳，关键看现金流、债务成本和实际到账条件。":"不是完全没有机会，但眼下机会和阻力并存，关键看阻碍能不能解决。";}
   else if(up.length)verdict="略偏向能成，仍要主动把机会落实。";
   else if(down.length)verdict="略偏向不成，先处理眼前的问题再说。";
   else verdict="目前牌面没有形成明确的是非倾向，先核实现实条件。";
