@@ -1092,15 +1092,30 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
- const reading=appliedCardReading(card,reversed,topic,question,position,guide,role);
- const verification=role==="他人"?"核验重点：只看对方真实、持续的言行，不用牌面代替沟通。":
-  role==="结果"||role==="阶段"?"核验重点：把趋势与问题设定的时间范围、现有条件和后续变化对照。":
-  role==="阻碍"?"核验重点：确认风险是否已经出现、影响有多大，以及能否提前降低。":
-  role==="支持"?"核验重点：确认资源是否真实存在、能否调用、还缺什么条件。":
-  role==="行动"?"落实方式：把这张牌的提醒转成一个近期能执行并检查结果的动作。":
+ const guideText=String(guide||"").replace(/结合主问题/g,"围绕本次问题");
+ let reading=humanCardAnswer(card,reversed,topic,question,position,guideText,role);
+ if(/你的表达|你的状态/.test(position))reading=relationshipSelfAnswer(card,reversed);
+ if(/对方的表现|对方表现/.test(position))reading=relationshipCardAnswer(card,reversed,role);
+ const specific=questionSpecificLens(question,topic,card,role)
+  .replace("【购车问题落点】","购车时，")
+  .replace("【居住与房产落点】","涉及房产时，")
+  .replace("【复合问题落点】","谈到复合，")
+  .replace("【恋爱发展落点】","感情方面，")
+  .replace("【求职面试落点】","求职方面，")
+  .replace("【职业变动落点】","职业变动方面，")
+  .replace("【考试学业落点】","考试方面，")
+  .replace("【投资理财落点】","投资方面，")
+  .replace("【消息互动落点】","联系互动方面，")
+  .replace("【事业问题落点】","事业方面，")
+  .replace("【财务问题落点】","财务方面，");
+ const verification=role==="他人"?"现实核对：观察对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
+  role==="结果"||role==="阶段"?"现实核对：把趋势与时间范围、现有条件和后续变化对照，不当成确定预言。":
+  role==="阻碍"?"现实核对：确认风险是否已经出现、影响有多大，以及能否提前降低。":
+  role==="支持"?"现实核对：确认资源是否真实存在、能否调用，以及还缺少什么条件。":
+  role==="行动"?"落实方式：把提醒转成一项近期能执行并检查结果的具体行动。":
   role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
-  "核验重点：把已发生的事实、个人感受和仍待证实的推测分开。";
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+"\n【现实核对】"+verification;
+  "现实核对：把已发生的事实、个人感受和仍待证实的推测分开。";
+ return "【主问题】"+question+"\\n【本位置小问题】"+position+"："+guideText+"\\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+(specific?"\\n"+specific:"")+"\\n"+verification;
 }
 function buildDirectAnswer(q,result,spreadId){
  const intent=questionIntent(q);
