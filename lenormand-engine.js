@@ -2213,7 +2213,7 @@ function consultationCardMeaning(c,d,label,spread,index){
  26:"尚未公开的信息、私下接触、线上资料或学习进修场景；对象目前可能还不够熟悉",
  27:"短信、私信、聊天软件、邮件或明确邀约，是通过消息建立联系的典型线索",
  28:"男性对象或男性相关人物成为重点，需结合其他牌判断是否就是恋爱对象",
- 29:"女性当事人／女性本人是这次感情问题的焦点；若问桃花，先看你自身状态与选择",
+ 29:"女性当事人或女性相关人物成为焦点；只有在明确的本人牌位或用户指定身份时，才可视为问卜者本人",
  30:"成熟、慢热、重视相处品质，倾向稳定而有分寸的关系",
  31:"积极、坦率、容易被看见的好感，互动气氛明朗，见面机会增加",
  32:"情绪敏感、在意评价，或容易因对方反应而心情起伏",
@@ -2448,7 +2448,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   const item=(i)=>"第"+(i+1)+"张「"+cs[i].name+"」";
   const evidence=analysis.positionEvidence||[];
   const cause=evidence.find(x=>x.role==="cause");
-  const risk=evidence.filter(x=>x.role==="risk");
+  const risk=evidence.filter(x=>x.role==="risk"||x.value<0);
   const trigger=evidence.find(x=>x.role==="trigger");
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
