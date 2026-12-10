@@ -186,7 +186,7 @@ assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
 assert.equal(L.version,"0.9.64");
-assert.equal(L.version,"0.9.65");
+assert.equal(L.version,"0.9.66");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
@@ -861,3 +861,12 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.equal(role(28,"客户会不会付款？","work","grand_tableau","客户／交易对手；鱼宫位").role,"customer");
  assert.equal(role(29,"我会被录用吗？","work","grand_tableau","招聘方／经办人／管理方；高塔宫位").role,"work_handler");
  assert.equal(role(28,"同事会不会帮我？","work","grand_tableau","同事／工作协作者；狐狸宫位").role,"colleague");
+
+
+ // v0.9.66: the two significators are compared by geometry and third-party evidence is deduplicated by physical card.
+ assert.ok(grandWoman.personPairAnalysis && grandWoman.personPairAnalysis.layout);
+ assert.ok(Array.isArray(grandWoman.personPairAnalysis.sharedInfluences));
+ assert.ok(grandThird.intentEvidenceAudit && grandThird.intentEvidenceAudit.topic==="thirdparty");
+ const auditedIds=grandThird.intentEvidenceAudit.channels.flatMap(x=>x.cardIds);
+ assert.equal(new Set(auditedIds).size,auditedIds.length,"the same physical card must not be counted as independent evidence across house, mirror, and knight channels");
+ assert.match(grandThird.intentEvidenceAudit.rule,/同一张实体牌/);
