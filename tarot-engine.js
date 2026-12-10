@@ -1108,14 +1108,14 @@ function cardDetail(card,reversed,topic,question,position,guide){
   .replace("【消息互动落点】","联系互动方面，")
   .replace("【事业问题落点】","事业方面，")
   .replace("【财务问题落点】","财务方面，");
- const verification=role==="他人"?"现实核对：观察对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
-  role==="结果"||role==="阶段"?"现实核对：把趋势与时间范围、现有条件和后续变化对照，不当成确定预言。":
-  role==="阻碍"?"现实核对：确认风险是否已经出现、影响有多大，以及能否提前降低。":
-  role==="支持"?"现实核对：确认资源是否真实存在、能否调用，以及还缺少什么条件。":
-  role==="行动"?"落实方式：把提醒转成一项近期能执行并检查结果的具体行动。":
-  role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
-  "现实核对：把已发生的事实、个人感受和仍待证实的推测分开。";
- return "【主问题】"+question+"\\n【本位置小问题】"+position+"："+guideText+"\\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+(specific?"\\n"+specific:"")+"\\n"+verification;
+ const verification=role==="他人"?"还要观察对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
+  role==="结果"||role==="阶段"?"后续要把这个趋势与时间范围、现有条件和实际变化对照，不把它当成确定预言。":
+  role==="阻碍"?"先确认这项风险是否已经出现、影响有多大，以及能否提前降低。":
+  role==="支持"?"还要确认这项资源是否真实存在、能否调用，以及目前缺少什么条件。":
+  role==="行动"?"可以把这张牌的提醒转成一项近期能执行、能检查结果的具体行动。":
+  role==="选项"?"比较时要把收益、成本、风险和长期适配度放在同一尺度上。":
+  "最后把已经发生的事实、个人感受和仍待证实的推测分开。";
+ return reading+(specific?"\\n"+specific:"")+"\\n"+verification;
 }
 function buildDirectAnswer(q,result,spreadId){
  const intent=questionIntent(q);
