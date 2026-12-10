@@ -1038,7 +1038,15 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
- return humanCardAnswer(card,reversed,topic,question,position,guide,role);
+ const reading=appliedCardReading(card,reversed,topic,question,position,guide,role);
+ const verification=role==="他人"?"核验重点：只看对方真实、持续的言行，不用牌面代替沟通。":
+  role==="结果"||role==="阶段"?"核验重点：把趋势与问题设定的时间范围、现有条件和后续变化对照。":
+  role==="阻碍"?"核验重点：确认风险是否已经出现、影响有多大，以及能否提前降低。":
+  role==="支持"?"核验重点：确认资源是否真实存在、能否调用、还缺什么条件。":
+  role==="行动"?"落实方式：把这张牌的提醒转成一个近期能执行并检查结果的动作。":
+  role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
+  "核验重点：把已发生的事实、个人感受和仍待证实的推测分开。";
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+"\n【现实核对】"+verification;
 }
 function buildDirectAnswer(q,result,spreadId){
  const intent=questionIntent(q);
