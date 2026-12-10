@@ -624,7 +624,10 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
  const domain=suitLens[card.suit]?.[topic] ||
   (topic==="love"?"放在感情问题里，重点区分好感、互动、投入和承诺，不能把其中一项直接当成全部。":
    topic==="work"?"放在事业问题里，重点核对岗位要求、能力证据、团队资源和实际执行结果。":
-   topic==="money"?"放在财务问题里，重点核对现金流、总成本、合同和风险承受能力。":
+   topic==="money"?"放在财务问题里，重点核对现金流、总成本、合同和风险承受能力.":
+   topic==="car"?"放在购车问题里，重点核对预算、车源、车况、贷款总成本、保险税费、过户和交付，不能只看能否付出首付。":
+   topic==="home"?"放在房产与居住问题里，重点核对产权、房屋状况、合同责任、贷款或租金、税费和长期适配。":
+   topic==="investment"?"放在投资问题里，重点核对标的依据、仓位、流动性、回撤承受力、费用和退出条件，不把牌面当作收益预测。":
    topic==="study"?"放在学习问题里，重点核对知识掌握、练习反馈、复习方法和时间分配。":
    "放回你的具体问题里，重点看这张牌所代表的变化是否已经在现实中出现，以及它会怎样影响下一步。");
  const rankLensText=card.arcana==="大阿尔卡那"
