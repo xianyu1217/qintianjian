@@ -201,7 +201,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.60");
+assert.equal(L.version, "0.9.61");
 
 
 const houseSpecificLove = L.interpret({
@@ -274,7 +274,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.60");
+assert.equal(L.version, "0.9.61");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -379,7 +379,7 @@ assert.equal(L.version, "0.9.60");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
 
- // v0.9.60: the five-card cross spread is evidence/position based, not a false chronological chain.
+ // v0.9.61: the five-card cross spread is evidence/position based, not a false chronological chain.
  const fiveCrossTriplet=L.interpret({question:"这件事接下来会怎样？",spread:"five",cards:[14,21,27,33,31]});
  const fiveTriplet=fiveCrossTriplet.pairReadings.find(x=>x.cards.length===3);
  assert.deepEqual(fiveTriplet.positions,["核心现状","有利因素","阻碍因素"]);
@@ -388,7 +388,7 @@ assert.equal(L.version, "0.9.60");
  assert.match(fiveTriplet.reading,/有利条件/);
  assert.match(fiveTriplet.reading,/主要阻力/);
  assert.doesNotMatch(fiveTriplet.reading,/事情先从/);
- // v0.9.60: three-card sequences inherit the actual spread slots, while Grand Tableau geometry stays exclusive.
+ // v0.9.61: three-card sequences inherit the actual spread slots, while Grand Tableau geometry stays exclusive.
  const threeTriplet=L.interpret({question:"考试能通过吗？",spread:"three",cards:[26,21,31]});
  const threeSequence=threeTriplet.pairReadings.find(x=>x.cards.length===3);
  assert.deepEqual(threeSequence.positions,["起因／当前背景","过程／关键变化","结果／近期走向"]);
@@ -404,7 +404,7 @@ assert.equal(L.version, "0.9.60");
  assert.equal(tableauIsolation.houses.length,36);
  assert.ok(tableauIsolation.eventStructure);
  
- // v0.9.60: detailed 36-card meanings must reach the visible consultation positions,
+ // v0.9.61: detailed 36-card meanings must reach the visible consultation positions,
  // and the same card must change its real-world reading by domain.
  for(const id of Array.from({length:36},(_,i)=>i+1)){
   const love=L.interpret({question:"感情发展如何？",spread:"three",cards:[id,24,25]});
@@ -414,7 +414,7 @@ assert.equal(L.version, "0.9.60");
   assert.match(love.cards[0].core,/实际判断应核对/);
   assert.notEqual(love.cards[0].core,work.cards[0].core,"card "+id+" must carry domain-specific context");
  }
- // v0.9.60: domain-sensitive pair classes must not turn work/finance/exam cards into romance.
+ // v0.9.61: domain-sensitive pair classes must not turn work/finance/exam cards into romance.
  const v0959PairHeartLove=L.pairRead(L.cards[23],L.cards[30],"love");
  const v0959PairHeartWork=L.pairRead(L.cards[23],L.cards[30],"work");
  assert.equal(v0959PairHeartLove.classes[0],"relationship");
@@ -432,7 +432,7 @@ assert.equal(L.version, "0.9.60");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.60");
+ assert.equal(L.version,"0.9.61");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -449,7 +449,7 @@ assert.match(examReport.answer,/知识掌握|薄弱|临场|成绩/);
 assert.ok(L.cards.every(c=>c.core&&c.core.length>25),"all 36 cards must expose expanded traditional meanings");
 assert.ok(carReport.cards.every(c=>c.core&&c.core.length>25),"card meanings must reach user-facing reports");
 
- // v0.9.60: all 36x35 ordered pairs must have substantial, domain-specific and directional readings.
+ // v0.9.61: all 36x35 ordered pairs must have substantial, domain-specific and directional readings.
  const pairDomains=["love","work","money","exam","car","home","investment","timing","lost","petlost","travel"];
  for(const domain of pairDomains){
    for(let first=1;first<=36;first++)for(let second=1;second<=36;second++){
@@ -468,6 +468,19 @@ assert.ok(carReport.cards.every(c=>c.core&&c.core.length>25),"card meanings must
    "a legacy work-specific pair must not leak into a love reading");
  assert.notEqual(workFoxAnchor.meaning,loveFoxAnchor.meaning,
    "the same ordered pair must be interpreted through the selected domain's event frame");
+
+
+// v0.9.61: nine-grid must report all three rows, three columns and both diagonals;
+// its middle row is the current event sequence, not a generic blank score.
+const gridRegression=L.interpret({question:"这件事接下来会怎样？",spread:"nine",cards:[4,16,20,27,24,21,18,33,31]});
+assert.equal(gridRegression.spreadAnalysis.gridAnalysis.rowReadings.length,3);
+assert.equal(gridRegression.spreadAnalysis.gridAnalysis.columnReadings.length,3);
+assert.equal(gridRegression.spreadAnalysis.gridAnalysis.diagonalReadings.length,2);
+assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].positions,[4,5,6]);
+assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
+assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
+assert.match(gridRegression.scenario,/中排把已经发生/);
+assert.equal(L.version,"0.9.61");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -564,7 +577,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
 
 
 
- // v0.9.60: person cards must be contextual actors, not automatic romantic rivals
+ // v0.9.61: person cards must be contextual actors, not automatic romantic rivals
  // or unsupported identity claims; the second card describes their domain action.
  for(const [domain,question] of [["love","感情发展如何？"],["work","工作进展如何？"],["money","财务情况如何？"],["exam","考试结果如何？"],["car","购车进展如何？"],["home","房产交易如何？"],["investment","投资风险如何？"],["timing","事情何时推进？"],["lost","物品能否找回？"],["petlost","宠物在哪里？"],["travel","出行是否顺利？"]]){
   for(const personId of [28,29]){
@@ -575,4 +588,4 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.60");
+ assert.equal(L.version,"0.9.61");
