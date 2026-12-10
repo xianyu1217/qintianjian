@@ -2453,12 +2453,29 @@ function buildConsultation(cs,d,spread,q,analysis){
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
   if(["three","five","seven"].includes(spread)){
-   const root=cs[0],middle=cs[Math.min(1,cs.length-2)];
-   direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(0)+"所代表的"+at(0)+"。中间促成或加重现状的因素是"+item(Math.min(1,cs.length-2))+"："+at(Math.min(1,cs.length-2))+"。";
-   if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
-   if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
-   if(support.length)direct+=" 你目前可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
-   direct+=" 最后一张"+item(cs.length-1)+"不是单独决定原因，而是呈现这种模式目前带来的结果或后续影响："+at(cs.length-1)+"。";
+   const root=cs[0],middle=cs[Math.min(1,cs.length-2)],last=cs[cs.length-1];
+   const firstPair=cs.length>1?pairRead(cs[0],cs[1],d).meaning:"";
+   const lastPair=cs.length>1?pairRead(cs[cs.length-2],last,d).meaning:"";
+   if(d==="love"){
+    const social=cs.some(c=>[9,12,20,27].includes(c.id));
+    const commitment=cs.some(c=>[24,25,30].includes(c.id));
+    direct=social&&!commitment
+     ?"直接回答：你目前的单身状态，不太像是完全没有人际接触或桃花机会；更像是机会容易停留在邀约、礼貌示好、聊天或朋友圈认识的阶段，还没有稳定推进到持续的一对一互动和明确关系定位。"
+     :commitment
+      ?"直接回答：牌面并非没有发展关系的条件，关键在于好感、互动与承诺能否对得上；单身状态更像是关系推进过程中仍有现实条件或选择需要确认。"
+      :"直接回答：目前更需要留意的是认识机会、情绪投入和现实互动之间是否脱节；牌面没有显示单靠等待就会自然形成稳定关系。";
+    if(firstPair)direct+=" 起点组合是"+firstPair;
+    if(lastPair)direct+="；后段组合是"+lastPair;
+    if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
+    if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的x.note).join("、")+"。";
+   }else{
+    direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(0)+"所代表的"+at(0)+"。中间促成或加重现状的因素是"+item(Math.min(1,cs.length-2))+"："+at(Math.min(1,cs.length-2))+"。";
+    if(firstPair)direct+=" 两张牌合起来看，"+firstPair;
+    if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
+    if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
+    if(support.length)direct+=" 你目前可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
+    direct+=" 最后一张"+item(cs.length-1)+"不是单独决定原因，而是呈现这种模式目前带来的结果或后续影响："+at(cs.length-1)+"。";
+   }
   }else{
    const root=cause?cs[cause.positionNumber-1]:cs[0];
    direct="直接回答：这件事的主要原因更接近"+(cause?"第"+cause.positionNumber+"张「"+cause.card+"」所指的"+cause.note:"当前背景与核心状态")+"。";
