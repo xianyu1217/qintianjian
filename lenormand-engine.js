@@ -574,6 +574,14 @@ function tableau(cs,d,opts){
  const focal=p?{card:who,position:coord(p),around:around(p),mirror:mirror(p),knight:knight(p),row:row(p),column:col(p),nearestLove:nearest(p,[24,25,30]),nearestWork:nearest(p,[14,15,19,35]),nearestObstacles:nearest(p,[6,7,8,21,23,36]),nearestOpportunities:nearest(p,[2,9,16,31,33])}:null;
  const counterpart={card:who==="女人"?"男人":"女人",position:coord(other),distance:p&&other?Math.abs(p.r-other.r)+Math.abs(p.c-other.c):null,around:around(other),mirror:mirror(other),knight:knight(other)};
  const proximity=p&&other?{sameRow:p.r===other.r,sameColumn:p.c===other.c,manhattanDistance:Math.abs(p.r-other.r)+Math.abs(p.c-other.c),between:cs.filter((c,i)=>{const r=Math.floor(i/9),col=i%9;return(r===p.r&&r===other.r&&col>Math.min(p.c,other.c)&&col<Math.max(p.c,other.c))||(col===p.c&&col===other.c&&r>Math.min(p.r,other.r)&&r<Math.max(p.r,other.r));}).map(c=>c.name)}:null;
+ const personPairAnalysis=p&&other?(()=>{
+  const dr=other.r-p.r,dc=other.c-p.c,aligned=dr===0||dc===0||Math.abs(dr)===Math.abs(dc);
+  const stepR=Math.sign(dr),stepC=Math.sign(dc),between=[];
+  if(aligned){let r=p.r+stepR,c=p.c+stepC;while(r!==other.r||c!==other.c){const z=at(r,c);if(z)between.push({card:z.name,id:z.id,position:r*9+c+1});r+=stepR;c+=stepC;}}
+  const a=(around(p)||[]),b=(around(other)||[]),aIds=new Set(a.map(x=>x.id)),bIds=new Set(b.map(x=>x.id));
+  const shared=a.filter(x=>bIds.has(x.id)).map(x=>x.card);
+  return {querentCard:who,otherCard:who==="男人"?"女人":"男人",layout:{sameRow:dr===0,sameColumn:dc===0,diagonal:Math.abs(dr)===Math.abs(dc)&&dr!==0,aligned,manhattanDistance:Math.abs(dr)+Math.abs(dc),chebyshevDistance:Math.max(Math.abs(dr),Math.abs(dc)),between},sharedInfluences:shared,querentOnly:a.filter(x=>!bIds.has(x.id)).map(x=>x.card),otherOnly:b.filter(x=>!aIds.has(x.id)).map(x=>x.card),reading:!aligned?"两张人物牌没有落在同一横排、纵列或对角线上，不强行把中间牌串成双方互动过程；分别读取各自周围环境。":between.length?"两张人物牌在同一直线上，中间牌可作为双方之间的现实环节或阻隔；需结合牌义判断，不把距离本身当作感情深浅。":"两张人物牌相邻或之间没有其他牌，互动线索主要看双方周围牌与对应关系宫位。"};
+ })():null;
  const personImpact=p?around(p).map(x=>({...x,...cardImpact(cs[x.position-1],d)})): [];
  const personPositive=personImpact.filter(x=>x.value>0),personNegative=personImpact.filter(x=>x.value<0);
  const personInterpretation=!p?"未找到问卜者人物牌，不能建立人物周围的现实环境判断。":"问卜者人物牌在第"+(p.r+1)+"行第"+(p.c+1)+"列。周围八张中，支持信号为"+(personPositive.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；压力信号为"+(personNegative.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。这些相邻牌描述当事人眼前环境，不直接等同最终结果。";
@@ -640,6 +648,7 @@ function tableau(cs,d,opts){
   feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
  };
  let intentConclusion="";
+ let intentEvidenceAudit=null;
  if(intent==="action")intentConclusion=targetAnalysis.action.text;
  else if(intent==="feelings")intentConclusion=targetAnalysis.feelings.text;
  else if(intent==="timing"){
@@ -653,8 +662,13 @@ function tableau(cs,d,opts){
   const thirdpartyHouses=relationHouses.filter(h=>[7,12,20,26,27,32].includes(h.house)&&[6,7,12,20,26,27,32].includes(h.occupantId));
   const thirdpartyMirror=mirroredRelationSignals.filter(x=>[7,12,20,26,27,32].includes(cards.find(c=>c.name===x.card)?.id));
   const thirdpartyKnight=knightRelationSignals.filter(x=>[7,12,20,26,27,32].includes(cards.find(c=>c.name===x.card)?.id));
-  const channels=[thirdpartyHouses.length>0,thirdpartyMirror.length>0,thirdpartyKnight.length>0].filter(Boolean).length;
-  intentConclusion=channels>=2?"第三方相关主题在关系宫位与人物镜像／骑士线索中有交叉呼应，值得核对关系边界、沟通时间线和实际互动；但牌面不能证明出轨，也不能仅凭象征认定第三者。":"第三方相关线索没有形成至少两条独立证据通道，蛇、鸟、花园或书等牌也可能代表竞争、社交、传闻或隐私；目前不能据此认定存在第三者。";
+  const idSet=items=>new Set(items.map(x=>typeof x==="number"?x:cards.find(c=>c.name===x.card)?.id).filter(Boolean));
+  const channelSets=[idSet(thirdpartyHouses.map(x=>x.occupantId)),idSet(thirdpartyMirror),idSet(thirdpartyKnight)];
+  const channelNames=["关系宫位","人物镜像","骑士跳位"];
+  const independentChannels=channelSets.map((set,i)=>({channel:channelNames[i],cardIds:[...set].filter(id=>channelSets.every((other,j)=>j===i||!other.has(id)))})).filter(x=>x.cardIds.length>0);
+  const channels=independentChannels.length;
+  intentEvidenceAudit={topic:"thirdparty",channels:independentChannels,rawCounts:{houses:thirdpartyHouses.length,mirror:thirdpartyMirror.length,knight:thirdpartyKnight.length},rule:"同一张实体牌即使同时出现在宫位、镜像和骑士读取中，也只计为一份证据；至少两条各自含有独立牌证的通道才提高第三方线索权重。"};
+  intentConclusion=channels>=2?"第三方主题在至少两条由不同实体牌支持的证据通道中呼应，值得核对关系边界、沟通时间线和实际互动；但牌面不能证明出轨，也不能仅凭象征认定第三者。":"第三方相关线索未形成至少两条由不同实体牌支持的独立证据通道；蛇、鸟、花园或书等牌也可能代表竞争、社交、传闻或隐私，目前不能据此认定存在第三者。";
  }
  else if(intent==="reconciliation"){
   const reconHouses=relationHouses.filter(h=>[12,18,24,25,27,30,31,33].includes(h.house));
@@ -866,7 +880,7 @@ function tableau(cs,d,opts){
  });
  const houseReport=houseQuestionReport.map(x=>x.reading).join("\n");
  const tableauPositions=houses.map((h,i)=>{const c=cs[i],impact=cardImpact(c,d),houseCard=cards[i];const label="第"+(i+1)+"宫·"+houseCard.name+"宫（"+houseCard.core+"）";const detailed=houseQuestionReport[i];const reading=detailed.reading;return{position:i+1,label,card:c.name,keyword:c.keyword,impact:impact.value,role:impact.value>0?"support":impact.value<0?"risk":"neutral",reading,domainRole:detailed.domainRole,neighbors:detailed.neighbors,impactNote:detailed.impactNote};});
- return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,targetAnalysis,tableauOutcomeAssessment,personIdentities,personIdentitySummary,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,counterpartProfile,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,crossEvidence,crossEvidenceNarrative,eventStructure:{focal:focalStructure,counterpart:counterpartStructure,betweenPersons:betweenPersonsStructure,cornerFrame,structuralNarrative},houseQuestionReport,houseReport,houseNeighborhood,eventChain,eventChainNarrative,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:intent==="success"?tableauOutcomeAssessment.status:domainStatus,score:keyPoints,judgement:tableauVerdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,scenario:tableauScenario,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
+ return{type:"grand_tableau",question:opts.question||"",intent,intentConclusion,intentEvidenceAudit,targetAnalysis,tableauOutcomeAssessment,personIdentities,personIdentitySummary,personPairAnalysis,positions:tableauPositions,pairReadings,tripletReadings,rowDevelopment,timing:intent==="timing"?intentConclusion:(()=>{const tempoCards=keyHouses.map(x=>cs[x.house-1]);return timing(tempoCards)})(),cards:cs.map(c=>({...c})),domain:domains[d][0],person:focal,counterpart,proximity,counterpartProfile,personInterpretation,counterpartInterpretation,mirrorAnalysis,knightAnalysis,crossEvidence,crossEvidenceNarrative,eventStructure:{focal:focalStructure,counterpart:counterpartStructure,betweenPersons:betweenPersonsStructure,cornerFrame,structuralNarrative},houseQuestionReport,houseReport,houseNeighborhood,eventChain,eventChainNarrative,keyHouses:keyHousesWeighted,houseSummary,corners,diagonals,themeCounts,evidence,houses,houseOfCard,rows:lines,columns,development:{first12:cs.slice(0,12).map(c=>c.name),middle12:cs.slice(12,24).map(c=>c.name),last12:cs.slice(24).map(c=>c.name)},judgement:{...result(cs,d),status:intent==="success"?tableauOutcomeAssessment.status:domainStatus,score:keyPoints,judgement:tableauVerdict,supports:keySupports.map(x=>x.occupant),blockers:keyRisks.map(x=>x.occupant)},summary,answer:summary,scenario:tableauScenario,methodNotes:["人物牌周围八张描述当事人眼前环境；方向牌义需结合具体牌及领域解释。","镜像是横、纵、对角的对照线索；骑士跳位属于间接影响，不可压过周围牌。","宫位落牌需同时看宫位主题与落入该宫的牌；领域结论优先读取相关宫位，而不是将全36张简单加总。","四角、对角线、行列用于观察全局结构；主题数量只作辅助，不单独决定吉凶。"]};
 }
 const spreadDefinitions={
 three:{name:"三张直线牌阵",count:3,positions:["起因／当前背景","过程／关键变化","结果／近期走向"]},
@@ -2580,5 +2594,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.65",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.66",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
