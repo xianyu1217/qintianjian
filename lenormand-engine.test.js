@@ -847,7 +847,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
  const grandMan=L.interpret({question:"我的感情发展如何？",domain:"love",spread:"grand_tableau",querent:"男人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(grandMan.person.card,"男人","explicit querent gender must select the correct significator");
  assert.equal(grandMan.personIdentities.find(x=>x.cardId===28).role,"querent");
- assert.equal(grandMan.personIdentities.find(x=>x.cardId===29).role,"love_object");
+ assert.equal(grandMan.personIdentities.find(x=>x.cardId===29).role,"unknown","a generic relationship-development question must not invent a current partner");
  const grandThird=L.interpret({question:"这段关系是否有第三者介入？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(grandThird.personIdentities.find(x=>x.cardId===28).role,"rival");
  const explicitCustomer=L.classifyPersonRole(L.cards[27],{question:"工作进展如何",domain:"work",spread:"grand_tableau",position:"客户／交易对手；鱼宫位"});
@@ -870,3 +870,21 @@ assert.match(directThird.answer,/不能|认定|核查/);
  const auditedIds=grandThird.intentEvidenceAudit.channels.flatMap(x=>x.cardIds);
  assert.equal(new Set(auditedIds).size,auditedIds.length,"the same physical card must not be counted as independent evidence across house, mirror, and knight channels");
  assert.match(grandThird.intentEvidenceAudit.rule,/同一张实体牌/);
+
+
+ // v0.9.67: grammatical first-person wording must not turn the other significator into the querent.
+ const firstPersonPartner=L.interpret({question:"我喜欢的人会主动联系我吗？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(firstPersonPartner.personIdentities.find(x=>x.cardId===29).role,"querent");
+ assert.equal(firstPersonPartner.personIdentities.find(x=>x.cardId===28).role,"love_object");
+ const singleQuestion=L.interpret({question:"我为什么一直单身？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(singleQuestion.personIdentities.find(x=>x.cardId===28).role,"unknown","a single-status question must not assume an existing partner");
+ const futureLove=L.interpret({question:"我什么时候能遇到正缘？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(futureLove.personIdentities.find(x=>x.cardId===28).role,"love_object","future-partner wording may identify the counterpart as prospective, not current");
+ const workGeneric=L.interpret({question:"我的工作发展如何？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(workGeneric.personIdentities.find(x=>x.cardId===28).role,"unknown");
+ const workManager=L.interpret({question:"我的老板会批准这件事吗？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(workManager.personIdentities.find(x=>x.cardId===28).role,"work_handler");
+ assert.match(page,/28／29人物身份识别/,"Grand Tableau person identity details must be visible in the browser report");
+ assert.match(page,/两张人物牌的相对位置与互动边界/,"person-pair geometry must be visible in the browser report");
+ assert.match(page,/第三者证据独立性核验/,"third-party evidence audit must be visible in the browser report");
+ assert.match(page,/人物身份细项/,"copied plain-text report must include the person identity details");
