@@ -2180,9 +2180,10 @@ function cardInPosition(c,d,label,spread,index,q){
 function cardMeaningDepth(c,d){
  const p=deepCardProfiles[c.id];
  if(!p)return "牌意需要结合相邻牌与具体牌位判断。";
- const frame=deepDomainFrames[d]||deepDomainFrames.general;
- // 将每张牌的建设性含义与阴影面同时带入逐牌报告，避免只剩单一关键词或单向吉凶。
- return "牌意深层：在"+frame+"的语境下，"+p[1]+"；但也要留意"+p[2]+"。";
+ // 牌位正文不再重复一段通用的正面／阴影套话；改为呈现该牌在当前领域的具体事件，
+ // 再给出这张牌独有的核验点。完整建设性与阴影含义仍保留在卡片详情 core 中。
+ const event=domainCardEvent(c,d);
+ return "牌意深层："+event+"；判断时还要核实："+p[3]+"。";
 }
 function positionConsultationText(c,d,label,spread,index,q){
  const reading=cardInPosition(c,d,label,spread,index,q);
@@ -2470,5 +2471,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.57",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.58",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
