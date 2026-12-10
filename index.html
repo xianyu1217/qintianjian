@@ -238,6 +238,8 @@ nav{
   border-color:var(--gold);
   background:rgba(200,169,107,.10);
 }
+.system.unavailable{opacity:.58;border-style:dashed;cursor:not-allowed}
+.system-status{margin-left:auto;font-size:10px;color:var(--gold);white-space:nowrap}
 
 .system input{
   accent-color:var(--gold);
@@ -586,22 +588,16 @@ QINTIANJIAN · 钦天鉴<br><br>
 <script>
 
 const systems = {
-  divination:[
-    "塔罗",
-    "六爻",
-    "雷诺曼",
-    "占星骰子",
-    "梅花易数"
-  ],
-  natal:[
-    "八字",
-    "紫微斗数",
-    "政余术数",
-    "西方占星",
-    "印度占星",
-    "古典占星"
-  ]
+  divination:["塔罗","六爻","雷诺曼","占星骰子","梅花易数"],
+  natal:["八字","紫微斗数","政余术数","西方占星","印度占星","古典占星"]
 };
+
+// 只有接入真实排盘／解读引擎的体系才允许生成报告。
+const availableSystems = {
+  divination:new Set(["塔罗","六爻","雷诺曼"]),
+  natal:new Set()
+};
+const crossEngineReady = {divination:false,natal:false};
 
 const modes={
   divination:"single",
@@ -619,14 +615,17 @@ function renderSystems(type){
   systems[type].forEach((name,index)=>{
 
     const label=document.createElement("label");
-    label.className="system";
+    const available=availableSystems[type].has(name);
+    label.className="system"+(available?"":" unavailable");
 
     label.innerHTML=`
       <input type="checkbox"
       name="${type}System"
       value="${name}"
-      ${index===0?"checked":""}>
+      ${available&&[...availableSystems[type]][0]===name?"checked":""}
+      ${available?"":"disabled"}>
       <span>${name}</span>
+      <small class="system-status">${available?"已接入":"开发中"}</small>
     `;
 
     box.appendChild(label);
@@ -662,11 +661,8 @@ function setMode(type,mode){
   );
 
   if(mode==="single"){
-
-    checkboxes.forEach((item,index)=>{
-      item.checked=index===0;
-    });
-
+    const firstAvailable=[...checkboxes].find(item=>!item.disabled);
+    checkboxes.forEach(item=>{item.checked=item===firstAvailable;});
   }
 
 }
@@ -725,6 +721,16 @@ function generateReport(type){
     return;
   }
 
+  if(mode==="cross"&&!crossEngineReady[type]){
+    alert("多体系交叉引擎尚未完成。当前不会生成虚假的共识、冲突或时间窗口报告；各体系可分别独立使用。");
+    return;
+  }
+
+  if(type==="natal"){
+    alert("六术命理模块目前尚未接入真实排盘与流年推演引擎，暂不能生成命理报告。");
+    return;
+  }
+
   // 雷诺曼单术：进入独立36张牌雷诺曼引擎页面。
   if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="雷诺曼"){
     const questionText=document.getElementById("divQuestion").value.trim();
@@ -741,6 +747,11 @@ function generateReport(type){
       return;
     }
     location.href="./tarot/?question="+encodeURIComponent(questionText);
+    return;
+  }
+
+  if(type==="divination"&&!availableSystems.divination.has(selected[0])){
+    alert(selected[0]+"引擎尚未接入，暂不能生成真实占测报告。");
     return;
   }
 
