@@ -16,6 +16,8 @@ for(let mask=0;mask<64;mask++){
  assert.equal(p.mutual.lines.length,6);
  assert.equal(b.mainYao.length,6);
  assert.equal(b.changedYao.length,6);
+ assert.deepEqual(p.main.najia.map(x=>x.element),b.mainYao.map(x=>x.element),"NaJia line elements must come from each earthly branch, not the trigram");
+ assert.deepEqual(p.changed.najia.map(x=>x.element),b.changedYao.map(x=>x.element),"changed NaJia line elements must also match branch elements");
  assert.equal(b.shiYing.shi>=1&&b.shiYing.shi<=6,true);
  assert.equal(b.shiYing.ying>=1&&b.shiYing.ying<=6,true);
  assert.equal(b.shiYing.ying,b.shiYing.shi===6?3:b.shiYing.shi+3>6?b.shiYing.shi-3:b.shiYing.shi+3);
