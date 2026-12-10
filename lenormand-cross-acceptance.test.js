@@ -201,7 +201,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.62");
+assert.equal(L.version, "0.9.68");
 
 
 const houseSpecificLove = L.interpret({
@@ -274,7 +274,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.62");
+assert.equal(L.version, "0.9.68");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -432,7 +432,7 @@ assert.equal(L.version, "0.9.62");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.62");
+ assert.equal(L.version,"0.9.68");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -480,7 +480,7 @@ assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].posit
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
 assert.match(gridRegression.scenario,/中排把已经发生/);
-assert.equal(L.version,"0.9.62");
+assert.equal(L.version,"0.9.68");
 
 
  // v0.9.62: third-party evidence must be position-specific and independently corroborated.
@@ -507,7 +507,7 @@ assert.equal(L.version,"0.9.62");
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.corroboratedPattern,true);
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.proofRequired,true);
  assert.match(corroboratedThirdParty.spreadAnalysis.verdict,/值得谨慎核实/);
- assert.equal(L.version,"0.9.62");
+ assert.equal(L.version,"0.9.68");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -615,6 +615,6 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.62");
+ assert.equal(L.version,"0.9.68");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
