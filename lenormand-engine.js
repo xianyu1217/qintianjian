@@ -2555,7 +2555,7 @@ function buildConsultation(cs,d,spread,q,analysis){
    direct+=" 按「具体在哪里」来回答：牌面能提供的只是优先排查方向"+evidence.filter(x=>x.role==="location").slice(0,2).map(x=>"："+note(x)).join("；")+"，不是精确坐标；请结合最后出现地点逐处核查。";
   }
  }
- if(!["general"].includes(analysis.intent)&&["three","five","seven","nine","relationship","work","money","exam","car","travel","lost","housing","investment","petlost"].includes(spread)){
+ if(!["general","why"].includes(analysis.intent)&&["three","five","seven","nine","relationship","work","money","exam","car","travel","lost","housing","investment","petlost"].includes(spread)){
   const labels=spreadDefinitions[spread]?.positions||[];
   const focused=spreadSpecificConclusion(cs,d,spread,analysis,labels,(i)=>consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),(x)=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"");
   if(focused&&focused!=="直接回答："){if(analysis.intent==="general")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");else direct=focused;}
