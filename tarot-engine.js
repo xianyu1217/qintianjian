@@ -147,7 +147,7 @@ function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){cons
 function classify(q){
  // 先识别具体现实领域，避免购车、房产和投资被宽泛归入“财运”后套用同一套解释。
  if(/股票|基金|证券|投资|持仓|止盈|止损|买入|卖出|交易标的|理财产品|投资组合|回报率/.test(q))return "investment";
- if(/买车|购车|提车|车贷|汽车|车辆|二手车|新车|车况|过户|交车/.test(q))return "car";
+ if(/买车|买.{0,3}车|购车|提车|车贷|汽车|车辆|二手车|新车|车况|过户|交车/.test(q))return "car";
  if(/买房|购房|房产|房屋|租房|租赁|搬家|换房|装修|房贷|置业|房源/.test(q))return "home";
  if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
  if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
