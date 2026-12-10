@@ -822,3 +822,16 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.equal(L.version,"0.9.62");
 
 // Final 0.9.62 verification: third-party caution wording is consistent across reports.
+
+
+ // v0.9.63: person cards 28/29 must resolve to context-specific roles, not one fixed identity.
+ const role=(id,question,domain,spread="three",position="相关人物")=>L.classifyPersonRole(L.cards[id-1],{question,domain,spread,position});
+ assert.equal(role(29,"我最近的感情发展如何？","love","three","问卜者").role,"querent");
+ assert.equal(role(28,"他会主动联系我吗？","love","contact","对方近期行动").role,"love_object");
+ assert.equal(role(29,"我想知道是否有第三者介入","love","thirdparty","第三者线索").role,"rival");
+ assert.equal(role(28,"这次面试后会有结果吗？","work","work","招聘经办人").role,"work_handler");
+ assert.equal(role(29,"这个客户会签合同吗？","work","work","客户").role,"customer");
+ assert.equal(role(28,"朋友会帮我找到失物吗？","lost","lost","协助寻找的人").role,"family");
+ const roleReport=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
+ assert.equal(roleReport.cards.find(c=>c.id===28).personRole.role,"love_object");
+ assert.equal(roleReport.positions[4].personRole.role,"love_object");
