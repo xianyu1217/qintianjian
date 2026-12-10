@@ -616,3 +616,5 @@ assert.ok(examSuccess.answer.includes("成绩"));
   }
  }
  assert.equal(L.version,"0.9.62");
+
+// v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
