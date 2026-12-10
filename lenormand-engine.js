@@ -544,7 +544,7 @@ function tableau(cs,d,opts){
  };
  const intentForPeople=questionIntent(opts.question||"");
  const personIdentities=[personIdentityFor(cards[27],locate("男人"),who==="男人"),personIdentityFor(cards[28],locate("女人"),who==="女人")].filter(Boolean);
- const personIdentitySummary=personIdentities.map(x=>x.card+"：判为"+x.label+"（"+x.confidence==="high"?"较明确":x.confidence==="user-specified"?"用户指定":x.confidence==="contextual"?"结合问事背景暂定":"身份未定")+"；落在"+x.houseName+"宫，周围为"+x.around.join("、")+"。").join(" ");
+ const personIdentitySummary=personIdentities.map(x=>x.card+"：判为"+x.label+"（"+(x.confidence==="high"?"较明确":x.confidence==="user-specified"?"用户指定":x.confidence==="contextual"?"结合问事背景暂定":"身份未定")+"）；落在"+x.houseName+"宫，周围为"+x.around.join("、")+"。").join(" ");
  const at=(r,c)=>r>=0&&r<4&&c>=0&&c<9?cs[r*9+c]:null;
  const coord=x=>x?{row:x.r+1,column:x.c+1,index:x.i+1}:null;
  const around=x=>{if(!x)return null;const out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const z=at(x.r+dr,x.c+dc);if(z)out.push({direction:(dr<0?"上":dr>0?"下":"")+(dc<0?"左":dc>0?"右":""),card:z.name,id:z.id,core:z.core,position:Math.floor((x.r+dr)*9+(x.c+dc))+1});}return out;};
