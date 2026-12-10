@@ -15,7 +15,7 @@ assert.match(html, /if\(type==="divination"&&!availableSystems\.divination\.has\
 assert.match(html, /const output=document\.getElementById\(type==="divination"\?"divReport":"natalReport"\)/);
 assert.match(html, /output\.innerHTML=""/);
 assert.match(html, /navIndex=type==="divination"\?1:2/);
-\nconst crossGuard = html.indexOf('if(mode==="cross"&&!crossEngineReady[type])');
+const crossGuard = html.indexOf('if(mode==="cross"&&!crossEngineReady[type])');
 const natalGuard = html.indexOf('if(type==="natal")', crossGuard);
 const fakeTemplate = html.indexOf("此处将展示");
 assert.ok(crossGuard > 0 && natalGuard > crossGuard && fakeTemplate > natalGuard,
