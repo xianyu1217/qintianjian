@@ -2465,7 +2465,7 @@ function buildConsultation(cs,d,spread,q,analysis){
       ?"直接回答：牌面并非没有发展关系的条件，关键在于好感、互动与承诺能否对得上；单身状态更像是关系推进过程中仍有现实条件或选择需要确认。"
       :"直接回答：目前更需要留意的是认识机会、情绪投入和现实互动之间是否脱节；牌面没有显示单靠等待就会自然形成稳定关系。";
     if(firstPair)direct+=" 起点组合是"+firstPair;
-    if(lastPair)direct+="；后段组合是"+lastPair;
+    if(spread==="three"&&lastPair)direct+="；后段组合是"+lastPair;
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
     if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
    }else{
