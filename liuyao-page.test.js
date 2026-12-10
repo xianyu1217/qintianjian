@@ -8,6 +8,9 @@ for(const id of ["castDate","castTime","dayBoundary","timezoneInfo","question","
 assert.match(html,/if\(!question\) throw new Error\("请填写具体占问事项"\)/,"six-line casting requires an explicit question");
 assert.match(html,/感情\|婚恋\|桃花\|恋爱\|对象\|伴侣\|复合\|前任\|暧昧\|喜欢\|追求\|脱单\|单身\|结婚/,"relationship questions are detected for gender validation");
 assert.match(html,/if\(\/感情.*!gender\)/,"romance readings require the declared querent gender before selecting relationship significators");
+const validationAt=html.indexOf('if(!question) throw new Error("请填写具体占问事项")');
+const recordAt=html.indexOf('currentRecord={date:el("castDate").value');
+assert.ok(validationAt>0&&recordAt>validationAt,"invalid questions must be rejected before a history record is created");
 assert.ok(html.includes('LIUYAO_CALENDAR.build({date:el("castDate").value,time:el("castTime").value||"12:00",dayBoundary:el("dayBoundary").value})'));
 assert.ok(html.includes('el("castTime").value=r.time||"12:00"'),"history restores cast time");
 assert.ok(html.includes("section('六、完整白话分析'"),"full narrative is rendered");
