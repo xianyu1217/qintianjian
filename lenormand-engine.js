@@ -1001,6 +1001,8 @@ function actionSubject(q=""){
  return "实际行动";
 }
 function questionIntent(q=""){
+ // 原因问题必须先于一般结果判断识别，避免“为什么一直……”被当作泛问。
+ if(/为什么|为何|原因|怎么回事|怎么会|为什么会|为何会|导致|造成/.test(q))return "why";
  // 先识别时间、地点和决策型意图，避免被宽泛的“能不能”吞掉。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
  if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点|宠物.*在哪|猫.*在哪|狗.*在哪|在哪.*(猫|狗|宠物)/.test(q))return "location";
@@ -2440,6 +2442,30 @@ function buildConsultation(cs,d,spread,q,analysis){
    direct="直接回答：这组牌不能单凭象征确认对方有第三者。第3、4张显示的外部迹象与互动是"+at(2)+"；"+at(3)+"。信息是否不透明看"+at(4)+"，竞争因素看"+at(5)+"。真正值得核查的是"+card(6)+"所指向的"+at(6)+"；第8张风险为"+at(7)+"。关系后续趋势是"+at(8)+"。"+(v>0?"牌面没有把怀疑直接坐实，重点应放在核实具体互动和信息。":"牌面提示有疑点需要查证，但疑点不等于事实，更不能据此直接指控。");
   }else{
    direct="直接回答：事情是否已经启动，看"+at(0)+"；近期触发因素是"+at(1)+"，目前主要延迟来自"+at(2)+"。下一阶段值得观察的信号是"+at(3)+"，时间节奏与窗口由"+at(4)+"决定。"+(cs[4].tempo==="快"?"触发条件一旦出现，进展可能较快。":cs[4].tempo==="慢"?"这件事偏慢，通常要等前置条件或流程完成。":"目前更像需要经过一段变化后才看得出结果。")+"不要把时间牌机械换算成具体日期。";
+  }
+ }else if(analysis.intent==="why"){
+  const at=i=>cs[i]?consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i):"";
+  const item=(i)=>"第"+(i+1)+"张「"+cs[i].name+"」";
+  const evidence=analysis.positionEvidence||[];
+  const cause=evidence.find(x=>x.role==="cause");
+  const risk=evidence.filter(x=>x.role==="risk"&&x.value<0);
+  const trigger=evidence.find(x=>x.role==="trigger");
+  const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
+  const outcomeCard=cs[cs.length-1];
+  if(["three","five","seven"].includes(spread)){
+   const root=cs[0],middle=cs[Math.min(1,cs.length-2)];
+   direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(0)+"所代表的"+at(0)+"。中间促成或加重现状的因素是"+item(Math.min(1,cs.length-2))+"："+at(Math.min(1,cs.length-2))+"。";
+   if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
+   if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
+   if(support.length)direct+=" 你目前可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
+   direct+=" 最后一张"+item(cs.length-1)+"不是单独决定原因，而是呈现这种模式目前带来的结果或后续影响："+at(cs.length-1)+"。";
+  }else{
+   const root=cause?cs[cause.positionNumber-1]:cs[0];
+   direct="直接回答：这件事的主要原因更接近"+(cause?"第"+cause.positionNumber+"张「"+cause.card+"」所指的"+cause.note:"当前背景与核心状态")+"。";
+   if(risk.length)direct+=" 最需要处理的因素是"+risk.slice(0,3).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
+   if(trigger)direct+=" 促成变化的关键是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
+   if(root)direct+=" 从牌位看，起点表现为"+consultationCardMeaning(root,d,positionLabel(spread,Math.max(0,(root.position||1)-1),d),spread,Math.max(0,(root.position||1)-1))+"。";
+   if(outcomeCard)direct+=" 这组牌最终呈现的影响是"+consultationCardMeaning(outcomeCard,d,positionLabel(spread,cs.length-1,d),spread,cs.length-1)+"。";
   }
  }else if(["work","money","exam","car","housing","investment","travel","lost","petlost","relationship","decision","nine","five","seven","three"].includes(spread)&&analysis.intent==="general"){
   const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
