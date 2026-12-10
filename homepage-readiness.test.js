@@ -15,6 +15,13 @@ assert.match(html, /if\(type==="divination"&&!availableSystems\.divination\.has\
 assert.match(html, /const output=document\.getElementById\(type==="divination"\?"divReport":"natalReport"\)/);
 assert.match(html, /output\.innerHTML=""/);
 assert.match(html, /navIndex=type==="divination"\?1:2/);
+const showHomeStart = html.indexOf("function showHome()");
+const showHomeEnd = html.indexOf("function generateReport", showHomeStart);
+const showHomeBody = html.slice(showHomeStart, showHomeEnd);
+assert.ok(showHomeBody.includes('querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"))'),
+  "returning home must clear the previous center navigation state");
+assert.ok(showHomeBody.includes('querySelectorAll(".nav-btn")[0]?.classList.add("active")'),
+  "returning home must activate only the home navigation item");
 const crossGuard = html.indexOf('if(mode==="cross"&&!crossEngineReady[type])');
 const natalGuard = html.indexOf('if(type==="natal")', crossGuard);
 const fakeTemplate = html.indexOf("此处将展示");
