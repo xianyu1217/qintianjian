@@ -416,7 +416,7 @@ function buildDirectAnswer(q,result,spreadId){
  const intent=questionIntent(q);
  const yesNo=intent.yesno;
  const hasSpecialized=intent.yesno||intent.time||intent.choice||intent.love;
- const tone=x=>outcomeTone(x);
+ const tone=x=>signalScore(x);
  let answer="";
  if(hasSpecialized){
   const primary=outcomes.length?outcomes:tagged.filter(x=>![ "行动","内在"].includes(x.role));
@@ -1067,7 +1067,7 @@ function buildDirectAnswer(q,result,spreadId){
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
  const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"");
  const score=x=>{
-  let n=outcomeTone({card:x.card,reversed:x.reversed});
+  let n=signalScore(x);
   if(n===0){
    if(["命运之轮","魔术师","皇帝","太阳","世界","战车","力量","星星","节制","正义","星币王牌","星币六","星币八"].includes(x.card))n=1;
    else if(["月亮","高塔","恶魔","宝剑三","宝剑九","宝剑十","圣杯五","圣杯八","星币五","权杖十"].includes(x.card))n=-1;
@@ -1246,7 +1246,7 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.suitability){
   const fitRows=rows.filter(x=>/适合|适配|匹配|价值|长期|现实条件|需求|成本|风险|挑战|阻碍|优势|资源|结果|发展潜力/.test(x.position+" "+x.positionGuide));
   const evidence=(fitRows.length?fitRows:rows).filter(x=>!["行动","阶段","他人","原因"].includes(x.role));
-  const scored=evidence.map(x=>{let n=outcomeTone({card:x.card,reversed:x.reversed});if(n===0&&x.role==="支持"&&!x.reversed)n=1;if(n===0&&x.role==="阻碍"&&!x.reversed)n=-1;return {row:x,score:n};});
+  const scored=evidence.map(x=>{let n=signalScore(x);if(n===0&&x.role==="支持"&&!x.reversed)n=1;if(n===0&&x.role==="阻碍"&&!x.reversed)n=-1;return {row:x,score:n};});
   const positive=scored.filter(x=>x.score>0),negative=scored.filter(x=>x.score<0);
   const total=scored.reduce((sum,x)=>sum+x.score,0);
   let verdict;
@@ -1269,16 +1269,16 @@ buildDirectAnswer=function(q,result,spreadId){
  if(intent.yesno){
   const evidence=outcomes.length?outcomes:rows.filter(x=>!["行动","内在","他人"].includes(x.role));
   const score=evidence.reduce((sum,x)=>{
-   let n=outcomeTone({card:x.card,reversed:x.reversed});
+   let n=signalScore(x);
    if(n===0&&x.role==="支持"&&!x.reversed)n=1;
    if(n===0&&x.role==="阻碍"&&!x.reversed)n=-1;
    return sum+n;
   },0);
-  const up=evidence.filter(x=>outcomeTone({card:x.card,reversed:x.reversed})>0||x.role==="支持");
-  const down=evidence.filter(x=>outcomeTone({card:x.card,reversed:x.reversed})<0||x.role==="阻碍");
+  const up=evidence.filter(x=>signalScore(x)>0||x.role==="支持");
+  const down=evidence.filter(x=>signalScore(x)<0||x.role==="阻碍");
   let verdict;
   if(outcomes.length){
-   const n=outcomeTone({card:outcomes[outcomes.length-1].card,reversed:outcomes[outcomes.length-1].reversed});
+   const n=signalScore(outcomes[outcomes.length-1]);
    verdict=n>0?"结果偏向能成，但仍要看现实条件能不能跟上。":n<0?"结果偏向暂时不成，或会拖延；眼下不宜急着认定能成。":"结果没有明显偏向，不能只凭这张结果牌说一定能或不能。";
   }else if(score>=2)verdict="整体偏向能成，但不是毫无阻碍，得先把关键条件落实。";
   else if(score<=-2)verdict="整体偏向不容易成，眼下的阻力比机会更明显。";
@@ -1289,7 +1289,7 @@ buildDirectAnswer=function(q,result,spreadId){
   if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q)){
    const other=others[0]||outcomes[0]||rows[0];
    if(other){
-    const n=outcomeTone({card:other.card,reversed:other.reversed});
+    const n=signalScore(other);
     const feeling=relationshipCardAnswer(other.cardObj,other.reversed,other.role);
     return n>0?(feeling.includes("有好感")?feeling:"牌面偏向有好感。"+feeling):n<0?"目前看不出稳定的好感，对方更像在退缩或保留。"+feeling:"对方的好感信号不够明确，不能直接断定喜欢。"+feeling;
    }
