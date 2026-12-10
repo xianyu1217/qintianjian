@@ -392,7 +392,8 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
- const reading=humanCardAnswer(card,reversed,topic,question,position,guide,role);
+ const guideText=String(guide||"").replace(/结合主问题/g,"围绕本次问题");
+ const reading=humanCardAnswer(card,reversed,topic,question,position,guideText,role);
  const specific=questionSpecificLens(question,topic,card,role).replace("【购车问题落点】","购车时，").replace("【居住与房产落点】","涉及房产时，").replace("【复合问题落点】","谈到复合，").replace("【恋爱发展落点】","感情方面，").replace("【求职面试落点】","求职方面，").replace("【职业变动落点】","职业变动方面，").replace("【考试学业落点】","考试方面，").replace("【投资理财落点】","投资方面，").replace("【消息互动落点】","联系互动方面，").replace("【事业问题落点】","事业方面，").replace("【财务问题落点】","财务方面，");
  const verification=role==="他人"?"现实中要看对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
   role==="结果"||role==="阶段"?"后续要把这个趋势与时间范围、现有条件和实际变化对照，不当成确定预言。":
@@ -401,7 +402,15 @@ function cardDetail(card,reversed,topic,question,position,guide){
   role==="行动"?"建议把提醒转成一项近期能执行、能检查结果的具体行动。":
   role==="选项"?"比较时要把收益、成本、风险和长期适配度放在同一尺度上。":
   "最后仍要对照已经发生的事实，分清事实、感受和未经证实的推测。";
- return reading+(specific?"\n"+specific:"")+"\n"+verification;
+ return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guideText+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+(specific?"\n"+specific:"")+"\n"+verification;
+}
+function outcomeTone(card){
+ const name=card.card||card.name,rev=card.reversed;
+ const positive=["恋人","太阳","星星","世界","圣杯王牌","圣杯二","圣杯三","圣杯十","圣杯骑士","权杖四","权杖六","星币王牌","星币三","星币九","星币十","权杖王牌","权杖三","权杖八","权杖九","星币六","星币八"];
+ const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯八","恶魔","高塔","月亮","倒吊人","宝剑五","宝剑七","星币五","权杖五","权杖十"];
+ let n=positive.includes(name)?1:difficult.includes(name)?-1:0;
+ if(rev)n=n===1?0:n===-1?-1:0;
+ return n;
 }
 function buildDirectAnswer(q,result,spreadId){
  const spread=spreads[spreadId];
