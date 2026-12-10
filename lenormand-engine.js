@@ -2448,7 +2448,7 @@ function buildConsultation(cs,d,spread,q,analysis){
   const item=(i)=>"第"+(i+1)+"张「"+cs[i].name+"」";
   const evidence=analysis.positionEvidence||[];
   const cause=evidence.find(x=>x.role==="cause");
-  const risk=evidence.filter(x=>x.role==="risk"&&x.value<0);
+  const risk=evidence.filter(x=>x.role==="risk");
   const trigger=evidence.find(x=>x.role==="trigger");
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
@@ -2583,7 +2583,9 @@ function buildConsultation(cs,d,spread,q,analysis){
  if(outcome)why.push("最后要看「"+outcome.position+"」的"+outcome.card+"："+note(outcome)+"。它是结果位置，不能拿前面的机会牌替代最终判断。");
  if(supports.length)why.push("真正能推动事情的是："+supports.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些条件要落实成实际接触、消息、安排或行动。");
  if(blockers.length)why.push("目前最需要面对的是："+blockers.slice(0,3).map(x=>"第"+x.positionNumber+"张"+x.card+"（"+note(x)+"）").join("；")+"。这些不是泛泛的坏牌，而是对应牌位里的具体卡点。");
- const scenario=analysis.scenario||"";
+ const scenario=analysis.intent==="why"&&["three","five","seven"].includes(spread)
+  ?"原因脉络："+cs.map((c,i)=>"第"+(i+1)+"位「"+positionLabel(spread,i,d)+"」由"+c.name+"体现，重点是"+consultationCardMeaning(c,d,positionLabel(spread,i,d),spread,i)).join("；")+"。这部分是在解释当前状态如何形成，不是把最后一张牌当成未来必然发生的事。"
+  :(analysis.scenario||"");
  return {direct,evidence:why.map(line=>line).join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
 }
 
