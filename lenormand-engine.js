@@ -89,7 +89,7 @@ const pair={
 "35-14":"工作岗位、职场稳定","35-31":"工作落实","35-21":"工作卡住","35-27":"工作合同",
 "36-21":"沉重阻碍","36-31":"考验后出现结果","36-24":"感情负担","36-35":"工作责任重"
 };
-function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚|第三者|出轨|暧昧|他对我|她对我/],["home",/买房|房子|房屋|租房|搬家|换房|居住/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用|offer|聘用/],["investment",/投资|股票|基金|证券|买入|卖出|持仓|止盈|止损|交易标的|理财产品/],["money",/财运|财务|钱|收入|赚钱|回款|欠款|生意|资金|工资|交易|理财/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买.{0,3}车|车.{0,6}买|购车|车子|车辆|提车|贷款买车/],["petlost",/宠物|猫咪|猫|狗狗|小狗|小猫|走失|走丢|跑丢|不见了/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
+function detectDomain(q="",explicit){if(explicit&&domains[explicit])return explicit;const tests=[["love",/感情|恋爱|桃花|脱单|单身|正缘|约会|相亲|追求|表白|复合|分手|伴侣|对象|喜欢|联系我|婚姻|结婚|第三者|出轨|暧昧|他对我|她对我/],["home",/买房|房子|房屋|租房|搬家|换房|居住/],["work",/工作|事业|求职|面试|入职|跳槽|升职|同事|老板|岗位|录用|offer|聘用/],["investment",/投资|股票|基金|证券|买入|卖出|持仓|止盈|止损|交易标的|理财产品/],["money",/财运|财务|钱|收入|赚钱|回款|欠款|生意|资金|工资|交易|理财/],["exam",/考试|成绩|通过|录取|升学|考研|考证/],["car",/买.{0,3}车|车.{0,6}买|购车|车子|车辆|提车|贷款买车/],["petlost",/宠物|猫咪|猫|狗狗|小狗|小猫|走失|走丢|跑丢|不见了/],["lost",/丢|失物|找回|遗失|东西在哪里|找东西/],["travel",/出行|旅行|旅游|航班|行程|出差|搬迁/],["timing",/什么时候|何时|几月|多久|时间|何时发生/]];for(const [d,re] of tests)if(re.test(q))return d;return"general";}
 function normalize(input){return(input||[]).map((v,i)=>{let c=typeof v==="number"?cards[v-1]:typeof v==="string"?cards.find(x=>x.name===v):v&&cards[v.id-1];return c?{...c,position:i+1}:null}).filter(Boolean);}
 function score(cs){return cs.reduce((s,c)=>s+(c.tone==="吉"?1:c.tone==="凶"?-1:0),0);}
 function pairClass(c,d){
