@@ -22,6 +22,9 @@ assert.match(three.consultation.scenario, /第1位.*第2位.*第3位/, "three-ca
 
 const five = engine.interpret({ question: "我为什么一直单身？", spread: "five", cards: [29, 9, 20, 15, 12] });
 assert.match(five.answer, /卡点|条件|单身/, "five-card cause reading must include the position-specific obstacle or support");
+const seven = engine.interpret({ question: "我为什么一直单身？", spread: "seven", cards: [29, 9, 20, 15, 12, 21, 25] });
+assert.match(seven.answer, /山|距离|现实阻碍/, "seven-card cause reading must include a negative next-stage card even outside the formal risk position");
+assert.match(seven.answer, /鸟|沟通|焦虑/, "seven-card cause reading must include its dedicated obstacle position");
 assert.doesNotMatch(five.answer, /熊 → 鸟/, "five-card advice and outcome positions must not be forced into an event-chain pair");
 
 const work = engine.interpret({ question: "我为什么一直找不到工作？", spread: "three", cards: [29, 9, 20] });
