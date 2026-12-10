@@ -185,7 +185,16 @@ assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
-assert.equal(L.version,"0.9.68");
+assert.equal(L.version,"0.9.69");
+// v0.9.69: first-person grammar alone never identifies the querent; future partners are not current partners.
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"我什么时候能升职？",domain:"work",spread:"three",position:"相关人物"}).role,"unknown");
+assert.equal(L.classifyPersonRole(L.cards[28],{question:"我最近的感情发展如何？",domain:"love",spread:"three",position:"相关人物"}).role,"unknown");
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"我什么时候能遇到正缘？",domain:"love",spread:"grand_tableau",position:"未来感情对象（待识别）；心宫位"}).role,"future_love_object");
+const futurePartnerRole=L.classifyPersonRole(L.cards[28],{question:"我想知道未来伴侣是什么样的人？",domain:"love",spread:"romance",position:"未来对象特征"}).role;
+assert.equal(futurePartnerRole,"future_love_object");
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"我喜欢的人会联系我吗？",domain:"love",spread:"three",position:"相关人物"}).role,"love_object");
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"我的老板会批准吗？",domain:"work",spread:"grand_tableau",position:"招聘方／经办人／管理方；熊宫位"}).role,"work_handler");
+
 assert.equal(L.version,"0.9.68");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
