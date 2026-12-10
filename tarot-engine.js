@@ -145,16 +145,23 @@ function randomInt(max){
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
+ // 先识别具体现实领域，避免购车、房产和投资被宽泛归入“财运”后套用同一套解释。
+ if(/股票|基金|证券|投资|持仓|止盈|止损|买入|卖出|交易标的|理财产品|投资组合|回报率/.test(q))return "investment";
+ if(/买车|购车|提车|车贷|汽车|车辆|二手车|新车|车况|过户|交车/.test(q))return "car";
+ if(/买房|购房|房产|房屋|租房|租赁|搬家|换房|装修|房贷|置业|房源/.test(q))return "home";
  if(/感情|恋爱|桃花|复合|前任|婚姻|结婚|对象|暧昧|性生活|亲密|约会|伴侣|友情|冷淡|联系|喜欢|爱我|关系|沟通|相处|朋友/.test(q))return "love";
  if(/家庭|父母|亲子|家人|兄弟姐妹|亲属/.test(q))return "family";
- if(/旅行|出行|搬迁|搬家|出差|旅程/.test(q))return "travel";
- if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目/.test(q))return "work";
- if(/钱|财|收入|工资|投资|买车|买.{0,3}车|购车|提车|车贷|汽车|买房|购房|贷款|预算|消费/.test(q))return "money";
- if(/考试|学习|论文|课程|证书|备考/.test(q))return "study";
+ if(/旅行|出行|搬迁|出差|旅程|航班|行程/.test(q))return "travel";
+ if(/工作|事业|求职|面试|升职|跳槽|同事|职场|创业|项目|岗位|录用/.test(q))return "work";
+ if(/考试|学习|论文|课程|证书|备考|考研|考证/.test(q))return "study";
+ if(/钱|财|收入|工资|赚钱|回款|欠款|预算|消费|贷款/.test(q))return "money";
  return "general";
 }
 function domainLens(card,topic){
  const ctx=card.context;
+ if(topic==="car")return "购车与车辆层面：把牌义落实到预算、车源、车况、贷款总成本、合同、过户和交付；机会牌不能代替独立验车与书面核价。";
+ if(topic==="home")return "房产与居住层面：重点核对房屋状况、产权与租售合同、首付或租金、贷款、税费、维修及交接条件。";
+ if(topic==="investment")return "投资层面：区分市场预期、标的基本面、仓位、流动性、回撤和退出条件；象征性牌义不能当作收益预测。";
  if(ctx){
   if(topic==="love")return "感情与关系层面："+ctx.love+"。";
   if(topic==="work")return "事业与工作层面："+ctx.work+"。";
@@ -511,6 +518,12 @@ function specializedReading(q,result,spreadId){
  }
  if(/考试|成绩|通过|考证|录取|升学/.test(q)){
   sections.push("【考试学业专项分析】把牌面提示落实到知识掌握、错题类型、模拟成绩、复习时间和考试规则。结果判断以持续的练习数据和官方要求为依据，不把象征性趋势当成通过保证。");
+ }
+ if(/买房|购房|房产|房屋|租房|租赁|房贷|房源|置业|装修/.test(q)){
+  sections.push("【房产与居住专项分析】重点核实房屋本身、产权或出租权限、合同条款、首付／租金、贷款利率与总成本、税费、维修责任及交接日期。牌面只提供观察角度，不能替代产权查询、房屋检查或法律审阅。");
+ }
+ if(/股票|基金|证券|投资|持仓|止盈|止损|买入|卖出|交易标的|理财产品|投资组合|回报率/.test(q)){
+  sections.push("【投资专项分析】把机会与风险分开核对：标的依据、买入价格、仓位集中度、流动性、最大可承受回撤、费用和退出规则。牌面不构成收益预测，也不能把短期上涨信号当作确定获利。");
  }
  if(spreadId==="apple"){
   const pick=patterns=>result.filter(x=>patterns.test(x.position)).map(x=>x.position+"—"+x.card+"（"+x.orientation+"）").join("；");
@@ -1341,7 +1354,7 @@ function draw(question,spread,selection){
  const conclusion=direct;
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
- const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="money"?"先拿到完整落地报价，把首付、贷款、保险、税费和后续养车成本算在一起，再决定是否付款。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
+ const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
