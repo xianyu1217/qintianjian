@@ -48,6 +48,10 @@ const carReport=tarot.draw("我12月份能买到车吗？","five",["M5","m3-1","
 assert.ok(/有机会|不容易成|条件还不齐/.test(carReport.conclusion),"purchase question receives a yes-no direction");
 assert.ok(!carReport.cards.some(x=>x.detail.includes("这段关系")),"non-relationship questions do not receive relationship boilerplate");
 assert.ok(carReport.advice.includes("报价")||carReport.advice.includes("合同")||carReport.advice.includes("准备"),"purchase advice is practical");
+const carSuitability=tarot.draw("这辆车适合我买吗？","five",["M5","m3-1","M18","M10","M1"].map(cardId=>({cardId,reversed:false})));
+assert.ok(/适合|适配度/.test(carSuitability.conclusion),"suitability questions receive a fit assessment");
+assert.ok(!/偏向能成|偏向不容易成|暂时不成/.test(carSuitability.conclusion),"suitability must not be answered as a purchase-success prediction");
+assert.notEqual(carSuitability.conclusion,carReport.conclusion,"same cards must answer suitability differently from success");
 const profileReport=tarot.draw("下一任伴侣大概是什么样？","nextPartner",["M0","M1","M3","M4","M5","M6","M7","M8","M9","M10","M11"].map(cardId=>({cardId,reversed:false})));
 assert.ok(profileReport.conclusion.includes("外在：")&&profileReport.conclusion.includes("工作和生活：")&&profileReport.conclusion.includes("相遇场景："),"partner portrait answers concrete portrait dimensions");
 assert.ok(!communication.conclusion.includes("本次不是只看单张牌")&&!communication.conclusion.includes("关键依据"),"reader-style conclusion avoids engine commentary");
