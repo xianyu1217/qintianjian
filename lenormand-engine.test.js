@@ -830,6 +830,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.equal(role(28,"他会主动联系我吗？","love","contact","对方近期行动").role,"love_object");
  assert.equal(role(29,"我想知道是否有第三者介入","love","thirdparty","第三者线索").role,"rival");
  assert.equal(role(28,"这次面试后会有结果吗？","work","work","招聘经办人").role,"work_handler");
+ assert.equal(role(29,"我什么时候能找到工作？","work","work","当前状态").role,"querent");
  assert.equal(role(29,"这个客户会签合同吗？","work","work","客户").role,"customer");
  assert.equal(role(28,"朋友会帮我找到失物吗？","lost","lost","协助寻找的人").role,"family");
  const roleReport=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
