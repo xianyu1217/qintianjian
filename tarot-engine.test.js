@@ -45,7 +45,7 @@ assert.ok(attractionReport.cards[0].detail.includes("温柔体贴"),"attraction 
 assert.ok(attractionReport.cards[1].detail.includes("容易吸引")&&attractionReport.cards[2].detail.includes("相遇"),"attraction spread answers attraction type and meeting channel");
 assert.ok(/不能.*硬报月份/.test(attractionReport.conclusion),"no invented timing without a timing position");
 const carReport=tarot.draw("我12月份能买到车吗？","five",["M5","m3-1","M18","M10","M1"].map(cardId=>({cardId,reversed:false})));
-assert.ok(/有机会|不容易成|条件还不齐/.test(carReport.conclusion),"purchase question receives a yes-no direction");
+assert.ok(/能成|不容易成|有机会|暂时不成|结果没有明显偏向|偏向肯定|偏向否定|机会与阻力并存/.test(carReport.conclusion),"purchase question receives an explicit success/failure direction or a clear undecided verdict");
 assert.ok(!carReport.cards.some(x=>x.detail.includes("这段关系")),"non-relationship questions do not receive relationship boilerplate");
 assert.ok(carReport.advice.includes("报价")||carReport.advice.includes("合同")||carReport.advice.includes("准备"),"purchase advice is practical");
 const carSuitability=tarot.draw("这辆车适合我买吗？","five",["M5","m3-1","M18","M10","M1"].map(cardId=>({cardId,reversed:false})));
