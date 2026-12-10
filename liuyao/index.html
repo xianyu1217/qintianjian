@@ -75,7 +75,12 @@ function makeChart(){
  try{
  const values=positions.map((_,i)=>Number(el("yao"+i).value));
  if(!el("castDate").value) throw new Error("请选择起卦日期");
- currentRecord={date:el("castDate").value,time:el("castTime").value,dayBoundary:el("dayBoundary").value,question:el("question").value.trim(),values,savedAt:new Date().toISOString()};
+ const question=el("question").value.trim();
+ const gender=el("gender").value;
+ if(!question) throw new Error("请填写具体占问事项");
+ if(/感情|婚恋|桃花|恋爱|对象|伴侣|复合|前任|暧昧|喜欢|追求|脱单|单身|结婚/.test(question)&&!gender)
+  throw new Error("感情／桃花类占问请先选择占问者性别，以便正确确定用神");
+ currentRecord={date:el("castDate").value,time:el("castTime").value,dayBoundary:el("dayBoundary").value,question,values,savedAt:new Date().toISOString()};
  const cast=values.map((value,i)=>({position:i+1,value}));
  const data=LIUYAO_BAGONG.build(cast);
  const cal=LIUYAO_CALENDAR.build({date:el("castDate").value,time:el("castTime").value||"12:00",dayBoundary:el("dayBoundary").value});
