@@ -641,16 +641,19 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
- const reading=appliedCardReading(card,reversed,topic,question,position,guide,role);
- const guideText=String(guide||"").replace(/结合主问题/g,"围绕本次问题");
- const verification=role==="他人"?"核验重点：只看对方真实、持续的言行，不用牌面代替沟通。":
-  role==="结果"||role==="阶段"?"核验重点：把趋势与问题设定的时间范围、现有条件和后续变化对照。":
-  role==="阻碍"?"核验重点：确认风险是否已经出现、影响有多大，以及能否提前降低。":
-  role==="支持"?"核验重点：确认资源是否真实存在、能否调用、还缺什么条件。":
-  role==="行动"?"落实方式：把这张牌的提醒转成一个近期能执行并检查结果的动作。":
+ const base=humanCardAnswer(card,reversed,topic,question,position,guide,role).replace(/结合主问题/g,"围绕本次问题");
+ const specific=questionSpecificLens(question,topic,card,role);
+ const domain=topic==="car"?"购车核对：预算、车况、贷款总成本、保险税费、过户和交付。":
+  topic==="home"?"房产核对：产权、房屋状况、合同责任、贷款或租金、税费和交接。":
+  topic==="investment"?"投资核对：标的依据、仓位、流动性、最大可承受回撤、费用和退出条件。":"";
+ const verification=role==="他人"?"现实核对：只看对方真实、持续的言行，不用牌面代替沟通。":
+  role==="结果"||role==="阶段"?"现实核对：把趋势与时间范围、现有条件和后续变化对照。":
+  role==="阻碍"?"现实核对：确认风险是否已经出现、影响有多大，以及能否提前降低。":
+  role==="支持"?"现实核对：确认资源是否真实存在、能否调用、还缺什么条件。":
+  role==="行动"?"落实方式：把提醒转成一项近期能执行并检查结果的动作。":
   role==="选项"?"比较重点：同时比较收益、成本、风险和长期适配度。":
-  "核验重点：把已发生的事实、个人感受和仍待证实的推测分开。";
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guideText+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+"\n【现实核对】"+verification;
+  "现实核对：把已发生的事实、个人感受和仍待证实的推测分开。";
+ return base+(domain?"\n"+domain:"")+(specific?"\n"+specific:"")+"\n"+verification;
 }
 function buildNarrativeSynthesis(question,result,spreadId){
  const spread=spreads[spreadId];
