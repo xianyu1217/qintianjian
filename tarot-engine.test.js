@@ -57,7 +57,7 @@ assert.ok(profileReport.conclusion.includes("外在：")&&profileReport.conclusi
 assert.ok(!communication.conclusion.includes("本次不是只看单张牌")&&!communication.conclusion.includes("关键依据"),"reader-style conclusion avoids engine commentary");
 assert.ok(!communication.cards.some(x=>x.detail.includes("【主问题】")||x.detail.includes("牌义核心")||x.detail.includes("现实核对：")),"card details avoid report-template labels");
 assert.ok(!carReport.cards.some(x=>x.detail.includes("情绪容易放大猜测")&&x.detail.includes("购车前把预算")),"money obstacle does not append unrelated generic advice");
-assert.ok(carReport.cards.find(x=>x.position==="关键阻碍").detail.includes("车况")||carReport.cards.find(x=>x.position==="关键阻碍").detail.includes("报价"),"car-purchase obstacle is interpreted in the car-buying context");
+assert.ok(carReport.cards.every(x=>x.detail.includes("购车问题落点")),"every tarot position must apply the vehicle-specific question lens, including the obstacle position");
 const affection=tarot.draw("他喜欢我吗？","one",[{cardId:"M6",reversed:false}]);
 assert.ok(affection.conclusion.includes("有好感")&&affection.cards[0].detail.includes("有好感"),"affection question answers the other person's feelings directly");
 assert.ok(!affection.advice.includes("把牌面指出的重点"),"single-card advice is not generic boilerplate");
