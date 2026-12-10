@@ -186,7 +186,7 @@ assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
 assert.equal(L.version,"0.9.64");
-assert.equal(L.version,"0.9.62");
+assert.equal(L.version,"0.9.65");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
 const paymentAction=L.interpret({question:"对方会不会付款？",spread:"three",cards:[15,27,34]});
@@ -842,7 +842,7 @@ assert.match(directThird.answer,/不能|认定|核查/);
  const grandWoman=L.interpret({question:"我的工作发展如何？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(grandWoman.personIdentities.length,2);
  assert.equal(grandWoman.personIdentities.find(x=>x.cardId===29).role,"querent");
- assert.equal(grandWoman.personIdentities.find(x=>x.cardId===28).role,"work_handler");
+ assert.equal(grandWoman.personIdentities.find(x=>x.cardId===28).role,"unknown","a generic work question must not force the other person into an HR/manager identity");
  assert.ok(grandWoman.personIdentities.every(x=>x.houseName&&Array.isArray(x.around)&&Array.isArray(x.knight)));
  const grandMan=L.interpret({question:"我的感情发展如何？",domain:"love",spread:"grand_tableau",querent:"男人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(grandMan.person.card,"男人","explicit querent gender must select the correct significator");
@@ -854,3 +854,10 @@ assert.match(directThird.answer,/不能|认定|核查/);
  assert.equal(explicitCustomer.role,"customer");
  const explicitColleague=L.classifyPersonRole(L.cards[27],{question:"我的工作发展如何",domain:"work",spread:"work",position:"同事／工作协作者"});
  assert.equal(explicitColleague.role,"colleague");
+
+
+ // v0.9.65: do not infer a specific work identity from the work domain alone.
+ assert.equal(role(28,"我的工作发展如何？","work","grand_tableau","工作相关人物；女人宫位").role,"unknown");
+ assert.equal(role(28,"客户会不会付款？","work","grand_tableau","客户／交易对手；鱼宫位").role,"customer");
+ assert.equal(role(29,"我会被录用吗？","work","grand_tableau","招聘方／经办人／管理方；高塔宫位").role,"work_handler");
+ assert.equal(role(28,"同事会不会帮我？","work","grand_tableau","同事／工作协作者；狐狸宫位").role,"colleague");
