@@ -39,6 +39,7 @@ assert.ok(manual.analysis.positionAnalysis&&manual.analysis.crossLinks,"manual s
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
 const communication=tarot.draw("她最近为什么突然对我冷淡？","communication",["M0","M1","M2","M3","M4"].map(cardId=>({cardId,reversed:false})));
 assert.ok(communication.conclusion.includes("主要原因是")&&!communication.conclusion.includes("牌义核心"),"coldness question receives a direct cause");
+console.log("COMMUNICATION DETAIL DEBUG",JSON.stringify(communication.cards.slice(0,2).map(x=>({position:x.position,detail:x.detail}))));
 assert.ok(communication.cards[0].detail.includes("你对这段关系")&&communication.cards[1].detail.includes("愿意沟通"),"communication spread distinguishes self and other");
 const attractionReport=tarot.draw("我什么时候能遇到桃花？","attraction",["M3","M6","M17","M9","M14","M1"].map(cardId=>({cardId,reversed:false})));
 assert.ok(attractionReport.cards[0].detail.includes("温柔体贴"),"attraction spread describes the user's presented traits");
