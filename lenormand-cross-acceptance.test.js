@@ -406,22 +406,22 @@ assert.equal(L.version, "0.9.59");
   assert.notEqual(love.cards[0].core,work.cards[0].core,"card "+id+" must carry domain-specific context");
  }
  // v0.9.59: domain-sensitive pair classes must not turn work/finance/exam cards into romance.
- const domainClassAudit_heartLove=L.pairRead(L.cards[23],L.cards[30],"love");
- const domainClassAudit_heartWork=L.pairRead(L.cards[23],L.cards[30],"work");
- assert.equal(domainClassAudit_heartLove.classes[0],"relationship");
- assert.equal(domainClassAudit_heartWork.classes[0],"process");
- const domainClassAudit_maturityLove=L.pairRead(L.cards[29],L.cards[34],"love");
- const domainClassAudit_maturityMoney=L.pairRead(L.cards[29],L.cards[34],"money");
- assert.equal(domainClassAudit_maturityLove.classes[0],"relationship");
- assert.equal(domainClassAudit_maturityMoney.classes[0],"process");
- const domainClassAudit_foxLove=L.pairRead(L.cards[13],L.cards[23],"love");
- const domainClassAudit_foxWork=L.pairRead(L.cards[13],L.cards[34],"work");
- assert.equal(domainClassAudit_foxLove.classes[0],"complication");
- assert.equal(domainClassAudit_foxWork.classes[0],"process");
- const domainClassAudit_recognitionWork=L.pairRead(L.cards[31],L.cards[34],"work");
- const domainClassAudit_recognitionExam=L.pairRead(L.cards[31],L.cards[34],"exam");
- assert.equal(domainClassAudit_recognitionWork.classes[0],"opportunity");
- assert.equal(domainClassAudit_recognitionExam.classes[0],"opportunity");
+ const v0959PairHeartLove=L.pairRead(L.cards[23],L.cards[30],"love");
+ const v0959PairHeartWork=L.pairRead(L.cards[23],L.cards[30],"work");
+ assert.equal(v0959PairHeartLove.classes[0],"relationship");
+ assert.equal(v0959PairHeartWork.classes[0],"process");
+ const v0959PairMaturityLove=L.pairRead(L.cards[29],L.cards[34],"love");
+ const v0959PairMaturityMoney=L.pairRead(L.cards[29],L.cards[34],"money");
+ assert.equal(v0959PairMaturityLove.classes[0],"relationship");
+ assert.equal(v0959PairMaturityMoney.classes[0],"process");
+ const v0959PairFoxLove=L.pairRead(L.cards[13],L.cards[23],"love");
+ const v0959PairFoxWork=L.pairRead(L.cards[13],L.cards[34],"work");
+ assert.equal(v0959PairFoxLove.classes[0],"complication");
+ assert.equal(v0959PairFoxWork.classes[0],"process");
+ const v0959PairRecognitionWork=L.pairRead(L.cards[31],L.cards[34],"work");
+ const v0959PairRecognitionExam=L.pairRead(L.cards[31],L.cards[34],"exam");
+ assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
+ assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
  assert.equal(L.version,"0.9.59");
 
