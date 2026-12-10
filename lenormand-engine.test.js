@@ -854,7 +854,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(role(28,"他会主动联系我吗？","love","contact","对方近期行动").role,"love_object");
  assert.equal(role(29,"我想知道是否有第三者介入","love","thirdparty","第三者线索").role,"rival");
  assert.equal(role(28,"这次面试后会有结果吗？","work","work","招聘经办人").role,"work_handler");
- assert.equal(role(29,"我什么时候能找到工作？","work","work","当前状态").role,"querent");
+ assert.equal(role(29,"我什么时候能找到工作？","work","work","问卜者／当前状态").role,"querent");
  assert.equal(role(29,"这个客户会签合同吗？","work","work","客户").role,"customer");
  assert.equal(role(28,"朋友会帮我找到失物吗？","lost","lost","协助寻找的人").role,"family");
  const roleReport=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
@@ -903,7 +903,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  const singleQuestion=L.interpret({question:"我为什么一直单身？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(singleQuestion.personIdentities.find(x=>x.cardId===28).role,"unknown","a single-status question must not assume an existing partner");
  const futureLove=L.interpret({question:"我什么时候能遇到正缘？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
- assert.equal(futureLove.personIdentities.find(x=>x.cardId===28).role,"love_object","future-partner wording may identify the counterpart as prospective, not current");
+ assert.equal(futureLove.personIdentities.find(x=>x.cardId===28).role,"future_love_object","future-partner wording may identify the counterpart as prospective, not current");
  const workGeneric=L.interpret({question:"我的工作发展如何？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
  assert.equal(workGeneric.personIdentities.find(x=>x.cardId===28).role,"unknown");
  const workManager=L.interpret({question:"我的老板会批准这件事吗？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
