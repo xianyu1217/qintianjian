@@ -392,28 +392,16 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
- const core=minorCore(card,reversed);
- const lens=card.context?
-  (topic==="love"?"感情落点："+card.context.love+"。":topic==="work"?"事业落点："+card.context.work+"。":topic==="money"?"现实落点："+card.context.money+"。":topic==="study"?"学习落点：关注方法、练习、反馈与持续投入。":""):"";
- const specificLens=questionSpecificLens(question,topic,card,role);
- let check="";
- if(role==="他人")check="现实核对：观察对方是否持续主动、言行是否一致、是否愿意落实具体安排；不要只凭猜测判断内心。";
- else if(role==="结果"||role==="阶段")check="现实核对：把这一趋势与时间范围、现有条件和后续实际变化对照，不把象征性牌意当成确定预言。";
- else if(role==="阻碍")check="现实核对：确认这个风险是否已经出现、影响有多大，以及哪些部分可以提前处理。";
- else if(role==="支持")check="现实核对：确认这项资源是否真实可用、何时能调用，以及还缺少什么条件。";
- else if(role==="行动")check="落地方式：把建议拆成一项近期能执行、能观察结果的小行动。";
- else if(role==="选项")check="比较标准：把收益与代价放在同一尺度上比较，并核对是否符合你的长期需求。";
- else check="落地核对：对照已经发生的事实，分清确定信息、个人感受与尚待验证的推测。";
- const applied=appliedCardReading(card,reversed,topic,question,position,guide,role);
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guide+"\n【本位置的牌面解读】"+applied+(lens?"\n补充领域提示："+lens:"")+(specificLens?"\n"+specificLens:"")+"\n"+check;
-}
-function outcomeTone(card){
- const name=card.card||card.name,rev=card.reversed;
- const positive=["恋人","太阳","星星","世界","圣杯王牌","圣杯二","圣杯三","圣杯十","圣杯骑士","权杖四","权杖六","星币王牌","星币三","星币九","星币十","权杖王牌","权杖三","权杖八","权杖九","星币六","星币八"];
- const difficult=["宝剑九","宝剑十","宝剑三","圣杯五","圣杯八","恶魔","高塔","月亮","倒吊人","宝剑五","宝剑七","星币五","权杖五","权杖十"];
- let n=positive.includes(name)?1:difficult.includes(name)?-1:0;
- if(rev)n=n===1?0:n===-1?-1:0;
- return n;
+ const reading=humanCardAnswer(card,reversed,topic,question,position,guide,role);
+ const specific=questionSpecificLens(question,topic,card,role).replace("【购车问题落点】","购车时，").replace("【居住与房产落点】","涉及房产时，").replace("【复合问题落点】","谈到复合，").replace("【恋爱发展落点】","感情方面，").replace("【求职面试落点】","求职方面，").replace("【职业变动落点】","职业变动方面，").replace("【考试学业落点】","考试方面，").replace("【投资理财落点】","投资方面，").replace("【消息互动落点】","联系互动方面，").replace("【事业问题落点】","事业方面，").replace("【财务问题落点】","财务方面，");
+ const verification=role==="他人"?"现实中要看对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
+  role==="结果"||role==="阶段"?"后续要把这个趋势与时间范围、现有条件和实际变化对照，不当成确定预言。":
+  role==="阻碍"?"这项风险需要结合现实情况确认，先判断是否已经出现、影响多大，以及能否提前降低。":
+  role==="支持"?"这项资源要确认是否真实存在、能否调用，以及还缺少什么条件。":
+  role==="行动"?"建议把提醒转成一项近期能执行、能检查结果的具体行动。":
+  role==="选项"?"比较时要把收益、成本、风险和长期适配度放在同一尺度上。":
+  "最后仍要对照已经发生的事实，分清事实、感受和未经证实的推测。";
+ return reading+(specific?"\n"+specific:"")+"\n"+verification;
 }
 function buildDirectAnswer(q,result,spreadId){
  const spread=spreads[spreadId];
