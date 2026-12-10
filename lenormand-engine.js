@@ -2503,6 +2503,37 @@ function buildConsultation(cs,d,spread,q,analysis){
  return {direct,evidence:why.map(line=>line).join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
 }
 
+function classifyPersonRole(card,context={}) {
+ if(!card||![28,29].includes(card.id))return null;
+ const q=String(context.question||""),d=context.domain||detectDomain(q),spread=context.spread||"",label=String(context.position||"");
+ const explicit=String(context.personRole||"").toLowerCase();
+ const roles={
+  querent:["问卜者／提问者","代表提出问题、正在经历这件事的人；只有在问事视角或明确设定支持时才归为本人。"],
+  love_object:["感情对象","代表问题中正在观察的恋爱对象或互动对方；不能仅凭男人／女人牌判断其性别身份或真实想法。"],
+  rival:["竞争者／潜在第三方","只有问题明确询问第三者、情敌或竞争关系，且牌位承担外部竞争角色时才采用；单张人物牌不能证明第三者存在。"],
+  work_handler:["工作经办人／招聘或管理方","代表招聘人员、HR、面试官、直属上级、审批者或具体经办人，须由牌位与问题内容进一步区分。"],
+  customer:["客户／交易对手","代表客户、买方、卖方或合作交易对象；付款、签约、交付等身份要结合牌位和相邻牌判断。"],
+  colleague:["同事／合作伙伴","代表同事、团队成员、业务协作者或熟人支持者。"],
+  family:["家人／熟人／其他相关人物","代表家庭成员、朋友、介绍人、目击者或其他参与事件的人，不能自动赋予亲密关系身份。"],
+  unknown:["相关人物（身份未定）","目前只能确认有一位相关人物参与，身份需结合问事背景、牌位职责和周围牌确认。"]
+ };
+ if(explicit&&roles[explicit])return {role:explicit,label:roles[explicit][0],description:roles[explicit][1],confidence:"user-specified"};
+ let role="unknown",confidence="contextual";
+ const isSelf=/我自己|本人|问卜者|我的状态|我目前|我这边/.test(q)||/当前状态|问卜者|本人/.test(label);
+ const isRival=/第三者|情敌|竞争者|小三|外部竞争/.test(q)||spread==="thirdparty"&&/第三者|竞争|外部|其他人/.test(label);
+ const isObject=/对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|喜欢的人|前任|复合/.test(q)||["feelings","contact","reconciliation","relationship"].includes(spread)&&/对方|对象/.test(label);
+ const isWork=/工作|求职|面试|招聘|录用|offer|岗位|上级|老板|同事|经办|审批/.test(q)||["work"].includes(spread);
+ const isCustomer=/客户|顾客|买家|卖家|甲方|乙方|订单|成交|销售|采购|交易对手/.test(q);
+ const isFamily=/家人|父母|孩子|朋友|邻居|同学|熟人|介绍人|目击者/.test(q);
+ if(isRival)role="rival";
+ else if(isCustomer)role="customer";
+ else if(isWork)role=/同事/.test(q)? "colleague":"work_handler";
+ else if(isObject&&d==="love")role="love_object";
+ else if(isSelf)role="querent";
+ else if(isFamily)role="family";
+ else if(d==="love"&&spread==="romance"&&/对方特征|未来对象/.test(label))role="love_object";
+ return {role,label:roles[role][0],description:roles[role][1],confidence:role==="unknown"?"low":"contextual",basis:{domain:d,spread,position:label,questionCues:{self:isSelf,loveObject:isObject,rival:isRival,work:isWork,customer:isCustomer,family:isFamily}}};
+}
 function interpret(input){
  let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
  if(!cs.length)throw Error("没有可识别的雷诺曼牌");
@@ -2522,7 +2553,7 @@ function interpret(input){
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.62",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.63",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
