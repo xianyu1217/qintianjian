@@ -544,7 +544,7 @@ function tableau(cs,d,opts){
   else if(d==="work")position="工作相关人物（身份待核）；"+houseLabel;
   else if(/朋友|家人|父母|同学|熟人/.test(opts.question||""))position="家人／朋友／熟人；"+houseLabel;
   const unresolvedGenderRole=!who&&questionObjectCard&&card.id!==questionObjectCard&&!explicit;
-  if(!who&&!questionObjectCard&&!explicit)position="身份待核；"+houseLabel;
+  if(unresolvedGenderRole||(!who&&!questionObjectCard&&!explicit))position="身份待核；"+houseLabel;
   const resolved=classifyPersonRole(card,{question:unresolvedGenderRole?"":opts.question,domain:d,spread:"grand_tableau",position,personRole:isQuerent?"querent":explicit});
   return {...resolved,card:card.name,cardId:card.id,house:point.i+1,houseName,gridPosition:coord(point),around:(around(point)||[]).map(x=>x.card),mirror:mirror(point),knight:(knight(point)||[]).map(x=>x.card),interpretation:"人物身份先按问事角色和所在宫位识别，再以周围牌、镜像和骑士跳位核对；牌的男女名称不等于现实中的性别或关系身份。"};
  };
