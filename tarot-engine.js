@@ -1053,8 +1053,8 @@ function humanCardAnswer(card,reversed,topic,question,position,guide,role){
   const answer=profileCardAnswer(card,reversed,pos);
   return reversed?answer+" 目前这方面表现可能不够稳定，仍要看实际相处。":answer;
  }
- if(pos==="你的表达"||(intent.love&&/你的状态/.test(pos)))return relationshipSelfAnswer(card,reversed);
- if(/对方的表现|对方表现/.test(pos)||(intent.love&&/对方的恋爱表达/.test(pos))){
+ if(intent.love&&(pos==="你的表达"||/你的状态/.test(pos)))return relationshipSelfAnswer(card,reversed);
+ if(intent.love&&(/对方的表现|对方表现/.test(pos)||/对方的恋爱表达/.test(pos))){
   const answer=relationshipCardAnswer(card,reversed,role);
   return reversed?answer+" 目前这种态度不容易稳定地表现出来，先看实际行动。":answer;
  }
