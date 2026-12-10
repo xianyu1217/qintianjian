@@ -543,8 +543,8 @@ function tableau(cs,d,opts){
   return {...resolved,card:card.name,cardId:card.id,house:point.i+1,houseName,gridPosition:coord(point),around:(around(point)||[]).map(x=>x.card),mirror:mirror(point),knight:(knight(point)||[]).map(x=>x.card),interpretation:"人物身份先按问事角色和所在宫位识别，再以周围牌、镜像和骑士跳位核对；牌的男女名称不等于现实中的性别或关系身份。"};
  };
  const intentForPeople=questionIntent(opts.question||"");
- const personIdentities=[personIdentityFor(cards[27],locate("男人"),who==="男人"),personIdentityFor(cards[28],locate("女人"),who==="女人")].filter(Boolean);
- const personIdentitySummary=personIdentities.map(x=>x.card+"：判为"+x.label+"（"+(x.confidence==="high"?"较明确":x.confidence==="user-specified"?"用户指定":x.confidence==="contextual"?"结合问事背景暂定":"身份未定")+"）；落在"+x.houseName+"宫，周围为"+x.around.join("、")+"。").join(" ");
+ let personIdentities=[];
+ let personIdentitySummary="";
  const at=(r,c)=>r>=0&&r<4&&c>=0&&c<9?cs[r*9+c]:null;
  const coord=x=>x?{row:x.r+1,column:x.c+1,index:x.i+1}:null;
  const around=x=>{if(!x)return null;const out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const z=at(x.r+dr,x.c+dc);if(z)out.push({direction:(dr<0?"上":dr>0?"下":"")+(dc<0?"左":dc>0?"右":""),card:z.name,id:z.id,core:z.core,position:Math.floor((x.r+dr)*9+(x.c+dc))+1});}return out;};
@@ -554,6 +554,8 @@ function tableau(cs,d,opts){
  const houses=cs.map((c,i)=>({house:i+1,houseTheme:cards[i].name,houseMeaning:cards[i].core,occupant:c.name,occupantId:c.id,occupantMeaning:c.core,match:c.id===i+1,reading:c.id===i+1?"本牌归入本宫，宫位主题直接显现。":cards[i].core+"落入"+cards[i].name+"宫，宫位主题通过"+c.name+"的方式表现。"}));
  const houseOfCard=cs.map((c,i)=>({card:c.name,cardId:c.id,fallsInHouse:c.id,houseName:cards[c.id-1].name,houseTheme:cards[c.id-1].core,position:i+1}));
  const nearest=(x,ids)=>x?cs.map((c,i)=>({c,i,dist:Math.abs(Math.floor(i/9)-x.r)+Math.abs(i%9-x.c)})).filter(o=>ids.includes(o.c.id)).sort((a,b)=>a.dist-b.dist).slice(0,6).map(o=>({card:o.c.name,distance:o.dist,position:o.i+1})):null;
+ personIdentities=[personIdentityFor(cards[27],locate("男人"),who==="男人"),personIdentityFor(cards[28],locate("女人"),who==="女人")].filter(Boolean);
+ personIdentitySummary=personIdentities.map(x=>x.card+"：判为"+x.label+"（"+(x.confidence==="high"?"较明确":x.confidence==="user-specified"?"用户指定":x.confidence==="contextual"?"结合问事背景暂定":"身份未定")+"）；落在"+x.houseName+"宫，周围为"+x.around.join("、")+"。").join(" ");
  const corners=[cs[0],cs[8],cs[27],cs[35]].map((c,i)=>({corner:["左上","右上","左下","右下"][i],card:c.name,meaning:c.core}));
  const diagonals=[{name:"左上至右下",cards:[0,10,20,30].map(i=>cs[i].name)},{name:"右上至左下",cards:[8,16,24,32].map(i=>cs[i].name)}];
  const lines=grid.map((r,i)=>({row:i+1,cards:r.map(c=>c.name),line:r.map(c=>c.keyword).join(" → ")}));
