@@ -543,7 +543,7 @@ function tableau(cs,d,opts){
   else if(d==="work"&&/同事|团队成员|合作伙伴|协作者/.test(opts.question||""))position="同事／工作协作者；"+houseLabel;
   else if(d==="work")position="工作相关人物（身份待核）；"+houseLabel;
   else if(/朋友|家人|父母|同学|熟人/.test(opts.question||""))position="家人／朋友／熟人；"+houseLabel;
-  const firstPersonSelfOnly=/我|本人|自己/.test(String(opts.question||""))&&!/喜欢的人|对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|前任|复合|第三者|第三方|情敌|竞争者|小三|老板|上级|主管|hr|人事|面试官|招聘方|同事|团队成员|合作伙伴|客户|顾客|买家|卖家|甲方|乙方|朋友|家人|父母|同学|熟人|我和他|我和她/i.test(String(opts.question||""));
+  const firstPersonSelfOnly=/我|本人|自己/.test(String(opts.question||""))&&!/喜欢的人|对方|他会|她会|他对|她对|男朋友|女朋友|伴侣|暧昧对象|前任|复合|脱单|桃花|正缘|未来对象|下一任|未来伴侣|遇到合适的人|第三者|第三方|情敌|竞争者|小三|老板|上级|主管|hr|人事|面试官|招聘方|同事|团队成员|合作伙伴|客户|顾客|买家|卖家|甲方|乙方|朋友|家人|父母|同学|熟人|我和他|我和她/i.test(String(opts.question||""));
   const unresolvedGenderRole=!explicit&&((!who&&(!questionObjectCard||card.id!==questionObjectCard))||(!!who&&!isQuerent&&firstPersonSelfOnly));
   if(unresolvedGenderRole||(!who&&!questionObjectCard&&!explicit))position="身份待核；"+houseLabel;
   const resolved=classifyPersonRole(card,{question:unresolvedGenderRole?"":opts.question,domain:d,spread:"grand_tableau",position,personRole:isQuerent?"querent":explicit});
