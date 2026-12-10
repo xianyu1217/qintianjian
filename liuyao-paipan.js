@@ -105,6 +105,11 @@ const LIUYAO_PAIPAN = (() => {
     };
   }
 
+  const BRANCH_ELEMENTS = {
+    "子": "水", "丑": "土", "寅": "木", "卯": "木", "辰": "土", "巳": "火",
+    "午": "火", "未": "土", "申": "金", "酉": "金", "戌": "土", "亥": "水"
+  };
+
   function getNaJia(lines) {
     const result = [];
 
@@ -118,13 +123,14 @@ const LIUYAO_PAIPAN = (() => {
 
       const trigram = getTrigram(bits);
       const table = NAJIA[trigram.name];
+      const branch = table.branches[group][index];
 
       result.push({
         position: i + 1,
         trigram: trigram.name,
         gan: table.gan[group],
-        branch: table.branches[group][index],
-        element: trigram.element,
+        branch,
+        element: BRANCH_ELEMENTS[branch],
         yinYang: lines[i] === 1 ? "阳" : "阴"
       });
     }
