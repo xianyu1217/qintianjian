@@ -4,7 +4,7 @@
   "private": true,
   "description": "QINTIANJIAN divination and calendar engines",
   "scripts": {
-    "test": "node tarot-spread-role.test.js && node site-integrity.test.js && node homepage-readiness.test.js && node liuyao-page.test.js && node liuyao-engine.test.js && node liuyao-report.test.js && node liuyao-school-engine.test.js && node liuyao-zengshan-buyi.test.js && node lenormand-engine.test.js && node lenormand-cross-acceptance.test.js && node tarot-engine.test.js && node tarot-page.test.js"
+    "test": "node tarot-action-intent.test.js && node tarot-spread-role.test.js && node site-integrity.test.js && node homepage-readiness.test.js && node liuyao-page.test.js && node liuyao-engine.test.js && node liuyao-report.test.js && node liuyao-school-engine.test.js && node liuyao-zengshan-buyi.test.js && node lenormand-engine.test.js && node lenormand-cross-acceptance.test.js && node tarot-engine.test.js && node tarot-page.test.js"
   },
   "engines": {
     "node": ">=20"
