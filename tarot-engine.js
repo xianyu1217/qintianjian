@@ -690,9 +690,11 @@ function buildNarrativeSynthesis(question,result,spreadId){
 
 questionIntent=function(q){
  const suitability=/适合|合不合适|合适吗|值得|该不该|是否应该|是否值得|适配|匹配度/.test(q);
+ const personAction=/(对方|另一方|他|她|前任|这个人).{0,12}(主动|联系|回复|回应|行动|找我|回消息|表态|挽回|约我|见我)|(主动|联系|回复|回应|采取行动|找我|回消息).{0,12}(对方|他|她|前任)/.test(q);
  return {
   time:/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q),
   suitability,
+  personAction,
   yesno:!suitability&&/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|吗[？?]?$/.test(q),
   why:/为什么|为何|原因|怎么回事|怎么会|为什么会/.test(q),
   personality:/性格|个性|为人|脾气|气质|人品|是什么样的人|人物画像/.test(q),
@@ -1285,6 +1287,22 @@ buildDirectAnswer=function(q,result,spreadId){
   if(challenge)parts.push("相处时要留意："+read(challenge));
   if(future)parts.push("关系发展："+read(future));
   return parts.length?parts.map(x=>x.replace(/[。；;]+$/,"")).join("；")+"。":"这组牌没有把伴侣画像拆成足够具体的位置，先以性格和实际相处表现为准。";
+ }
+ if(intent.personAction){
+  const candidates=rows.filter(x=>/(对方|另一方|联系状态|回复状态|对方现实行为|对方的表现|对方表现|对方实际呈现|对方现实中的承诺)/.test(x.position+" "+x.positionGuide))
+   .filter(x=>x.role!=="行动"&&!/建议|行动/.test(x.position));
+  const evidence=candidates.filter(x=>x.role==="他人"||/联系|回应|回复/.test(x.position));
+  const usable=evidence.length?evidence:candidates;
+  if(!usable.length)return "这副牌阵没有设置对方主动联系或行动的专属位置，因此不能用你的建议牌代替对方的行动判断。需要改用包含对方行为位的感情牌阵，或以对方真实联系和回应为准。";
+  const scored=usable.map(x=>({row:x,score:signalScore(x)}));
+  const total=scored.reduce((sum,x)=>sum+x.score,0);
+  const positive=scored.filter(x=>x.score>0),negative=scored.filter(x=>x.score<0);
+  let verdict;
+  if(total>0)verdict="目前牌面偏向对方有一定主动或回应的可能，但还不能当成确定承诺；重点看是否出现持续、具体的联系。";
+  else if(total<0)verdict="目前对方主动行动的信号偏弱，更像是观望、拖延或暂时保持距离；短期内不要只靠等待安排自己的生活。";
+  else verdict="目前看不出明确的主动行动倾向，可能有想法但未必落实；需要以对方实际发起联系、回复内容和后续安排验证。";
+  return verdict+" 主要依据："+usable.map(x=>"「"+x.position+"」"+x.card+"（"+x.orientation+"）"+read(x)).join("；")+
+   (positive.length&&negative.length?" 正反信号并存，行动是否发生仍有不确定性。":"");
  }
  if(intent.why){
   const main=causes[0]||obstacles[0]||rows.find(x=>x.role==="现状");
