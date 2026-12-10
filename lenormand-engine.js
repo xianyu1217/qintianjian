@@ -93,11 +93,17 @@ function detectDomain(q="",explicit){if(explicit&&domains[explicit])return expli
 function normalize(input){return(input||[]).map((v,i)=>{let c=typeof v==="number"?cards[v-1]:typeof v==="string"?cards.find(x=>x.name===v):v&&cards[v.id-1];return c?{...c,position:i+1}:null}).filter(Boolean);}
 function score(cs){return cs.reduce((s,c)=>s+(c.tone==="吉"?1:c.tone==="凶"?-1:0),0);}
 function pairClass(c,d){
+ // 牌类必须随问事领域变化：同一张牌在感情里可能是关系信号，
+ // 在工作、财务或考试里则可能只是态度、资源或过程，不能把领域牌义误当成关系事件。
  if([1,12,27].includes(c.id))return "message";
  if([15,34].includes(c.id))return "resource";
  if(c.id===25)return d==="love"?"relationship":"institution";
- if([24,30,32].includes(c.id))return "relationship";
- if([14,19,35].includes(c.id))return "institution";
+ if(d==="love"&&[24,30,32,35].includes(c.id))return "relationship";
+ if(c.id===14)return d==="love"?"complication":"process";
+ if(c.id===19)return "institution";
+ if(c.id===35)return d==="work"?"institution":"process";
+ if(c.id===32)return ["work","exam"].includes(d)?"opportunity":"process";
+ if(c.id===24||c.id===30)return "process";
  if([2,9,16,31,33].includes(c.id))return "opportunity";
  if([6,7,21,23,36].includes(c.id))return "complication";
  if([8,10].includes(c.id))return "ending";
@@ -181,12 +187,15 @@ function compositionalPair(a,b,d){
 function pairFitsDomain(meaning,d){
  const restrictions=[
   {domains:["work"],re:/工作|岗位|职场|求职|招聘|录用|任职/},
-  {domains:["love"],re:/恋爱|分手|伴侣|暧昧|心意|桃花|婚约|第三者/},
+  {domains:["love"],re:/恋爱|分手|伴侣|暧昧|心意|桃花|婚约|第三者|感情态度/},
   {domains:["exam"],re:/考试|成绩单|备考|知识点|答题/},
   {domains:["car"],re:/购车|提车|车源|车况|车辆登记/},
   {domains:["home"],re:/房产|房屋|租房|产权|房源/},
   {domains:["travel"],re:/旅行|行程|航班|路途|出行/},
-  {domains:["lost","petlost"],re:/失物|遗失|找回|丢失/}
+  {domains:["lost"],re:/失物|遗失|找回|物品丢失|东西不见/},
+  {domains:["petlost"],re:/宠物|寻宠|猫咪|狗狗|猫狗/},
+  {domains:["investment"],re:/投资|股票|基金|证券|仓位|标的|止盈|止损|杠杆|市场行情/},
+  {domains:["money"],re:/工资|欠款|回款|现金流|财务|收入|营收|账目|转账|资金/}
  ];
  return !restrictions.some(rule=>rule.re.test(meaning)&&!rule.domains.includes(d));
 }
@@ -2471,5 +2480,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.58",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.59",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
