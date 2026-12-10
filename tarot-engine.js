@@ -393,7 +393,11 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
  const guideText=String(guide||"").replace(/结合主问题/g,"围绕本次问题");
- const reading=humanCardAnswer(card,reversed,topic,question,position,guideText,role);
+ let reading=humanCardAnswer(card,reversed,topic,question,position,guideText,role);
+ if(questionIntent(question).love&&/冷淡|误会|争执|关系僵局/.test(question)){
+  if(position==="你的表达")reading=relationshipSelfAnswer(card,reversed);
+  if(position==="对方的表现")reading=relationshipCardAnswer(card,reversed,role);
+ }
  const specific=questionSpecificLens(question,topic,card,role).replace("【购车问题落点】","购车时，").replace("【居住与房产落点】","涉及房产时，").replace("【复合问题落点】","谈到复合，").replace("【恋爱发展落点】","感情方面，").replace("【求职面试落点】","求职方面，").replace("【职业变动落点】","职业变动方面，").replace("【考试学业落点】","考试方面，").replace("【投资理财落点】","投资方面，").replace("【消息互动落点】","联系互动方面，").replace("【事业问题落点】","事业方面，").replace("【财务问题落点】","财务方面，");
  const verification=role==="他人"?"现实中要看对方是否持续主动、言行是否一致，以及是否愿意落实具体安排。":
   role==="结果"||role==="阶段"?"后续要把这个趋势与时间范围、现有条件和实际变化对照，不当成确定预言。":
