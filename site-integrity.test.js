@@ -19,7 +19,7 @@ assert.ok(pages.includes(path.join(root, "liuyao", "index.html")), "Liuyao page 
 const broken = [];
 for (const page of pages) {
   const html = fs.readFileSync(page, "utf8");
-  const refs = [...html.matchAll(/(?:src|href)\\s*=\\s*["']([^"']+)["']/gi)].map(match => match[1]);
+  const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
   for (const ref of refs) {
     if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
     const pathname = decodeURIComponent(ref.split(/[?#]/)[0]);
