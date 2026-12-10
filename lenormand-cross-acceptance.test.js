@@ -379,6 +379,15 @@ assert.equal(L.version, "0.9.59");
  const pairReverse=L.pairRead(L.cards[26],L.cards[13],"work");
  assert.notEqual(pairForward.meaning,pairReverse.meaning,"reversing two cards must change cause and outcome");
 
+ // v0.9.60: the five-card cross spread is evidence/position based, not a false chronological chain.
+ const fiveCrossTriplet=L.interpret({question:"这件事接下来会怎样？",spread:"five",cards:[14,21,27,33,31]});
+ const fiveTriplet=fiveCrossTriplet.pairReadings.find(x=>x.cards.length===3);
+ assert.deepEqual(fiveTriplet.positions,["核心现状","有利因素","阻碍因素"]);
+ assert.deepEqual(fiveTriplet.roles,["neutral","support","risk"]);
+ assert.match(fiveTriplet.reading,/不是按时间先后排列的事件链/);
+ assert.match(fiveTriplet.reading,/有利条件/);
+ assert.match(fiveTriplet.reading,/主要阻力/);
+ assert.doesNotMatch(fiveTriplet.reading,/事情先从/);
  // v0.9.59: three-card sequences inherit the actual spread slots, while Grand Tableau geometry stays exclusive.
  const threeTriplet=L.interpret({question:"考试能通过吗？",spread:"three",cards:[26,21,31]});
  const threeSequence=threeTriplet.pairReadings.find(x=>x.cards.length===3);
@@ -423,7 +432,7 @@ assert.equal(L.version, "0.9.59");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.59");
+ assert.equal(L.version,"0.9.60");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
