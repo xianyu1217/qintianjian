@@ -2467,7 +2467,7 @@ function buildConsultation(cs,d,spread,q,analysis){
     if(firstPair)direct+=" 起点组合是"+firstPair;
     if(lastPair)direct+="；后段组合是"+lastPair;
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
-    if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的x.note).join("、")+"。";
+    if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
    }else{
     direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(0)+"所代表的"+at(0)+"。中间促成或加重现状的因素是"+item(Math.min(1,cs.length-2))+"："+at(Math.min(1,cs.length-2))+"。";
     if(firstPair)direct+=" 两张牌合起来看，"+firstPair;
