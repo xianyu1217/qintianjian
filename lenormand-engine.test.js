@@ -185,7 +185,7 @@ assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
-assert.equal(L.version,"0.9.66");
+assert.equal(L.version,"0.9.67");
 assert.equal(L.version,"0.9.66");
 assert.equal(L.questionIntent("他会主动推进这段关系吗？"),"action");
 assert.equal(L.questionIntent("对方会不会回复我的消息？"),"action");
