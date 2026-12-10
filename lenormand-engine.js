@@ -1489,15 +1489,39 @@ function spreadAnalysis(cs,spread,d,q){
    verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
   }
  }else if(intent==="thirdparty"){
-  const has=ids=>c=>ids.includes(c.id);
-  const thirdPartySignals=cs.map((c,i)=>({card:c.name,position:i+1,role:weighted[i].role})).filter(x=>[7,12,20,32].includes(cs[x.position-1].id));
-  const interaction=cs.map((c,i)=>({card:c.name,position:i+1})).filter(x=>[12,18,20,25,27].includes(cs[x.position-1].id));
-  const opacity=cs.map((c,i)=>({card:c.name,position:i+1})).filter(x=>[6,7,26,27,32].includes(cs[x.position-1].id));
-  const evidenceSlot=spread==="thirdparty"?{card:cs[6].name,position:7}:null;
+  // Only the dedicated third-party spread has these diagnostic positions.
+  // A Snake/Birds/Garden/Book anywhere else is not counted as an independent allegation.
+  const dedicated=spread==="thirdparty"&&cs.length===9;
+  const at=(index,ids)=>dedicated&&cs[index]&&ids.includes(cs[index].id)?{card:cs[index].name,position:index+1,role:weighted[index].role}:null;
+  const externalPerson=at(2,[7,12,20,28,29,32]);
+  const interaction=at(3,[12,18,20,25,27]);
+  const concealment=at(4,[6,7,26,27,32]);
+  const competition=at(5,[7,22,25,32]);
+  const evidenceSlot=at(6,[19,26,27,33]);
   const outcome=cs[cs.length-1];
-  const channelCount=[thirdPartySignals.length>0,interaction.length>0,opacity.length>0,evidenceSlot&&[19,26,27,33].includes(cs[6].id)].filter(Boolean).length;
-  intentEvidence={thirdPartySignals,interaction,opacity,evidenceSlot,outcome:outcome.name,independentChannels:channelCount,proofRequired:true,warning:"牌面没有任何一张牌能证明现实中的出轨或第三者；所谓证据位只是提醒核查，不是事实证明。"};
-  verdict=channelCount>=3?"多条关系线索在不同牌位呼应，值得核实关系边界、沟通时间线与现实行为；但仍不能据此认定第三者，牌面不是现实事实证明":channelCount>=2?"出现部分复杂社交或信息不透明信号，但证据链不完整，不能据此认定存在第三者":"第三方线索不集中，当前牌面不足以支持存在第三者的判断";
+  const coreChannels=[externalPerson,interaction,concealment,competition].filter(Boolean).length;
+  const independentChannels=coreChannels+(evidenceSlot?1:0);
+  const corroboratedPattern=dedicated&&coreChannels>=3&&!!evidenceSlot;
+  const channels=[
+   {name:"外部人物／社交迹象",position:3,signal:externalPerson},
+   {name:"实际互动线索",position:4,signal:interaction},
+   {name:"信息不透明线索",position:5,signal:concealment},
+   {name:"竞争／关系边界线索",position:6,signal:competition},
+   {name:"可核查记录入口",position:7,signal:evidenceSlot}
+  ];
+  intentEvidence={
+   dedicatedSpread:dedicated,thirdPartySignals:externalPerson?[externalPerson]:[],
+   interaction:interaction?[interaction]:[],opacity:concealment?[concealment]:[],
+   competition:competition?[competition]:[],evidenceSlot,outcome:outcome.name,
+   coreChannels,independentChannels,corroboratedPattern,proofRequired:true,
+   warning:"蛇、鸟、花园、书等牌只提供象征线索；即使多位置呼应，也不能证明出轨或第三者。第7位只提示核查记录的入口，不是已经取得的证据。",
+   channelDetails:channels
+  };
+  verdict=!dedicated?"当前牌阵不是第三方专用九张结构，不能套用第三方证据链；需按实际牌位解释":
+   corroboratedPattern?"外部人物、实际互动、信息不透明／竞争线索在不同专属牌位形成多点呼应，且有记录核查入口，值得谨慎核实关系边界和时间线；这仍只是调查方向，不是第三者事实证明":
+   coreChannels>=2?"有两类不同位置的复杂关系线索，但尚未形成完整交叉印证；可能涉及社交、沟通、隐私或竞争，不能直接认定第三者":
+   coreChannels===1?"只有单一位置出现模糊的外部关系信号，其他专属位置没有形成呼应；不足以支持存在第三者":
+   "专属位置没有形成外部人物、互动、隐瞒或竞争的组合信号，目前牌面不足以支持存在第三者的判断";
  }else if(intent==="reconciliation"){
   const root=spread==="reconciliation"?cs[3]:null,link=spread==="reconciliation"?cs[4]:null,block=spread==="reconciliation"?cs[5]:null,out=cs[cs.length-1];
   const rootObstructed=!!(root&&[6,7,8,11,21,23,36].includes(root.id));
@@ -2500,5 +2524,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:null,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position})),positions:cs.map((c,i)=>{const related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1);return {position:i+1,label:positionLabel(spread,i,d),card:c.name,keyword:c.keyword,role:positionRole(positionLabel(spread,i,d),spread,i),impact:cardImpact(c,d).value,relations:related,reading:positionConsultationText(c,d,positionLabel(spread,i,d),spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.61",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.62",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
