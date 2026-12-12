@@ -1541,46 +1541,55 @@ function spreadStructureAnalysis(cs,spread,d,weighted){
 function buildSpreadEventModel(cs,spread,d){
  const labels=spreadDefinitions[spread]?.positions||extraSpreadDefinitions[spread]?.positions||[];
  const specs={
-  three:[["起因到结果",[0,1,2]]],
-  five:[["当前条件与主要矛盾",[0,1,2]],["阻碍如何影响行动与结果",[2,3,4]]],
-  seven:[["事情如何启动",[0,1,2]],["外部变化与主要阻碍",[2,3,4]],["阻碍之后如何推进",[4,5,6]]],
-  nine:[["上排：背景与外部条件",[0,1,2]],["中排：当前核心与临近变化",[3,4,5]],["下排：应对资源与结果趋势",[6,7,8]],["左列：背景到可用资源",[0,3,6]],["中列：潜在因素到发展基础",[1,4,7]],["右列：外部环境到结果",[2,5,8]]],
-  decision:[["A方案：条件、趋势与共同取舍",[0,1,4]],["B方案：条件、趋势与共同取舍",[2,3,4]]],
-  timing:[["事件启动、触发与延迟",[0,1,2]],["延迟之后的信号与时间窗口",[2,3,4]]],
-  lost:[["物品状态与原处环境",[0,1,2]],["环境线索与移动／经手因素",[2,3,4]],["移动线索到寻找方向",[4,5,6]],["寻找阻碍与找回趋势",[6,7,8]]],
-  work:[["职业处境、岗位机会与招聘方",[0,1,2]],["招聘方、竞争因素与自身优势",[2,3,4]],["优势如何面对阻碍并推动沟通",[4,5,6]],["沟通、合同条件与最终落实",[6,7,8]]],
-  money:[["当前资金与收入来源",[0,1,2]],["进账如何被支出与损耗影响",[2,3,4]],["损耗、回款与可用资源",[4,5,6]],["资源、风险控制与财务趋势",[6,7,8]]],
-  exam:[["基础、掌握程度与复习效率",[0,1,2]],["复习效率、薄弱环节与考试条件",[2,3,4]],["考试条件、临场表现与准备",[4,5,6]],["准备、提升重点与成绩趋势",[6,7,8]]],
-  car:[["购车需求、预算与车源",[0,1,2]],["车源、车辆状况与卖方",[2,3,4]],["卖方、贷款手续与价格谈判",[4,5,6]],["谈价、交付安排与交易结果",[6,7,8]]],
-  travel:[["出行准备、交通与外部环境",[0,1,2]],["外部环境、预订手续与延误风险",[2,3,4]],["风险变化、行程调整与能否成行",[4,5,6]]],
-  relationship:[["双方处境与各自诉求",[0,1,2]],["对方态度与双方实际互动",[1,3,4]],["互动、阻碍与近期走向",[4,5,6]]],
-  feelings:[["表层态度、关注点与内在动机",[0,1,2]],["动机、顾虑与可观察表现",[2,3,4]]],
-  contact:[["对方状态、联系意愿与阻碍",[0,1,2]],["阻碍、触发契机与实际联系结果",[2,3,4]]],
-  reconciliation:[["双方状态与关系根源",[0,1,2]],["关系根源、情感连接与现实阻碍",[2,3,4]],["情感连接、阻碍与复合趋势",[4,5,6]]],
-  romance:[["当前状态、桃花信号与相识场景",[0,1,2]],["相识场景、对象特征与互动契机",[2,3,4]],["互动契机、时间阻力与恋爱结果",[4,5,6]]],
-  thirdparty:[["关系现状、对方态度与外部迹象",[0,1,2]],["外部迹象、实际互动与信息透明度",[2,3,4]],["信息透明度、竞争因素与现实核验",[4,5,6]],["现实核验、风险与关系趋势",[6,7,8]]],
-  housing:[["居住需求、预算与房源",[0,1,2]],["房源、房屋状况与卖方配合",[2,3,4]],["卖方、合同手续与交易阻碍",[4,5,6]],["阻碍、时间安排与最终落实",[6,7,8]]],
-  investment:[["资金、标的与市场环境",[0,1,2]],["市场环境、收益来源与主要风险",[2,3,4]],["风险、流动性与信息判断",[4,5,6]],["信息依据、退出条件与交易趋势",[6,7,8]]],
-  petlost:[["宠物状态、熟悉范围与藏身环境",[0,1,2]],["藏身环境、周边空间与接触者",[2,3,4]],["接触者、移动方向与优先搜索区域",[4,5,6]],["搜索区域、现实阻碍与寻回趋势",[6,7,8]]]
+  three:[["起因与当前背景 → 过程变化 → 结果走向",[0,1,2]]],
+  five:[["核心现状与有利条件",[0,1]],["核心现状与主要阻碍",[0,2]],["建议方向与可能结果",[3,4]]],
+  seven:[["事情起点 → 当前状态 → 正在形成的变化",[0,1,2]],["正在形成的变化 → 外部影响 → 主要阻碍",[2,3,4]],["主要阻碍 → 下一步发展 → 阶段结果",[4,5,6]]],
+  nine:[["上排：过去与潜在因素",[0,1,2]],["中排：已发生与当前核心",[3,4,5]],["下排：应对资源与结果趋势",[6,7,8]],["纵向核对：背景到发展基础",[0,3,6]],["纵向核对：潜在因素到应对资源",[1,4,7]],["纵向核对：外部环境到结果趋势",[2,5,8]]],
+  decision:[["A方案：现实条件与发展趋势",[0,1]],["B方案：现实条件与发展趋势",[2,3]],["共同取舍：决策关键",[4]]],
+  timing:[["事件启动 → 触发因素 → 延迟因素",[0,1,2]],["延迟因素 → 下一阶段信号 → 时间窗口",[2,3,4]]],
+  lost:[["物品状态 → 是否仍在原处 → 所在环境",[0,1,2]],["环境特征 → 移动迹象 → 接触因素",[2,4,5]],["移动线索 → 寻找方向 → 找回趋势",[4,6,8]],["优先方向与阻碍核对",[6,7]]],
+  work:[["职业处境 → 目标岗位 → 招聘方态度",[0,1,2]],["竞争因素 → 自身优势 → 现实阻碍",[3,4,5]],["面试沟通 → 合同条件 → 录用落实",[6,7,8]]],
+  money:[["当前资金 → 收入来源 → 额外进账",[0,1,2]],["固定支出 → 隐性损耗 → 债务回款",[3,4,5]],["可用资源 → 风险控制 → 财务趋势",[6,7,8]]],
+  exam:[["当前基础 → 知识掌握 → 复习效率",[0,1,2]],["薄弱环节 → 考试难度 → 临场状态",[3,4,5]],["资料准备 → 提升重点 → 成绩趋势",[6,7,8]]],
+  car:[["购车需求 → 预算资金 → 车源选择",[0,1,2]],["车辆状况 → 卖方情况 → 贷款手续",[3,4,5]],["价格谈判 → 交付时间 → 交易结果",[6,7,8]]],
+  travel:[["出行目的 → 交通状况 → 同行环境",[0,1,2]],["预订手续 → 延误风险 → 行程变化",[3,4,5]],["行程变化与能否成行",[5,6]]],
+  relationship:[["本人状态 → 对方状态 → 本人诉求",[0,1,2]],["对方态度 → 双方互动 → 关系阻碍",[3,4,5]],["互动现状与近期走向",[4,6]]],
+  feelings:[["表层态度 → 关注重点 → 内在动机",[0,1,2]],["内在动机 → 顾虑因素 → 可观察表现",[2,3,4]]],
+  contact:[["对方状态 → 联系意愿 → 阻止联系的因素",[0,1,2]],["阻碍因素 → 联系契机 → 实际联系可能",[2,3,4]]],
+  reconciliation:[["双方状态 → 双方态度 → 分开根源",[0,1,2]],["分开根源 → 情感连接 → 现实阻碍",[3,4,5]],["情感连接与复合趋势",[4,6]]],
+  romance:[["当前状态 → 桃花信号 → 相识场景",[0,1,2]],["相识场景 → 对方特征 → 互动契机",[2,3,4]],["互动契机 → 时间因素 → 恋爱结果",[4,5,6]]],
+  thirdparty:[["关系现状 → 对方态度 → 外部迹象",[0,1,2]],["外部迹象 → 实际互动 → 信息透明度",[2,3,4]],["竞争因素 → 现实证据 → 主要风险",[5,6,7]],["现实证据与关系后续趋势",[6,8]]],
+  housing:[["居住需求 → 预算条件 → 房源情况",[0,1,2]],["房屋状况 → 卖方配合 → 合同手续",[3,4,5]],["交易阻碍 → 时间安排 → 落实趋势",[6,7,8]]],
+  investment:[["资金状况 → 投资标的 → 市场环境",[0,1,2]],["收益来源 → 主要风险 → 流动性",[3,4,5]],["信息判断 → 退出条件 → 交易趋势",[6,7,8]]],
+  petlost:[["宠物状态 → 熟悉范围 → 藏身环境",[0,1,2]],["周边空间 → 接触因素 → 移动方向",[3,4,5]],["优先搜索区域 → 搜索阻碍 → 寻回趋势",[6,7,8]]]
  };
- const groups=specs[spread]||[["事件起点、过程与结果",Array.from({length:cs.length},(_,i)=>i).slice(0,3)]];
+ const groups=specs[spread]||[[labels.join("、")+"：逐项核对",Array.from({length:cs.length},(_,i)=>i)]];
+ const independent=["five","nine","decision"].includes(spread);
  const stages=groups.map(([name,indexes],n)=>{
-  const cardsAt=indexes.map(i=>cs[i]);
-  const positions=indexes.map(i=>({position:i+1,label:labels[i]||("第"+(i+1)+"张"),card:cs[i].name,role:positionRole(labels[i]||"",spread,i),meaning:consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),impact:cardImpact(cs[i],d).value}));
-  const combined=cardsAt.length===3?tripletRead(cardsAt[0],cardsAt[1],cardsAt[2],d,indexes[0],spread):cardsAt.length===2?pairRead(cardsAt[0],cardsAt[1],d):null;
-  const positionNarrative=positions.map(x=>"第"+x.position+"位「"+x.label+"」落「"+x.card+"」"+(x.role==="risk"?"，承担风险核验":x.role==="outcome"?"，承担结果落点":x.role==="support"?"，承担助力条件":x.role==="trigger"?"，承担事件触发":"，承担背景或过程说明")+"："+x.meaning).join("；");
-  const reading=(combined?combined.reading:positions.map(x=>x.label+"落"+x.card+"，"+x.meaning).join("；"))+" 结合牌位职责核对："+positionNarrative+"。";
+  const valid=indexes.filter(i=>i>=0&&i<cs.length);
+  const positions=valid.map(i=>{
+   const label=labels[i]||("第"+(i+1)+"张");
+   const x=positionInterpretation(cs[i],d,label,spread,i);
+   return{position:i+1,label,card:cs[i].name,role:x.role,meaning:x.reading,impact:x.value};
+  });
+  const sequence=valid.length===3&&!independent;
+  let combined=null;
+  if(sequence)combined=tripletRead(cs[valid[0]],cs[valid[1]],cs[valid[2]],d,valid[0]);
+  else if(valid.length===2&&!independent)combined=pairRead(cs[valid[0]],cs[valid[1]],d);
+  const positionNarrative=positions.map(x=>"第"+x.position+"位「"+x.label+"」落「"+x.card+"」："+x.meaning).join("；");
+  const reading=independent
+   ?"本组是并列核对，不按时间顺序串成事件："+positionNarrative+"。比较时只按相同职责横向衡量，不把有利条件当作最终结果。"
+   :(combined?combined.reading+" ":"")+ "按本牌阵对应位置核对："+positionNarrative+"。";
   const riskPositions=positions.filter(x=>x.role==="risk"&&x.impact<0).map(x=>({position:x.position,card:x.card,role:x.role}));
   const outcomePositions=positions.filter(x=>x.role==="outcome").map(x=>({position:x.position,card:x.card,impact:x.impact}));
-  return{name,positions:positions.map(x=>x.position),cards:cardsAt.map(x=>x.name),reading,flow:combined?.flow||"牌位核验",source:combined?.source||"position-based",details:positions,riskPositions,outcomePositions};
+  return{name,positions:valid.map(i=>i+1),cards:valid.map(i=>cs[i].name),reading,flow:combined?.flow||(independent?"并列核对":"牌位推演"),source:combined?.source||(independent?"position-comparison":"position-based"),details:positions,riskPositions,outcomePositions};
  });
  const covered=[...new Set(stages.flatMap(x=>x.positions))].sort((a,b)=>a-b);
  const uncovered=cs.map((_,i)=>i+1).filter(n=>!covered.includes(n));
- const coverageNote=uncovered.length?"另有第"+uncovered.join("、")+"张为独立核验位："+uncovered.map(n=>labels[n-1]+"落"+cs[n-1].name).join("；")+"。":"所有牌位均已进入至少一条事件关系链。";
- const narrative=stages.map((x,i)=>"第"+(i+1)+"段「"+x.name+"」："+x.reading).join(" ");
- return{spread,domain:d,stages,coveredPositions:covered,uncoveredPositions:uncovered,coverageNote,narrative,method:"双牌按先后顺序解释起因与落点；三牌按起点、转折、结果组织为事件句。不同轴线只作结构互证，同一实体牌不重复计分。"};
+ const coverageNote=uncovered.length?"未进入组合段的牌位仍须单独核验："+uncovered.map(n=>"第"+n+"位「"+labels[n-1]+"」落「"+cs[n-1].name+"」").join("；")+"。":"所有牌位均已进入本牌阵至少一个专属分析组；重复出现的牌位只作交叉核验，不重复计分。";
+ const narrative=stages.map((x,i)=>"第"+(i+1)+"组「"+x.name+"」："+x.reading).join(" ");
+ return{spread,domain:d,stages,coveredPositions:covered,uncoveredPositions:uncovered,coverageNote,narrative,independentPositions:independent,method:independent?"本牌阵按并列牌位职责分析，不构造虚假的连续事件链；交叉位置仅用于验证，不重复计分。":"本牌阵依照自身牌位顺序与领域任务组织事件过程；每组先按牌位职责判断，再以相邻组合补充，重复牌位不重复计分。"};
 }
-
 function spreadAnalysis(cs,spread,d,q){
  const intent=questionIntent(q), impacts=cs.map(c=>cardImpact(c,d));
  const criticalIndexes=criticalPositionsBySpread[spread]||[];
@@ -1599,7 +1608,7 @@ function spreadAnalysis(cs,spread,d,q){
  const scoreRatio=totalWeight?points/totalWeight:0;
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const structural=spreadStructureAnalysis(cs,spread,d,weighted);
- const eventModel=["three","five","seven"].includes(spread)?buildSpreadEventModel(cs,spread,d):null;
+ const eventModel=spread==="grand_tableau"?null:buildSpreadEventModel(cs,spread,d);
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
@@ -3212,5 +3221,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.78",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.79",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
