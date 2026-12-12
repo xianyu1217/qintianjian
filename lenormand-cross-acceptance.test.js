@@ -819,3 +819,11 @@ for (const [intent,question,marker] of intentCases) {
  }
 }
 assert.equal(L.version,"0.9.76");
+
+\n// v0.9.77: natural phrasing for real-world actions should not fall back to general.
+for (const question of ["他会不会主动约我见面？","她会不会来找我？","对方会不会把关系确定下来？","他是否会采取实际行动？"]) {
+ const report=L.interpret({question,spread:"three",cards:[1,12,31]});
+ assert.equal(report.intent,"action","action intent should recognize: "+question);
+ assert.ok(report.positions.every(p=>p.reading.includes("针对你问的会不会行动")),"all positions must answer the action question");
+}
+assert.equal(L.version,"0.9.77");
