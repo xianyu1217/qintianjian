@@ -432,7 +432,8 @@ assert.equal(L.version, "0.9.77");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.77");
+ assert.equal(L.version,"0.9.78");
+assert.doesNotMatch(page,/传统牌义：|class="card-key"|class="card-core"/,"individual card panel must show the position-specific answer, not repeat standalone card meanings");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
