@@ -432,7 +432,7 @@ assert.equal(L.version, "0.9.69");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.69");
+ assert.equal(L.version,"0.9.70");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -480,7 +480,7 @@ assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].posit
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
 assert.match(gridRegression.scenario,/中排把已经发生/);
-assert.equal(L.version,"0.9.69");
+assert.equal(L.version,"0.9.70");
 
 
  // v0.9.62: third-party evidence must be position-specific and independently corroborated.
@@ -507,7 +507,7 @@ assert.equal(L.version,"0.9.69");
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.corroboratedPattern,true);
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.proofRequired,true);
  assert.match(corroboratedThirdParty.spreadAnalysis.verdict,/值得谨慎核实/);
- assert.equal(L.version,"0.9.69");
+ assert.equal(L.version,"0.9.70");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -615,7 +615,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.69");
+ assert.equal(L.version,"0.9.70");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
 
@@ -655,3 +655,44 @@ assert.equal(L.classifyPersonRole(L.cards[28],{personRole:"客户"}).role,"custo
 assert.equal(L.classifyPersonRole(L.cards[27],{question:"这位买家会按时付款吗？",domain:"money",position:"买家"}).role,"customer");
 assert.equal(L.classifyPersonRole(L.cards[28],{question:"这位卖家会按时交付吗？",domain:"money",position:"卖家"}).role,"customer");
 assert.equal(L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",position:"同事"}).role,"colleague");
+
+
+// v0.9.70: the dedicated line-spread event model must be exposed at the report root.
+// Previously it existed inside spreadAnalysis but the public report hard-coded eventModel:null,
+// so consumers could not render the actual spread-specific event progression.
+for (const spread of ["three", "five", "seven"]) {
+  const def = L.spreadDefinitions[spread];
+  const report = L.interpret({
+    question: "这件事接下来会怎样？",
+    spread,
+    cards: Array.from({ length: def.count }, (_, i) => [14, 21, 27, 33, 31, 17, 9][i])
+  });
+  assert.ok(report.spreadAnalysis.eventModel, spread + " must build its own event model");
+  assert.deepEqual(report.eventModel, report.spreadAnalysis.eventModel,
+    spread + " report root must expose the same event model used by its analysis");
+  assert.equal(report.eventModel.spread, spread);
+  assert.ok(report.eventModel.stages.length > 0);
+  assert.ok(report.eventModel.coveredPositions.length > 0);
+}
+for (const spread of ["five", "seven"]) {
+  const report = L.interpret({
+    question: "这件事接下来会怎样？",
+    spread,
+    cards: Array.from({ length: L.spreadDefinitions[spread].count }, (_, i) => i + 1)
+  });
+  assert.ok(report.eventModel.stages.every(stage => stage.positions.length >= 3),
+    spread + " stages must preserve their own three-position responsibilities");
+}
+const nonLineEventSpreads = ["nine", "relationship", "decision", "timing", "feelings", "contact", "reconciliation", "romance", "work", "money", "exam", "car", "travel", "investment", "petlost"];
+for (const spread of nonLineEventSpreads) {
+  const def = L.spreadDefinitions[spread];
+  if (!def) continue;
+  const report = L.interpret({
+    question: "测试牌阵结构",
+    spread,
+    cards: Array.from({ length: def.count }, (_, i) => (i % 36) + 1)
+  });
+  assert.equal(report.eventModel, null,
+    spread + " must not inherit the dedicated 3/5/7 line event model");
+}
+assert.equal(L.version, "0.9.70");
