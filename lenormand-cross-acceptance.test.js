@@ -794,7 +794,7 @@ const workLocation=L.interpret({question:"我在哪里能找到工作机会？",
 assert.match(workLocation.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
 assert.equal(L.version,"0.9.75");
 
-\n// v0.9.76: every non-Tableau spread must answer the question intent at each card position.
+// v0.9.76: every non-Tableau spread must answer the question intent at each card position.
 const intentCases=[
  ["success","我能顺利找到工作吗？","针对当前问的成败"],
  ["action","他会主动联系我吗？","针对你问的会不会行动"],
