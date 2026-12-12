@@ -647,3 +647,11 @@ const boundReport=L.interpret({question:"我的工作进展如何？",spread:"th
 assert.equal(boundReport.cards[0].personRole.role,"querent");
 assert.equal(boundReport.positions[0].personRole.role,"querent");
 assert.equal(boundReport.cards[1].personRole.role,"unknown");
+
+
+// Chinese role aliases and buyer/seller wording must resolve to the intended real-world actor.
+assert.equal(L.classifyPersonRole(L.cards[27],{personRole:"问卜者"}).role,"querent");
+assert.equal(L.classifyPersonRole(L.cards[28],{personRole:"客户"}).role,"customer");
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"这位买家会按时付款吗？",domain:"money",position:"买家"}).role,"customer");
+assert.equal(L.classifyPersonRole(L.cards[28],{question:"这位卖家会按时交付吗？",domain:"money",position:"卖家"}).role,"customer");
+assert.equal(L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",position:"同事"}).role,"colleague");
