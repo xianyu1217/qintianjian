@@ -201,7 +201,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.74");
+assert.equal(L.version, "0.9.75");
 
 
 const houseSpecificLove = L.interpret({
@@ -274,7 +274,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.74");
+assert.equal(L.version, "0.9.75");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -432,7 +432,7 @@ assert.equal(L.version, "0.9.74");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.74");
+ assert.equal(L.version,"0.9.75");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -480,7 +480,7 @@ assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].posit
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
 assert.match(gridRegression.scenario,/中排把已经发生/);
-assert.equal(L.version,"0.9.74");
+assert.equal(L.version,"0.9.75");
 
 
  // v0.9.62: third-party evidence must be position-specific and independently corroborated.
@@ -507,7 +507,7 @@ assert.equal(L.version,"0.9.74");
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.corroboratedPattern,true);
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.proofRequired,true);
  assert.match(corroboratedThirdParty.spreadAnalysis.verdict,/值得谨慎核实/);
- assert.equal(L.version,"0.9.74");
+ assert.equal(L.version,"0.9.75");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -615,7 +615,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.74");
+ assert.equal(L.version,"0.9.75");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
 
@@ -657,7 +657,7 @@ assert.equal(L.classifyPersonRole(L.cards[28],{question:"这位卖家会按时�
 assert.equal(L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",position:"同事"}).role,"colleague");
 
 
-// v0.9.74: the dedicated line-spread event model must be exposed at the report root.
+// v0.9.75: the dedicated line-spread event model must be exposed at the report root.
 // Previously it existed inside spreadAnalysis but the public report hard-coded eventModel:null,
 // so consumers could not render the actual spread-specific event progression.
 for (const spread of ["three", "five", "seven"]) {
@@ -695,10 +695,10 @@ for (const spread of nonLineEventSpreads) {
   assert.equal(report.eventModel, null,
     spread + " must not inherit the dedicated 3/5/7 line event model");
 }
-assert.equal(L.version, "0.9.74");
+assert.equal(L.version, "0.9.75");
 
 
-// v0.9.74: domain-curated three-card sequences must be ordered, concrete, and field-specific.
+// v0.9.75: domain-curated three-card sequences must be ordered, concrete, and field-specific.
 const curatedTripletCases = [
   ["love", [28, 24, 25], /情感|好感|关系承诺/],
   ["work", [14, 19, 27], /工作策略|机构制度|正式通知/],
@@ -722,10 +722,10 @@ for (const [domain, ids, pattern] of curatedTripletCases) {
 const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
 assert.doesNotMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
   "love-specific triplet language must not leak into a work reading");
-assert.equal(L.version, "0.9.74");
+assert.equal(L.version, "0.9.75");
 
 
-// v0.9.74: romance spread position 3 is a concrete meeting-place answer, not a generic card definition.
+// v0.9.75: romance spread position 3 is a concrete meeting-place answer, not a generic card definition.
 const romanceCross = L.interpret({
   question: "我的桃花会在哪里出现？",
   spread: "romance",
@@ -742,9 +742,9 @@ const romanceGarden = L.interpret({
 assert.match(romanceGarden.positions[2].reading, /商场活动|展会|音乐节|社团活动|社区节庆/);
 assert.notEqual(romanceCross.positions[2].reading, romanceGarden.positions[2].reading,
   "the romance location slot must produce card-specific real-world scenes");
-assert.equal(L.version, "0.9.74");
+assert.equal(L.version, "0.9.75");
 
-// v0.9.74: every Lenormand spread position receives a readable, concrete real-life scene expansion.
+// v0.9.75: every Lenormand spread position receives a readable, concrete real-life scene expansion.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  if (spread === "grand_tableau") continue;
  const cards = Array.from({length:def.count},(_,i)=>([24,18,20,27,31,21,25,14,33,9,12,4,16,35,36,1,22,26,28,29,30,34][i%22]));
@@ -754,9 +754,9 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  assert.ok(report.positions.every(p=>/比如|现实中|现实里|例如/.test(p.reading)),spread+" every position must contain a concrete scenario cue");
  assert.ok(report.scenario.length>180,spread+" must provide an overall readable scenario");
 }
-assert.equal(L.version,"0.9.74");
+assert.equal(L.version,"0.9.75");
 
-// v0.9.74: every spread uses card-specific real-life scenes, not the same domain boilerplate.
+// v0.9.75: every spread uses card-specific real-life scenes, not the same domain boilerplate.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  if (spread === "grand_tableau") continue;
  const cards = Array.from({length:def.count},(_,i)=>([9,36,18,27,14,21,24,33,5][i%9]));
@@ -774,4 +774,21 @@ const workScene = L.interpret({question:"我能找到工作吗？",spread:"work"
 assert.match(workScene.positions[6].reading,/书面通知|录用邮件|正式工作文件/);
 const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"money",cards:[34,27,31,23,36,27,15,6,33]});
 assert.match(moneyScene.positions[5].reading,/银行流水|实际到账|付款截图/);
-assert.equal(L.version,"0.9.74");
+assert.equal(L.version,"0.9.75");
+
+\n// v0.9.75: location questions must receive real-world scene answers in every layout.
+for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
+ const cards = Array.from({length:def.count},(_,i)=>(i%36)+1);
+ const report = L.interpret({question:"桃花出现的地点在哪里？",spread,cards});
+ assert.equal(report.intent,"location",spread+" must preserve location intent");
+ assert.match(report.answer,/直接回答：/,spread+" must lead with a direct answer");
+ assert.match(report.answer,/优先核查|重点场景包括|场景线索/,spread+" must name real-world scenes");
+ assert.doesNotMatch(report.answer,/只解释牌意|抽象牌意/,spread+" must not substitute keywords for the location answer");
+}
+const cafeScene=L.interpret({question:"桃花出现的地点在哪里？",spread:"romance",cards:[4,18,20,24,27,21,31]});
+assert.match(cafeScene.answer,/朋友家|熟人聚会|聚会|咖啡馆|餐厅|约会活动/);
+const lostScene=L.interpret({question:"丢失的东西可能在哪里？",spread:"lost",cards:[4,23,27,20,21,18,33,6,31]});
+assert.match(lostScene.answer,/家中固定收纳处|包袋夹层|文件袋|公共活动场所/);
+const workScene=L.interpret({question:"我在哪里能找到工作机会？",spread:"work",cards:[14,19,27,35,15,21,18,25,31]});
+assert.match(workScene.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
+assert.equal(L.version,"0.9.75");
