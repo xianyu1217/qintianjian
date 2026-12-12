@@ -783,7 +783,7 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  assert.equal(report.intent,"location",spread+" must preserve location intent");
  assert.match(report.answer,/直接回答：/,spread+" must lead with a direct answer");
  assert.match(report.answer,/优先核查|重点场景包括|场景线索/,spread+" must name real-world scenes");
- assert.doesNotMatch(report.answer,/只解释牌意|抽象牌意/,spread+" must not substitute keywords for the location answer");
+ assert.match(report.answer,/家中|办公室|车站|咖啡馆|学校|商场|银行|朋友|工作场所|公共空间/,spread+" must contain concrete place descriptions");
 }
 const cafeScene=L.interpret({question:"桃花出现的地点在哪里？",spread:"romance",cards:[4,18,20,24,27,21,31]});
 assert.match(cafeScene.answer,/朋友家|熟人聚会|聚会|咖啡馆|餐厅|约会活动/);
