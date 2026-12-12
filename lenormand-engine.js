@@ -2841,6 +2841,24 @@ function classifyPersonRole(card,context={}) {
  return {role,label:roles[role][0],description:roles[role][1],confidence,basis:{domain:d,spread,position:label,source,questionCues:{self:isSelf,loveObject:isObject,futureObject:isFutureObject,rival:isRival,work:isWork,workHandlerPosition,customer:isCustomer,customerPosition,isColleague,isFamily}}};
 }
 
+
+function expandedSpreadScenario(cs,spread,d,q,base){
+ const def=spreadDefinitions[spread]||extraSpreadDefinitions[spread];
+ const parts=cs.map((c,i)=>{
+  const label=def&&def.positions?def.positions[i]:positionLabel(spread,i,d);
+  const role=positionRole(label,spread,i);
+  const event=domainCardEvent(c,d);
+  const scene=positionSceneExpansion(c,d,label,spread,i,q);
+  return "第"+(i+1)+"张「"+label+"」由"+c.name+"体现，现实对应的是"+event+"。"+scene;
+ });
+ const structure=[ "three","seven" ].includes(spread)
+  ?"这组牌按牌位呈现事情从起点、变化到阶段结果的推进；每一步都要看现实中有没有相应动作，不把象征当成已经发生。"
+  :spread==="decision"
+   ?"A、B两种选择要按各自条件分别比较，不能把两边的牌串成同一件连续事件；最终取舍要看长期成本和可执行性。"
+   :"这副牌的每个位置各自回答一个不同问题，不应把所有牌硬串成一条时间线；需要把各位置放回它负责的现实环节逐项判断。";
+ return (base||"")+" "+structure+" "+parts.join(" ");
+}
+
 function interpret(input){
  let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
  if(!cs.length)throw Error("没有可识别的雷诺曼牌");
@@ -2860,7 +2878,7 @@ function interpret(input){
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||\"\",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
 const api={version:"0.9.73",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
