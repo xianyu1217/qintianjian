@@ -492,6 +492,52 @@ for (const [domain, additions] of Object.entries({
   "1-27-31":"先出现消息或通知，随后获得明确答复，事件触发点较清楚；以通知实际到达为准。",
   "21-8-36":"阻碍持续累积，原有流程容易停摆，短期内不宜期待突然落实。",
   "27-21-33":"先收到流程信息但仍遇卡点，之后才有解决办法；时间分成先通知、再处理、后突破几个阶段。"
+ },
+ love:{
+  "28-24-25":"先由男性相关当事人进入情感焦点，再出现好感与关系承诺议题；这描述的是人物参与、情感投入到关系定位的过程，不能仅凭男人牌认定对方身份，仍要看是否明确表达并兑现。",
+  "9-12-24":"先有邀约、赞美或友善示好，随后进入频繁交谈，最后显出真实好感；这是从社交接触升温的路径，但需要观察交流是否双向、持续。",
+  "24-7-27":"情感投入受到复杂因素或绕弯行为影响，之后才通过消息或谈话显露情况；先核实对方说法与实际行为，不要把猜测直接当作第三者证据。",
+  "29-18-31":"女性相关人物通过熟人、朋友或支持网络参与互动，之后情况逐渐明朗；具体是问卜者、对象还是介绍人，必须由人物设定和牌位决定。",
+  "24-36-25":"有情感牵连，但责任、压力或现实负担压在关系承诺之前；先处理现实负担，再谈确定关系，否则承诺容易变成额外压力。"
+ },
+ work:{
+  "14-19-27":"先进入谨慎的工作策略或职责评估，再经过机构制度与审批，最后以正式通知呈现结果；不能把口头认可当作录用。",
+  "15-21-33":"管理资源或上级支持受到门槛、审批或竞争限制，之后才可能找到突破口；先确认谁有决定权以及缺少哪项条件。",
+  "21-27-35":"岗位门槛或流程延迟先出现，随后收到通知，之后才有机会落实为稳定任职；时间上要把收到消息与正式入职分开。",
+  "23-14-35":"持续消耗促使当事人调整工作策略，最后重点落在是否能换来长期稳定；若职责和回报不匹配，稳定也可能只是长期承压。",
+  "9-12-27":"面试邀约或认可带来沟通，之后形成正式邮件、通知或书面安排；核对书面内容是否与沟通承诺一致。"
+ },
+ money:{
+  "34-27-33":"资金流动或款项问题先通过通知、账单或交易信息显现，随后找到解决办法；必须核对账户、金额与实际到账记录。",
+  "23-34-36":"持续损耗侵蚀现金流，随后形成债务、责任或固定支出压力；先止住小额流失并保留必要周转资金。",
+  "2-9-34":"小机会先带来邀约或交易机会，之后才形成收入；收益规模可能有限，需扣除成本后再判断是否真正划算。",
+  "15-23-31":"资源或资金实力受到持续支出侵蚀，之后才可能改善；先查清成本结构，不能只看最终出现的正面信号。"
+ },
+ exam:{
+  "26-11-33":"资料和知识储备经过反复训练，最后找到关键解题方法；练习有效，但要用限时模拟确认能否稳定发挥。",
+  "6-21-26":"理解混乱先造成学习瓶颈，之后需要回到教材和基础资料补缺；先解决概念错误，再扩大练习量。",
+  "16-27-31":"复习方向逐渐清楚，随后通过正式考试安排或成绩通知进入结果阶段；以官方信息确认，不凭预感判断通过。"
+ },
+ car:{
+  "3-10-27":"异地车源或运输安排遇到突发变更，随后通过通知收到改期或路线调整信息；及时查看退改政策并准备替代方案。",
+  "27-25-31":"车辆文件和报价进入正式合同约定，交易条件逐步明朗；签约前核对车况、费用、违约条款与交付责任。"
+ },
+ home:{
+  "4-19-27":"居住或房屋问题牵涉物业、登记机构或正式管理流程，随后通过通知或文件明确；重点查产权、物业规定和书面手续。",
+  "15-21-25":"购房资金或贷款条件遇到门槛，进而影响合同约定；先确认贷款审批、首付比例和违约责任，不宜急于签约。",
+  "23-4-33":"房屋或居住环境出现持续损耗，之后通过检查找到关键维修或处理办法；把维修预算、责任归属和房屋实况落实到书面。"
+ },
+ travel:{
+  "3-10-27":"远行或跨区安排遇到突发变更，随后通过通知收到改期或路线调整信息；及时查看退改政策并准备替代方案。",
+  "17-20-9":"行程变化把人带入新的社交场景，之后出现邀约或愉快活动；确认地点、同行安排和返程交通。"
+ },
+ lost:{
+  "4-21-23":"物品可能仍与固定住所或常放位置有关，但被隔开、压住或杂物遮挡；从家具背后、柜体夹层和收纳底部逐处排查。",
+  "20-18-27":"公共场所或活动环境中的物品线索，可能由同行者、熟人或现场人员提供消息；联系场地方并核对时间、照片和经手记录。"
+ },
+ investment:{
+  "26-7-21":"研究资料中出现复杂结构或信息不透明，进一步造成流动性与退出障碍；先核验底层资产、利益关系和赎回限制。",
+  "16-31-34":"市场方向或预期先出现正面信号，随后表现为账面收益或资金流入；只有完成卖出、结算并到账才算兑现。"
  }
 })) Object.assign(domainTripletRules[domain] ||= {}, additions);
 
@@ -2669,5 +2715,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.70",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.71",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
