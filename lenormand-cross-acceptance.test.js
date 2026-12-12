@@ -618,3 +618,32 @@ assert.ok(examSuccess.answer.includes("成绩"));
  assert.equal(L.version,"0.9.69");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
+
+
+// Person-card identity regression: explicit querent metadata binds only the selected
+// significator; grammatical gender and a first-person question must not assign identity.
+const femaleQuerent=L.classifyPersonRole(L.cards[28],{question:"我的工作进展如何？",domain:"work",spread:"work",querent:"女人",position:"当前状态"});
+const maleOther=L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",spread:"work",querent:"女人",position:"外部相关人物"});
+assert.equal(femaleQuerent.role,"querent");
+assert.equal(femaleQuerent.confidence,"explicit-setting");
+assert.equal(maleOther.role,"unknown","the other gendered person card must not automatically become a counterpart");
+const maleQuerent=L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",querent:"男人"});
+assert.equal(maleQuerent.role,"querent");
+const explicitOverride=L.classifyPersonRole(L.cards[28],{question:"我的工作进展如何？",domain:"work",querent:"女人",personRole:"customer"});
+assert.equal(explicitOverride.role,"customer","an explicit per-card role must override the general querent setting");
+const workHandler=L.classifyPersonRole(L.cards[27],{question:"我能拿到这份工作吗？",domain:"work",spread:"work",position:"招聘方／面试官"});
+assert.equal(workHandler.role,"work_handler");
+const customer=L.classifyPersonRole(L.cards[28],{question:"客户会按时付款吗？",domain:"money",position:"客户／交易对手"});
+assert.equal(customer.role,"customer");
+const rival=L.classifyPersonRole(L.cards[28],{question:"对方是否有第三者？",domain:"love",spread:"thirdparty",position:"第三方线索"});
+assert.equal(rival.role,"rival");
+const futureObject=L.classifyPersonRole(L.cards[29],{question:"我什么时候会遇到桃花？",domain:"love",spread:"romance",position:"未来对象线索"});
+assert.equal(futureObject.role,"future_love_object");
+const loveCounterpart28=L.classifyPersonRole(L.cards[27],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
+const loveCounterpart29=L.classifyPersonRole(L.cards[28],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
+assert.equal(loveCounterpart28.role,"love_object");
+assert.equal(loveCounterpart29.role,"love_object","gendered card art must not override the question's counterpart role");
+const boundReport=L.interpret({question:"我的工作进展如何？",spread:"three",querent:"女人",cards:[29,28,1]});
+assert.equal(boundReport.cards[0].personRole.role,"querent");
+assert.equal(boundReport.positions[0].personRole.role,"querent");
+assert.equal(boundReport.cards[1].personRole.role,"unknown");
