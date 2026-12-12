@@ -2598,9 +2598,50 @@ function positionSceneExpansion(c,d,label,spread,index,q){
  return scene+" "+example;
 }
 
+function questionFocusedPosition(c,d,label,spread,index,q){
+ const intent=questionIntent(q),impact=cardImpact(c,d),role=positionRole(label,spread,index);
+ const scene=positionSceneExpansion(c,d,label,spread,index,q);
+ const event=domainCardEvent(c,d);
+ const active=[1,2,9,12,17,18,24,27,31,33],blocked=[6,7,8,21,23,36];
+ const card="「"+c.name+"」";
+ if(intent==="success"){
+  const status=impact.value>0?"提供有利条件":"提示需要解决的现实门槛";
+  const proof=({work:"正式面试反馈、岗位职责和书面录用通知",money:"实际到账记录、付款凭证和可支配余额",exam:"模拟成绩、错题正确率和正式考试结果",car:"车况检测、贷款审批、合同及过户文件",home:"产权核验、贷款批复、合同和交接记录",investment:"真实成交、费用明细、流动性和退出条件",love:"持续主动联系、明确约见和双方稳定投入",travel:"已确认的票务、住宿和交通安排",lost:"最后出现地点的实地查找和经手人反馈",petlost:"最后出现地点周边的目击信息和实地搜寻"})[d]||"可核实的实际行动和结果";
+  return "针对当前问的成败："+card+"落在「"+label+"」，"+status+"；现实中对应"+event+"。这一环要用"+proof+"核实，不能只凭口头表示或单张牌认定已经成功。";
+ }
+ if(intent==="action"){
+  const actionText=active.includes(c.id)?"更像出现消息、邀约、回复、安排或实际推进动作":blocked.includes(c.id)?"更像暂缓、观望、拖延、回避或被现实条件卡住":"可能有想法或讨论，但尚不足以证明会落实成行动";
+  return "针对你问的会不会行动："+card+"在「"+label+"」位，表现为"+actionText+"；具体可能是"+event+"。要观察的是对方有没有主动发起、给出明确时间并持续跟进，而不是只看态度或一句客套回应。";
+ }
+ if(intent==="feelings"){
+  const tone=impact.value>0?"较愿意靠近或保持正面互动":impact.value<0?"有所顾虑、防备、疲惫或情绪受阻":"态度仍有保留，单凭此牌不能断定";
+  return "针对你问的真实态度："+card+"显示"+tone+"；在现实互动中可能表现为"+event+"。这描述的是该牌位对应的一面，不等于对方已经作出承诺，仍要与行动位和结果位对照。";
+ }
+ if(intent==="suitability"){
+  const fit=impact.value>0?"这项条件较符合推进需要":impact.value<0?"这项条件会削弱适配度或增加代价":"这项条件尚未显示明显优势或劣势";
+  return "针对你问的是否适合："+card+"落在「"+label+"」，"+fit+"；现实里需要检查"+event+"。判断重点不是表面有没有机会，而是它是否符合你的预算、时间、能力、边界和长期需求。";
+ }
+ if(intent==="why"){
+  return "针对你问的原因："+card+"落在「"+label+"」，更像是事情形成过程中的"+(role==="risk"?"阻力或消耗":role==="support"?"背景条件或助力":role==="trigger"?"触发因素":"具体环节")+"；现实表现可能是"+event+"。它解释的是原因链条中的这一环，需与前后牌共同判断，不能单独当作全部原因。";
+ }
+ if(intent==="timing"){
+  const pace=c.tempo==="快"?"较快":c.tempo==="慢"?"偏慢":"需要条件触发后才看得出节奏";
+  return "针对你问的时间："+card+"在「"+label+"」位提示"+pace+"；更值得留意的现实信号是"+event+"。先等这个信号出现，再结合延迟位和结果位收窄时间，不把牌号直接换算成日期。";
+ }
+ if(intent==="comparison"){
+  return "针对你问的方案比较："+card+"代表「"+label+"」这一项条件，现实要比较"+event+"；把它与另一方案相同职责的牌位对照，重点看实际成本、可执行性和长期稳定度，而不是单看吉凶。";
+ }
+ if(intent==="reconciliation"){
+  return "针对你问的能否复合："+card+"在「"+label+"」位反映"+event+"；重点看旧问题是否有实际改变、双方是否重新沟通，以及改变能否持续，而不只是短暂想念或重新出现。";
+ }
+ if(intent==="thirdparty"){
+  return "针对你问的第三方问题："+card+"在「"+label+"」位提供的是"+event+"这一类核查线索；它本身不能证明存在第三者。需要看是否有独立、连续且可核实的互动证据，不能把传闻、社交或普通往来直接当成事实。";
+ }
+ return "针对当前问题，「"+label+"」位的"+card+"对应"+event+"；放到现实里可以表现为"+scene+"。请把它与其他牌位合起来看，判断这件事是否真正发生。";
+}
 function positionConsultationText(c,d,label,spread,index,q){
  const reading=cardInPosition(c,d,label,spread,index,q);
- return reading+" "+positionSceneExpansion(c,d,label,spread,index,q)+" "+cardMeaningDepth(c,d);
+ return reading+" "+questionFocusedPosition(c,d,label,spread,index,q)+" "+positionSceneExpansion(c,d,label,spread,index,q)+" "+cardMeaningDepth(c,d);
 }
 /* legacy implementation retained below for reference */
 function legacyPositionConsultationText(c,d,label,spread,index){
@@ -3068,5 +3109,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.75",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.76",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
