@@ -720,6 +720,6 @@ for (const [domain, ids, pattern] of curatedTripletCases) {
     domain + " must change its event interpretation when the three-card order is reversed");
 }
 const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
-assert.notMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
+assert.doesNotMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
   "love-specific triplet language must not leak into a work reading");
 assert.equal(L.version, "0.9.71");
