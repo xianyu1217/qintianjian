@@ -2725,13 +2725,76 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
  };
  return "直接回答："+(domainPlans[spread]||("这组牌阵的核心判断是"+text(0)+"；关键条件是"+text(1)+"；需要留意的是"+text(2)+"；最终趋势看"+text(result)+"。"+resultLine));
 }
+
+function realWorldScene(c,d){
+ const common={
+ 1:"从一条消息、电话或临时邀约开始，实际碰面地点要看后续约定",
+ 2:"附近小店、街角、排队处、短暂停留点或顺路经过的地方",
+ 3:"车站、机场、跨城路线、旅途中停留处或异地地点",
+ 4:"家中、住宅楼、院落、熟悉的住处周边",
+ 5:"安静、有绿植的地方、长期活动的固定场所",
+ 6:"光线较暗、视线受遮挡、标识不清或容易走错的地方",
+ 7:"路线绕行处、边界复杂的空间或不易一眼看清的区域",
+ 8:"已经离开的旧地点、关闭的场所或停止使用的空间",
+ 9:"餐厅、咖啡馆、聚会场地、庆祝活动或休闲场所",
+ 10:"路口、门边、通道、临时改道处或容易发生变化的位置",
+ 11:"健身房、训练场、工作间或反复出入的地方",
+ 12:"办公室讨论区、电话沟通处、群体交流场所",
+ 13:"学校、培训班、儿童活动空间或新开业场所",
+ 14:"办公室、工作场所、服务柜台或交易接洽环境",
+ 15:"管理办公室、负责人所在区域、银行柜台或资源集中处",
+ 16:"线上平台对应的线下活动点、网络社群或公开信息发布处",
+ 17:"搬迁路线、新工作地点、刚更换的住所或新的活动范围",
+ 18:"朋友家、熟人常去处、邻里环境或同事聚集点",
+ 19:"公司、学校、医院、银行、政府机构或正式办事窗口",
+ 20:"商场、广场、公园、展会、公开课程或人群聚集空间",
+ 21:"围栏、门禁、施工区域、远离主路或不易进入处",
+ 22:"岔路口、多个入口、路线选择点或需要比较的地点",
+ 23:"杂物堆、收纳角落、桌椅缝隙、柜子夹层",
+ 24:"约会场所、花店、礼品店、舒适的休闲空间",
+ 25:"固定见面地点、签约处、合作单位或长期往来的场所",
+ 26:"图书馆、档案室、资料柜、书桌或不公开的空间",
+ 27:"前台、收发室、邮箱相关位置、文件交接处",
+ 28:"与男性相关当事人有关的场所线索，身份仍需结合牌位判断",
+ 29:"与女性相关当事人有关的场所线索，身份仍需结合牌位判断",
+ 30:"安静成熟的休息空间、传统场所或长辈家中",
+ 31:"采光好、开阔、显眼、白天人流较多的地方",
+ 32:"夜间活动处、剧场、影音空间或受氛围影响的地方",
+ 33:"入口、钥匙／门锁附近、服务台或能找到负责人的地方",
+ 34:"商店、市场、收银台、银行或交易柜台",
+ 35:"固定工位、办公室、门店、常去的工作点",
+ 36:"办事窗口、任务现场或需要承担责任的工作环境"
+ };
+ const byDomain={
+ love:{18:"朋友介绍、熟人聚会、同事牵线或朋友家",20:"聚会、展览、商场、社团活动或公开社交场合",24:"咖啡馆、餐厅、花店、约会活动或共同兴趣场所",35:"工作单位、固定通勤路线、常去门店或长期合作环境"},
+ work:{14:"办公室、门店、工作现场或面试接洽处",19:"公司、人事部门、学校或正式招聘机构",27:"公司前台、招聘平台或文件通知交接处",35:"固定办公地点、门店或长期项目现场"},
+ money:{15:"银行、财务办公室、资金管理处",27:"银行柜台、财务窗口或付款信息交接处",34:"商店、市场、收银台、银行或交易现场"},
+ exam:{13:"学校、教室、培训机构或考场周边",16:"线上学习平台、自习空间或学习社群",26:"图书馆、资料室、自习桌或教材存放处",27:"学校公告栏、教务处或成绩通知渠道"},
+ car:{14:"汽车销售门店、维修厂或卖方接洽处",19:"车管所、银行、保险机构或办手续窗口",27:"车辆资料交接处、车商办公室或登记窗口",34:"付款柜台、银行或车辆交易现场"},
+ home:{4:"住宅小区、房屋内部、院落或熟悉居住区域",19:"房产中介、物业、登记机构或银行",25:"签约处、房产中介门店或合同交接地点"},
+ investment:{14:"交易平台、经纪机构或交易业务办公场所",19:"券商、银行或正式业务窗口",26:"研究资料所在处、办公桌或信息查阅环境",34:"银行、交易柜台或资金交割场所"},
+ travel:{3:"车站、机场、码头或跨城交通路线",20:"景点、广场、活动场馆或公共交通枢纽",27:"售票处、服务台或订单确认处"},
+ lost:{4:"家中固定收纳处、家具附近或常用房间",23:"包袋夹层、衣物口袋、抽屉、桌椅缝隙或杂物堆",27:"文件袋、纸张、收发处或票据夹层",20:"公共活动场所、商场或最后停留的服务区域"},
+ petlost:{4:"家中、楼道、院落或熟悉活动范围",5:"绿化带、灌木、安静角落或有遮蔽物的空间",18:"邻居家、熟人照看处或常联系的住户周边",20:"小区公共区、公园、商场周边或人群活动处",21:"围栏内侧、车底、狭窄夹角或不易进入的区域"}
+ };
+ return (byDomain[d]&&byDomain[d][c.id])||common[c.id]||domainCardEvent(c,d);
+}
+function locationSceneReading(cs,d,spread){
+ const rows=cs.map((c,i)=>"第"+(i+1)+"张「"+positionLabel(spread,i,d)+"」指向"+realWorldScene(c,d));
+ const ranked=cs.map((c,i)=>({c,i,score:([4,18,19,20,23,26,27,33,35].includes(c.id)?2:([3,5,9,14,15,16,17,21,24,31,34].includes(c.id)?1:0))})).sort((a,b)=>b.score-a.score);
+ const lead=ranked.slice(0,Math.min(3,ranked.length)).map(x=>realWorldScene(x.c,d));
+ return "直接回答：这副牌问的是地点，重点应落在现实环境，而不是重复解释抽象牌意。优先核查："+lead.join("；")+"。逐张线索："+rows.join("；")+"。这些是场景类型和排查顺序，不是精确地址；请结合最近实际去过的地方、出行路线和接触过的人进一步缩小范围。";
+}
+
 function buildConsultation(cs,d,spread,q,analysis){
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
  const blockers=evidence.filter(x=>x.value<0);
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"";
  let direct="";
- if(spread==="romance"){
+ if(analysis.intent==="location"){
+  direct=locationSceneReading(cs,d,spread);
+ }else if(spread==="romance"){
   const self=cs[0],approach=cs[1],scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
   const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0);
   const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1);
@@ -3004,5 +3067,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.74",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.75",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
