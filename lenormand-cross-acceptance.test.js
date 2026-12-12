@@ -432,9 +432,41 @@ assert.equal(L.version, "0.9.77");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.78");
+ assert.equal(L.version,"0.9.79");
 
- // v0.9.78: ordered combinations must produce domain-specific real-life scenarios,
+ // Every non-tableau spread must expose its own complete position-based analysis.
+ const spreadCases={
+  three:[1,9,24],five:[1,9,24,27,33],seven:[1,9,24,27,31,33,35],
+  nine:[1,9,24,27,31,33,35,18,25],decision:[1,9,24,27,33],
+  timing:[1,9,24,27,33],lost:[1,4,5,20,3,18,27,21,33],
+  work:[14,19,15,7,31,21,27,25,35],money:[15,34,31,23,6,21,27,33,35],
+  exam:[26,16,31,23,21,11,27,33,35],car:[15,34,3,5,14,19,27,25,33],
+  travel:[3,17,18,27,21,2,33],relationship:[29,28,24,15,27,21,31],
+  feelings:[28,6,24,21,27],contact:[28,24,21,27,33],
+  reconciliation:[29,28,24,6,18,21,31],romance:[29,9,20,28,27,21,24],
+  thirdparty:[29,28,7,18,6,15,27,21,31],housing:[4,34,17,5,15,25,21,27,33],
+  investment:[34,16,7,31,23,21,27,25,33],petlost:[5,4,21,20,18,3,27,23,33]
+ };
+ for(const [spread,ids] of Object.entries(spreadCases)){
+  const report=L.interpret({question:"请分析这件事的具体发展和结果",domain:spread==="petlost"?"petlost":undefined,spread,cards:ids});
+  assert.ok(report.eventModel,spread+" must have a spread-specific analysis model");
+  assert.equal(report.eventModel.spread,spread);
+  assert.equal(report.eventModel.uncoveredPositions.length,0,spread+" must cover every card position");
+  assert.ok(report.eventModel.stages.length>=1,spread+" must have at least one dedicated analysis group");
+ }
+ const fiveModel=L.interpret({question:"我能拿到工作录用吗",spread:"five",cards:[14,19,27,15,35]}).eventModel;
+ assert.equal(fiveModel.independentPositions,true,"five-card cross spread is positional, not a chronological story");
+ assert.match(fiveModel.narrative,/并列核对/);
+ const decisionModel=L.interpret({question:"A和B哪个更适合我",spread:"decision",cards:[14,19,15,34,33]}).eventModel;
+ assert.equal(decisionModel.independentPositions,true,"decision options must not be merged into one event chain");
+ assert.ok(decisionModel.stages.some(x=>/A方案/.test(x.name))&&decisionModel.stages.some(x=>/B方案/.test(x.name)));
+ const swappedA=L.interpret({question:"我能拿到工作录用吗",spread:"work",cards:[14,19,15,7,31,21,27,25,35]});
+ const swappedB=L.interpret({question:"我能拿到工作录用吗",spread:"work",cards:[19,14,15,7,31,21,27,25,35]});
+ assert.notEqual(swappedA.positions[0].reading,swappedB.positions[0].reading,"swapping cards between distinct positions must change the position-specific interpretation");
+ assert.doesNotMatch(page,/传统牌义：|class="card-key"|class="card-core"/,"card panels must not repeat standalone meanings");
+
+
+ // v0.9.79: ordered combinations must produce domain-specific real-life scenarios,
  // and reversing the same cards must change the event direction.
  const loveMeet=L.pairRead(L.cards[19],L.cards[8],"love"); // Garden -> Bouquet
  const loveReverse=L.pairRead(L.cards[8],L.cards[19],"love");
