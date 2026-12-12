@@ -744,7 +744,7 @@ assert.notEqual(romanceCross.positions[2].reading, romanceGarden.positions[2].re
   "the romance location slot must produce card-specific real-world scenes");
 assert.equal(L.version, "0.9.73");
 
-\n// v0.9.73: every Lenormand spread position receives a readable, concrete real-life scene expansion.
+// v0.9.73: every Lenormand spread position receives a readable, concrete real-life scene expansion.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  if (spread === "grand_tableau") continue;
  const cards = Array.from({length:def.count},(_,i)=>([24,18,20,27,31,21,25,14,33,9,12,4,16,35,36,1,22,26,28,29,30,34][i%22]));
