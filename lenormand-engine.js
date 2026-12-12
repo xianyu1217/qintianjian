@@ -2654,6 +2654,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
  // The question intent changes the job of the spread: keep the layout's own slots,
  // but do not append a second generic narrative to an intent-specific answer.
  if(analysis.intent!=="general"){
+  if(analysis.intent==="location")return locationSceneReading(cs,d,spread);
   const evidence=analysis.positionEvidence||[];
   const byRole=role=>evidence.filter(x=>x.role===role);
   const explain=i=>cs[i]?(card(i)+"（"+text(i)+"）"):"";
