@@ -776,7 +776,7 @@ const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"mone
 assert.match(moneyScene.positions[5].reading,/银行流水|实际到账|付款截图/);
 assert.equal(L.version,"0.9.75");
 
-\n// v0.9.75: location questions must receive real-world scene answers in every layout.
+// v0.9.75: location questions must receive real-world scene answers in every layout.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  const cards = Array.from({length:def.count},(_,i)=>(i%36)+1);
  const report = L.interpret({question:"桃花出现的地点在哪里？",spread,cards});
