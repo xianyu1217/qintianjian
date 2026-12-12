@@ -756,7 +756,7 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
 }
 assert.equal(L.version,"0.9.74");
 
-\n// v0.9.74: every spread uses card-specific real-life scenes, not the same domain boilerplate.
+// v0.9.74: every spread uses card-specific real-life scenes, not the same domain boilerplate.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  if (spread === "grand_tableau") continue;
  const cards = Array.from({length:def.count},(_,i)=>([9,36,18,27,14,21,24,33,5][i%9]));
