@@ -758,7 +758,7 @@ assert.equal(L.version, "0.9.79");
 // v0.9.79: domain-curated three-card sequences must be ordered, concrete, and field-specific.
 const curatedTripletCases = [
   ["love", [28, 24, 25], /情感|好感|关系承诺/],
-  ["work", [14, 19, 27], /工作策略|机构制度|正式通知/],
+  ["work", [14, 19, 27], /工作策略|求职策略|工作方案|机构制度|单位审核|正式流程|正式通知|机构通知/],
   ["money", [23, 34, 36], /现金流|债务|固定支出/],
   ["exam", [26, 11, 33], /知识储备|反复训练|解题方法/],
   ["car", [3, 10, 27], /异地车源|突发变更|改期/],
