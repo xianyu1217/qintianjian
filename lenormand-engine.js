@@ -1013,6 +1013,7 @@ function positionInterpretation(c,domain,label,spread,index){
  }
  if(spread==="reconciliation"&&index===3)reading+="它对应分开或冷淡的根源；如果这个问题仍在持续，单有感情牵连并不足以支持复合。";
  if(spread==="petlost"&&[1,2,3,6].includes(index))reading+="这只是优先排查的环境线索，不是宠物的精确坐标；应结合最后出现地点逐处实地核查。";
+ if(spread==="romance"&&index===2){reading="「桃花出现的场景」落「"+c.name+"」：桃花更可能出现在"+romanceLocationScene(c)+" 这张牌给的是可寻找的现实场景，不是抽象牌意，也不是精确地址。";return{value:impact.value,note:romanceLocationScene(c),role,reading};}
  if(role==="risk")reading+=impact.value<0?"这张牌落在阻碍位，说明该环节确实需要先处理。":impact.value>0?"风险位出现缓和信号，表示这个环节可能有化解或补救空间。":"问题焦点落在这里，但牌面尚不足以判断风险程度。";
  else if(role==="support")reading+=impact.value>0?"它能提供实际助力。":impact.value<0?"原本可依靠的条件并不稳，反而可能带来消耗。":"助力尚不明确，需要结合现实条件核实。";
  else if(role==="action"){const active=[1,9,12,17,27,31,33].includes(c.id),passive=[6,7,8,21,23,36].includes(c.id);reading+=active?"行动位出现联系、沟通或推进信号，但仍要看后续是否持续并落实。":passive?"行动容易被顾虑、拖延、距离或现实阻碍压住。":"单凭这张牌还不能确认对方会采取动作，要结合触发位和结果位判断。";}
@@ -2228,8 +2229,51 @@ const domainCardEventFrames={
  }
 };
 
+function romanceLocationScene(c){
+ const scenes={
+ 1:"更像在短途出行、通勤路上、进出某个场所时遇见，例如地铁站、公交站、街边店铺或办事途中；场景特点是来去匆匆，先因一句问路、临时搭话或消息联系而认识。",
+ 2:"更像偶然经过、顺路停留的小地方，例如咖啡店、便利店、街角小店、公园入口或临时活动摊位；接触轻松短暂，需要有人顺势开口才会继续。",
+ 3:"偏异地或移动中的场景，例如旅行途中、车站机场、跨城 поезд、出差住宿地，或来自不同城市的人；也可能先在线上远距离联系，之后才见面。",
+ 4:"偏生活半径内的场景，例如住处附近的小区、邻里店铺、常去的餐馆、朋友家或家庭聚会；不是很陌生的环境，容易因为反复碰面而熟悉。",
+ 5:"偏安静、固定、需要长期停留的环境，例如公园步道、社区绿地、康复／养生场所、长期课程或常去的固定地点；更像多次碰面、慢慢熟悉，而非一次热闹活动。",
+ 6:"地点暂时不清楚，可能是在光线复杂、路线不熟或人流交错的地方擦肩而过；先别急着锁定场所，留意临时改道、室内外交界和信息不完整的邀约。",
+ 7:"偏路线曲折或带有隐秘感的场景，例如小巷、绕行路线、较私密的聚会、需要预约的场所；也可能经由复杂社交圈认识。它提示谨慎辨别人际关系，不等于第三者。",
+ 8:"不像新场景立即出现，更像旧地点、曾经去过的地方或一段活动结束后才出现接触；也可能先结束旧社交安排，之后才腾出新的认识机会。",
+ 9:"偏轻松愉快、有人邀请的场合，例如生日聚会、婚礼、餐厅、咖啡馆、展览、市集、美容休闲或庆祝活动；容易因为别人介绍、赞美或共同欣赏某件事而搭话。",
+ 10:"偏突然发生的地点或短暂交会，例如临时改道、路口、停车场、活动散场处、突然加入的聚会；相遇可能很突然，也可能因突发安排而错过。",
+ 11:"偏反复出现、声音和交流较多的地方，例如健身房、球馆、舞蹈／运动课程、排练室、辩论或培训现场；可能因共同练习、讨论或反复碰面而认识。",
+ 12:"偏交谈与信息往来的场景，例如朋友聊天局、电话／语音社群、读书会、小组讨论、课程休息区；先聊天、互相回应，再考虑线下见面。",
+ 13:"偏年轻化或初次参加的场景，例如新课程、新社团、校园活动、兴趣体验课、刚开始的项目；也可能是新朋友带来的小型聚会。",
+ 14:"很偏工作相关场景，例如办公室、门店、工作项目、客户往来、同事聚餐或职业培训；先因工作内容、业务协作或办事接触，再延伸到私人交流。",
+ 15:"偏有组织、有资源或由有影响力的人牵线的环境，例如公司管理层活动、商务饭局、行业聚会、高端会所或由年长／有话语权的人介绍；注意双方身份和权力差异。",
+ 16:"明显偏线上渠道，例如社交平台、兴趣社群、交友软件、直播／论坛或线上课程；先在网络上看到、关注或互动，之后才可能约到现实场所见面。",
+ 17:"重点是环境正在变化：搬家后新社区、换工作后的新单位、刚加入的健身房／课程、旅行换乘或搬迁相关场所；常见情景是生活轨迹一变，认识的人也跟着变。",
+ 18:"偏熟人牵线或朋友的生活圈，例如朋友家、同事朋友聚会、老同学聚餐、熟人组织的活动；可能不是正式相亲，而是先在共同朋友身边见过几次。",
+ 19:"偏正式机构和有明确规则的场所，例如公司、学校、政府办事大厅、医院、银行、行政窗口或大型机构；多因办事、工作、学习或正式事务发生接触。",
+ 20:"偏人多、开放、可自由交流的公共社交场合，例如商场活动、展会、音乐节、社团活动、社区节庆、朋友聚会或公开课程；也可能从社交平台的线下活动认识。",
+ 21:"地点可能有距离或进入门槛，例如较远的通勤路线、不同城区、封闭园区、需要预约／审批的场所；即使有机会，也容易因为时间、交通或安排不合而延后。",
+ 22:"不是单一固定地点，可能在几个常去场所之间选择，例如不同活动、课程、社交局或约见地点；相识机会来自你作出选择、改变路线或同时接触不同圈子。",
+ 23:"偏不起眼、容易错过或让人感到疲惫的地方，例如拥挤通道、杂物较多的工作区、排队区域、常去但不留意的角落；可能是重复碰面却一直没注意到的人。",
+ 24:"偏直接围绕兴趣与情感的场景，例如约会型餐厅、咖啡馆、花店、艺术展、音乐活动或浪漫布置的聚会；通常先有明显好感或友善表达。",
+ 25:"偏持续约定或固定往来的场所，例如长期课程、固定社团、会员活动、合作项目、常去的俱乐部；通过重复参与、固定见面或共同约定逐渐熟悉。",
+ 26:"偏学习、阅读或尚未公开信息的场景，例如学校、图书馆、培训班、考试／讲座现场、研究室或线上学习群；也可能先通过资料、课程群或私下信息认识。",
+ 27:"相识入口更可能是线上消息或书面邀请，现实见面地点要看后续约定；常见情景是先收到私信、群消息、邮件或活动通知，再约在咖啡馆、餐厅、校园或公共场所见面。",
+ 28:"场景需要结合男性人物牌所落位置及周围牌确认；若没有明确人物身份，只能说男性相关人物可能在其所示环境出现，不能直接断成未来伴侣。",
+ 29:"场景需要结合女性人物牌所落位置及周围牌确认；若没有明确人物身份，只能说女性相关人物可能在其所示环境出现，不能直接断成竞争者或问卜者。",
+ 30:"偏安静、成熟、有规律的环境，例如茶馆、餐厅、文化活动、长辈介绍的聚会、养生休闲场所或稳定的长期社群；更可能通过慢慢相处认识。",
+ 31:"偏明亮、开放、白天活动较多的地方，例如户外市集、公园、运动场、露天活动、校园广场或阳光充足的咖啡店；容易在公开、轻松的氛围里被注意到。",
+ 32:"偏文艺、表演或重视形象评价的场景，例如音乐会、摄影展、演出、社交媒体内容互动、品牌活动或聚光灯下的公开活动；也可能先因共同审美或关注而认识。",
+ 33:"偏关键节点或办事过程中遇到，例如报名处、咨询台、服务窗口、项目协调现场、活动入口或需要解决问题的地方；常见情景是对方帮忙、你们共同处理一件事而搭话。",
+ 34:"偏消费、交易或商业场景，例如商场、市场、银行、购物活动、餐饮消费、商务往来或共同谈论理财／生意的场合；留意金钱与人情边界。",
+ 35:"很偏固定工作与日常轨迹，例如办公室、门店、长期合作单位、固定通勤路线、常去的健身房或每天会经过的地方；多因反复见面、长期共事而认识。",
+ 36:"重点不是浪漫娱乐场所，而是带有责任、任务或必须处理事务的环境：单位办公室、学校／培训机构、办事大厅、医院、项目现场、值班或加班场所。更像因工作职责、课程任务、手续办理、照顾事务或共同承担一件事而接触，先谈正事、互相帮忙，之后才有机会延伸私人交流；若旁边再有花园、花束、鸟等社交牌，才更像从正式事务转入聚会或邀约。"
+ };
+ return scenes[c.id]||"地点需要结合相邻牌进一步缩小，不能只凭这一张牌锁定具体地址。";
+}
+
 function consultationCardMeaning(c,d,label,spread,index){
  const id=c.id;
+ if(spread==="romance"&&index===2)return "桃花出现地点："+romanceLocationScene(c)+" 这是场景类型而非精确地址；要用相邻牌和现实生活轨迹继续缩小范围。";
  const love={
  1:"对方主动发消息、开启聊天或突然出现联系",
  2:"短暂的心动机会、轻松搭话或一次偶然的接触，机会来得快但未必持续",
@@ -2715,5 +2759,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:analysis.scenario,eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.71",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.72",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
