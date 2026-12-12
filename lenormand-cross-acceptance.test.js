@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const page = require("node:fs").readFileSync(require("node:path").join(__dirname,"lenormand/index.html"),"utf8");
 const L = require("./lenormand-engine.js");
 
 // Cross-question acceptance: identical cards, same spread, different user intent.
