@@ -793,3 +793,29 @@ assert.match(lostScene.answer,/家中固定收纳处|包袋夹层|文件袋|公�
 const workLocation=L.interpret({question:"我在哪里能找到工作机会？",spread:"work",cards:[14,19,27,35,15,21,18,25,31]});
 assert.match(workLocation.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
 assert.equal(L.version,"0.9.75");
+
+\n// v0.9.76: every non-Tableau spread must answer the question intent at each card position.
+const intentCases=[
+ ["success","我能顺利找到工作吗？","针对当前问的成败"],
+ ["action","他会主动联系我吗？","针对你问的会不会行动"],
+ ["feelings","他对我真实的想法是什么？","针对你问的真实态度"],
+ ["suitability","这份工作适合我吗？","针对你问的是否适合"],
+ ["why","我为什么一直找不到工作？","针对你问的原因"],
+ ["timing","我什么时候能收到录用通知？","针对你问的时间"],
+ ["comparison","这两个工作机会哪个更好？","针对你问的方案比较"],
+ ["reconciliation","我们还有机会复合吗？","针对你问的能否复合"],
+ ["thirdparty","他有没有第三者？","针对你问的第三方问题"]
+];
+for (const [intent,question,marker] of intentCases) {
+ for (const [spread,def] of Object.entries(L.spreadDefinitions)) {
+  if(spread==="grand_tableau") continue;
+  const cards=Array.from({length:def.count},(_,i)=>([9,36,18,27,14,21,24,33,5,31,7,25][i%12]));
+  const report=L.interpret({question,spread,cards});
+  assert.equal(report.intent,intent,spread+" must correctly identify "+intent+" intent");
+  assert.ok(report.positions.every(p=>p.reading.includes(marker)),
+   spread+" every card position must answer "+intent+" intent");
+  assert.ok(report.positions.every(p=>p.reading.length>180),
+   spread+" every card position must provide an understandable real-world explanation");
+ }
+}
+assert.equal(L.version,"0.9.76");
