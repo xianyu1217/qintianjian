@@ -129,6 +129,19 @@ const cardMeaningAudit=L.interpret({question:"这段感情会怎样发展？",sp
 assert.ok(cardMeaningAudit.positions.every(x=>!x.reading.includes("牌意深层")),"card panels must omit standalone card meanings");
 assert.match(cardMeaningAudit.positions[0].reading,/隐瞒|复杂|利益|竞争/,"Snake meaning must retain its shadow nuance instead of being flattened into a third-party verdict");
 
+
+// Same cards must change their real-world reading across domains and positions.
+const sameCardsWork=L.interpret({question:"我能拿到工作录用吗？",spread:"three",cards:[14,27,35]});
+const sameCardsLove=L.interpret({question:"我能确定恋爱关系吗？",spread:"three",cards:[14,27,35]});
+assert.equal(sameCardsWork.domain,"工作");
+assert.equal(sameCardsLove.domain,"感情");
+assert.notEqual(sameCardsWork.positions[0].reading,sameCardsLove.positions[0].reading,"identical cards must be interpreted through the requested domain");
+assert.notEqual(sameCardsWork.answer,sameCardsLove.answer,"domain-specific conclusions must not collapse into generic wording");
+const positionSwapA=L.interpret({question:"我能拿到工作录用吗？",spread:"work",cards:[14,27,35,19,21,31,15,33,25]});
+const positionSwapB=L.interpret({question:"我能拿到工作录用吗？",spread:"work",cards:[27,14,35,19,21,31,15,33,25]});
+assert.notEqual(positionSwapA.positions[0].reading,positionSwapB.positions[0].reading,"moving a card to a different role must change its position-specific reading");
+assert.ok(positionSwapA.eventModel.stages.some(x=>x.reading.length>100),"spread stages must explain concrete events rather than merely rename positions");
+
 const contactIntentAudit=L.interpret({question:"她会主动联系我吗？",spread:"contact",cards:[29,24,6,1,27]});
 assert.equal(contactIntentAudit.positions[1].role,"motivation");
 assert.equal(contactIntentAudit.spreadAnalysis.roleCrossCheck.action.some(x=>x.position===2),false);
