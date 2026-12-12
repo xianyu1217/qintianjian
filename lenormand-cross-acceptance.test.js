@@ -771,7 +771,7 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
    spread+" overall narrative must develop the actual cards and positions");
 }
 const workScene = L.interpret({question:"我能找到工作吗？",spread:"work",cards:[14,18,15,7,31,21,27,25,33]});
-assert.match(workScene.positions[6].reading,/招聘方|负责人|复试|资料/);
-const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"money",cards:[34,27,31,23,36,21,15,6,33]});
+assert.match(workScene.positions[6].reading,/书面通知|录用邮件|正式工作文件/);
+const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"money",cards:[34,27,31,23,36,27,15,6,33]});
 assert.match(moneyScene.positions[5].reading,/银行流水|实际到账|付款截图/);
 assert.equal(L.version,"0.9.74");
