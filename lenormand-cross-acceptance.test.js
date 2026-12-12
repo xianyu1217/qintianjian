@@ -355,8 +355,8 @@ assert.equal(L.version, "0.9.79");
  for(const [spread,cards,question,count] of spreadCases){
   const report=L.interpret({spread,cards,question});
   const isDedicatedLine=["three","five","seven"].includes(spread);
-  assert.equal(!!report.eventModel,isDedicatedLine,spread+" event model must exist only for dedicated 3/5/7 line spreads");
-  assert.equal(!!report.spreadAnalysis.eventModel,isDedicatedLine,spread+" must not inherit another spread's hidden event model");
+  assert.ok(report.eventModel,spread+" must have its own position-aware report model");
+  assert.ok(report.spreadAnalysis.eventModel,spread+" must retain its own report model in spread analysis");
   if(!isDedicatedLine){
     assert.doesNotMatch(report.scenario,/事件链推演|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
     assert.equal(report.pairReadings.filter(x=>x.cards.length===3).length,0,spread+" must not receive generic triplet chains");
