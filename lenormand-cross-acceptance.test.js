@@ -433,6 +433,27 @@ assert.equal(L.version, "0.9.77");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
  assert.equal(L.version,"0.9.78");
+
+ // v0.9.78: ordered combinations must produce domain-specific real-life scenarios,
+ // and reversing the same cards must change the event direction.
+ const loveMeet=L.pairRead(L.cards[19],L.cards[8],"love"); // Garden -> Bouquet
+ const loveReverse=L.pairRead(L.cards[8],L.cards[19],"love");
+ const workMeet=L.pairRead(L.cards[19],L.cards[8],"work");
+ assert.match(loveMeet.meaning,/聚会|活动|社交场合/);
+ assert.notEqual(loveMeet.meaning,loveReverse.meaning);
+ assert.notEqual(loveMeet.meaning,workMeet.meaning);
+ const workProcess=L.pairRead(L.cards[13],L.cards[18],"work"); // Fox -> Tower
+ assert.match(workProcess.meaning,/单位制度|正式流程/);
+ const examGap=L.pairRead(L.cards[25],L.cards[22],"exam"); // Book -> Mice
+ assert.match(examGap.meaning,/知识|复习|遗漏/);
+ const travelChange=L.tripletRead(L.cards[26],L.cards[2],L.cards[20],"travel",0,"three");
+ assert.match(travelChange.reading,/出行|行程|交通|改期/);
+ const moneyLeak=L.tripletRead(L.cards[33],L.cards[22],L.cards[26],"money",0,"three");
+ assert.match(moneyLeak.reading,/资金|账单|扣款|支出/);
+ const roleSpecificFive=L.interpret({question:"我能拿到这份工作吗？",spread:"five",cards:[14,19,27,15,35]});
+ assert.ok(roleSpecificFive.positions.every(p=>p.reading&&p.reading.length>40));
+ assert.equal(roleSpecificFive.eventModel.stages.length,2);
+
 assert.doesNotMatch(page,/传统牌义：|class="card-key"|class="card-core"/,"individual card panel must show the position-specific answer, not repeat standalone card meanings");
 
 
