@@ -637,7 +637,7 @@ const customer=L.classifyPersonRole(L.cards[28],{question:"客户会按时付款
 assert.equal(customer.role,"customer");
 const rival=L.classifyPersonRole(L.cards[28],{question:"对方是否有第三者？",domain:"love",spread:"thirdparty",position:"第三方线索"});
 assert.equal(rival.role,"rival");
-const futureObject=L.classifyPersonRole(L.cards[29],{question:"我什么时候会遇到桃花？",domain:"love",spread:"romance",position:"未来对象线索"});
+const futureObject=L.classifyPersonRole(L.cards[28],{question:"我什么时候会遇到桃花？",domain:"love",spread:"romance",position:"未来对象线索"});
 assert.equal(futureObject.role,"future_love_object");
 const loveCounterpart28=L.classifyPersonRole(L.cards[27],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
 const loveCounterpart29=L.classifyPersonRole(L.cards[28],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
