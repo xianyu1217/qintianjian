@@ -789,6 +789,6 @@ const cafeScene=L.interpret({question:"桃花出现的地点在哪里？",spread
 assert.match(cafeScene.answer,/朋友家|熟人聚会|聚会|咖啡馆|餐厅|约会活动/);
 const lostScene=L.interpret({question:"丢失的东西可能在哪里？",spread:"lost",cards:[4,23,27,20,21,18,33,6,31]});
 assert.match(lostScene.answer,/家中固定收纳处|包袋夹层|文件袋|公共活动场所/);
-const workScene=L.interpret({question:"我在哪里能找到工作机会？",spread:"work",cards:[14,19,27,35,15,21,18,25,31]});
-assert.match(workScene.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
+const workLocation=L.interpret({question:"我在哪里能找到工作机会？",spread:"work",cards:[14,19,27,35,15,21,18,25,31]});
+assert.match(workLocation.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
 assert.equal(L.version,"0.9.75");
