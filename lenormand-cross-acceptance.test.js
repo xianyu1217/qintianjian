@@ -747,8 +747,10 @@ for (const spread of nonLineEventSpreads) {
     spread,
     cards: Array.from({ length: def.count }, (_, i) => (i % 36) + 1)
   });
-  assert.equal(report.eventModel, null,
-    spread + " must not inherit the dedicated 3/5/7 line event model");
+  assert.ok(report.eventModel, spread + " must expose its own independent position report");
+  assert.equal(report.eventModel.spread, spread);
+  assert.equal(report.eventModel.uncoveredPositions.length, 0, spread + " must cover every position");
+  assert.equal(report.eventModel.independentPositions, ["nine","decision"].includes(spread), spread + " must preserve its own structural method");
 }
 assert.equal(L.version, "0.9.79");
 
