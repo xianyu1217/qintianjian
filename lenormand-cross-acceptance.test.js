@@ -435,7 +435,7 @@ assert.equal(L.version, "0.9.77");
  assert.equal(L.version,"0.9.79");
 
  // Every non-tableau spread must expose its own complete position-based analysis.
- const spreadCases={
+ const allSpreadPositionCases={
   three:[1,9,24],five:[1,9,24,27,33],seven:[1,9,24,27,31,33,35],
   nine:[1,9,24,27,31,33,35,18,25],decision:[1,9,24,27,33],
   timing:[1,9,24,27,33],lost:[1,4,5,20,3,18,27,21,33],
@@ -447,7 +447,7 @@ assert.equal(L.version, "0.9.77");
   thirdparty:[29,28,7,18,6,15,27,21,31],housing:[4,34,17,5,15,25,21,27,33],
   investment:[34,16,7,31,23,21,27,25,33],petlost:[5,4,21,20,18,3,27,23,33]
  };
- for(const [spread,ids] of Object.entries(spreadCases)){
+ for(const [spread,ids] of Object.entries(allSpreadPositionCases)){
   const report=L.interpret({question:"请分析这件事的具体发展和结果",domain:spread==="petlost"?"petlost":undefined,spread,cards:ids});
   assert.ok(report.eventModel,spread+" must have a spread-specific analysis model");
   assert.equal(report.eventModel.spread,spread);
