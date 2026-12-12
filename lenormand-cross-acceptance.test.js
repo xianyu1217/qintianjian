@@ -781,7 +781,8 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  const cards = Array.from({length:def.count},(_,i)=>(i%36)+1);
  const report = L.interpret({question:"桃花出现的地点在哪里？",spread,cards});
  assert.equal(report.intent,"location",spread+" must preserve location intent");
- assert.match(report.answer,/直接回答：/,spread+" must lead with a direct answer");
+ if(spread==="grand_tableau") assert.match(report.answer,/大牌阵地点判断/,spread+" must retain its independent Tableau location analysis");
+ else assert.match(report.answer,/直接回答：/,spread+" must lead with a direct answer");
  assert.match(report.answer,/优先核查|重点场景包括|场景线索/,spread+" must name real-world scenes");
  assert.match(report.answer,/家中|办公室|车站|咖啡馆|学校|商场|银行|朋友|工作场所|公共空间/,spread+" must contain concrete place descriptions");
 }
