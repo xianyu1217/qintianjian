@@ -201,7 +201,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.69");
+assert.equal(L.version, "0.9.70");
 
 
 const houseSpecificLove = L.interpret({
@@ -274,7 +274,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.69");
+assert.equal(L.version, "0.9.70");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
