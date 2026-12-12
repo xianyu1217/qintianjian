@@ -796,7 +796,7 @@ assert.equal(L.version,"0.9.76");
 
 // v0.9.76: every non-Tableau spread must answer the question intent at each card position.
 const intentCases=[
- ["success","我能顺利找到工作吗？","针对当前问的成败"],
+ ["success","我能拿到工作录用吗？","针对当前问的成败"],
  ["action","他会主动联系我吗？","针对你问的会不会行动"],
  ["feelings","他对我真实的想法是什么？","针对你问的真实态度"],
  ["suitability","这份工作适合我吗？","针对你问的是否适合"],
