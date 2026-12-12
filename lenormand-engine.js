@@ -147,6 +147,62 @@ function personPairMeaning(a,b,d){
  const detail=domainCardEvent(other,d);
  return (position)+(person.name+"这一当事方，"+detail+"。"+(domainFocus[d]||domainFocus.general)+"。");
 }
+
+Object.assign(domainPairRules.love,{
+ "9-20":"更像在朋友聚会、兴趣活动或公开社交场合遇到令人愉快的人；先有轻松交谈或被介绍认识，是否发展要看后续是否单独联系。",
+ "20-9":"先进入人群、活动或社交圈，再出现主动招呼、赞美或邀约；重点是活动结束后有没有继续约见。",
+ "28-27":"男性相关人物通过私信、短信或正式消息表达近况；消息本身明确，但是否代表进一步靠近仍要看后续行动。",
+ "27-28":"先出现一条消息或通知，随后才牵涉男性相关人物；更像通过共同事务、线上沟通或他人转达建立联系。"
+});
+Object.assign(domainPairRules.work,{
+ "14-19":"求职或工作安排需要经过单位制度、资历审核或正式流程；个人策略有用，但最终取决于组织规则。",
+ "19-14":"先进入公司、学校或机构的正式环境，再由具体岗位要求检验能力；要留意流程合规和职责边界。",
+ "27-15":"收到的通知涉及负责人、管理层或资源审批；核对是否有明确权限、薪酬和下一步安排。",
+ "15-27":"管理者或资源方主动给出消息、反馈或安排；若涉及录用，仍以书面条件和正式确认作为准信。"
+});
+Object.assign(domainPairRules.money,{
+ "23-34":"小额支出、手续费或持续漏损正在侵蚀现金流；逐笔检查订阅、账单、退款和隐性成本。",
+ "34-23":"先看到资金流入或账面余额，再发现支出、扣款或损耗；不要把毛收入当成最终可支配金额。",
+ "27-34":"付款通知、账单或转账信息出现；先核对金额、收款方和到账状态，避免只凭截图确认。",
+ "34-27":"资金安排转化为付款、回款或账单通知；需要确认款项是否真正发出或到账。"
+});
+Object.assign(domainPairRules.exam,{
+ "26-16":"通过教材、课程或线上资料补足知识结构，适合系统复习；资料来源和重点范围要先筛选。",
+ "16-26":"先接触课程、题库或网络资料，再进入具体知识点学习；信息很多时要防止只收藏、不练习。",
+ "26-23":"复习中存在零碎遗漏或知识点遗忘，容易在细节题上丢分；用错题和回顾清单补缺。",
+ "23-26":"先发现知识漏洞或复习遗漏，再回到教材、笔记和题目中补课；关键是把问题落实到具体章节。"
+});
+Object.assign(domainPairRules.car,{
+ "14-34":"购车决策受到预算、价格谈判或交易策略影响；要把车价、保险、税费和后续维护一起核算。",
+ "34-14":"先确定资金与预算，再进入比价、议价或贷款方案选择；不要因月供看似可承受而忽略总成本。",
+ "27-33":"车辆相关通知、检测报告或手续文件带来关键答案；逐项核对车况、产权和登记信息。",
+ "33-27":"找到解决购车问题的关键条件后，会通过正式通知、文件或明确回复落实；保留书面凭证。"
+});
+Object.assign(domainPairRules.home,{
+ "4-25":"居住安排可能涉及租约、购房合同或家庭长期约定；签字前核实产权、期限、违约和交接条款。",
+ "25-4":"先谈妥合同或长期约定，再落实到具体住所和入住安排；口头承诺不能替代合同审阅。",
+ "19-21":"房产手续受到审批、产权核验或机构规则限制；先查清限制来源，再判断是否值得继续。",
+ "21-19":"先遇到手续或制度门槛，后续需要通过房管、银行或相关机构处理；预留补件和等待时间。"
+});
+Object.assign(domainPairRules.travel,{
+ "3-27":"异地行程或交通安排通过消息、订单或通知确认；核对日期、站点、证件和改签规则。",
+ "27-3":"先收到行程信息或邀约，再发生跨区移动、旅行或出差；确认交通与住宿是否真正预订。",
+ "21-17":"原定路线或计划遇到阻碍，之后可能需要改道、改期或调整目的地；预留替代方案。",
+ "17-21":"行程或环境变化随后带来新的门槛，例如交通接驳、入住时间或临时限制；别只看计划变更本身。"
+});
+Object.assign(domainPairRules.lost,{
+ "4-23":"物品可能留在家中熟悉区域，却被杂物、收纳或日常物品遮住；先查抽屉、柜边、袋中和常用台面。",
+ "23-4":"先出现遗漏或放错位置，随后线索指向家中固定空间；回想最后一次使用后经过的房间和收纳点。",
+ "27-20":"失物线索可能来自公共场所的通知、失物招领或现场人员；联系场馆服务台并提供清晰特征。",
+ "20-27":"先在商场、车站、餐厅等公共场所留下线索，之后通过公告、电话或失物招领获得消息。"
+});
+Object.assign(domainPairRules.investment,{
+ "16-7":"线上信息或市场观点夹杂复杂利益与选择性披露；交叉核对原始公告，不跟随单一消息源。",
+ "7-16":"先遇到结构复杂或动机不明的交易信息，再通过网络传播扩大影响；警惕传言、营销和利益冲突。",
+ "25-34":"投资交易涉及协议、锁定期或资金绑定；先确认退出限制、费用和违约条款。",
+ "34-25":"资金投入后受到合同或交易约定约束；确认赎回、结算和退出路径是否可执行。"
+});
+
 function domainPairMeaning(a,b,d){const rules=domainPairRules[d],curated=rules&&rules[a.id+"-"+b.id];return curated||personPairMeaning(a,b,d)||null;}
 function domainCardEvent(c,d){
  const frame=domainCardEventFrames[d];
@@ -540,6 +596,53 @@ for (const [domain, additions] of Object.entries({
   "16-31-34":"市场方向或预期先出现正面信号，随后表现为账面收益或资金流入；只有完成卖出、结算并到账才算兑现。"
  }
 })) Object.assign(domainTripletRules[domain] ||= {}, additions);
+
+
+Object.assign(domainTripletRules.love,{
+ "20-9-27":"先进入聚会、课程或公开活动等人群场景，随后出现轻松互动或邀约，最后通过私信、联系方式或后续消息延续；更像先在现实场合认识，再转到线上联系。",
+ "27-9-20":"先收到邀请或活动消息，之后在聚会、展览、课程等公共场合见面；关系机会来自实际赴约，而不是只停留在线上聊天。",
+ "28-6-27":"男性相关人物的态度或信息目前不够明朗，之后可能发来试探性消息；这表示有沟通窗口，但不能直接认定他已经决定推进关系。"
+});
+Object.assign(domainTripletRules.work,{
+ "14-19-27":"先准备求职策略或工作方案，再进入单位审核、面试或正式流程，最后等待机构通知；成败关键在资格匹配和流程反馈。",
+ "19-21-27":"先进入正式机构流程，中途遇到审批、名额或制度门槛，通知因此延后；后续仍可能有答复，但需要补件或等待审核。",
+ "27-15-35":"先收到负责人或管理层的反馈，随后落实资源、权限或岗位安排，最终才有机会形成稳定职位；确认书面职责与薪酬后再视为落地。"
+});
+Object.assign(domainTripletRules.money,{
+ "34-23-27":"先有资金流动或收入记录，随后发现扣款、费用或损耗，最后通过账单或通知查明原因；应先对账再判断净收入。",
+ "27-34-23":"先收到付款或回款信息，资金随后发生流动，但仍有费用、扣款或损耗；核对实际到账金额与后续支出。",
+ "15-34-33":"先有资源方、管理者或较大资金介入，再落实资金安排，最后找到关键解决方案；确认资金来源和条件，避免把意向当成到账。"
+});
+Object.assign(domainTripletRules.exam,{
+ "26-23-31":"先暴露知识漏洞或复习遗漏，经过针对性补强后，成绩或临场表现有改善空间；关键在是否真正完成错题复盘。",
+ "16-26-31":"先通过课程、题库或线上资料建立复习方向，再落实到知识点掌握，最后较容易体现为正面成绩；练习反馈比资料数量更重要。",
+ "26-21-27":"先遇到知识难点或备考瓶颈，导致考试结果、成绩通知或流程出现延迟；需要确认是能力问题还是成绩公布安排。"
+});
+Object.assign(domainTripletRules.car,{
+ "15-34-27":"先由卖家、经办人或资源方提出条件，随后核对预算和付款安排，最后出现合同、订单或手续通知；成交前必须验车并确认产权。",
+ "34-21-33":"资金或贷款安排先受到限制，之后找到解决条件或替代方案；是否能买成取决于资金缺口能否真实补齐。",
+ "27-33-17":"先收到车辆或手续相关消息，再确认关键条件，之后进入提车、过户或车辆交接安排；核对实际交付日期与登记手续。"
+});
+Object.assign(domainTripletRules.home,{
+ "4-21-25":"先看中住所或确定居住方向，中途发现房屋条件、产权或资金门槛，最后需要通过合同条款解决；签约前做独立核验。",
+ "34-19-25":"先安排购房或租房资金，再经过银行、房管或机构审核，最后落实合同；资金证明与产权材料是关键。",
+ "25-17-4":"先签订或确认居住约定，随后发生搬迁或安排变化，最后落实到新住所；注意交接清单、押金和入住日期。"
+});
+Object.assign(domainTripletRules.travel,{
+ "27-3-21":"先收到出行或订单消息，随后进入路途安排，但交通、证件或衔接环节出现阻碍；提前准备替代路线。",
+ "3-17-27":"先发生跨区移动或旅行计划变化，之后通过消息确认新的时间、地点或接驳安排；及时核对最新通知。",
+ "17-21-27":"行程先出现调整，中途遇到交通或手续限制，最后等待新的通知或确认；不要按旧计划直接出发。"
+});
+Object.assign(domainTripletRules.lost,{
+ "23-4-27":"先出现遗漏或放错，线索指向家中固定区域，之后可能通过查找记录、家人询问或消息获得确认；从最近使用点逆向排查。",
+ "20-27-33":"先在公共场所留下失物线索，之后通过工作人员或失物招领获得消息，最终找到关键核实方向；尽快联系场地方。",
+ "3-17-21":"物品可能在移动、换乘或搬动过程中离开原位，之后落在不易进入或被遮挡的区域；沿途逐站核查，不宜只在家中寻找。"
+});
+Object.assign(domainTripletRules.investment,{
+ "16-7-21":"先接触市场信息或线上观点，随后发现利益结构复杂，最终形成流动性或退出障碍；独立核验信息与赎回条件。",
+ "27-33-34":"先收到公告或正式信息，再确认交易关键条件，随后资金才可能流动；以成交、结算和到账记录为准。",
+ "34-21-10":"资金先受到流动性限制，之后出现突然的切断、止损或交易变化；事先设定可承受损失和退出纪律。"
+});
 
 function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
 function tripletRead(a,b,c,d,index,spread){
@@ -3109,5 +3212,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.77",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.78",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
