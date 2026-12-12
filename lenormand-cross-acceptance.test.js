@@ -696,3 +696,30 @@ for (const spread of nonLineEventSpreads) {
     spread + " must not inherit the dedicated 3/5/7 line event model");
 }
 assert.equal(L.version, "0.9.71");
+
+
+// v0.9.71: domain-curated three-card sequences must be ordered, concrete, and field-specific.
+const curatedTripletCases = [
+  ["love", [28, 24, 25], /情感|好感|关系承诺/],
+  ["work", [14, 19, 27], /工作策略|机构制度|正式通知/],
+  ["money", [23, 34, 36], /现金流|债务|固定支出/],
+  ["exam", [26, 11, 33], /知识储备|反复训练|解题方法/],
+  ["car", [3, 10, 27], /异地车源|突发变更|改期/],
+  ["home", [15, 21, 25], /购房资金|贷款条件|合同约定/],
+  ["travel", [3, 10, 27], /远行|突发变更|改期/],
+  ["lost", [4, 21, 23], /固定住所|隔开|杂物遮挡/],
+  ["investment", [26, 7, 21], /研究资料|信息不透明|退出障碍/]
+];
+for (const [domain, ids, pattern] of curatedTripletCases) {
+  const [a,b,c] = ids.map(id => L.cards[id-1]);
+  const forward = L.tripletRead(a,b,c,domain,0,"three");
+  const reverse = L.tripletRead(c,b,a,domain,0,"three");
+  assert.equal(forward.source, "domain-curated", domain + " must use its own curated three-card rule");
+  assert.match(forward.reading, pattern, domain + " must describe a concrete domain event");
+  assert.notEqual(forward.reading, reverse.reading,
+    domain + " must change its event interpretation when the three-card order is reversed");
+}
+const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
+assert.notMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
+  "love-specific triplet language must not leak into a work reading");
+assert.equal(L.version, "0.9.71");
