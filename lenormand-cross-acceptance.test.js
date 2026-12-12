@@ -201,7 +201,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.71");
+assert.equal(L.version, "0.9.72");
 
 
 const houseSpecificLove = L.interpret({
@@ -274,7 +274,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.71");
+assert.equal(L.version, "0.9.72");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -432,7 +432,7 @@ assert.equal(L.version, "0.9.71");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.71");
+ assert.equal(L.version,"0.9.72");
 
 
 // Each spread must summarize according to its own layout and responsibilities,
@@ -480,7 +480,7 @@ assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].posit
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
 assert.match(gridRegression.scenario,/中排把已经发生/);
-assert.equal(L.version,"0.9.71");
+assert.equal(L.version,"0.9.72");
 
 
  // v0.9.62: third-party evidence must be position-specific and independently corroborated.
@@ -507,7 +507,7 @@ assert.equal(L.version,"0.9.71");
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.corroboratedPattern,true);
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.proofRequired,true);
  assert.match(corroboratedThirdParty.spreadAnalysis.verdict,/值得谨慎核实/);
- assert.equal(L.version,"0.9.71");
+ assert.equal(L.version,"0.9.72");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -615,7 +615,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.71");
+ assert.equal(L.version,"0.9.72");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
 
@@ -657,7 +657,7 @@ assert.equal(L.classifyPersonRole(L.cards[28],{question:"这位卖家会按时�
 assert.equal(L.classifyPersonRole(L.cards[27],{question:"我的工作进展如何？",domain:"work",position:"同事"}).role,"colleague");
 
 
-// v0.9.71: the dedicated line-spread event model must be exposed at the report root.
+// v0.9.72: the dedicated line-spread event model must be exposed at the report root.
 // Previously it existed inside spreadAnalysis but the public report hard-coded eventModel:null,
 // so consumers could not render the actual spread-specific event progression.
 for (const spread of ["three", "five", "seven"]) {
@@ -695,10 +695,10 @@ for (const spread of nonLineEventSpreads) {
   assert.equal(report.eventModel, null,
     spread + " must not inherit the dedicated 3/5/7 line event model");
 }
-assert.equal(L.version, "0.9.71");
+assert.equal(L.version, "0.9.72");
 
 
-// v0.9.71: domain-curated three-card sequences must be ordered, concrete, and field-specific.
+// v0.9.72: domain-curated three-card sequences must be ordered, concrete, and field-specific.
 const curatedTripletCases = [
   ["love", [28, 24, 25], /情感|好感|关系承诺/],
   ["work", [14, 19, 27], /工作策略|机构制度|正式通知/],
@@ -722,4 +722,24 @@ for (const [domain, ids, pattern] of curatedTripletCases) {
 const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
 assert.doesNotMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
   "love-specific triplet language must not leak into a work reading");
-assert.equal(L.version, "0.9.71");
+assert.equal(L.version, "0.9.72");
+
+
+// v0.9.72: romance spread position 3 is a concrete meeting-place answer, not a generic card definition.
+const romanceCross = L.interpret({
+  question: "我的桃花会在哪里出现？",
+  spread: "romance",
+  cards: [17, 9, 36, 28, 12, 21, 24]
+});
+assert.match(romanceCross.positions[2].reading, /单位办公室|学校／培训机构|办事大厅|项目现场/);
+assert.match(romanceCross.answer, /桃花出现地点|责任、任务|先谈正事/);
+assert.doesNotMatch(romanceCross.positions[2].reading, /责任、负担、考验、义务与压力与压力/);
+const romanceGarden = L.interpret({
+  question: "我会在哪里遇到桃花？",
+  spread: "romance",
+  cards: [17, 9, 20, 28, 12, 21, 24]
+});
+assert.match(romanceGarden.positions[2].reading, /商场活动|展会|音乐节|社团活动|社区节庆/);
+assert.notEqual(romanceCross.positions[2].reading, romanceGarden.positions[2].reading,
+  "the romance location slot must produce card-specific real-world scenes");
+assert.equal(L.version, "0.9.72");
