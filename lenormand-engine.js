@@ -2372,8 +2372,132 @@ function cardMeaningDepth(c,d){
  return "牌意深层："+event+"；判断时还要核实："+p[3]+"。";
 }
 
+
+function cardSceneDetail(c,d,role,label,spread,index){
+ const event=domainCardEvent(c,d);
+ const scenes={
+ 1:"事情往往从一条主动发出的消息、临时通知或突然的邀约开始；可能原本只是问一句近况、确认一件小事，后来才延伸出更多交流。",
+ 2:"更像短暂、顺路或偶然发生的接触，例如排队、临时停留、路过同一家店，机会出现得快，是否延续要看双方有没有接着联系。",
+ 3:"容易牵涉路程、跨区、旅行、外地资源或线上远距离联系；现实中可能先隔着距离沟通，再安排见面或交接。",
+ 4:"事情落在熟悉、固定的生活空间，例如家中、住处附近、家庭安排或长期使用的场所；常常不是陌生环境，而是日常轨迹里发生。",
+ 5:"进展偏慢，常见于长期积累、反复照料或固定习惯；例如持续练习、长期合作、反复去同一个地方，结果靠时间慢慢形成。",
+ 6:"关键在信息不完整或环境不明朗；例如地址没说清、安排临时变化、对方表达含糊，容易出现误会，需要把细节问清楚。",
+ 7:"事情可能绕着复杂人际、利益关系或不够直接的沟通展开；例如有人没有把话说全、关系边界不清，不能仅凭猜测认定恶意。",
+ 8:"代表一个阶段结束、旧安排取消或暂时停下来；现实中可能先告一段落、清理旧问题，之后才有新的空间。",
+ 9:"容易通过邀请、聚会、庆祝、休闲或令人愉快的活动出现；例如朋友约饭、生日活动、展览或一次轻松的见面。",
+ 10:"变化来得突然，可能临时取消、改期、转向或迅速作出决定；需要留意突发消息和最后一刻的安排调整。",
+ 11:"容易反复、争执、忙碌或重复处理同一件事；现实中可能多次沟通同一个问题，或在训练、工作、讨论中反复碰面。",
+ 12:"重点是交流和消息往来，例如电话、语音、群聊、会议、讨论或朋友间传话；信息传递本身会影响事情走向。",
+ 13:"带有新手、刚开始或尚未成熟的意味；例如新课程、新岗位、新圈子或刚建立的联系，仍处在试探和熟悉阶段。",
+ 14:"需要观察策略、利益和实际动机；例如先试探条件、比较成本，或对方说法比较谨慎，不能只听表面承诺。",
+ 15:"涉及资源、保护、权力或较有分量的人；现实中可能是负责人、管理者、出资方，或能够决定资源分配的人。",
+ 16:"常通过网络、公开平台、线上社群或远程渠道展开；可能先看到信息、关注动态、线上沟通，再转为线下行动。",
+ 17:"生活轨迹或原有安排发生变化后出现机会；例如换工作、搬家、加入新社群、调整通勤路线或开始新的活动。",
+ 18:"熟人、朋友、同事或长期信任关系容易成为连接点；例如朋友介绍、同事牵线、熟人帮忙，或由已有关系带来机会。",
+ 19:"偏正式机构、制度或有明确规则的环境；例如公司、学校、银行、医院、政府窗口或需要登记审批的场所。",
+ 20:"偏开放公共空间和人群聚集的地方；例如社区活动、商场、展会、公开课程、社团聚会或大型活动。",
+ 21:"存在距离、门槛或进入条件；例如交通不便、审批排队、时间冲突、场地受限，事情不是完全没机会，而是推进不轻松。",
+ 22:"面临选择、比较或路线分岔；例如同时出现几个方案、不同邀约或多个渠道，需要决定把时间和资源放在哪里。",
+ 23:"容易被忽略的小问题持续消耗；例如遗漏物品、零碎支出、重复返工、消息漏看或疲惫导致效率下降。",
+ 24:"由真实好感、喜欢、兴趣或情绪吸引推动；例如因为共同爱好、欣赏对方、氛围合拍而愿意多接触。",
+ 25:"涉及持续约定、承诺、合同或固定关系；现实中会出现明确约时间、确认合作、建立规则或讨论关系定位。",
+ 26:"有尚未公开或需要进一步了解的信息；例如查资料、看文件、学习培训、私下沟通，暂时还不能掌握全部情况。",
+ 27:"关键线索通常以文字或通知出现，例如私信、邮件、合同、订单、账单、成绩通知或正式书面消息。",
+ 28:"可能有男性相关人物参与，但身份必须看问题和牌位；他可能是对象、同事、客户、负责人或普通经手人，不能只凭牌面定身份。",
+ 29:"可能有女性相关人物参与，但身份必须看问题和牌位；她可能是问卜者、对象、同事、客户、负责人或普通经手人，不能只凭牌面定身份。",
+ 30:"偏成熟、稳定、讲究分寸和长期相处；例如较正式的饭局、固定社群、长辈介绍或需要慢慢建立信任的关系。",
+ 31:"事情容易在公开、明朗、白天或条件较好的情况下推进；例如公开活动、当面确认、结果公布或事情终于被看见。",
+ 32:"容易受到情绪、氛围、评价或外界观感影响；例如在意别人怎么看、夜间交流、公开形象或情绪起伏影响判断。",
+ 33:"出现关键入口、解决办法或打开局面的机会；例如找到联系人、补齐材料、拿到许可、有人帮忙协调，事情因此继续推进。",
+ 34:"涉及金钱、消费、交易、收入或资源交换；现实中要核对金额、付款方式、费用和双方承担的成本。",
+ 35:"偏固定日常、长期工作或稳定重复的环境；例如办公室、门店、固定通勤路线、长期合作单位或经常去的场所。",
+ 36:"事情带有责任、压力、任务或不得不处理的现实负担；例如单位任务、手续、课程要求、家庭责任或共同承担的工作。"
+ };
+ const detail=scenes[c.id]||"这张牌对应的现实事件是"+event+"，需要结合具体牌位看它发生在哪个环节。";
+ const frames={
+  love:{
+   location:"相识场景可以落到现实生活轨迹中：先留意这类活动或场所里是否出现重复碰面、朋友牵线或主动搭话，再看是否发展为单独联系。",
+   person:"人物线索不等于身份结论。观察对方在互动中承担什么角色、是否单独联系、是否愿意持续投入，再判断是普通熟人还是感情对象。",
+   action:"把行动落实为看得见的行为：主动发消息、提出见面、兑现邀约，或在忙碌后仍主动续上交流。只有口头好感还不算真正推进。",
+   outcome:"关系结果要看互动是否从偶尔聊天变成稳定联系、单独约见和明确表达；若一直停在礼貌回应，就还没有进入稳定关系。",
+   risk:"容易卡在误会、顾虑、时间不合或一方忽冷忽热。比如聊得热络却迟迟不约见，或每次都是你主动开启话题。",
+   trigger:"转折通常来自一次主动邀约、朋友介绍、共同活动或一条把话题接下去的消息；留意谁先把线上互动变成现实见面。"
+  },
+  work:{
+   opportunity:"机会可能先表现为岗位信息、熟人推荐、招聘方回复或项目负责人愿意进一步沟通；接下来要看是否安排面试、试工或正式流程。",
+   action:"真正推进可能是HR再次联系、负责人约谈、要求补材料或安排复试；仅仅查看简历或口头说有机会，还不等于录用。",
+   contract:"要落实到书面offer、劳动合同、岗位职责、薪资、试用期和入职日期，逐项核对，不要只凭口头承诺。",
+   outcome:"最后以正式录用通知、合同签署和实际入职为准；面试顺利只是过程进展，不等于岗位已经确定。",
+   risk:"常见卡点是审批等待、职责模糊、薪资条件变化或招聘方迟迟不给明确答复。"
+  },
+  money:{
+   collection:"现实中可能先收到付款通知、对方说已安排转账，或财务表示正在处理；最终必须核对银行实际入账和金额。",
+   expense:"需要把维修、手续费、分期、日常扣款或反复购买等隐性支出算进去，避免只看表面收入。",
+   outcome:"以钱是否真正到账、债务是否减少、扣除费用后还剩多少为准；报价、承诺和待入账都不等于可用现金。",
+   risk:"容易出现回款拖延、临时支出增加或资金被占用；先保留必要现金，不要提前把未到账的钱花出去。"
+  },
+  exam:{
+   support:"有利进展会体现在模拟题正确率提高、错题减少、薄弱章节能独立做出来，而不只是看书时觉得理解了。",
+   risk:"问题可能表现为知识点混淆、粗心失分、时间分配不当或遇到陌生题型；把错题按原因归类更容易找到突破口。",
+   outcome:"最终看正式考试能否在规定时间内独立完成题目，以及成绩是否达到目标；复习顺利不能直接等同于通过。"
+  },
+  car:{
+   opportunity:"车源机会可能来自找到符合预算的车型、卖方愿意提供记录或安排试驾；接下来应做独立检测和总价比较。",
+   contract:"进入签约时要核对车价、贷款利率、手续费、保险、质保、过户和交车日期，所有口头优惠都要写清楚。",
+   outcome:"以车况验收、付款完成、过户成功和实际交车为准；谈妥价格或付订金都不等于交易完成。",
+   risk:"要特别留意事故维修记录、隐藏费用、贷款总成本和交付拖延，不要在核验前支付不可退定金。"
+  },
+  home:{
+   contract:"落实环节包括产权核验、贷款审批、租售合同、付款节点和房屋交接清单；看房满意不等于手续没有问题。",
+   outcome:"最终以签约、审批、付款和交接完成为准；如果是搬家，还要看是否真正入住并解决维修与物业事项。",
+   risk:"需要核对产权、维修、邻里环境、物业费用和合同责任，避免入住或付款后才发现问题。"
+  },
+  investment:{
+   risk:"风险要落实到仓位过大、流动性不足、费用侵蚀或退出条件不清；先设定最大可承受损失，再考虑投入。",
+   outcome:"最后以实际盈亏、资金是否能够取回和是否按计划退出为准，浮盈或宣传回报不能代替已实现收益。",
+   support:"有利条件应当有资料、数据、资金安排或明确退出路径支撑，不能只凭市场传闻或短期情绪。"
+  },
+  travel:{
+   risk:"现实中要检查交通衔接、证件、预订和天气等因素，给换乘和办理手续留出缓冲。",
+   outcome:"以是否顺利出发、关键交通能否衔接、主要行程是否完成为准；同时准备改签和备用路线。"
+  },
+  lost:{
+   location:"把线索落实到具体排查动作：先查最后使用地点，再查包袋夹层、衣物口袋、桌面抽屉、车内缝隙和临时放置处，每查完一处就做记录。",
+   person:"联系最后一起出行、帮忙收拾或接触过物品的人，具体问有没有移动、代收或放进其他容器，不要先认定是谁拿走。",
+   outcome:"找回与否要以实物重新拿到手为准；发现相似物品或听到线索，都还需要现场确认。"
+  },
+  petlost:{
+   location:"优先实地查看楼道、车底、绿化带、储物间、车库和安静遮蔽处，并从最后出现地点向外分区搜索；这不是精确坐标。",
+   person:"询问邻居、保安、商户、兽医和救助组织是否看见或暂时收留，同时发布清晰照片和联系方式。",
+   outcome:"以宠物被实际找到并确认安全为准；同步查看监控、目击信息并重复搜索，不要只依赖牌面定位。"
+  }
+ };
+ const frame=frames[d]||{};
+ const roleText=frame[role]||(
+  role==="location"?"这张牌给出的是优先寻找的环境类型，不是精确地址；把它与相邻牌结合，缩小到现实中可检查的地点。":
+  role==="person"?"人物身份要由问题、牌位和周围牌共同确定；不要仅凭男人牌或女人牌判断是谁。":
+  role==="action"?"重点观察是否出现主动联系、安排、提交、付款或其他可核实的动作，不能把想法当作行动。":
+  role==="outcome"?"最终要以现实中可验证的结果为准，而不是把过程中的好消息当成已经完成。":
+  role==="risk"?"这一步可能出现条件不齐、时间拖延或信息反复；先找出真正卡住的环节。":
+  role==="support"||role==="opportunity"?"有利条件要落实为可用的人脉、资料、资金、机会或明确安排，才算真正发挥作用。":
+  role==="trigger"?"事情的转折点通常是一条消息、一次邀约、一项手续或一个人主动协调；留意它是否真正发生。":
+  "这一步会通过具体的人、消息、安排或现实条件表现出来，结合前后牌确认它如何影响事情。"
+ );
+ const example=d==="love"&&role==="location"?"例如你先在常去的课程、工作单位或朋友组织的活动里和某人碰面，起初只聊活动本身，之后才互加联系方式。":
+ d==="work"&&role==="action"?"例如招聘方先让你补交资料，再安排负责人面谈，最后才发正式通知。":
+ d==="money"&&role==="collection"?"例如对方发来付款截图后，你仍要等银行流水显示实际到账。":
+ d==="car"&&role==="contract"?"例如销售把报价和贷款方案发来，你逐项核对后再决定是否签约。":
+ d==="exam"&&role==="outcome"?"例如模拟成绩看似不错，仍要用限时整卷确认能否稳定达到目标分数。":
+ d==="lost"&&role==="location"?"例如先查最后放置的桌面，再检查包的夹层、衣服口袋和车内缝隙。":
+ d==="petlost"&&role==="location"?"例如从楼道开始，逐段查看车底、绿化带和储物空间，并请邻居留意。":
+ "例如先出现一个具体接触或安排，再根据后续是否兑现判断事情有没有真正往前走。";
+ return "现实场景："+detail+" "+roleText+" "+example;
+}
+
 function positionSceneExpansion(c,d,label,spread,index,q){
- const role=positionRole(label,spread,index),event=domainCardEvent(c,d);
+ const role=positionRole(label,spread,index);
+ return cardSceneDetail(c,d,role,label,spread,index);
+ const event=domainCardEvent(c,d);
  const domainScenes={
   love:{
    neutral:"现实中可能表现为你们在日常聊天、共同活动或熟悉圈子里逐渐增加接触。起初未必带着明确目的，可能只是顺手回应、聊几句近况，之后才看出彼此是否有继续了解的意愿。",
@@ -2880,5 +3004,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.73",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.74",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
