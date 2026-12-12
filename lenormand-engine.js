@@ -710,7 +710,7 @@ function tableau(cs,d,opts){
   const fast=tempos.filter(c=>c.tempo==="快").length,slow=tempos.filter(c=>c.tempo==="慢").length;
   intentConclusion=fast>slow?"关键领域宫位的快节奏牌较多，事件可能先由消息、邀约或手续触发；观察近期动静，但不能据此精确到某一天。":slow>fast?"关键领域宫位的慢节奏牌较多，推进更偏渐进，可能需要等待现实条件成熟或障碍解除。":"时间信号不集中，暂不宜给出具体日期；以关键消息、手续推进或阻碍松动作为观察节点。";
  }else if(intent==="suitability")intentConclusion=keyRisks.length>keySupports.length?"目前不宜只看机会面，关键宫位的风险信号多于支持信号；先核查"+keyRisks.slice(0,3).map(x=>x.impactNote).join("、")+"。":keySupports.length>keyRisks.length?"条件面相对有利，但仍要把"+keySupports.slice(0,3).map(x=>x.impactNote).join("、")+"落实到现实核验。":"支持与风险接近，适合先补齐信息、核算成本，再决定是否推进。";
- else if(intent==="location")intentConclusion=d==="petlost"?"大牌阵只能提供搜索方向，不能定位宠物的精确位置。优先核查最后出现地点周边、熟悉藏身环境及邻里目击线索，并联系兽医和收容机构。":"位置线索应以相关环境牌及其邻近牌为主，按可核实的地点逐一排查，不把象征当作精确地址。";
+ else if(intent==="location"){const sceneCards=keyHouses.slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,6);intentConclusion="大牌阵地点判断：优先按关键宫位和人物周围的实际环境排查，不把象征当成精确地址。重点场景包括："+sceneCards.map(x=>x.house+"宫「"+x.houseTheme+"」落"+x.occupant+"，可先查"+realWorldScene(cs[x.house-1],d)).join("；")+"。"+(d==="petlost"?"同时从最后出现地点向外分区搜索，联系邻居、商户、兽医和收容机构。":"再用镜像、骑士跳位与相邻牌交叉缩小范围，并结合真实活动路线核实。");}
  else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
  else if(intent==="thirdparty"){
   const thirdpartyHouses=relationHouses.filter(h=>[7,12,20,26,27,32].includes(h.house)&&[6,7,12,20,26,27,32].includes(h.occupantId));
