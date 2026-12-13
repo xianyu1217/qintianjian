@@ -1019,8 +1019,13 @@ function tableau(cs,d,opts){
  ];
  const actionEvidenceByPosition=new Map();
  for(const ref of actionEvidenceRefs){if(!actionEvidenceByPosition.has(ref.position))actionEvidenceByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionEvidenceByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
- const actionEvidenceLedger=[...actionEvidenceByPosition.values()];
- const actionEvidenceAudit=["人物周围","人物镜像","骑士跳位","领域宫位","人物行列"].map(channel=>({channel,uniquePositions:actionEvidenceLedger.filter(x=>x.channels.length===1&&x.channels[0]===channel).map(x=>x.position)}));
+ const actionEvidenceLedger=[...actionEvidenceByPosition.values()].map(item=>{
+  const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0})).sort((a,b)=>b.weight-a.weight);
+  const primary=ranked[0]||{channel:"未分类",weight:0};
+  return {...item,primaryChannel:primary.channel,weight:primary.weight,corroboratedBy:item.channels.filter(channel=>channel!==primary.channel),weightedContribution:primary.weight};
+ });
+ const actionEvidenceWeightScore=actionEvidenceLedger.reduce((sum,item)=>sum+item.weightedContribution,0);
+ const actionEvidenceAudit=["人物周围","人物镜像","骑士跳位","领域宫位","人物行列"].map(channel=>({channel,uniquePositions:actionEvidenceLedger.filter(x=>x.channels.length===1&&x.channels[0]===channel).map(x=>x.position),referencedPositions:actionEvidenceLedger.filter(x=>x.channels.includes(channel)).map(x=>x.position)}));
  const actionEvidenceChannels=actionEvidenceAudit.filter(x=>x.uniquePositions.length>0).length;
  const actionBlockRefs=[
   ...targetPassive.map(x=>({channel:"人物周围",position:x.position,cardId:x.id})),
@@ -1028,13 +1033,18 @@ function tableau(cs,d,opts){
  ];
  const actionBlockByPosition=new Map();
  for(const ref of actionBlockRefs){if(!actionBlockByPosition.has(ref.position))actionBlockByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionBlockByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
- const actionBlockLedger=[...actionBlockByPosition.values()];
- const actionBlockChannels=["人物周围","领域宫位"].filter(channel=>actionBlockLedger.some(x=>x.channels.length===1&&x.channels[0]===channel)).length;
+ const actionBlockLedger=[...actionBlockByPosition.values()].map(item=>{
+  const ranked=item.channels.map(channel=>({channel,weight:channel==="领域宫位"?3:2})).sort((a,b)=>b.weight-a.weight);
+  const primary=ranked[0]||{channel:"未分类",weight:0};
+  return {...item,primaryChannel:primary.channel,weight:primary.weight,corroboratedBy:item.channels.filter(channel=>channel!==primary.channel),weightedContribution:primary.weight};
+ });
+ const actionBlockWeightScore=actionBlockLedger.reduce((sum,item)=>sum+item.weightedContribution,0);
+ const actionBlockChannels=["人物周围","领域宫位"].filter(channel=>actionBlockLedger.some(x=>x.channels.includes(channel))).length;
  const targetSignalScore=targetCards.reduce((n,x)=>n+(signal.active.includes(x.id)?(x.direction==="左"||x.direction==="右"?2:1):signal.passive.includes(x.id)?-1:0),0);
  const actionSubjectLabel=/客户|顾客|买家|卖家|甲方|乙方|交易对手|委托方/.test(opts.question||"")?"客户／交易对手":d==="work"?"工作经办方／招聘管理方":d==="investment"?"交易执行方":"相关执行方";
- const actionDomainText=actionBlockLedger.length>0?actionSubjectLabel+"的实际行动受到流程、资金或执行阻碍牵制；目前不能把意向当成已经付款、签约或交付。":actionEvidenceChannels>0?actionSubjectLabel+"的行动线索在领域宫位中出现，但仍需看到明确回复、付款、签约或交付，才算真正落实。":actionSubjectLabel+"是否采取实际行动，当前缺少足够的领域宫位证据；不能仅凭男人牌或女人牌的性别推定行动主体。";
+ const actionDomainText=actionBlockWeightScore>actionEvidenceWeightScore?actionSubjectLabel+"的实际行动受到流程、资金或执行阻碍牵制；目前不能把意向当成已经付款、签约或交付。":actionEvidenceWeightScore>actionBlockWeightScore?actionSubjectLabel+"的行动支持证据强于阻碍证据，但仍须看到明确回复、付款、签约或交付，才算真正落实。":actionEvidenceWeightScore>0||actionBlockWeightScore>0?actionSubjectLabel+"的行动支持与阻碍力量接近，暂时不能把意向当成已经落实。":actionSubjectLabel+"是否采取实际行动，当前缺少足够的领域宫位证据；不能仅凭男人牌或女人牌的性别推定行动主体。";
  const targetAnalysis={
-  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,evidenceChannels:actionEvidenceChannels,blockChannels:actionBlockChannels,evidenceAudit:actionEvidenceAudit,physicalEvidenceLedger:actionEvidenceLedger,blockEvidenceLedger:actionBlockLedger,mirrorSignals:actionMirrorCards,knightSignals:actionKnightCards,houseSignals:actionHouseCards.map(x=>({house:x.house,card:x.occupant})),signals:targetCards.map(x=>x.card),text:d!=="love"?actionDomainText:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":actionEvidenceChannels>=2&&actionBlockLedger.length===0?"对方周围、镜像／骑士或消息行动宫位至少有两条独立线索互相呼应，存在主动联系或推进的条件；仍须以实际联系、邀约或明确答复为准。":actionBlockChannels>0?"对方行动线索同时受到停滞牌或阻碍宫位牵制，短期更像观望、拖延或行动受限，不能把有想法当成会行动。":"对方行动线索尚未形成多通道呼应，暂时不能断定会主动行动。"},
+  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,evidenceChannels:actionEvidenceChannels,blockChannels:actionBlockChannels,evidenceWeightScore:actionEvidenceWeightScore,blockWeightScore:actionBlockWeightScore,netEvidenceWeight:actionEvidenceWeightScore-actionBlockWeightScore,evidenceAudit:actionEvidenceAudit,physicalEvidenceLedger:actionEvidenceLedger,blockEvidenceLedger:actionBlockLedger,mirrorSignals:actionMirrorCards,knightSignals:actionKnightCards,houseSignals:actionHouseCards.map(x=>({house:x.house,card:x.occupant})),signals:targetCards.map(x=>x.card),text:d!=="love"?actionDomainText:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":actionEvidenceWeightScore>actionBlockWeightScore&&actionEvidenceChannels>=2?"对方周围、镜像／骑士或消息行动宫位至少有两条独立线索互相呼应，存在主动联系或推进的条件；仍须以实际联系、邀约或明确答复为准。":actionBlockWeightScore>actionEvidenceWeightScore?"对方行动线索受到停滞牌或阻碍宫位牵制，短期更像观望、拖延或行动受限，不能把有想法当成会行动。":"对方行动支持与阻碍证据接近，尚未形成足以确认主动行动的优势，暂时不能断定会主动行动。"},
   feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
  };
  let intentConclusion="";
@@ -3465,5 +3475,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.96",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.97",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
