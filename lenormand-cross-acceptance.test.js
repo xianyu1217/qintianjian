@@ -1114,7 +1114,7 @@ const domainActionChecks = [
   ["money","付款方会把钱打过来吗？","款项实际到账"],
   ["car","卖方会按时交车吗？","贷款审批"],
   ["work","招聘方会给我正式通知吗？","招聘流程"],
-  ["investment","交易执行方会完成结算吗？","市场条件"],
+  ["investment","交易执行方会完成结算吗？","结算到账"],
   ["home","中介会推进签约吗？","现实流程与执行条件"]
 ];
 for (const [domain,question,expected] of domainActionChecks) {
