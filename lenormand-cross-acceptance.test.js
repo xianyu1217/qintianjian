@@ -1111,7 +1111,7 @@ assert.equal(L.version,"0.9.99");
 // v0.9.99: role proximity must use the nearest relevant house, and action
 // conclusions must identify domain-specific real-world completion criteria.
 const domainActionChecks = [
-  ["money","付款方会把钱打过来吗？","资金周转"],
+  ["money","付款方会把钱打过来吗？","款项实际到账"],
   ["car","卖方会按时交车吗？","贷款审批"],
   ["work","招聘方会给我正式通知吗？","招聘流程"],
   ["investment","交易执行方会完成结算吗？","市场条件"],
