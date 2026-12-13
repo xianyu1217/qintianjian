@@ -964,7 +964,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
   assert.ok(item.position>=1&&item.position<=36,"evidence must point to a real Grand Tableau position");
   assert.equal(item.cardId,fixedBoard[item.position-1],"evidence card identity must match the actual occupant at that position");
  }
- assert.ok(Array.isArray(audit.channelAudit)&&audit.channelAudit.length===4,"all four evidence channels must be audited separately");
+ assert.ok(Array.isArray(audit.channelAudit)&&audit.channelAudit.length===5,"house, local, mirror, knight and row/column channels must be audited separately");
  assert.equal(audit.corroborationCount,audit.independentChannels.length,"corroboration must count channels with distinct physical evidence, not mere channel presence");
 
 
