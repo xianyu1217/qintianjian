@@ -5,16 +5,16 @@ const path = require("node:path");
 const engine = require("./lenormand-engine.js");
 
 const page = fs.readFileSync(path.join(__dirname, "lenormand", "index.html"), "utf8");
-const scripts = [...page.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const scripts = page.split("<script>").slice(1).map(part => part.split("</script>")[0]);
 assert.equal(scripts.length, 1, "Lenormand page should have one inline controller script");
-assert.doesNotThrow(() => new vm.Script(scripts[0][1]), "Lenormand page controller must remain valid JavaScript");
+assert.doesNotThrow(() => new vm.Script(scripts[0]), "Lenormand page controller must remain valid JavaScript");
 
-assert.match(page, /pendingManualCardId/, "manual mode must support selecting a card before choosing its target slot");
-assert.match(page, /function selectCard\\(id\\)\\{[^}]*pendingManualCardId=id/, "tapping a card should mark it as the pending selection");
-assert.match(page, /function selectInto\\(i\\)\\{if\\(pendingManualCardId!==null\\)\\{assignManual\\(pendingManualCardId,i\\)/, "tapping a slot should place the selected card into that exact position");
-assert.match(page, /function render\\(r,fromHistory=false\\)\\{const spreadId=r.spread\\|\\|\\(r.type===\"grand_tableau\"\\?\"grand_tableau\":null\\)/, "legacy Grand Tableau history without spread metadata must still open");
-assert.match(page, /r.eventChainNarrative/, "Grand Tableau report must render its dedicated event-chain narrative");
-assert.match(page, /大牌阵第\"\\+\\(i\\+1\\)\\+\"张/, "manual Grand Tableau mode must create 36 named slots");
+assert.ok(page.includes("pendingManualCardId"), "manual mode must support selecting a card before choosing its target slot");
+assert.ok(page.includes("function selectCard(id){if(!manualDeck.some(c=>c.id===id))return;pendingManualCardId=id;renderFan()}"), "tapping a card should mark it as the pending selection");
+assert.ok(page.includes("function selectInto(i){if(pendingManualCardId!==null){assignManual(pendingManualCardId,i);return}"), "tapping a slot should place the selected card into that exact position");
+assert.ok(page.includes('const spreadId=r.spread||(r.type==="grand_tableau"?"grand_tableau":null)'), "legacy Grand Tableau history without spread metadata must still open");
+assert.ok(page.includes("r.eventChainNarrative"), "Grand Tableau report must render its dedicated event-chain narrative");
+assert.ok(page.includes('Array.from({length:36},(_,i)=>"大牌阵第"+(i+1)+"张")'), "manual Grand Tableau mode must create 36 named slots");
 
 const report = engine.interpret({
   question: "我12月份能买到车吗？",
