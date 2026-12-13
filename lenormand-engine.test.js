@@ -916,3 +916,29 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.match(page,/两张人物牌的相对位置与互动边界/,"person-pair geometry must be visible in the browser report");
  assert.match(page,/第三者证据独立性核验/,"third-party evidence audit must be visible in the browser report");
  assert.match(page,/人物身份细项/,"copied plain-text report must include the person identity details");
+ // v0.9.81: core-house weighting must follow the asked domain, not a global list of unrelated houses.
+ const fixedBoard=Array.from({length:36},(_,i)=>i+1);
+ const carBoard=L.interpret({question:"我12月份能买到车吗？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ const loveBoard=L.interpret({question:"我未来三个月感情发展如何？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ const workBoard=L.interpret({question:"我接下来工作发展如何？",domain:"work",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ const coreSet=x=>x.keyHouses.filter(h=>h.priority==="核心").map(h=>h.house).sort((a,b)=>a-b);
+ assert.deepEqual(coreSet(carBoard),[19,25,27,33,34],"car reading must weight vehicle institution, contract, documents, solution and funds");
+ assert.deepEqual(coreSet(loveBoard),[24,25,28,29],"love reading must weight feelings, commitment and person houses");
+ assert.deepEqual(coreSet(workBoard),[14,19,27,35],"work reading must weight job strategy, institution, written feedback and stability");
+ assert.notDeepEqual(coreSet(carBoard),coreSet(loveBoard),"same tableau must not reuse another domain's core houses");
+ assert.notDeepEqual(coreSet(workBoard),coreSet(loveBoard),"work and love must have independent core-house weighting");
+ const shifted=[...fixedBoard];[shifted[18],shifted[20]]=[shifted[20],shifted[18]];
+ const shiftedCar=L.interpret({question:"我12月份能买到车吗？",querent:"女人",spread:"grand_tableau",cards:shifted});
+ assert.notEqual(shiftedCar.houses[18].occupant,carBoard.houses[18].occupant,"moving a card must change the occupant read in that exact house");
+ assert.notEqual(shiftedCar.keyHouses.find(h=>h.house===19).impactNote,carBoard.keyHouses.find(h=>h.house===19).impactNote,"the house evidence must follow the new occupant, not remain tied to the old card");
+ const carIntentAction=L.interpret({question:"车商会按约定时间交付车辆吗？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ const carIntentTiming=L.interpret({question:"我什么时候能提车？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ const carIntentSuitability=L.interpret({question:"这辆车适不适合我买？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
+ assert.equal(carBoard.intent,"success");
+ assert.equal(carIntentAction.intent,"action");
+ assert.equal(carIntentTiming.intent,"timing");
+ assert.equal(carIntentSuitability.intent,"suitability");
+ assert.equal(carIntentAction.tableauOutcomeAssessment.isApplicable,false,"action questions must not be mislabeled as success verdicts");
+ assert.equal(carIntentTiming.tableauOutcomeAssessment.isApplicable,false,"timing questions must not be mislabeled as success verdicts");
+ assert.equal(carIntentSuitability.tableauOutcomeAssessment.isApplicable,false,"suitability questions must not be mislabeled as success verdicts");
+
