@@ -212,33 +212,28 @@ function domainCardEvent(c,d){
 }
 function compositionalPair(a,b,d){
  const ca=pairClass(a,d),cb=pairClass(b,d),domain=domains[d][0];
+ const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);
  const clauses={
- "message-complication":"消息带来疑点、延迟或需要反复确认的内容",
- "complication-message":"先有阻碍，随后才出现解释、回复或通知",
- "message-opportunity":"消息中包含机会、邀请或可以推进的条件",
- "opportunity-message":"机会通过通知、沟通或书面答复落实",
- "relationship-complication":"关系中存在猜疑、竞争、距离或情绪消耗",
- "complication-relationship":"现实阻碍直接影响关系互动，容易出现冷淡或拉扯",
- "resource-complication":"资源被占用、资金成本增加，或支持条件受到限制",
- "complication-resource":"资金或实际资源需要先解决卡点才能到位",
- "movement-message":"行程、搬迁或异地事项伴随消息与安排",
- "message-movement":"收到消息后出现出行、见面或环境变化",
- "institution-message":"机构、单位或正式渠道发出通知",
- "message-institution":"消息指向审批、合同、机构或正式流程",
- "ending-opportunity":"旧阶段结束后出现新的窗口",
- "opportunity-ending":"机会容易短暂中止，需防错过或条件突变",
- "choice-complication":"选择受到现实条件牵制，暂时难以定案",
- "complication-choice":"先处理阻碍，再作取舍更稳妥"
+  "message-complication":"先收到消息或通知，随后暴露疑点、延迟或需要补充核实的条件",
+  "complication-message":"先遇到现实阻碍，之后才有解释、回复或正式通知",
+  "message-opportunity":"先有消息传来，内容中带出机会、邀请或可以推进的条件",
+  "opportunity-message":"先出现可利用的机会，随后通过通知、沟通或书面答复落实",
+  "relationship-complication":"先有关系互动或情感投入，随后出现猜疑、距离或现实摩擦",
+  "complication-relationship":"先有现实阻碍，之后才影响关系互动，表现为冷淡、犹豫或拉扯",
+  "resource-complication":"先调动资金或资源，随后发现成本增加、资源受限或支持不足",
+  "complication-resource":"先遇到资源或资金卡点，之后才需要补足条件或重新安排",
+  "movement-message":"先发生出行、搬动或环境变化，随后通过消息确认后续安排",
+  "message-movement":"先收到消息或邀约，之后才出现见面、出行或环境变化",
+  "institution-message":"先进入机构、单位或正式流程，随后收到相应通知",
+  "message-institution":"先收到消息，随后事项进入审批、合同或机构处理环节",
+  "ending-opportunity":"先结束旧阶段，随后出现新的机会窗口",
+  "opportunity-ending":"先出现机会，但后续容易中止、错过或因条件变化而收尾",
+  "choice-complication":"先面临选择，随后发现现实条件牵制，暂时难以定案",
+  "complication-choice":"先处理阻碍，再作取舍会更稳妥"
  };
  const key=ca+"-"+cb;
- if(clauses[key])return clauses[key];
- const subject=ca==="message"?"消息／沟通":ca==="relationship"?"关系互动":ca==="resource"?"资金与资源":ca==="movement"?"行程／环境变化":ca==="institution"?"正式流程":ca==="opportunity"?"机会窗口":ca==="complication"?"现实阻碍":ca==="ending"?"阶段结束":a.keyword;
- const outcome=cb==="message"?"通过通知或沟通表现":cb==="relationship"?"落到关系态度与互动上":cb==="resource"?"影响资金、资源或成本":cb==="movement"?"引发行程、搬动或环境变化":cb==="institution"?"进入制度、合同或审批环节":cb==="opportunity"?"形成机会或推进窗口":cb==="complication"?"形成延迟、疑点或额外成本":cb==="ending"?"导向暂停、切断或阶段收尾":b.keyword+"所代表的现实环节";
- const firstEvent=domainCardEvent(a,d),nextEvent=domainCardEvent(b,d);
- const sequence=ca===cb
-  ? "先出现"+firstEvent+"，随后转向"+nextEvent
-  : subject+"先成为事情的起点，接着"+outcome;
- return sequence+"。具体表现为「"+a.name+"」对应"+firstEvent+"，「"+b.name+"」对应"+nextEvent+"；在"+domain+"问题中，应核对这一先后变化是否已经落实为可观察的人、消息、文件、资金或行动。";
+ const ordered=clauses[key]||("先出现"+firstEvent+"，随后转向"+nextEvent);
+ return ordered+"。牌序是「"+a.name+" → "+b.name+"」：前牌说明事情从哪里开始，后牌说明接下来落到什么环节。在"+domain+"问题中，重点核对"+firstEvent+"是否已经发生，以及"+nextEvent+"是否成为实际进展；不要把过程信号直接当成最终结果。";
 }
 function pairFitsDomain(meaning,d){
  const restrictions=[
@@ -3296,5 +3291,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.88",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.89",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
