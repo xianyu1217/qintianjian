@@ -954,3 +954,19 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(audit.corroborationCount,audit.independentChannels.length,"corroboration must count channels with distinct physical evidence, not mere channel presence");
 
 
+
+
+// Regression: future-partner and interview questions must resolve domain and intent separately.
+assert.equal(L.detectDomain("我会遇到下一任吗？"), "love");
+assert.equal(L.questionIntent("我会遇到下一任吗？"), "success");
+assert.equal(L.detectDomain("这次面试会有结果吗？"), "work");
+assert.equal(L.questionIntent("这次面试会有结果吗？"), "success");
+assert.equal(L.questionIntent("什么时候能遇到下一任？"), "timing");
+const futurePartnerBoard = L.interpret({question:"我会遇到下一任吗？",querent:"女人",spread:"grand_tableau",cards:Array.from({length:36},(_,i)=>i+1)});
+assert.equal(futurePartnerBoard.domain,"感情");
+assert.equal(futurePartnerBoard.intent,"success");
+assert.equal(futurePartnerBoard.personIdentities.find(x=>x.card==="男人")?.role,"future_love_object");
+assert.equal(futurePartnerBoard.personIdentities.find(x=>x.card==="女人")?.role,"querent");
+const interviewBoard = L.interpret({question:"这次面试会有结果吗？",querent:"女人",spread:"grand_tableau",cards:Array.from({length:36},(_,i)=>i+1)});
+assert.equal(interviewBoard.domain,"工作");
+assert.equal(interviewBoard.intent,"success");
