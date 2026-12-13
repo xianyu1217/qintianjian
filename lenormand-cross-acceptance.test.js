@@ -1011,3 +1011,57 @@ for (const channel of actionAudit.evidenceAudit) {
   assert.equal(new Set(channel.uniquePositions).size,channel.uniquePositions.length,
     "each action channel must expose unique physical positions only");
 }
+
+
+// v0.9.97: action verdicts use weighted, deduplicated physical evidence,
+// and expose the actual card positions so a changed layout changes the explanation.
+const actionBaseBoard=Array.from({length:36},(_,i)=>i+1);
+const actionBaseReport=L.interpret({
+ question:"对方会主动联系我吗？",
+ spread:"grand_tableau",
+ querent:"女人",
+ cards:actionBaseBoard
+});
+const actionBaseAudit=actionBaseReport.targetAnalysis.action;
+assert.ok(Number.isFinite(actionBaseAudit.evidenceWeightScore));
+assert.ok(Number.isFinite(actionBaseAudit.blockWeightScore));
+assert.equal(
+ actionBaseAudit.physicalEvidenceLedger.reduce((sum,x)=>sum+x.weightedContribution,0),
+ actionBaseAudit.evidenceWeightScore,
+ "action support score must equal its unique physical-card weights"
+);
+assert.equal(
+ actionBaseAudit.blockEvidenceLedger.reduce((sum,x)=>sum+x.weightedContribution,0),
+ actionBaseAudit.blockWeightScore,
+ "action blocker score must equal its unique physical-card weights"
+);
+assert.equal(
+ new Set(actionBaseAudit.physicalEvidenceLedger.map(x=>x.position)).size,
+ actionBaseAudit.physicalEvidenceLedger.length,
+ "action support ledger must not duplicate physical positions"
+);
+assert.equal(
+ new Set(actionBaseAudit.blockEvidenceLedger.map(x=>x.position)).size,
+ actionBaseAudit.blockEvidenceLedger.length,
+ "action blocker ledger must not duplicate physical positions"
+);
+assert.match(actionBaseAudit.text,/支持线索：.*阻碍线索：.*净差/,
+ "action conclusion must name the supporting and blocking card evidence");
+
+// Swap two cards that alter the person's row/column evidence. The report must
+// update the evidence details and weights, not merely change a generic label.
+const actionMovedBoard=actionBaseBoard.slice();
+[actionMovedBoard[19],actionMovedBoard[20]]=[actionMovedBoard[20],actionMovedBoard[19]];
+const actionMovedReport=L.interpret({
+ question:"对方会主动联系我吗？",
+ spread:"grand_tableau",
+ querent:"女人",
+ cards:actionMovedBoard
+});
+assert.notEqual(actionBaseAudit.text,actionMovedReport.targetAnalysis.action.text,
+ "moving a relevant card must change the actual action explanation");
+assert.notEqual(actionBaseAudit.blockWeightScore,actionMovedReport.targetAnalysis.action.blockWeightScore,
+ "moving a relevant card must recalculate blocker weights");
+assert.notEqual(actionBaseReport.summary,actionMovedReport.summary,
+ "moving a relevant card must change the overall report");
+assert.equal(L.version,"0.9.97");
