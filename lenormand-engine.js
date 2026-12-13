@@ -645,6 +645,9 @@ Object.assign(domainTripletRules.investment,{
 });
 
 function domainTripletMeaning(a,b,c,d){const rules=domainTripletRules[d];return rules&&rules[a.id+"-"+b.id+"-"+c.id]||null;}
+function entriesForRoleReading(a,b,c,labels,roles,events,render){
+ return [{card:a,label:labels[0],role:roles[0],event:events[0]},{card:b,label:labels[1],role:roles[1],event:events[1]},{card:c,label:labels[2],role:roles[2],event:events[2]}].map(x=>render(x.card,x.event,x.role,x.label)).join("；");
+}
 function tripletRead(a,b,c,d,index,spread){
  const x=pairClass(a,d),y=pairClass(b,d),z=pairClass(c,d);
  const spreadDef=spread&&spreadDefinitions[spread],slotLabels=spreadDef?[spreadDef.positions[index],spreadDef.positions[index+1],spreadDef.positions[index+2]]:null;
@@ -652,18 +655,38 @@ function tripletRead(a,b,c,d,index,spread){
  const contextual=spread==="five"?null:domainTripletMeaning(a,b,c,d);
  const firstEvent=domainCardEvent(a,d),middleEvent=domainCardEvent(b,d),lastEvent=domainCardEvent(c,d);
  const roleNames={neutral:"核心信息",support:"有利条件",risk:"主要阻力",trigger:"触发因素",outcome:"结果落点",action:"实际行动",motivation:"内在动机",advice:"应对方向",location:"地点线索",person:"相关人物",contract:"正式条件",movement:"移动变化",opportunity:"机会条件",evidence:"可核实证据"};
+ const roleReading=(card,event,role,label)=>{
+  const name=card.name;
+  const templates={
+   neutral:"「"+label+"」由"+name+"呈现，说明当前核心情况是"+event+"，这是判断事情的现实起点。",
+   support:"「"+label+"」由"+name+"呈现，作为有利条件，它带来"+event+"；这是可以利用的助力，但不等于结果已经实现。",
+   risk:"「"+label+"」由"+name+"呈现，作为主要阻碍，问题集中在"+event+"；这部分若不处理，会直接拖慢后续进展。",
+   trigger:"「"+label+"」由"+name+"呈现，代表触发变化的因素是"+event+"；它说明事情如何启动或转向，不单独代表最终结果。",
+   outcome:"「"+label+"」由"+name+"呈现，结果落在"+event+"；这张牌承担结果判断，不能被前面的机会或建议替代。",
+   action:"「"+label+"」由"+name+"呈现，提示需要落实的动作是"+event+"；要看是否有人真正采取行动。",
+   advice:"「"+label+"」由"+name+"呈现，建议方向是"+event+"；它提供处理方法，不应被误读为事情必然如此发展。",
+   motivation:"「"+label+"」由"+name+"呈现，反映背后的动机或顾虑是"+event+"；这是解释行为的线索，不等于已证实的事实。",
+   person:"「"+label+"」由"+name+"呈现，指向需要纳入判断的相关人物及其"+event+"；具体身份仍需结合问题确认。",
+   contract:"「"+label+"」由"+name+"呈现，关键在于"+event+"；应以书面条件、双方确认和实际履行为准。",
+   movement:"「"+label+"」由"+name+"呈现，事情会通过"+event+"发生变化；要核实计划是否真正转为行动。",
+   opportunity:"「"+label+"」由"+name+"呈现，机会条件是"+event+"；窗口是否能把握，还要看阻碍位和结果位。",
+   evidence:"「"+label+"」由"+name+"呈现，可核实的证据线索是"+event+"；应优先寻找现实记录或具体反馈。"
+  };
+  return templates[role]||templates.neutral;
+ };
  let chain="",flow="";
  if(spread==="five"&&slotLabels&&slotRoles){
-  const entries=[{label:slotLabels[0],role:slotRoles[0],event:firstEvent},{label:slotLabels[1],role:slotRoles[1],event:middleEvent},{label:slotLabels[2],role:slotRoles[2],event:lastEvent}];
-  const parts=entries.map((item,i)=>"「"+item.label+"」"+(roleNames[item.role]||"牌位信息")+"由"+[a,b,c][i].name+"体现，具体是"+item.event);
-  chain="这三张不是按时间先后排列的事件链，而是在回答不同职责："+parts.join("；")+"。合起来看，不能把有利条件当成已经发生，也不能把建议牌误当成结果牌；真正的判断要看阻碍是否能被应对方向化解，以及最后结果位是否支持落实。";
+  const entries=[{label:slotLabels[0],role:slotRoles[0],event:firstEvent,card:a},{label:slotLabels[1],role:slotRoles[1],event:middleEvent,card:b},{label:slotLabels[2],role:slotRoles[2],event:lastEvent,card:c}];
+  const parts=entries.map(item=>roleReading(item.card,item.event,item.role,item.label));
+  chain="这三张不是按时间先后排列的事件链，而是分别承担不同判断职责："+parts.join("；")+"。合起来看，不能把有利条件当成已经发生，也不能把建议牌误当成结果牌；真正的判断要看阻碍是否能被应对方向化解，以及结果位是否支持落实。";
   flow=slotRoles.map(r=>roleNames[r]||r).join(" + ");
  }else{
   const middleClause=y==="complication"?"但中间卡在"+middleEvent:y==="message"?"随后通过"+middleEvent+"传递或确认":y==="movement"?"接着发生"+middleEvent:y==="institution"?"随后进入"+middleEvent:y==="resource"?"接下来牵涉"+middleEvent:y==="relationship"||y==="person"?"之后由"+middleEvent+"这一人物／互动环节承接":y==="ending"?"中途出现"+middleEvent:"接着经过"+middleEvent;
   const endingClause=z==="complication"?"最后问题落在"+lastEvent:z==="ending"?"最终走向"+lastEvent:z==="message"?"最后以"+lastEvent+"显现":z==="opportunity"?"由此打开"+lastEvent:z==="institution"?"最终由"+lastEvent+"决定":z==="resource"?"最后落实到"+lastEvent:"最后表现为"+lastEvent;
   const eventChain="事情先从"+firstEvent+"开始，"+middleClause+"，"+endingClause+"。";
   const slotContext=slotLabels&&slotLabels.every(Boolean)?"这组三张分别承担「"+slotLabels[0]+"」「"+slotLabels[1]+"」「"+slotLabels[2]+"」的职责"+(slotRoles?"（"+slotRoles.join(" → ")+"）":"")+"，因此不能脱离各自牌位，把中间牌直接当成最终结果。":"";
-  chain=(contextual||eventChain)+(slotContext?" "+slotContext:"");
+  const roleContext=slotLabels&&slotRoles?entriesForRoleReading(a,b,c,slotLabels,slotRoles,[firstEvent,middleEvent,lastEvent],roleReading):"";
+  chain=(contextual||eventChain)+(roleContext?" "+roleContext:"")+(slotContext?" "+slotContext:"");
   flow=(x==="complication"?"阻碍先行":x==="opportunity"?"机会先行":x==="message"?"消息先行":x==="relationship"?"关系互动先行":x==="resource"?"资源条件先行":"事件起点")+" → "+(y==="complication"?"关键受阻":y==="movement"?"发生变化":y==="message"?"沟通确认":y==="institution"?"进入正式流程":y==="resource"?"资源调动":y==="relationship"?"互动发展":"过程推进")+" → "+(z==="ending"?"阶段收尾":z==="opportunity"?"出现突破":z==="complication"?"风险落地":z==="message"?"消息确认":z==="resource"?"资金／资源落点":"结果显现");
  }
  const check={petlost:"将熟悉环境、安静藏身处、邻里目击、社区消息与移动路线逐项核实；同步联系附近兽医、收容机构和动物救援组织。",love:"核对双方是否有持续互动、明确回应和关系定位。",work:"核对招聘方反馈、岗位条件以及正式流程是否推进。",money:"核对资金是否实际到账、成本是否兑现以及现金流能否承受。",exam:"核对复习成果是否转化为答题表现和正式成绩。",car:"核对车况、付款／贷款、合同与交付是否逐项完成。",lost:"将线索按地点、容器、经手人和移动路径逐一排查。",travel:"核对交通、预订、同行安排与临时变更。",home:"核对房屋实况、合同、资金和交接安排。",investment:"核对标的基本面、交易费用、仓位规模、流动性和退出条件；牌面不能替代独立研究或风险管理。",timing:"以消息到达、手续推进或阻碍解除作为时间触发点。",general:"把这条发展线与现实中可观察的人、事、物对应核实。"};
@@ -3273,5 +3296,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.86",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.87",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
