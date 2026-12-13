@@ -932,6 +932,7 @@ function tableau(cs,d,opts){
  for(const ref of evidenceRefs){
   if(!physicalEvidenceMap.has(ref.position))physicalEvidenceMap.set(ref.position,{position:ref.position,card:ref.card,cardId:ref.cardId,channels:[]});
   const entry=physicalEvidenceMap.get(ref.position);
+  if(entry.cardId!==ref.cardId)throw Error("交叉证据牌位身份冲突：第"+ref.position+"位同时映射到不同牌号");
   if(!entry.channels.includes(ref.channel))entry.channels.push(ref.channel);
  }
  const crossPhysicalEvidenceLedger=[...physicalEvidenceMap.values()].sort((x,y)=>x.position-y.position);
@@ -973,7 +974,8 @@ function tableau(cs,d,opts){
   duplicatePhysicalReferenceCount:evidenceRefs.length-crossPhysicalEvidenceLedger.length,
   independentChannels:independentChannels.map(x=>x.channel),
   independentChannelPairs,
-  corroborationCount:independentChannels.length,
+  independentChannelCount:independentChannels.length,
+  corroborationCount:independentChannelPairs.length,
   note:"关系宫位、人物周围、镜像与骑士跳位可能引用同一张实体牌。系统按实际牌位去重；同一位置无论被多少种结构读取都只计一张，只有出现不同实体牌位的独立线索才算交叉呼应。"
  };
  const rowColumnChannel=channelAudit.find(x=>x.channel==="人物行列");
@@ -1018,7 +1020,12 @@ function tableau(cs,d,opts){
   ...rowColumnEvidence.filter(x=>x.person===relatedPersonLabel&&signal.active.includes(x.cardId)).map(x=>({channel:"人物行列",position:x.position,cardId:x.cardId}))
  ];
  const actionEvidenceByPosition=new Map();
- for(const ref of actionEvidenceRefs){if(!actionEvidenceByPosition.has(ref.position))actionEvidenceByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionEvidenceByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
+ for(const ref of actionEvidenceRefs){
+  if(!actionEvidenceByPosition.has(ref.position))actionEvidenceByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});
+  const item=actionEvidenceByPosition.get(ref.position);
+  if(item.cardId!==ref.cardId)throw Error("行动支持证据牌位身份冲突：第"+ref.position+"位同时映射到不同牌号");
+  if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);
+ }
  const actionEvidenceLedger=[...actionEvidenceByPosition.values()].map(item=>{
   const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0)})).sort((a,b)=>b.weight-a.weight);
   const primary=ranked[0]||{channel:"未分类",weight:0};
@@ -1035,7 +1042,12 @@ function tableau(cs,d,opts){
   ...rowColumnEvidence.filter(x=>x.person===relatedPersonLabel&&signal.passive.includes(x.cardId)).map(x=>({channel:"人物行列",position:x.position,cardId:x.cardId}))
  ];
  const actionBlockByPosition=new Map();
- for(const ref of actionBlockRefs){if(!actionBlockByPosition.has(ref.position))actionBlockByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionBlockByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
+ for(const ref of actionBlockRefs){
+  if(!actionBlockByPosition.has(ref.position))actionBlockByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});
+  const item=actionBlockByPosition.get(ref.position);
+  if(item.cardId!==ref.cardId)throw Error("行动阻碍证据牌位身份冲突：第"+ref.position+"位同时映射到不同牌号");
+  if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);
+ }
  const actionBlockLedger=[...actionBlockByPosition.values()].map(item=>{
   const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0)})).sort((a,b)=>b.weight-a.weight);
   const primary=ranked[0]||{channel:"未分类",weight:0};
@@ -3480,5 +3492,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.97",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.98",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
