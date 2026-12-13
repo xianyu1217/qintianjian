@@ -943,3 +943,71 @@ for (const domain of auditDomains) {
   }
 }
 assert.equal(L.version,"0.9.96");
+
+
+// Grand Tableau evidence-weight regression: a physical card is counted once,
+// even when the house, local, mirror, knight and row/column structures all see it.
+const evidenceBoard = Array.from({length:36},(_,i)=>i+1);
+const evidenceBase = L.interpret({
+  question:"对方会主动联系我吗？",
+  spread:"grand_tableau",
+  querent:"女人",
+  cards:evidenceBoard
+});
+const evidenceAudit = evidenceBase.crossEvidence;
+assert.ok(evidenceAudit.channelAudit.some(x=>x.channel==="人物行列"),
+  "Grand Tableau must audit row/column evidence as its own channel");
+assert.ok(Array.isArray(evidenceAudit.rowColumnEvidence));
+assert.ok(Array.isArray(evidenceAudit.weightedPhysicalEvidenceLedger));
+assert.equal(evidenceAudit.weightedPhysicalEvidenceLedger.length,evidenceAudit.uniquePhysicalCardCount,
+  "weighted evidence must contain one entry per physical card position");
+assert.equal(new Set(evidenceAudit.weightedPhysicalEvidenceLedger.map(x=>x.position)).size,
+  evidenceAudit.weightedPhysicalEvidenceLedger.length,
+  "a physical card must never be counted twice in the weighted ledger");
+assert.equal(
+  evidenceAudit.weightedPhysicalEvidenceLedger.reduce((sum,x)=>sum+x.weightedContribution,0),
+  evidenceAudit.evidenceWeightScore,
+  "the reported weight score must equal the sum of deduplicated physical-card contributions"
+);
+for (const item of evidenceAudit.weightedPhysicalEvidenceLedger) {
+  assert.equal(item.cardId,evidenceBoard[item.position-1],
+    "weighted evidence must follow the actual card at its physical position");
+  assert.equal(item.weight,Math.max(...item.channels.map(ch=>evidenceAudit.evidenceChannelWeights[ch]||0)),
+    "overlapping structures must retain only the highest evidence weight for the same physical card");
+}
+assert.match(evidenceBase.crossEvidenceNarrative,/行列独立补充|人物行列独立补充/);
+assert.match(evidenceBase.summary,/同一实体牌只保留最高一档权重/);
+assert.equal(evidenceAudit.channelAudit.length,5,
+  "the audit must keep house, local, mirror, knight and row/column channels distinct");
+
+// Moving a relevant card out of a significator's row/column must recalculate
+// the evidence map and the actual Grand Tableau report, not just its labels.
+const evidenceMovedBoard=evidenceBoard.slice();
+[evidenceMovedBoard[19],evidenceMovedBoard[20]]=[evidenceMovedBoard[20],evidenceMovedBoard[19]];
+const evidenceMoved=L.interpret({
+  question:"对方会主动联系我吗？",
+  spread:"grand_tableau",
+  querent:"女人",
+  cards:evidenceMovedBoard
+});
+assert.notDeepEqual(
+  evidenceAudit.rowColumnEvidence.map(x=>[x.position,x.cardId,x.axis]).sort(),
+  evidenceMoved.crossEvidence.rowColumnEvidence.map(x=>[x.position,x.cardId,x.axis]).sort(),
+  "moving a card must recalculate the row/column evidence"
+);
+assert.notEqual(evidenceBase.summary,evidenceMoved.summary,
+  "a meaningful card-position change must alter the actual report");
+assert.notEqual(evidenceAudit.evidenceWeightScore,evidenceMoved.crossEvidence.evidenceWeightScore,
+  "moving a relevant card must change the deduplicated evidence weight when its evidence role changes");
+
+// Action evidence also needs physical-position deduplication across its channels.
+const actionAudit=evidenceBase.targetAnalysis.action;
+assert.ok(Array.isArray(actionAudit.evidenceAudit));
+assert.ok(Array.isArray(actionAudit.physicalEvidenceLedger));
+assert.equal(new Set(actionAudit.physicalEvidenceLedger.map(x=>x.position)).size,
+  actionAudit.physicalEvidenceLedger.length,
+  "action evidence must not count one physical card through multiple channels");
+for (const channel of actionAudit.evidenceAudit) {
+  assert.equal(new Set(channel.uniquePositions).size,channel.uniquePositions.length,
+    "each action channel must expose unique physical positions only");
+}
