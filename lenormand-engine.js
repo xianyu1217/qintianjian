@@ -210,6 +210,85 @@ Object.assign(domainPairRules.investment,{
  "34-25":"资金投入后受到合同或交易约定约束；确认赎回、结算和退出路径是否可执行。"
 });
 
+// v0.9.91: domain-specific directional combinations for structural Lenormand cards.
+Object.assign(domainPairRules.work,{
+"4-14":"工作地点或固定办公环境里出现具体任务，狐狸强调岗位职责、工作策略或需谨慎处理的内部安排。",
+"14-4":"先因工作策略或职责调整，再落实到办公室、门店或固定工作地点；确认实际地点与排班。",
+"5-35":"工作需要长期积累，岗位稳定性来自持续表现与专业经验，不是短期承诺。",
+"35-5":"先有相对固定的岗位安排，之后靠时间积累资历；短期内变化有限。",
+"26-19":"专业资料、资格证明或背景审查进入单位制度流程，材料是否齐全会影响审核。",
+"19-26":"先进入单位或正式审核流程，随后需要补交资料、证书或专业证明。",
+"35-25":"长期岗位与正式合同绑定，重点核对期限、试用期、薪酬和离职条款。",
+"25-35":"先签署或谈妥合同，再进入持续任职阶段；口头意向不等于正式入职。"
+});
+Object.assign(domainPairRules.money,{
+"4-34":"家庭、房屋或固定场所相关支出影响现金流，检查房租、物业、维修及长期固定费用。",
+"34-4":"先出现资金流动，再落到房屋、家庭或固定资产安排；核对款项用途。",
+"5-34":"收入或资金增长偏慢，适合看长期积累与稳定现金流，不宜期待快速兑现。",
+"34-5":"先有资金流动，之后进入长期储蓄、持续投入或慢慢回收的阶段。",
+"26-27":"账目、合同附件或付款资料通过书面通知传达，核对金额、账户和截止日期。",
+"27-26":"先收到付款或账务通知，再查阅凭证、账单和交易细节确认准确性。"
+});
+Object.assign(domainPairRules.exam,{
+"4-26":"在固定学习环境、教室或自习地点查阅资料，学习环境影响专注度和复习效率。",
+"26-4":"先确定教材、资料或复习内容，再安排固定学习地点与日常节奏。",
+"5-26":"知识需要反复积累，适合长期复习、分阶段巩固，不利于临时突击。",
+"26-5":"先学习和理解资料，再通过持续练习形成稳定掌握；短期效果需要时间沉淀。",
+"18-26":"老师、同学或学习伙伴能提供资料、讲解和复习支持，但最终要自己掌握。",
+"26-18":"先发现知识难点或资料需求，再向老师、同学或辅导者求助。"
+});
+Object.assign(domainPairRules.car,{
+"26-27":"车辆检测报告、维修记录或贷款材料通过文件通知提供，必须核验原件与车辆识别信息。",
+"27-26":"先收到车源、报价或手续消息，再查阅检测报告、维修记录和贷款资料。",
+"18-14":"熟人或懂车人士提供车源、验车建议或交易协助，但不能替代独立检测。",
+"14-18":"先按购车策略筛选车源，再请熟人或专业人士协助验车和谈价。",
+"19-25":"车辆登记、贷款或交易进入正式合同与机构手续，条款和责任要逐项确认。",
+"25-19":"先谈妥合同或付款约定，随后办理登记、贷款或机构审批手续。"
+});
+Object.assign(domainPairRules.home,{
+"4-25":"住所或房产安排进入租赁、买卖或长期约定，重点审查产权、租期和违约责任。",
+"25-4":"先形成租赁或买卖协议，再落实具体房屋、入住日期和交接条件。",
+"15-4":"房屋选择受到资金实力、贷款额度或家庭资源影响，先核算真实承受能力。",
+"4-15":"先确定房屋或居住目标，再评估资金来源、贷款和家庭资源能否支撑。",
+"26-19":"产权资料、房屋档案或资格文件进入官方审核，缺件会拖慢交易。",
+"19-26":"先进入登记、审批或机构程序，随后需要补充产权证明、档案或资格资料。"
+});
+Object.assign(domainPairRules.investment,{
+"26-34":"研究财务资料、现金流和标的基本面，资金决策应建立在可核验数据而非传言上。",
+"34-26":"先看到资金机会或价格变化，再核查财报、估值和交易资料；不要先入场后补研究。",
+"7-26":"信息来源复杂或利益立场不一，研究资料可能被选择性呈现，必须交叉验证。",
+"26-7":"先研究资料，随后发现其中存在利益冲突、信息包装或策略性表达。",
+"21-34":"资金退出、赎回或变现受到限制，流动性风险比账面收益更值得关注。",
+"34-21":"先投入或持有资金，之后遇到退出受阻、结算延迟或流动性收紧。"
+});
+Object.assign(domainPairRules.lost,{
+"4-5":"物品更值得在家中固定收纳处、长期放置点或熟悉生活区域寻找，重点检查不常移动的柜格。",
+"5-4":"先从长期使用的物品位置或固定收纳习惯入手，再缩小到家中房间和家具周围。",
+"18-20":"朋友、邻居或公共场所工作人员可能掌握目击线索，尽快询问最后出现地点附近的人。",
+"20-18":"先在公共场所或活动区域寻找，再通过朋友、邻居或现场人员核实目击信息。"
+});
+Object.assign(domainPairRules.travel,{
+"19-26":"出行涉及证件、签证或官方材料审核，提前核对有效期和文件要求。",
+"26-19":"先准备证件和资料，随后进入官方审核或边检手续。",
+"21-3":"远行路线存在延误、交通阻断或距离成本，预留替代路线和缓冲时间。",
+"3-21":"先安排远行，随后遇到路程、交通或时间方面的阻碍。",
+"25-27":"预订、票务或行程约定等待书面确认，保存订单和变更凭证。",
+"27-25":"先收到预订或票务信息，再形成正式约定；确认付款和取消规则。"
+});
+Object.assign(domainPairRules.timing,{
+"21-27":"时间被审批、等待或外部阻碍拖慢，需等正式回复或卡点解除才会推进。",
+"27-21":"先收到消息，随后发现还要等待、补件或处理延迟，不能把通知当作最终完成。",
+"33-31":"关键条件一旦确认，结果较快明朗；时间窗口取决于决定性信息何时到位。",
+"31-33":"先出现明显进展或好消息，随后关键手续才完成，结果不是同一时刻全部落地。"
+});
+Object.assign(domainPairRules.general ||= {},{
+"4-27":"事情先落在具体地点、家庭或固定环境，再通过消息、通知或文件得到确认。",
+"27-4":"先收到消息或安排，随后落实到住所、办公地点或实际现场。",
+"18-26":"可靠的人提供资料、经验或信息支持，但仍需自己核实并作判断。",
+"26-18":"先遇到资料或知识上的疑问，再通过可信任的人获得解释或协助。"
+});
+
+
 function domainPairMeaning(a,b,d){const rules=domainPairRules[d],curated=rules&&rules[a.id+"-"+b.id];return curated||personPairMeaning(a,b,d)||null;}
 function domainCardEvent(c,d){
  const frame=domainCardEventFrames[d];
@@ -3314,5 +3393,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.90",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.91",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
