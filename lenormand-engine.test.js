@@ -941,4 +941,16 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(carIntentAction.tableauOutcomeAssessment.isApplicable,false,"action questions must not be mislabeled as success verdicts");
  assert.equal(carIntentTiming.tableauOutcomeAssessment.isApplicable,false,"timing questions must not be mislabeled as success verdicts");
  assert.equal(carIntentSuitability.tableauOutcomeAssessment.isApplicable,false,"suitability questions must not be mislabeled as success verdicts");
+ // Evidence channels are geometric readings of the same 36 physical cards.
+ const audit=loveBoard.crossEvidence;
+ assert.equal(audit.uniquePhysicalCardCount,audit.physicalEvidenceLedger.length);
+ assert.equal(new Set(audit.physicalEvidenceLedger.map(x=>x.position)).size,audit.physicalEvidenceLedger.length,"one physical position must appear only once in the evidence ledger");
+ assert.equal(audit.duplicatePhysicalReferenceCount,audit.rawReferenceCount-audit.uniquePhysicalCardCount,"overlapping mirror/knight/around/house references must be explicitly audited");
+ for(const item of audit.physicalEvidenceLedger){
+  assert.ok(item.position>=1&&item.position<=36,"evidence must point to a real Grand Tableau position");
+  assert.equal(item.cardId,fixedBoard[item.position-1],"evidence card identity must match the actual occupant at that position");
+ }
+ assert.ok(Array.isArray(audit.channelAudit)&&audit.channelAudit.length===4,"all four evidence channels must be audited separately");
+ assert.equal(audit.corroborationCount,audit.independentChannels.length,"corroboration must count channels with distinct physical evidence, not mere channel presence");
+
 
