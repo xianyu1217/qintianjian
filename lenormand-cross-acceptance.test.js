@@ -709,8 +709,8 @@ const futureObject=L.classifyPersonRole(L.cards[28],{question:"我什么时候�
 assert.equal(futureObject.role,"future_love_object");
 const loveCounterpart28=L.classifyPersonRole(L.cards[27],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
 const loveCounterpart29=L.classifyPersonRole(L.cards[28],{question:"她会主动联系我吗？",domain:"love",position:"相关人物"});
-assert.equal(loveCounterpart28.role,"love_object");
-assert.equal(loveCounterpart29.role,"love_object","gendered card art must not override the question's counterpart role");
+assert.equal(loveCounterpart28.role,"unknown","a female pronoun must not assign the male person card as the counterpart");
+assert.equal(loveCounterpart29.role,"love_object","the female person card matches the explicitly referenced female counterpart");
 const boundReport=L.interpret({question:"我的工作进展如何？",spread:"three",querent:"女人",cards:[29,28,1]});
 assert.equal(boundReport.cards[0].personRole.role,"querent");
 assert.equal(boundReport.positions[0].personRole.role,"querent");
