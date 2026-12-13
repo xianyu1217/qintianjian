@@ -877,7 +877,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(grandMan.personIdentities.find(x=>x.cardId===28).role,"querent");
  assert.equal(grandMan.personIdentities.find(x=>x.cardId===29).role,"unknown","a generic relationship-development question must not invent a current partner");
  const grandThird=L.interpret({question:"这段关系是否有第三者介入？",domain:"love",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
- assert.equal(grandThird.personIdentities.find(x=>x.cardId===28).role,"rival");
+ assert.equal(grandThird.personIdentities.find(x=>x.cardId===28).role,"unknown","a third-party question alone must not assign the partner card as the rival");
  const explicitCustomer=L.classifyPersonRole(L.cards[27],{question:"工作进展如何",domain:"work",spread:"grand_tableau",position:"客户／交易对手；鱼宫位"});
  assert.equal(explicitCustomer.role,"customer");
  const explicitColleague=L.classifyPersonRole(L.cards[27],{question:"我的工作发展如何",domain:"work",spread:"work",position:"同事／工作协作者"});
