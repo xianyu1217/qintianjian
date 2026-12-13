@@ -721,7 +721,9 @@ function tableau(cs,d,opts){
  const themeCounts={relationship:countIds([7,12,18,24,25,28,29,30,32]),work:countIds([14,15,19,27,35]),money:countIds([15,23,34]),movement:countIds([1,3,17,20,22]),obstacles:countIds([6,7,8,10,21,23,36]),opportunities:countIds([2,9,16,31,33])};
  const houseFocus={love:[7,12,18,24,25,28,29,30],work:[14,15,19,27,35],money:[15,23,31,33,34],exam:[6,16,23,26,27,31,33],car:[3,19,21,23,25,27,33,34],lost:[4,6,20,21,27,33],travel:[1,3,17,20,21,27],timing:[1,3,8,10,17,27,31],investment:[7,15,16,21,23,26,27,31,33,34],home:[4,19,21,23,25,27,33,34],petlost:[3,4,5,18,20,21,27,33],general:[1,4,6,21,27,31,33]};
  const focusIds=houseFocus[d]||houseFocus.general;
- const keyHouses=houses.filter(x=>focusIds.includes(x.house)).map(x=>{const impact=cardImpact(cs[x.house-1],d);return{...x,impact:impact.value,impactNote:impact.note,priority:[24,25,28,29,35,34,26,4,27,33].includes(x.house)?"核心":"辅助"};});
+ const coreHouseFocus={love:[24,25,28,29],work:[14,19,27,35],money:[15,31,34],exam:[26,27,31,33],car:[19,25,27,33,34],lost:[4,20,27,33],travel:[3,17,20,27],timing:[1,17,27,31],investment:[15,16,26,31,33,34],home:[4,19,25,33,34],petlost:[4,5,18,20,27,33],general:[27,31,33]};
+ const coreHouseIds=new Set(coreHouseFocus[d]||coreHouseFocus.general);
+ const keyHouses=houses.filter(x=>focusIds.includes(x.house)).map(x=>{const impact=cardImpact(cs[x.house-1],d);return{...x,impact:impact.value,impactNote:impact.note,priority:coreHouseIds.has(x.house)?"核心":"辅助"};});
  const keyHousesWeighted=keyHouses.map(x=>({...x,weight:x.priority==="核心"?2:1,weightedImpact:x.impact*(x.priority==="核心"?2:1)}));
  const keyPoints=keyHousesWeighted.reduce((n,x)=>n+x.weightedImpact,0);
  const keySupports=keyHousesWeighted.filter(x=>x.impact>0),keyRisks=keyHousesWeighted.filter(x=>x.impact<0);
