@@ -185,7 +185,7 @@ assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
 assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
-assert.equal(L.version,"0.9.93");
+assert.equal(L.version,"0.9.94");
 // v0.9.93: natural Chinese phrasing must resolve the right domain and judgment intent.
 assert.equal(L.detectDomain("我和他之后会怎么样？"),"love");
 assert.equal(L.detectDomain("我和她之后会怎么样？"),"love");
@@ -1075,7 +1075,7 @@ assert.match(treeMiddle.reading, /积累|成长|发展/);
 assert.doesNotMatch(treeMiddle.reading, /人物／互动环节/);
 assert.match(dogMiddle.reading, /协助|支持|熟人/);
 assert.match(dogMiddle.reading, /支持力量承接/);
-assert.equal(L.version, "0.9.93");
+assert.equal(L.version, "0.9.94");
 
 
 // v0.9.93: directional real-world pair readings for structural cards.
@@ -1105,3 +1105,18 @@ assert.notEqual(L.pairRead(L.cards[3],L.cards[13],"work").meaning,
  L.pairRead(L.cards[3],L.cards[13],"money").meaning,
  "the same House/Fox pair must describe different situations in work and money");
 assert.equal(L.version,"0.9.93");
+
+// v0.9.94: natural-language outcome questions must not fall through to generic readings.
+assert.equal(L.questionIntent("这段感情会有结果吗？"),"success");
+assert.equal(L.questionIntent("这笔钱能收回来吗？"),"success");
+assert.equal(L.questionIntent("客户会付款吗？"),"action");
+const workSettlement=L.interpret({question:"这份工作能落实吗？",spread:"three",cards:[24,8,31]});
+assert.equal(workSettlement.intent,"success");
+assert.match(workSettlement.answer,/工作事项落实/);
+assert.doesNotMatch(workSettlement.answer,/录用／入职/);
+const loveOutcome=L.interpret({question:"这段感情会有结果吗？",spread:"three",cards:[24,8,31]});
+assert.equal(loveOutcome.intent,"success");
+assert.match(loveOutcome.answer,/感情/);
+const moneyRecovery=L.interpret({question:"这笔钱能收回来吗？",spread:"three",cards:[15,23,34]});
+assert.equal(moneyRecovery.intent,"success");
+assert.match(moneyRecovery.answer,/资金|款项/);
