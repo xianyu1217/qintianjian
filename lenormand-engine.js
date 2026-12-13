@@ -756,23 +756,64 @@ function tableau(cs,d,opts){
  const relationHouseIds=d==="love"?[6,7,12,18,20,24,25,26,27,28,29,30,32]:[6,7,12,20,24,25,26,27,28,29,32];
  const crossPersonEvidence=[{label:"问卜者",point:p},{label:"对方",point:other}].filter(x=>x.point).map(x=>{
   const m=mirror(x.point),k=knight(x.point)||[];
-  const mirrorCards=[m?.horizontal,m?.vertical,m?.diagonalOpposite].filter(Boolean);
-  const relevantMirror=mirrorCards.filter(name=>relationCardIds.includes(cards.find(c=>c.name===name)?.id));
-  const relevantKnight=k.filter(x=>relationCardIds.includes(x.id));
-  return {person:x.label,mirror:{cards:mirrorCards,relevant:relevantMirror},knight:{cards:k.map(z=>z.card),relevant:relevantKnight.map(z=>z.card)},around:(around(x.point)||[]).map(z=>z.card)};
+  const mirrorDetails=[
+   {axis:"horizontal",position:x.point.r*9+(8-x.point.c)+1,card:m?.horizontal||null},
+   {axis:"vertical",position:(3-x.point.r)*9+x.point.c+1,card:m?.vertical||null},
+   {axis:"diagonalOpposite",position:(3-x.point.r)*9+(8-x.point.c)+1,card:m?.diagonalOpposite||null}
+  ].filter(z=>z.card);
+  const relevantMirror=mirrorDetails.filter(z=>relationCardIds.includes(cards.find(c=>c.name===z.card)?.id));
+  const relevantKnight=k.filter(z=>relationCardIds.includes(z.id));
+  const aroundDetails=around(x.point)||[];
+  return {person:x.label,mirror:{cards:mirrorDetails.map(z=>z.card),details:mirrorDetails,relevant:relevantMirror},knight:{cards:k.map(z=>z.card),details:k,relevant:relevantKnight},around:aroundDetails.map(z=>z.card),aroundDetails};
  });
  const relationHouses=houses.filter(h=>relationHouseIds.includes(h.house)).map(h=>({house:h.house,theme:h.houseTheme,occupant:h.occupant,occupantId:h.occupantId,impact:cardImpact(cs[h.house-1],d).value}));
  const directRelationSignals=relationHouses.filter(h=>relationCardIds.includes(h.occupantId));
- const mirroredRelationSignals=crossPersonEvidence.flatMap(x=>x.mirror.relevant.map(card=>({person:x.person,card})));
- const knightRelationSignals=crossPersonEvidence.flatMap(x=>x.knight.relevant.map(card=>({person:x.person,card})));
+ const mirroredRelationSignals=crossPersonEvidence.flatMap(x=>x.mirror.relevant.map(z=>({person:x.person,card:z.card,cardId:cards.find(c=>c.name===z.card)?.id,position:z.position,axis:z.axis})));
+ const knightRelationSignals=crossPersonEvidence.flatMap(x=>x.knight.relevant.map(z=>({person:x.person,card:z.card,cardId:z.id,position:z.position})));
+ const evidenceRefs=[
+  ...directRelationSignals.map(x=>({channel:"关系宫位",position:x.house,card:x.occupant,cardId:x.occupantId})),
+  ...mirroredRelationSignals.map(x=>({channel:"人物镜像",position:x.position,card:x.card,cardId:x.cardId,person:x.person,axis:x.axis})),
+  ...knightRelationSignals.map(x=>({channel:"骑士跳位",position:x.position,card:x.card,cardId:x.cardId,person:x.person}))
+ ];
+ for(const person of crossPersonEvidence)for(const z of person.aroundDetails||[]){
+  if(relationCardIds.includes(z.id))evidenceRefs.push({channel:"人物周围",position:z.position,card:z.card,cardId:z.id,person:person.person,direction:z.direction});
+ }
+ const physicalEvidenceMap=new Map();
+ for(const ref of evidenceRefs){
+  if(!physicalEvidenceMap.has(ref.position))physicalEvidenceMap.set(ref.position,{position:ref.position,card:ref.card,cardId:ref.cardId,channels:[]});
+  const entry=physicalEvidenceMap.get(ref.position);
+  if(!entry.channels.includes(ref.channel))entry.channels.push(ref.channel);
+ }
+ const physicalEvidenceLedger=[...physicalEvidenceMap.values()].sort((x,y)=>x.position-y.position);
+ const channelNames=["关系宫位","人物周围","人物镜像","骑士跳位"];
+ const channelAudit=channelNames.map(channel=>{
+  const refs=physicalEvidenceLedger.filter(x=>x.channels.includes(channel));
+  const exclusive=refs.filter(x=>x.channels.length===1);
+  return {channel,physicalPositions:refs.map(x=>x.position),uniquePositions:exclusive.map(x=>x.position),uniqueCardCount:exclusive.length};
+ });
+ const overlappingPhysicalEvidence=physicalEvidenceLedger.filter(x=>x.channels.length>1);
+ const independentChannels=channelAudit.filter(x=>x.uniqueCardCount>0);
+ const independentChannelPairs=[];
+ for(let i=0;i<independentChannels.length;i++)for(let j=i+1;j<independentChannels.length;j++){
+  const left=new Set(independentChannels[i].uniquePositions),right=new Set(independentChannels[j].uniquePositions);
+  if([...left].some(pos=>!right.has(pos)))independentChannelPairs.push([independentChannels[i].channel,independentChannels[j].channel]);
+ }
  const crossEvidence={
   personAxes:crossPersonEvidence,
   relevantHouses:relationHouses,
   directSignals:directRelationSignals,
   mirrorSignals:mirroredRelationSignals,
   knightSignals:knightRelationSignals,
-  corroborationCount:[directRelationSignals.length>0,mirroredRelationSignals.length>0,knightRelationSignals.length>0].filter(Boolean).length,
-  note:"人物周围、镜像、骑士跳位与关系宫位属于不同证据通道；单一通道只提示主题，至少两个独立通道呼应才提高判断权重，仍不能代替现实事实。"
+  physicalEvidenceLedger,
+  channelAudit,
+  overlappingPhysicalEvidence,
+  rawReferenceCount:evidenceRefs.length,
+  uniquePhysicalCardCount:physicalEvidenceLedger.length,
+  duplicatePhysicalReferenceCount:evidenceRefs.length-physicalEvidenceLedger.length,
+  independentChannels:independentChannels.map(x=>x.channel),
+  independentChannelPairs,
+  corroborationCount:independentChannels.length,
+  note:"关系宫位、人物周围、镜像与骑士跳位可能引用同一张实体牌。系统按实际牌位去重；同一位置无论被多少种结构读取都只计一张，只有出现不同实体牌位的独立线索才算交叉呼应。"
  };
  const crossEvidenceNarrative="交叉核验：关系宫位中出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"没有集中关系信号")+"；人物镜像呼应"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士跳位呼应"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"。这些证据分别来自宫位、镜像和间接影响，不能把同一张牌重复计数。";
  const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
