@@ -1020,7 +1020,7 @@ function tableau(cs,d,opts){
  const actionEvidenceByPosition=new Map();
  for(const ref of actionEvidenceRefs){if(!actionEvidenceByPosition.has(ref.position))actionEvidenceByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionEvidenceByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
  const actionEvidenceLedger=[...actionEvidenceByPosition.values()].map(item=>{
-  const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0})).sort((a,b)=>b.weight-a.weight);
+  const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0)})).sort((a,b)=>b.weight-a.weight);
   const primary=ranked[0]||{channel:"未分类",weight:0};
   return {...item,primaryChannel:primary.channel,weight:primary.weight,corroboratedBy:item.channels.filter(channel=>channel!==primary.channel),weightedContribution:primary.weight};
  });
