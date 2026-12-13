@@ -1335,7 +1335,7 @@ function questionIntent(q=""){
  if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进|邀约)|是否.*(联系|回复|见面|付款|交付|邀约)|主动联系|主动找|会找我|会主动|行动吗|采取.{0,3}行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会约我|会约我|主动邀约|提出见面|约出来|会不会帮我|会帮我|会不会帮助我|会帮助我|会不会协助我|会协助我|会不会支持我|会支持我|会不会配合我|会配合我|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息|会不会来找|会不会把.{0,6}(说清楚|确定下来)|(?:会|是否会|能否|能不能)[^，。！？?]{0,12}(?:联系|回复|见面|付款|交付|推进|邀约|落实|回消息|来找)/.test(q))return "action";
  if(/怎么想|什么想法|真实.{0,3}想法|对我.{0,6}(态度|感觉|想法)|对.{0,6}(什么态度|什么感觉)|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|适合.{0,8}吗|适合.{0,8}不|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/能不能|能否|会成功吗|能成功|会遇到.{0,6}(?:下一任|正缘|对象|伴侣)|能遇到.{0,6}(?:下一任|正缘|对象|伴侣)|面试.{0,8}(?:会有结果|有结果吗|通过|录用)|(?:这次|此次)面试.{0,8}(?:结果|通过|录用)|招聘方.{0,8}(?:录用|聘用|给offer)|会录用我|会聘用我|给我offer|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|(?:能|会|有没有|是否有).{0,8}(?:结果|结果出来|结果落地)|能收回来|会收回来|收回款项|追回欠款|会遇到.{0,6}(?:下一任|正缘|对象|伴侣)|能遇到.{0,6}(?:下一任|正缘|对象|伴侣)|面试.{0,8}(?:会有结果|有结果吗|通过|录用)|(?:这次|此次)面试.{0,8}(?:结果|通过|录用)|招聘方.{0,8}(?:录用|聘用|给offer)|会录用我|会聘用我|给我offer|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -2990,7 +2990,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
    const a=analysis.outcomeAssessment||{};
    const hard=a.criticalBlockers||[];
    const risks=hard.length?hard.map(x=>x.card+"（"+x.note+"）"):blockers.map(x=>x.card+"（"+x.note+"）");
-   const field={work:"录用／入职",money:"资金改善或款项落实",exam:"考试通过",car:"购车成交与交付",home:"房产交易或搬迁落实",investment:"交易结果",travel:"顺利成行",lost:"找回物品",petlost:"寻回宠物",love:"关系发展"}[d]||"事情办成";
+   const field={work:"工作事项落实（岗位确认、录用或入职）",money:"资金改善或款项落实",exam:"考试通过",car:"购车成交与交付",home:"房产交易或搬迁落实",investment:"交易结果",travel:"顺利成行",lost:"找回物品",petlost:"寻回宠物",love:"感情关系发展或明确结果"}[d]||"事情办成";
    const outcomeJudgment=a.outcomeValue>0?"落点有推进信号":a.outcomeValue<0?"落点偏向受阻，目前偏向不顺":"落点尚未明确";
    const riskJudgment=risks.length?(a.outcomeValue>0?"有机会，但不能说稳成；真正卡点在":a.outcomeValue<0?"主要阻碍在":"仍需重点核实") + risks.join("、")+"，这些环节不解决，前面的机会不能算成功。":a.outcomeValue<0?"结果位本身已显示阻碍，暂时不宜按成功看待。":"牌阵没有显示突出的阻断条件，但仍要核对过程是否真正完成。";
    return "直接回答：问的是「"+field+"能不能实现」。结果位"+resultText+"；"+outcomeJudgment+"。"+riskJudgment;
@@ -3393,5 +3393,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.93",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.94",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
