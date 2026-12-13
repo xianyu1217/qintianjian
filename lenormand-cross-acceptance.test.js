@@ -975,7 +975,7 @@ for (const item of evidenceAudit.weightedPhysicalEvidenceLedger) {
   assert.equal(item.weight,Math.max(...item.channels.map(ch=>evidenceAudit.evidenceChannelWeights[ch]||0)),
     "overlapping structures must retain only the highest evidence weight for the same physical card");
 }
-assert.match(evidenceBase.crossEvidenceNarrative,/行列独立补充|人物行列独立补充/);
+assert.match(evidenceBase.crossEvidenceNarrative,/人物行列线索/);
 assert.match(evidenceBase.summary,/同一实体牌只保留最高一档权重/);
 assert.equal(evidenceAudit.channelAudit.length,5,
   "the audit must keep house, local, mirror, knight and row/column channels distinct");
