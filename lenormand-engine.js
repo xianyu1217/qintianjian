@@ -784,14 +784,14 @@ function tableau(cs,d,opts){
   const entry=physicalEvidenceMap.get(ref.position);
   if(!entry.channels.includes(ref.channel))entry.channels.push(ref.channel);
  }
- const physicalEvidenceLedger=[...physicalEvidenceMap.values()].sort((x,y)=>x.position-y.position);
+ const crossPhysicalEvidenceLedger=[...physicalEvidenceMap.values()].sort((x,y)=>x.position-y.position);
  const channelNames=["关系宫位","人物周围","人物镜像","骑士跳位"];
  const channelAudit=channelNames.map(channel=>{
-  const refs=physicalEvidenceLedger.filter(x=>x.channels.includes(channel));
+  const refs=crossPhysicalEvidenceLedger.filter(x=>x.channels.includes(channel));
   const exclusive=refs.filter(x=>x.channels.length===1);
   return {channel,physicalPositions:refs.map(x=>x.position),uniquePositions:exclusive.map(x=>x.position),uniqueCardCount:exclusive.length};
  });
- const overlappingPhysicalEvidence=physicalEvidenceLedger.filter(x=>x.channels.length>1);
+ const overlappingPhysicalEvidence=crossPhysicalEvidenceLedger.filter(x=>x.channels.length>1);
  const independentChannels=channelAudit.filter(x=>x.uniqueCardCount>0);
  const independentChannelPairs=[];
  for(let i=0;i<independentChannels.length;i++)for(let j=i+1;j<independentChannels.length;j++){
@@ -804,12 +804,12 @@ function tableau(cs,d,opts){
   directSignals:directRelationSignals,
   mirrorSignals:mirroredRelationSignals,
   knightSignals:knightRelationSignals,
-  physicalEvidenceLedger,
+  physicalEvidenceLedger:crossPhysicalEvidenceLedger,
   channelAudit,
   overlappingPhysicalEvidence,
   rawReferenceCount:evidenceRefs.length,
-  uniquePhysicalCardCount:physicalEvidenceLedger.length,
-  duplicatePhysicalReferenceCount:evidenceRefs.length-physicalEvidenceLedger.length,
+  uniquePhysicalCardCount:crossPhysicalEvidenceLedger.length,
+  duplicatePhysicalReferenceCount:evidenceRefs.length-crossPhysicalEvidenceLedger.length,
   independentChannels:independentChannels.map(x=>x.channel),
   independentChannelPairs,
   corroborationCount:independentChannels.length,
