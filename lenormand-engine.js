@@ -1029,12 +1029,15 @@ function tableau(cs,d,opts){
  const actionEvidenceChannels=actionEvidenceAudit.filter(x=>x.uniquePositions.length>0).length;
  const actionBlockRefs=[
   ...targetPassive.map(x=>({channel:"人物周围",position:x.position,cardId:x.id})),
-  ...actionBlockHouseCards.map(x=>({channel:"领域宫位",position:x.house,cardId:x.occupantId}))
+  ...(otherAxis?.mirror.details||[]).filter(x=>signal.passive.includes(cards.find(c=>c.name===x.card)?.id)).map(x=>({channel:"人物镜像",position:x.position,cardId:cards.find(c=>c.name===x.card)?.id})),
+  ...(otherAxis?.knight.details||[]).filter(x=>signal.passive.includes(x.id)).map(x=>({channel:"骑士跳位",position:x.position,cardId:x.id})),
+  ...actionBlockHouseCards.map(x=>({channel:"领域宫位",position:x.house,cardId:x.occupantId})),
+  ...rowColumnEvidence.filter(x=>x.person===relatedPersonLabel&&signal.passive.includes(x.cardId)).map(x=>({channel:"人物行列",position:x.position,cardId:x.cardId}))
  ];
  const actionBlockByPosition=new Map();
  for(const ref of actionBlockRefs){if(!actionBlockByPosition.has(ref.position))actionBlockByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=actionBlockByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
  const actionBlockLedger=[...actionBlockByPosition.values()].map(item=>{
-  const ranked=item.channels.map(channel=>({channel,weight:channel==="领域宫位"?3:2})).sort((a,b)=>b.weight-a.weight);
+  const ranked=item.channels.map(channel=>({channel,weight:({"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"领域宫位":3,"人物行列":0.5}[channel]||0)})).sort((a,b)=>b.weight-a.weight);
   const primary=ranked[0]||{channel:"未分类",weight:0};
   return {...item,primaryChannel:primary.channel,weight:primary.weight,corroboratedBy:item.channels.filter(channel=>channel!==primary.channel),weightedContribution:primary.weight};
  });
