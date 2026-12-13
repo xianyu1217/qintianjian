@@ -976,8 +976,12 @@ function tableau(cs,d,opts){
   corroborationCount:independentChannels.length,
   note:"关系宫位、人物周围、镜像与骑士跳位可能引用同一张实体牌。系统按实际牌位去重；同一位置无论被多少种结构读取都只计一张，只有出现不同实体牌位的独立线索才算交叉呼应。"
  };
- const rowColumnUnique=channelAudit.find(x=>x.channel==="人物行列")?.uniquePositions||[];
- const crossEvidenceNarrative="交叉核验："+(d==="love"?"感情关系宫位":domains[d][0]+"领域关键宫位")+"中出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"没有集中信号")+"；人物镜像呼应"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士跳位呼应"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；人物行列独立补充"+(rowColumnUnique.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无独立牌位")+
+ const rowColumnChannel=channelAudit.find(x=>x.channel==="人物行列");
+ const rowColumnUnique=rowColumnChannel?.uniquePositions||[];
+ const rowColumnSeen=rowColumnChannel?.physicalPositions||[];
+ const rowColumnOverlap=crossPhysicalEvidenceLedger.filter(x=>x.channels.includes("人物行列")&&x.channels.length>1).map(x=>x.position);
+ const crossEvidenceNarrative="交叉核验："+(d==="love"?"感情关系宫位":domains[d][0]+"领域关键宫位")+"中出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"没有集中信号")+"；人物镜像呼应"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士跳位呼应"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；人物行列线索"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无")+
+ "（独立牌位"+(rowColumnUnique.map(pos=>pos+"位").join("、")||"无")+"；与其他结构重叠"+(rowColumnOverlap.map(pos=>pos+"位").join("、")||"无")+"）"+
  "。本轮证据权重按宫位3、人物周围2、镜像1.5、骑士1、行列0.5分配；同一实体牌只保留最高一档权重，其余结构只记作呼应，不重复加分。当前去重后"+crossPhysicalEvidenceLedger.length+"张实体牌，权重合计"+evidenceWeightScore.toFixed(1)+"分。";
  const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
  const targetCards=relatedPersonPoint?around(relatedPersonPoint)||[]:[];
@@ -1028,9 +1032,9 @@ function tableau(cs,d,opts){
  const actionBlockChannels=["人物周围","领域宫位"].filter(channel=>actionBlockLedger.some(x=>x.channels.length===1&&x.channels[0]===channel)).length;
  const targetSignalScore=targetCards.reduce((n,x)=>n+(signal.active.includes(x.id)?(x.direction==="左"||x.direction==="右"?2:1):signal.passive.includes(x.id)?-1:0),0);
  const actionSubjectLabel=/客户|顾客|买家|卖家|甲方|乙方|交易对手|委托方/.test(opts.question||"")?"客户／交易对手":d==="work"?"工作经办方／招聘管理方":d==="investment"?"交易执行方":"相关执行方";
- const actionDomainText=actionBlockChannels>0?actionSubjectLabel+"的实际行动受到流程、资金或执行阻碍牵制；目前不能把意向当成已经付款、签约或交付。":actionEvidenceChannels>0?actionSubjectLabel+"的行动线索在领域宫位中出现，但仍需看到明确回复、付款、签约或交付，才算真正落实。":actionSubjectLabel+"是否采取实际行动，当前缺少足够的领域宫位证据；不能仅凭男人牌或女人牌的性别推定行动主体。";
+ const actionDomainText=actionBlockLedger.length>0?actionSubjectLabel+"的实际行动受到流程、资金或执行阻碍牵制；目前不能把意向当成已经付款、签约或交付。":actionEvidenceChannels>0?actionSubjectLabel+"的行动线索在领域宫位中出现，但仍需看到明确回复、付款、签约或交付，才算真正落实。":actionSubjectLabel+"是否采取实际行动，当前缺少足够的领域宫位证据；不能仅凭男人牌或女人牌的性别推定行动主体。";
  const targetAnalysis={
-  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,evidenceChannels:actionEvidenceChannels,blockChannels:actionBlockChannels,evidenceAudit:actionEvidenceAudit,physicalEvidenceLedger:actionEvidenceLedger,blockEvidenceLedger:actionBlockLedger,mirrorSignals:actionMirrorCards,knightSignals:actionKnightCards,houseSignals:actionHouseCards.map(x=>({house:x.house,card:x.occupant})),signals:targetCards.map(x=>x.card),text:d!=="love"?actionDomainText:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":actionEvidenceChannels>=2&&actionBlockChannels===0?"对方周围、镜像／骑士或消息行动宫位至少有两条独立线索互相呼应，存在主动联系或推进的条件；仍须以实际联系、邀约或明确答复为准。":actionBlockChannels>0?"对方行动线索同时受到停滞牌或阻碍宫位牵制，短期更像观望、拖延或行动受限，不能把有想法当成会行动。":"对方行动线索尚未形成多通道呼应，暂时不能断定会主动行动。"},
+  action:{positive:targetActive.length,negative:targetPassive.length,score:targetSignalScore,evidenceChannels:actionEvidenceChannels,blockChannels:actionBlockChannels,evidenceAudit:actionEvidenceAudit,physicalEvidenceLedger:actionEvidenceLedger,blockEvidenceLedger:actionBlockLedger,mirrorSignals:actionMirrorCards,knightSignals:actionKnightCards,houseSignals:actionHouseCards.map(x=>({house:x.house,card:x.occupant})),signals:targetCards.map(x=>x.card),text:d!=="love"?actionDomainText:!other?"未找到另一人物牌，无法把行动信号归属于具体对象。":actionEvidenceChannels>=2&&actionBlockLedger.length===0?"对方周围、镜像／骑士或消息行动宫位至少有两条独立线索互相呼应，存在主动联系或推进的条件；仍须以实际联系、邀约或明确答复为准。":actionBlockChannels>0?"对方行动线索同时受到停滞牌或阻碍宫位牵制，短期更像观望、拖延或行动受限，不能把有想法当成会行动。":"对方行动线索尚未形成多通道呼应，暂时不能断定会主动行动。"},
   feelings:{positive:targetWarm.length,signals:targetCards.map(x=>x.card),text:!other?"未找到另一人物牌，无法单独分析对方的情绪环境。":targetWarm.length>=2?"对方周围出现多张关系与情感牌，说明关系议题或情绪牵连较突出；是否愿意建立关系，还要看行动与承诺信号。":targetWarm.length===1?"对方周围有一张情感线索，但证据不足以单独断定真实感情深浅。":"对方周围情感牌不集中，不能仅凭此判断其内心。"}
  };
  let intentConclusion="";
