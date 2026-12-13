@@ -866,6 +866,8 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
 
  // v0.9.64: identity must be connected to the Grand Tableau person card's house and local evidence.
  const grandWoman=L.interpret({question:"我的工作发展如何？",domain:"work",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});
+ assert.equal(grandWoman.spread,"grand_tableau","Grand Tableau results must expose the spread id required by the page renderer");
+ assert.equal(grandWoman.spreadName,"大牌阵","Grand Tableau results must expose the display name required by the page renderer");
  assert.equal(grandWoman.personIdentities.length,2);
  assert.equal(grandWoman.personIdentities.find(x=>x.cardId===29).role,"querent");
  assert.equal(grandWoman.personIdentities.find(x=>x.cardId===28).role,"unknown","a generic work question must not force the other person into an HR/manager identity");
