@@ -1085,9 +1085,8 @@ function tableau(cs,d,opts){
  else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
  else if(intent==="thirdparty"){
   const thirdpartyIds=new Set([7,12,20,26,27,32]);
-  // Use all five Grand Tableau relationship channels. The physical-position ledger
-  // prevents a single card being counted again when it is seen around, mirrored,
-  // knight-jumped, or in the same row/column of a person card.
+  // Distinguish an actual third-person candidate from ordinary social, message,
+  // study and reputation signals. Auxiliary cards can never establish a person.
   const relevantEvidence=crossPhysicalEvidenceLedger
    .filter(x=>thirdpartyIds.has(x.cardId))
    .map(x=>({position:x.position,card:x.card,cardId:x.cardId,channels:x.channels}));
@@ -1096,25 +1095,48 @@ function tableau(cs,d,opts){
    const evidence=relevantEvidence.filter(x=>x.channels.includes(channel)&&x.channels.length===1);
    return {channel,physicalPositions:evidence.map(x=>x.position),cards:evidence.map(x=>({position:x.position,card:x.card,cardId:x.cardId}))};
   }).filter(x=>x.cards.length>0);
-  const independentPositions=new Set(independentChannels.flatMap(x=>x.physicalPositions));
-  const independentCardIds=new Set(independentChannels.flatMap(x=>x.cards.map(y=>y.cardId)));
-  const channelCount=independentChannels.length,independentCardCount=independentCardIds.size;
-  const personAnchors=[{person:"问卜者",point:p},{person:relatedPersonLabel,point:relatedPersonPoint}].filter(x=>x.point).map(x=>({person:x.person,position:x.point.i+1,card:cs[x.point.i]?.name||null}));
-  const strongPattern=channelCount>=2&&independentCardCount>=2;
+  const personAnchors=[{person:"问卜者",point:p},{person:relatedPersonLabel,point:relatedPersonPoint}]
+   .filter(x=>x.point).map(x=>({person:x.person,position:x.point.i+1,card:cs[x.point.i]?.name||null}));
+  const counterpartPosition=relatedPersonPoint?.i+1;
+  const thirdPersonCandidates=relevantEvidence.filter(x=>x.cardId===7);
+  const intimacyCards=relevantEvidence.filter(x=>[24,25,30].includes(x.cardId));
+  const auxiliaryEvidence=relevantEvidence.filter(x=>[12,20,26,27,32].includes(x.cardId));
+  const corroboratedPairs=[];
+  for(const candidate of thirdPersonCandidates){
+   for(const intimacy of intimacyCards){
+    const sharedChannels=candidate.channels.filter(ch=>intimacy.channels.includes(ch));
+    const nearCounterpart=counterpartPosition!=null&&Math.abs(candidate.position-counterpartPosition)<=2;
+    const nearbyIntimacy=Math.abs(candidate.position-intimacy.position)<=2;
+    if(sharedChannels.length||nearbyIntimacy||(nearCounterpart&&Math.abs(intimacy.position-counterpartPosition)<=3)){
+     corroboratedPairs.push({thirdPersonPosition:candidate.position,thirdPersonCard:candidate.card,
+      intimacyPosition:intimacy.position,intimacyCard:intimacy.card,
+      sharedChannels,nearbyIntimacy,nearCounterpart});
+    }
+   }
+  }
+  const uniquePairs=[...new Map(corroboratedPairs.map(x=>[x.thirdPersonPosition+"-"+x.intimacyPosition,x])).values()];
+  const channelCount=independentChannels.length;
+  const independentCardCount=new Set(independentChannels.flatMap(x=>x.cards.map(y=>y.cardId))).size;
+  const level=uniquePairs.length>0?"person-plus-intimacy":
+   thirdPersonCandidates.length>0?"person-candidate":
+   auxiliaryEvidence.length>0?"ambiguous-social-or-information":"no-independent-channel";
   intentEvidenceAudit={
-   topic:"thirdparty",level:strongPattern?"multiple-independent-channels":channelCount===1?"single-channel":"no-independent-channel",
-   independentChannelCount:channelCount,independentCardCount,
-   channels:independentChannels,
-   evidence:relevantEvidence,
-   personAnchors,
+   topic:"thirdparty",level,independentChannelCount:channelCount,independentCardCount,
+   channels:independentChannels,evidence:relevantEvidence,personAnchors,
+   thirdPersonCandidates:thirdPersonCandidates.map(x=>({position:x.position,card:x.card,channels:x.channels})),
+   intimacyEvidence:intimacyCards.map(x=>({position:x.position,card:x.card,channels:x.channels})),
+   corroboratedPairs:uniquePairs,
+   auxiliaryEvidence:auxiliaryEvidence.map(x=>({position:x.position,card:x.card,channels:x.channels})),
    overlapEvidence:crossPhysicalEvidenceLedger.filter(x=>thirdpartyIds.has(x.cardId)&&x.channels.length>1).map(x=>({position:x.position,card:x.card,channels:x.channels})),
-   rule:"关系宫位、人物周围、人物镜像、骑士跳位、人物行列五类证据均纳入；每张实体牌按物理位置只计一次。只有至少两条各自含有独立牌证、且来自不同实体牌的通道，才提升为多通道线索。该结果仍不是事实证明。"
+   rule:"蛇牌仅代表复杂关系或潜在竞争者，不自动等于第三者；须与心、戒指、百合等亲密关系牌在同一结构或近距离形成呼应，才提升为第三人加关系性质的双重线索。鸟、花园、书、信、月亮只作社交、消息、隐私或情绪辅助，不得单独升级为第三者。牌面不是事实证明。"
   };
-  intentConclusion=strongPattern
-   ?"第三方相关线索在"+independentChannels.map(x=>x.channel).join("、")+"等不同结构中出现独立牌面呼应，值得核对关系边界、实际互动和沟通时间线；但这仍是需要核实的线索，不等于已经证明存在第三者。"
-   :channelCount===1
-    ?"目前只有"+independentChannels[0].channel+"这一类结构出现独立第三方线索，尚未得到其他结构印证；可能涉及社交、传闻、隐私或竞争，不能据此认定第三者。"
-    :"人物周围、宫位、镜像、骑士跳位和行列尚未形成独立的第三方证据组合。蛇、鸟、花园或书也可能代表复杂关系、社交、传闻或隐私，目前不足以认定存在第三者。";
+  intentConclusion=level==="person-plus-intimacy"
+   ?"盘面同时出现潜在第三人信号与亲密关系性质的牌面呼应，且两者在人物结构或相邻位置上有关联。这比普通社交线索更值得认真核实，但仍不能直接断定出轨；应对照真实互动、关系边界和可验证时间线。"
+   :level==="person-candidate"
+    ?"出现蛇所代表的复杂关系或潜在竞争者线索，但没有足够的亲密关系牌与其形成呼应。它也可能是利益纠葛、竞争或关系绕弯，目前不能据此认定存在第三者。"
+    :level==="ambiguous-social-or-information"
+     ?"出现社交、交谈、隐私、消息或情绪方面的线索，但没有明确的第三人实体信号及亲密关系证据。这些牌可能只是朋友往来、普通社交或信息不透明，不能当作第三者证据。"
+     :"目前没有形成独立的第三人及关系性质证据组合，盘面不足以支持存在第三者的判断。";
  }
  else if(intent==="reconciliation"){
   const reconHouses=relationHouses.filter(h=>[12,18,24,25,27,30,31,33].includes(h.house));
@@ -3525,5 +3547,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.101",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.102",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
