@@ -3403,7 +3403,11 @@ function buildConsultation(cs,d,spread,q,analysis){
   }else if(analysis.intent==="suitability"){
   direct=analysis.verdict+"。是否适合，关键不在表面机会，而在"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"实际成本、长期稳定性和个人承受能力")+"能否接受。";
  }else if(spread==="decision"&&analysis.intent==="comparison"){
-  direct=analysis.verdict+"。最后还要把"+note(evidence[evidence.length-1])+"作为取舍条件，结合现实成本和可执行性决定。";
+  const options=analysis.crossPosition?.decisionOptions||{};
+  const aText="A方案：现实条件为"+cs[0].name+"（"+note(evidence[0])+"），后续趋势为"+cs[1].name+"（"+note(evidence[1])+"）";
+  const bText="B方案：现实条件为"+cs[2].name+"（"+note(evidence[2])+"），后续趋势为"+cs[3].name+"（"+note(evidence[3])+"）";
+  const preferred=options.preferred==="A"?"目前A方案的条件与后续发展更连贯":options.preferred==="B"?"目前B方案的条件与后续发展更连贯":"两种方案各有得失，暂时没有明显优势";
+  direct="直接回答："+aText+"；"+bText+"。综合比较，"+preferred+"。最后的取舍关键是第5张「"+cs[4].name+"」："+note(evidence[4])+"。建议把实际成本、时间投入、风险和可执行性放在一起比较，不要只因某一张牌偏吉就作决定。";
  }else{
   direct=({"love":"感情方面，","work":"工作方面，","money":"财务方面，","exam":"考试方面，","car":"购车方面，","home":"房产方面，","investment":"投资方面，","lost":"失物方面，","petlost":"寻宠方面，","travel":"出行方面，"}[d]||"这件事上，")+"核心是"+(note(outcome)||note(evidence[Math.floor(evidence.length/2)])||"当前条件与后续变化")+"。"+analysis.verdict+"；真正需要关注的是"+(blockers.slice(0,2).map(x=>note(x)).join("、")||"后续是否出现持续、可核对的进展")+"。";
  }
