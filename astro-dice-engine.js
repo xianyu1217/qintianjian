@@ -41,6 +41,33 @@ function infer(q,t){
  const i=action?INTENTS.find(x=>x.id==="action"):feeling?INTENTS.find(x=>x.id==="feelings"):timing?INTENTS.find(x=>x.id==="timing"):suitability?INTENTS.find(x=>x.id==="suitability"):why?INTENTS.find(x=>x.id==="why"):success?INTENTS.find(x=>x.id==="success"):INTENTS.find(x=>x.id==="development");
  return {domain:d,intent:i||{id:"development",label:"后续发展"}};
 }
+function houseLens(domain,n){
+ const common={
+ "感情关系":["先看问卜者自己的状态与主动意愿","价值感、安全感与现实投入是否对等","聊天、消息、见面邀约和日常联系","私下相处、家庭意见与关系根基","暧昧、吸引、约会和恋爱热度","日常陪伴、时间安排与稳定经营","双方定位、承诺和关系是否对等","亲密信任、占有欲、隐瞒或旧伤","距离、异地、观念差异和未来规划","公开身份、名分及现实认可","朋友介绍、社交圈和共同愿望","未说出口的情绪、秘密或暂时退缩"],
+ "对方心理与行动":["对方自身状态和主动意愿","对方衡量的现实价值与投入成本","消息、回复、主动开话题的可能","家庭、私人压力或安全感顾虑","好感、吸引、调情与邀约意愿","忙碌程度、日常节奏和实际精力","对方如何看待双方关系及承诺","信任顾虑、隐情、亲密压力或风险","距离、观念差异和长期打算","面子、公开态度和现实身份","朋友意见、社交圈影响或间接牵线","隐藏情绪、回避、沉默或不愿公开"],
+ "事业工作":["个人能力、意愿和主动争取","薪酬、预算、资源与待遇","面试沟通、邮件、文件和短期往来","家庭因素、办公根基和稳定性","创意项目、表现机会和个人发挥","日常任务、同事协作和工作量","客户、合伙人、合同及竞争关系","融资、分成、债务和隐性成本","培训、资格、异地岗位和规则","职位、上级评价、录用与正式结果","团队人脉、推荐机会和长期发展","幕后流程、未公开决定和暂缓事项"],
+ "财务金钱":["个人财务判断和主动决策","现金流、收入、预算与可支配资金","付款通知、账单、沟通和交易资料","家庭支出、固定资产和基础开销","副业、投机性收益和可变现兴趣","日常开支、运营成本和细碎支出","客户付款、合同款和双方分账","贷款、债务、税费、利息与共同资金","跨境款项、法律税务和远期收益","职业收入、正式结算和大额结果","人脉资源、团队收益和长期回报","隐藏费用、拖欠、信息不透明或资金暂缓"],
+ "学习考试":["个人状态、准备程度和主动学习","学费、资料预算和学习资源","记忆理解、笔试表达和信息整理","家庭环境、学习基础和稳定作息","兴趣动力、发挥空间和创造性题目","练习量、复习计划和细节准确度","老师评审、面试、搭档或竞争者","压力、关键分数和高风险环节","高等教育、资格标准和异地考试","录取、排名、证书及正式成绩","同学资源、推荐和团队学习","临场焦虑、隐性短板和未掌握内容"],
+ "购车交易":["购车意愿、决策和个人需求","车价、首付、预算和月供承受力","销售沟通、车辆资料、合同及预约","家用需求、停车条件和交车后安置","车型偏好、驾驶体验和附加配置","验车、保养记录、手续细节和使用成本","经销商、卖方、合同谈判与责任","贷款、保险、利息、事故记录和隐藏费用","异地购车、运输、牌照政策和跨地区手续","审批、上牌、正式交付与最终成交","熟人推荐、车友信息和渠道资源","未披露车况、隐藏瑕疵或交易延迟"],
+ "房产居住":["个人购房意愿和决策能力","首付、月供、现金流与持有成本","中介沟通、房源资料和合同往来","房屋本身、家庭意见和长期居住稳定","居住舒适度、装修偏好和空间需求","物业、维修、通勤和日常管理","卖方、中介、共有人和合同谈判","贷款、产权负担、抵押和隐性债务","异地房产、政策法规和跨区域选择","审批、过户、产权登记和最终成交","亲友建议、置换渠道和长期资产规划","产权隐患、未披露问题或暂时无法落实"],
+ "出行安排":["个人出行意愿和临时决定","预算、票价和旅行资金","车票机票、预约、路线与联络","家庭安排、出发地和住宿落脚","休闲体验、游玩安排和旅行乐趣","日程、行李、健康及执行细节","同行者、接待方和合作安排","保险、退款、押金及突发风险","长途、跨境、签证和目的地规则","工作审批、出差任务和正式安排","朋友同行、团体活动和人脉邀约","行程保密、信息不明或临时取消"],
+ "寻找失物":["本人最后使用和记忆线索","钱包、收纳盒、贵重物品和固定放置处","通勤路线、交通工具、消息记录和随身小物","家中、卧室、柜子及家庭成员活动区","娱乐休闲场所、餐桌和临时放置点","办公室、工作台、日常工具和反复经过处","他人经手、借用、交接或服务窗口","贵重物品夹层、包内暗袋和不易查看处","远行路线、学校、公共机构和异地地点","单位、柜台、失物招领和正式保管处","朋友家、社交场所和熟人转交","遮挡处、遗忘角落、封闭空间或暂时难寻处"],
+ "人际合作":["自己在关系中的立场和主动性","利益分配、价值交换和投入是否平衡","日常沟通、误会和信息传递","私人情绪、家庭影响和安全感","友好互动、兴趣相投和轻松相处","日常配合、分工和细节执行","一对一关系、合约、合作边界和对立面","信任、利益纠葛、秘密和责任风险","理念差异、远距离联系和共同学习","权责、公开立场和正式合作成果","朋友圈、团队、社群与共同目标","私下议论、隐性不满和暂时疏远"]
+ };
+ const arr=common[domain]||["个人状态","资源价值","沟通信息","基础环境","兴趣动力","日常执行","合作对象","风险成本","远期条件","正式结果","外部人脉","隐性因素"];
+ return arr[n-1]||arr[0];
+}
+function actionAssessment(p,s,h,dignityState){
+ const pw={sun:.2,moon:-.05,mercury:.38,venus:.16,mars:.42,jupiter:.14,saturn:-.38,uranus:.18,neptune:-.4,pluto:-.12};
+ const mw={"基本":.16,"固定":-.06,"变动":.05};
+ const hw={1:.04,2:-.08,3:.28,4:-.08,5:.2,6:-.08,7:.24,8:-.2,9:.04,10:.1,11:.14,12:-.3};
+ return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+(dignityState==="入庙"?.08:dignityState==="落陷"?-.08:0);
+}
+function feelingsAssessment(p,s,h){
+ const pw={sun:.08,moon:.32,mercury:.06,venus:.4,mars:.02,jupiter:.14,saturn:-.18,uranus:-.05,neptune:.1,pluto:.04};
+ const hw={1:.04,2:.02,3:.06,4:.12,5:.2,6:-.04,7:.18,8:-.08,9:.02,10:-.04,11:.08,12:-.12};
+ return (pw[p.id]||0)+(hw[Number(h.id)]||0)+(s.element==="水"?.1:s.element==="火"?.04:0)+(s.mode==="固定"?.04:0);
+}
 function interpret(input){input=input||{};const q=String(input.question||"").trim();if(!q)throw Error("请先写下具体问题。");const p=typeof input.planet==="number"?PLANETS[input.planet]:by(PLANETS,input.planet),s=typeof input.sign==="number"?SIGNS[input.sign]:by(SIGNS,input.sign),h=typeof input.house==="number"?HOUSES[input.house-1]:by(HOUSES,String(input.house));if(!p||!s||!h)throw Error("请分别选择一颗行星、一种星座和一个宫位。");const z=infer(q,input.topic),d=z.domain,i=z.intent,n=Number(h.id),fit=d.houses.includes(n);
 const dignity={
  sun:{home:["leo"],exalt:["aries"],detriment:["aquarius"],fall:["libra"]},
@@ -92,14 +119,15 @@ else if(d.name==="寻找失物")domainText="找失物要把线索落到具体位
 else if(d.name==="人际合作")domainText="人际关系重点在互动是否平衡、沟通是否透明，以及双方是否愿意承担各自责任。"+p.drive+"影响关系中的主要诉求，"+s.style+"决定表达方式。"+(n===7?"一对一关系、合作边界和彼此承诺是重点。":n===11?"朋友、团队和圈层资源会影响关系走向。":"需要回到具体沟通和日常相处中观察。");
 else domainText="这件事由"+p.drive+"推动，以"+s.style+"的方式发展，具体落在"+h.theme+"。"+(fit?"宫位直接对应所问领域的核心环节。":"宫位属于外围环节，事情可能通过间接条件体现。");
 let conclusion,detail;
-if(i.id==="action"){conclusion=p.id==="saturn"?"对方短期内不太像会轻松主动，可能先衡量责任和现实后果。":p.id==="neptune"?"行动信号不够清楚，可能有暗示或暧昧回应，却缺少明确安排。":p.id==="moon"?"对方动作容易受情绪影响，可能一阵热络、一阵安静。":p.id==="mercury"?"较可能先通过消息、回复、询问或找话题试探，重点看是否主动延续沟通。":p.id==="mars"?"有直接行动倾向，可能突然联系或约见，但要防冲动和情绪化。":"有主动表达或给出回应的倾向，但仍要看是否提出具体安排并持续推进。";detail=conclusion+" "+s.style+"会影响表达方式；"+s.risk+"可能让行动不够稳定。";}
-else if(i.id==="feelings"){conclusion="对方内心主要围绕"+p.drive+"。";detail=conclusion+(p.id==="venus"?"更偏向好感、欣赏或享受相处，但不等于承诺。":p.id==="saturn"?"会先考虑现实责任、风险和关系后果，情感表达受到压制。":p.id==="neptune"?"容易理想化或把感受藏在模糊表达里，真实想法尚未完全清楚。":p.id==="mars"?"有强烈反应或吸引，也可能夹杂不耐烦或竞争心。":"其感受受"+p.drive+"牵动。")+"外在会以"+s.style+"表现；关注集中在"+h.theme+"。";}
+if(i.id==="action"){const aScore=actionAssessment(p,s,h,dignityState);const houseAction=Number(h.id)===3?"更容易先表现为消息、回复或找话题。":Number(h.id)===5?"更像试探好感、邀约或轻松互动。":Number(h.id)===7?"重点是对方是否愿意正面回应关系、提出见面或明确立场。":Number(h.id)===10?"行动可能与公开表态、工作安排或现实身份有关。":Number(h.id)===12?"更容易出现暗中关注、犹豫或暂时不公开的状态。":"行动还会受"+h.theme+"影响。";conclusion=aScore>=.48?"对方主动行动的倾向较明显，比较可能自己开启联系或提出具体安排。":aScore<=-.12?"对方短期主动性偏弱，更像观望、拖延或有顾虑，不能把零星回应当成主动推进。":"存在行动可能，但容易先试探、间歇回应或等待合适时机，是否落实还不稳定。";detail=conclusion+houseAction+" "+s.style+"决定表达方式；"+s.gift+"有助于推动，"+s.risk+"则可能让行动打折。";}
+else if(i.id==="feelings"){const fScore=feelingsAssessment(p,s,h);conclusion=fScore>=.55?"对方的情感关注度偏高，较容易有好感、在意或想靠近的感受，但仍不能直接等同于承诺。":fScore<=-.05?"对方的情感表达偏收敛，可能更受现实顾虑、距离感或自我保护影响。":"对方并非完全没有感觉，但情绪和理性并存，态度可能不够明确。";detail=conclusion+(p.id==="venus"?"更偏向欣赏、吸引和享受相处。":p.id==="moon"?"更受安全感、熟悉程度和当下情绪影响。":p.id==="saturn"?"会先衡量责任、风险和关系后果。":p.id==="neptune"?"容易理想化，也可能把真实想法藏在模糊表达里。":p.id==="mars"?"可能有强烈反应或吸引，也夹杂急躁和竞争心。":"主要围绕"+p.drive+"。")+"外在更可能以"+s.style+"表现；"+houseLens(d.name,n)+"是这份想法最容易落到的具体层面。";}
 else if(i.id==="timing"){const pace=[1,4,7,10].includes(n)&&s.mode==="基本"?"偏快：近期较容易先出现启动信号":([2,5,8,11].includes(n)&&s.mode==="固定"?"偏慢：需要持续积累或等待条件成熟":"中等：通常先有变化，再经过一轮调整");conclusion="时间上更像"+pace+"；但启动、收到消息和最终办妥不是同一时间。";detail="启动："+({sun:"较快出现主动决定或公开动作",moon:"先有情绪变化，启动受环境影响",mercury:"较快出现消息、电话或谈话",venus:"通过邀约、协商或关系缓和启动",mars:"容易突然启动，但要防冲动",jupiter:"机会或外部支持出现后启动",saturn:"启动偏慢，需等条件或审批明确",uranus:"可能突然启动，不按原计划",neptune:"启动信号模糊，期待可能先于行动",pluto:"表面较慢，常要等深层问题触发"})[p.id]+"；节奏参考："+pace+"。消息："+(p.id==="mercury"||s.element==="风"?"沟通、电话或通知容易先出现，但还要确认内容是否完整。":p.id==="neptune"?"消息可能含糊或不完整，务必核实。":"消息通常晚于启动信号，且不等于事情办妥。")+" 最终落实："+h.theme+"对应的手续、资金、责任或双方持续投入需要完成；"+(p.id==="saturn"||s.mode==="固定"?"落实阶段偏慢，不能只凭早期进展判断成功。":"后续仍需有人持续跟进，才算真正落地。");}
 else if(i.id==="suitability"){conclusion=score>=1.1?"整体值得考虑，条件具备时可以推进。":score<=-.2?"目前不建议急着决定，现实成本或后续压力需要先处理。":"并非完全不合适，但应先核实条件，适合谨慎推进。";detail=conclusion+"重点核对"+h.theme+"；"+p.shadow+"，同时留意"+s.risk+"。";}
 else if(i.id==="success"){conclusion=verdict;detail="成败关键在"+h.theme+"。"+p.drive+"提供推动力，过程采用"+s.style+"；真正决定结果的是能否处理"+s.risk+"以及宫位对应的实际条件。";}
 else if(i.id==="why"){conclusion="事情卡住的核心，是"+p.drive+"与"+s.style+"之间的落差。";detail=p.shadow+"；问题落在"+h.theme+"，说明这个环节尚未解决，还要检查流程、资源或现实限制。";}
 else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+"是推动力，"+s.style+"是实际表现方式；有利条件是"+s.gift+"，主要阻碍是"+s.risk+"。";}
 const timing=i.id==="timing"?detail:"启动："+(p.id==="saturn"?"先要满足规则、责任或审批条件，启动偏慢。":p.id==="uranus"?"容易由突发消息或计划变化触发。":p.id==="mercury"?"通常先从沟通、询问或资料流转开始。":p.id==="mars"?"可能由一次主动决定或直接行动启动。":"先出现态度、机会或环境变化，再逐渐推动。")+" 消息："+(p.id==="mercury"||s.element==="风"?"沟通与消息较容易先出现，但还需要后续确认。":p.id==="neptune"?"消息可能含糊或不完整，务必核实内容。":"消息通常在启动后出现，不代表已经办妥。")+" 最终落实："+h.theme+"相关条件需要核实；"+(p.id==="saturn"||s.mode==="固定"?"最终确认偏慢，需等手续、责任或持续性稳定。":"要看后续是否有人持续跟进，不能把第一次进展当成最终结果。");
+domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这一问最需要观察的环节。";
 const sections=[{title:"先说结论",text:conclusion},{title:"结合问题领域",text:domainText+" "+combinationText+"。"},{title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"三颗骰子共同作用",text:detail},{title:"有利条件",text:p.drive+"；"+s.gift+"。"+s.mode+"星座更偏向"+(s.mode==="基本"?"启动":s.mode==="固定"?"持续": "调整")+"。"+combinationText+"。"}, {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。态度、消息、实际行动和最终兑现要分开看。"}, {title:"时间与进展阶段",text:timing},{title:"实际建议",text:"优先处理"+h.theme+"中最具体、可核实的一件事。"+(i.id==="action"?"观察对方是否主动发起并持续推进，而非只看一次回复。":i.id==="feelings"?"不要把内心感受直接等同于承诺。":"先核实条件，再决定是否加大投入。")}];
 return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
