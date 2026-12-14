@@ -1073,8 +1073,13 @@ function tableau(cs,d,opts){
  else if(intent==="feelings")intentConclusion=targetAnalysis.feelings.text;
  else if(intent==="timing"){
   const tempos=keyHouses.map(x=>cs[x.house-1]).filter(Boolean);
-  const fast=tempos.filter(c=>c.tempo==="快").length,slow=tempos.filter(c=>c.tempo==="慢").length;
-  intentConclusion=fast>slow?"关键领域宫位的快节奏牌较多，事件可能先由消息、邀约或手续触发；观察近期动静，但不能据此精确到某一天。":slow>fast?"关键领域宫位的慢节奏牌较多，推进更偏渐进，可能需要等待现实条件成熟或障碍解除。":"时间信号不集中，暂不宜给出具体日期；以关键消息、手续推进或阻碍松动作为观察节点。";
+  const fastCards=tempos.filter(c=>c.tempo==="快"),slowCards=tempos.filter(c=>c.tempo==="慢");
+  const delayCards=tempos.filter(c=>[6,8,21,23,36].includes(c.id));
+  const fast=fastCards.length,slow=slowCards.length,delays=delayCards.length;
+  const pace=fast>slow?"fast":slow>fast?"slow":"mixed";
+  const window=pace==="fast"?(delays>=2?"约1—3周出现启动或消息，完整落实可能延至1—2个月":"约数日到3周出现启动或消息，之后再看实际落实"):pace==="slow"?(delays>=2?"约1—3个月，若关键阻碍未解除还会继续延后":"约1—3个月，属于逐步推进而非立即发生"):(delays>=2?"约1—2个月，先有过程信号，后续落实容易受阻":"约3—8周，通常先出现过程或消息，再逐步落实");
+  intentConclusion=(pace==="fast"?"时间偏快：":pace==="slow"?"时间偏慢：":"时间节奏居中：")+window+"。判断依据是关键领域宫位中快节奏牌"+fast+"张、慢节奏牌"+slow+"张，延迟牌"+delays+"张（"+(delayCards.map(c=>c.name).join("、")||"无明显延迟牌")+"）。这里给出的是观察窗口，不是保证发生日期；若触发消息、审批或现实条件没有出现，时间应顺延。";
+  intentEvidenceAudit={topic:"timing",pace,window,fastCards:fastCards.map(c=>c.name),slowCards:slowCards.map(c=>c.name),delayCards:delayCards.map(c=>c.name),keyHouses: keyHouses.map(x=>({house:x.house,card:x.occupant,tempo:cs[x.house-1]?.tempo||"中"})),rule:"仅使用当前领域关键宫位的节奏牌和延迟牌，不以整副36张牌的快慢牌总数推算日期。"};
  }else if(intent==="suitability")intentConclusion=keyRisks.length>keySupports.length?"目前不宜只看机会面，关键宫位的风险信号多于支持信号；先核查"+keyRisks.slice(0,3).map(x=>x.impactNote).join("、")+"。":keySupports.length>keyRisks.length?"条件面相对有利，但仍要把"+keySupports.slice(0,3).map(x=>x.impactNote).join("、")+"落实到现实核验。":"支持与风险接近，适合先补齐信息、核算成本，再决定是否推进。";
  else if(intent==="location"){const sceneCards=keyHouses.slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,6);intentConclusion="大牌阵地点判断：优先按关键宫位和人物周围的实际环境排查，不把象征当成精确地址。重点场景包括："+sceneCards.map(x=>x.house+"宫「"+x.houseTheme+"」落"+x.occupant+"，可先查"+realWorldScene(cs[x.house-1],d)).join("；")+"。"+(d==="petlost"?"同时从最后出现地点向外分区搜索，联系邻居、商户、兽医和收容机构。":"再用镜像、骑士跳位与相邻牌交叉缩小范围，并结合真实活动路线核实。");}
  else if(intent==="success")intentConclusion=domainStatus==="positive"?"领域关键宫位整体支持目标推进，但仍要核对最后落实条件。":domainStatus==="negative"?"关键宫位阻碍偏多，当前成功条件不足，需先处理核心风险。":"成功信号与阻碍并存，暂时不能直接断成成功或失败。";
@@ -1093,7 +1098,10 @@ function tableau(cs,d,opts){
  else if(intent==="reconciliation"){
   const reconHouses=relationHouses.filter(h=>[12,18,24,25,27,30,31,33].includes(h.house));
   const reconLinks=reconHouses.filter(h=>[1,12,18,24,25,27,30,31,33].includes(h.occupantId));
-  const reconBlockers=houses.filter(h=>[6,7,8,21,23,36].includes(h.occupantId));
+  // Only count obstacles that actually occupy relationship-relevant houses.
+  // A mountain or coffin in an unrelated corner of the tableau must not veto reconciliation by itself.
+  const reconBlockers=relationHouses.filter(h=>[6,7,8,21,23,36].includes(h.occupantId));
+
   const reconMirror=mirroredRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
   const reconKnight=knightRelationSignals.filter(x=>[12,18,24,25,27,30,31,33].includes(cards.find(c=>c.name===x.card)?.id));
   const reconEvidenceRefs=[
@@ -3495,5 +3503,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.99",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.100",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
