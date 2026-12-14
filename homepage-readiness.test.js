@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const html = fs.readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
 
 assert.match(html, /const availableSystems\s*=\s*\{/);
-assert.match(html, /divination:new Set\(\["塔罗","六爻","雷诺曼"\]\)/);
+assert.match(html, /divination:new Set\(\["塔罗","六爻","雷诺曼","占星骰子"\]\)/);
 assert.match(html, /natal:new Set\(\)/);
 assert.match(html, /const crossEngineReady\s*=\s*\{divination:false,natal:false\}/);
 assert.match(html, /available\?"已接入":"开发中"/);
