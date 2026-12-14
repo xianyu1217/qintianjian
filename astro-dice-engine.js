@@ -68,6 +68,26 @@ function feelingsAssessment(p,s,h){
  const hw={1:.04,2:.02,3:.06,4:.12,5:.2,6:-.04,7:.18,8:-.08,9:.02,10:-.04,11:.08,12:-.12};
  return (pw[p.id]||0)+(hw[Number(h.id)]||0)+(s.element==="水"?.1:s.element==="火"?.04:0)+(s.mode==="固定"?.04:0);
 }
+function timingWindows(p,s,h){
+ const planetStart={
+ sun:"数周内较容易出现明确决定或可见进展",
+ moon:"数日到数周内先有情绪、态度或环境变化",
+ mercury:"数日到两周内较容易先出现消息、谈话或资料流转",
+ venus:"通常以数周为观察单位，经由邀约、协商或关系缓和启动",
+ mars:"数日到数周内可能出现直接行动，但也容易突然改变",
+ jupiter:"数周到数月内先出现机会、资源或外部支持",
+ saturn:"通常需要数月或更久，先等规则、责任或审批条件成熟",
+ uranus:"不宜按固定日程估算，容易突然发生或临时改期",
+ neptune:"时间信号模糊，可能反复等待，不宜给出精确日期",
+ pluto:"偏长期，常要等深层问题或关键条件发生变化"
+ };
+ const mode=s.mode==="基本"?"基本宫会缩短启动等待，适合观察近期是否出现第一步。":s.mode==="固定"?"固定宫会拉长过程，开始后也需要时间积累。":"变动宫容易分段推进，过程中可能改计划或出现反复。";
+ const kind=[1,4,7,10].includes(Number(h.id))?"角宫让事件较容易显现，启动信号相对清楚。":[2,5,8,11].includes(Number(h.id))?"续宫强调资源与持续投入，最终落实通常晚于最初动静。":"果宫偏向准备、沟通和幕后流程，前期可能不容易看到明确结果。";
+ const start=planetStart[p.id]+"。";
+ const message=p.id==="mercury"||s.element==="风"?"消息阶段可能先于实际结果，先留意电话、文字、通知或文件，但要核对内容是否完整。":p.id==="neptune"?"消息容易含糊、延迟或出现信息不对称，收到说法后仍要二次确认。":"消息通常跟随启动信号出现，不要把一次回应当成事情已经落实。";
+ const settle=p.id==="saturn"||s.mode==="固定"||[2,8,11].includes(Number(h.id))?"最终落实偏慢，要等资金、手续、责任或持续投入稳定后才能确认。": [1,7,10].includes(Number(h.id))?"若关键人物愿意明确表态，落实阶段相对容易看见，但仍需具体行动佐证。":"最终落实取决于后续流程和持续跟进，通常晚于启动与消息阶段。";
+ return "启动窗口："+start+" 消息窗口："+message+" 最终落实窗口："+settle+" 节奏修正："+mode+kind+" 以上是骰面象征的相对时间窗口，不是保证发生的日历日期。";
+}
 function interpret(input){input=input||{};const q=String(input.question||"").trim();if(!q)throw Error("请先写下具体问题。");const p=typeof input.planet==="number"?PLANETS[input.planet]:by(PLANETS,input.planet),s=typeof input.sign==="number"?SIGNS[input.sign]:by(SIGNS,input.sign),h=typeof input.house==="number"?HOUSES[input.house-1]:by(HOUSES,String(input.house));if(!p||!s||!h)throw Error("请分别选择一颗行星、一种星座和一个宫位。");const z=infer(q,input.topic),d=z.domain,i=z.intent,n=Number(h.id),fit=d.houses.includes(n);
 const dignity={
  sun:{home:["leo"],exalt:["aries"],detriment:["aquarius"],fall:["libra"]},
@@ -121,12 +141,12 @@ else domainText="这件事由"+p.drive+"推动，以"+s.style+"的方式发展�
 let conclusion,detail;
 if(i.id==="action"){const aScore=actionAssessment(p,s,h,dignityState);const houseAction=Number(h.id)===3?"更容易先表现为消息、回复或找话题。":Number(h.id)===5?"更像试探好感、邀约或轻松互动。":Number(h.id)===7?"重点是对方是否愿意正面回应关系、提出见面或明确立场。":Number(h.id)===10?"行动可能与公开表态、工作安排或现实身份有关。":Number(h.id)===12?"更容易出现暗中关注、犹豫或暂时不公开的状态。":"行动还会受"+h.theme+"影响。";conclusion=aScore>=.48?"对方主动行动的倾向较明显，比较可能自己开启联系或提出具体安排。":aScore<=-.12?"对方短期主动性偏弱，更像观望、拖延或有顾虑，不能把零星回应当成主动推进。":"存在行动可能，但容易先试探、间歇回应或等待合适时机，是否落实还不稳定。";detail=conclusion+houseAction+" "+s.style+"决定表达方式；"+s.gift+"有助于推动，"+s.risk+"则可能让行动打折。";}
 else if(i.id==="feelings"){const fScore=feelingsAssessment(p,s,h);conclusion=fScore>=.55?"对方的情感关注度偏高，较容易有好感、在意或想靠近的感受，但仍不能直接等同于承诺。":fScore<=-.05?"对方的情感表达偏收敛，可能更受现实顾虑、距离感或自我保护影响。":"对方并非完全没有感觉，但情绪和理性并存，态度可能不够明确。";detail=conclusion+(p.id==="venus"?"更偏向欣赏、吸引和享受相处。":p.id==="moon"?"更受安全感、熟悉程度和当下情绪影响。":p.id==="saturn"?"会先衡量责任、风险和关系后果。":p.id==="neptune"?"容易理想化，也可能把真实想法藏在模糊表达里。":p.id==="mars"?"可能有强烈反应或吸引，也夹杂急躁和竞争心。":"主要围绕"+p.drive+"。")+"外在更可能以"+s.style+"表现；"+houseLens(d.name,n)+"是这份想法最容易落到的具体层面。";}
-else if(i.id==="timing"){const pace=[1,4,7,10].includes(n)&&s.mode==="基本"?"偏快：近期较容易先出现启动信号":([2,5,8,11].includes(n)&&s.mode==="固定"?"偏慢：需要持续积累或等待条件成熟":"中等：通常先有变化，再经过一轮调整");conclusion="时间上更像"+pace+"；但启动、收到消息和最终办妥不是同一时间。";detail="启动："+({sun:"较快出现主动决定或公开动作",moon:"先有情绪变化，启动受环境影响",mercury:"较快出现消息、电话或谈话",venus:"通过邀约、协商或关系缓和启动",mars:"容易突然启动，但要防冲动",jupiter:"机会或外部支持出现后启动",saturn:"启动偏慢，需等条件或审批明确",uranus:"可能突然启动，不按原计划",neptune:"启动信号模糊，期待可能先于行动",pluto:"表面较慢，常要等深层问题触发"})[p.id]+"；节奏参考："+pace+"。消息："+(p.id==="mercury"||s.element==="风"?"沟通、电话或通知容易先出现，但还要确认内容是否完整。":p.id==="neptune"?"消息可能含糊或不完整，务必核实。":"消息通常晚于启动信号，且不等于事情办妥。")+" 最终落实："+h.theme+"对应的手续、资金、责任或双方持续投入需要完成；"+(p.id==="saturn"||s.mode==="固定"?"落实阶段偏慢，不能只凭早期进展判断成功。":"后续仍需有人持续跟进，才算真正落地。");}
+else if(i.id==="timing"){const pace=[1,4,7,10].includes(n)&&s.mode==="基本"?"偏快：近期较容易先出现启动信号":([2,5,8,11].includes(n)&&s.mode==="固定"?"偏慢：需要持续积累或等待条件成熟":"中等：通常先有变化，再经过一轮调整");conclusion="时间上更像"+pace+"；但启动、收到消息和最终办妥不是同一时间。";detail=timingWindows(p,s,h);}
 else if(i.id==="suitability"){conclusion=score>=1.1?"整体值得考虑，条件具备时可以推进。":score<=-.2?"目前不建议急着决定，现实成本或后续压力需要先处理。":"并非完全不合适，但应先核实条件，适合谨慎推进。";detail=conclusion+"重点核对"+h.theme+"；"+p.shadow+"，同时留意"+s.risk+"。";}
 else if(i.id==="success"){conclusion=verdict;detail="成败关键在"+h.theme+"。"+p.drive+"提供推动力，过程采用"+s.style+"；真正决定结果的是能否处理"+s.risk+"以及宫位对应的实际条件。";}
 else if(i.id==="why"){conclusion="事情卡住的核心，是"+p.drive+"与"+s.style+"之间的落差。";detail=p.shadow+"；问题落在"+h.theme+"，说明这个环节尚未解决，还要检查流程、资源或现实限制。";}
 else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+"是推动力，"+s.style+"是实际表现方式；有利条件是"+s.gift+"，主要阻碍是"+s.risk+"。";}
-const timing=i.id==="timing"?detail:"启动："+(p.id==="saturn"?"先要满足规则、责任或审批条件，启动偏慢。":p.id==="uranus"?"容易由突发消息或计划变化触发。":p.id==="mercury"?"通常先从沟通、询问或资料流转开始。":p.id==="mars"?"可能由一次主动决定或直接行动启动。":"先出现态度、机会或环境变化，再逐渐推动。")+" 消息："+(p.id==="mercury"||s.element==="风"?"沟通与消息较容易先出现，但还需要后续确认。":p.id==="neptune"?"消息可能含糊或不完整，务必核实内容。":"消息通常在启动后出现，不代表已经办妥。")+" 最终落实："+h.theme+"相关条件需要核实；"+(p.id==="saturn"||s.mode==="固定"?"最终确认偏慢，需等手续、责任或持续性稳定。":"要看后续是否有人持续跟进，不能把第一次进展当成最终结果。");
+const timing=timingWindows(p,s,h);
 domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这一问最需要观察的环节。";
 const sections=[{title:"先说结论",text:conclusion},{title:"结合问题领域",text:domainText+" "+combinationText+"。"},{title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"三颗骰子共同作用",text:detail},{title:"有利条件",text:p.drive+"；"+s.gift+"。"+s.mode+"星座更偏向"+(s.mode==="基本"?"启动":s.mode==="固定"?"持续": "调整")+"。"+combinationText+"。"}, {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。态度、消息、实际行动和最终兑现要分开看。"}, {title:"时间与进展阶段",text:timing},{title:"实际建议",text:"优先处理"+h.theme+"中最具体、可核实的一件事。"+(i.id==="action"?"观察对方是否主动发起并持续推进，而非只看一次回复。":i.id==="feelings"?"不要把内心感受直接等同于承诺。":"先核实条件，再决定是否加大投入。")}];
 return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
