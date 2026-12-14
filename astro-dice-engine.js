@@ -104,7 +104,7 @@
     const {planet,sign,house}=input||{};
     const p=typeof planet==="number"?PLANETS[planet]:byId(PLANETS,planet);
     const s=typeof sign==="number"?SIGNS[sign]:byId(SIGNS,sign);
-    const h=typeof house==="number"?HOUSES[house-1]:byId(HOUSES,house);
+    const h=(typeof house==="number"||/^\\d+$/.test(String(house)))?HOUSES[Number(house)-1]:byId(HOUSES,house);
     if(!p||!s||!h)throw new Error("请分别选择一颗行星、一种星座和一个宫位。");
     return {planet:p,sign:s,house:h};
   }
