@@ -594,7 +594,7 @@ const systems = {
 
 // 只有接入真实排盘／解读引擎的体系才允许生成报告。
 const availableSystems = {
-  divination:new Set(["塔罗","六爻","雷诺曼"]),
+  divination:new Set(["塔罗","六爻","雷诺曼","占星骰子"]),
   natal:new Set()
 };
 const crossEngineReady = {divination:false,natal:false};
@@ -734,6 +734,15 @@ function generateReport(type){
 
   if(type==="natal"){
     alert("六术命理模块目前尚未接入真实排盘与流年推演引擎，暂不能生成命理报告。");
+    return;
+  }
+
+  // 占星骰子单术：进入独立三骰推演页面，并带入当前问题与领域。
+  if(type==="divination" && mode==="single" && selected.length===1 && selected[0]==="占星骰子"){
+    const questionText=document.getElementById("divQuestion").value.trim();
+    if(!questionText){ alert("请填写具体占测问题。"); return; }
+    const topicText=document.getElementById("divTopic").value;
+    location.href="./astro-dice/?question="+encodeURIComponent(questionText)+"&topic="+encodeURIComponent(topicText);
     return;
   }
 
