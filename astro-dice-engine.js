@@ -32,7 +32,7 @@ function infer(q,t){
   const found=domainRules.find(x=>x[1].test(q));
   d=found?DOMAINS.find(x=>x.name===found[0]):{name:"综合事项",houses:[1,3,10]};
  }
- const action=/会不会.{0,5}(联系|行动|主动|回复|找我|答应|出现|付款)|会.{0,4}(主动联系|联系我|找我|回复我|采取行动)|是否会.{0,5}(联系|行动|回复|付款)|能不能.{0,5}(联系我|找到我|回复我)/.test(q);
+ const action=/会不会.{0,6}(联系|行动|主动|回复|找我|答应|出现|付款)|会.{0,5}(主动|联系|行动|回复|找我|答应|付款)|是否会.{0,5}(联系|行动|回复|付款)|能不能.{0,5}(联系我|找到我|回复我)/.test(q);
  const feeling=/真实想法|真实感受|怎么想|什么想法|心里想|对我感觉|喜欢我吗|在意我吗|对我有没有感觉/.test(q);
  const timing=/什么时候|几时|多久|几月份|何时|时间点|哪段时间/.test(q);
  const suitability=/适合|值不值得|该不该|要不要|是否合适/.test(q);
@@ -43,7 +43,7 @@ function infer(q,t){
 }
 function interpret(input){input=input||{};const q=String(input.question||"").trim();if(!q)throw Error("请先写下具体问题。");const p=typeof input.planet==="number"?PLANETS[input.planet]:by(PLANETS,input.planet),s=typeof input.sign==="number"?SIGNS[input.sign]:by(SIGNS,input.sign),h=typeof input.house==="number"?HOUSES[input.house-1]:by(HOUSES,String(input.house));if(!p||!s||!h)throw Error("请分别选择一颗行星、一种星座和一个宫位。");const z=infer(q,input.topic),d=z.domain,i=z.intent,n=Number(h.id),fit=d.houses.includes(n);
 const dignity={
- sun:{home:["leo"],exalt:["aries"],detriment:["aquarius","libra"],fall:["libra"]},
+ sun:{home:["leo"],exalt:["aries"],detriment:["aquarius"],fall:["libra"]},
  moon:{home:["cancer"],exalt:["taurus"],detriment:["capricorn"],fall:["scorpio"]},
  mercury:{home:["gemini","virgo"],exalt:["virgo"],detriment:["sagittarius","pisces"],fall:["pisces"]},
  venus:{home:["taurus","libra"],exalt:["pisces"],detriment:["aries","scorpio"],fall:["virgo"]},
@@ -94,7 +94,7 @@ else domainText="这件事由"+p.drive+"推动，以"+s.style+"的方式发展�
 let conclusion,detail;
 if(i.id==="action"){conclusion=p.id==="saturn"?"对方短期内不太像会轻松主动，可能先衡量责任和现实后果。":p.id==="neptune"?"行动信号不够清楚，可能有暗示或暧昧回应，却缺少明确安排。":p.id==="moon"?"对方动作容易受情绪影响，可能一阵热络、一阵安静。":p.id==="mercury"?"较可能先通过消息、回复、询问或找话题试探，重点看是否主动延续沟通。":p.id==="mars"?"有直接行动倾向，可能突然联系或约见，但要防冲动和情绪化。":"有主动表达或给出回应的倾向，但仍要看是否提出具体安排并持续推进。";detail=conclusion+" "+s.style+"会影响表达方式；"+s.risk+"可能让行动不够稳定。";}
 else if(i.id==="feelings"){conclusion="对方内心主要围绕"+p.drive+"。";detail=conclusion+(p.id==="venus"?"更偏向好感、欣赏或享受相处，但不等于承诺。":p.id==="saturn"?"会先考虑现实责任、风险和关系后果，情感表达受到压制。":p.id==="neptune"?"容易理想化或把感受藏在模糊表达里，真实想法尚未完全清楚。":p.id==="mars"?"有强烈反应或吸引，也可能夹杂不耐烦或竞争心。":"其感受受"+p.drive+"牵动。")+"外在会以"+s.style+"表现；关注集中在"+h.theme+"。";}
-else if(i.id==="timing"){conclusion="时间上要分成启动、消息和最终落实三个阶段观察。";detail="启动： "+({sun:"较快出现主动决定或公开动作",moon:"先有情绪变化，启动受环境影响",mercury:"较快出现消息、电话或谈话",venus:"通过邀约、协商或关系缓和启动",mars:"容易突然启动，但要防冲动",jupiter:"机会或外部支持出现后启动",saturn:"启动偏慢，需等条件或审批明确",uranus:"可能突然启动，不按原计划",neptune:"启动信号模糊，期待可能先于行动",pluto:"表面较慢，常要等深层问题触发"})[p.id]+"。消息：水星/风象特质会让消息先于实际安排；土星特质则可能先通知、后等待。落实："+h.theme+"相关条件需要核实，最终办妥通常晚于首次变化。"+s.mode+"模式表示"+(s.mode==="基本"?"先启动再调整。":s.mode==="固定"?"持续推进但定局较慢。":"分阶段变化，过程中容易修正。");}
+else if(i.id==="timing"){const pace=[1,4,7,10].includes(n)&&s.mode==="基本"?"偏快：近期较容易先出现启动信号":([2,5,8,11].includes(n)&&s.mode==="固定"?"偏慢：需要持续积累或等待条件成熟":"中等：通常先有变化，再经过一轮调整");conclusion="时间上更像"+pace+"；但启动、收到消息和最终办妥不是同一时间。";detail="启动："+({sun:"较快出现主动决定或公开动作",moon:"先有情绪变化，启动受环境影响",mercury:"较快出现消息、电话或谈话",venus:"通过邀约、协商或关系缓和启动",mars:"容易突然启动，但要防冲动",jupiter:"机会或外部支持出现后启动",saturn:"启动偏慢，需等条件或审批明确",uranus:"可能突然启动，不按原计划",neptune:"启动信号模糊，期待可能先于行动",pluto:"表面较慢，常要等深层问题触发"})[p.id]+"；节奏参考："+pace+"。消息："+(p.id==="mercury"||s.element==="风"?"沟通、电话或通知容易先出现，但还要确认内容是否完整。":p.id==="neptune"?"消息可能含糊或不完整，务必核实。":"消息通常晚于启动信号，且不等于事情办妥。")+" 最终落实："+h.theme+"对应的手续、资金、责任或双方持续投入需要完成；"+(p.id==="saturn"||s.mode==="固定"?"落实阶段偏慢，不能只凭早期进展判断成功。":"后续仍需有人持续跟进，才算真正落地。");}
 else if(i.id==="suitability"){conclusion=score>=1.1?"整体值得考虑，条件具备时可以推进。":score<=-.2?"目前不建议急着决定，现实成本或后续压力需要先处理。":"并非完全不合适，但应先核实条件，适合谨慎推进。";detail=conclusion+"重点核对"+h.theme+"；"+p.shadow+"，同时留意"+s.risk+"。";}
 else if(i.id==="success"){conclusion=verdict;detail="成败关键在"+h.theme+"。"+p.drive+"提供推动力，过程采用"+s.style+"；真正决定结果的是能否处理"+s.risk+"以及宫位对应的实际条件。";}
 else if(i.id==="why"){conclusion="事情卡住的核心，是"+p.drive+"与"+s.style+"之间的落差。";detail=p.shadow+"；问题落在"+h.theme+"，说明这个环节尚未解决，还要检查流程、资源或现实限制。";}
