@@ -130,3 +130,15 @@ for(let h=1;h<=12;h++){
  actionByHouse.add(out.sections[2].text);
 }
 assert.equal(actionByHouse.size,12,"对方行动判断必须响应12宫位的不同现实落点");
+
+const quickWindow=E.interpret({question:"什么时候会有消息？",planet:"mercury",sign:"aries",house:"1"}).sections.find(x=>x.title==="时间与进展阶段").text;
+const slowWindow=E.interpret({question:"什么时候会有消息？",planet:"saturn",sign:"taurus",house:"8"}).sections.find(x=>x.title==="时间与进展阶段").text;
+assert.match(quickWindow,/数日到两周/);
+assert.match(slowWindow,/数月或更久/);
+assert.match(quickWindow,/启动：/);
+assert.match(quickWindow,/消息：/);
+assert.match(quickWindow,/最终落实：/);
+assert.match(quickWindow,/相对时间窗口/);
+const cardinalTiming=E.interpret({question:"事情什么时候推进？",planet:"venus",sign:"aries",house:"10"}).sections.find(x=>x.title==="时间与进展阶段").text;
+const fixedTiming=E.interpret({question:"事情什么时候推进？",planet:"venus",sign:"taurus",house:"10"}).sections.find(x=>x.title==="时间与进展阶段").text;
+assert.notEqual(cardinalTiming,fixedTiming,"星座模式必须改变阶段时间判断");
