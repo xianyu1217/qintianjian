@@ -975,7 +975,8 @@ function tableau(cs,d,opts){
   independentChannels:independentChannels.map(x=>x.channel),
   independentChannelPairs,
   independentChannelCount:independentChannels.length,
-  corroborationCount:independentChannelPairs.length,
+  corroborationCount:independentChannels.length,
+  independentChannelPairCount:independentChannelPairs.length,
   note:"关系宫位、人物周围、镜像与骑士跳位可能引用同一张实体牌。系统按实际牌位去重；同一位置无论被多少种结构读取都只计一张，只有出现不同实体牌位的独立线索才算交叉呼应。"
  };
  const rowColumnChannel=channelAudit.find(x=>x.channel==="人物行列");
