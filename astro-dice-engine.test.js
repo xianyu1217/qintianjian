@@ -4,7 +4,7 @@ assert.equal(E.PLANETS.length,10);
 assert.equal(E.SIGNS.length,12);
 assert.equal(E.HOUSES.length,12);
 const ids=E.roll(()=>0);
-assert.deepEqual(ids,{planet:"sun",sign:"aries",house:"1"});
+assert.deepEqual(ids,{planet:"sun",sign:"aries",house:1});
 const q1=E.interpret({question:"他会主动联系我吗？",planet:"mercury",sign:"gemini",house:"3"});
 assert.equal(q1.intent,"action");
 assert.match(q1.verdict,/主动|行动|联系/);
