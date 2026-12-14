@@ -26,7 +26,7 @@ const cases = {
   petlost: ["走失的猫还能找回来吗？","petlost",[5,4,20,7,18,3,27,21,33]]
 };
 
-assert.equal(L.version,"0.9.106");
+assert.equal(L.version,"0.9.107");
 assert.equal(Object.keys(cases).length,Object.keys(L.spreadDefinitions).length,
   "acceptance cases must cover every registered spread");
 
@@ -81,6 +81,23 @@ assert.match(reports.decision.answer,/B方案/);
 const gt=L.interpret({question:"对方是否有第三者？",spread:"grand_tableau",domain:"love",querent:"女人",cards:cases.grand_tableau[2]});
 assert.match(gt.answer,/第三者|第三方|第三人|关系/);
 assert.equal(gt.intentEvidenceAudit.topic,"thirdparty");
+
+// Romance wording must be recognized as an outcome question, not left as generic.
+const romanceQuestion="近期会遇到桃花并发展恋爱吗？";
+assert.equal(L.questionIntent(romanceQuestion),"success");
+const romanceReport=L.interpret({spread:"romance",question:romanceQuestion,domain:"love",cards:[29,9,20,28,12,21,25],querent:"女人"});
+assert.equal(romanceReport.intent,"success");
+assert.match(romanceReport.answer,/遇到人|桃花|恋爱/);
+assert.equal(romanceReport.positions[0].personRole.role,"querent");
+assert.equal(romanceReport.positions[3].personRole.role,"future_love_object");
+assert.match(romanceReport.answer,/问卜者本人/);
+assert.doesNotMatch(romanceReport.answer,/女性当事人或女性相关人物成为焦点/);
+
+// A questioner's own Person card must not be described as an unidentified woman/man.
+const feelingsReport=L.interpret({spread:"feelings",question:"他对我真实想法是什么？",domain:"love",cards:[29,24,12,7,18],querent:"女人"});
+assert.equal(feelingsReport.positions[0].personRole.role,"querent");
+assert.match(feelingsReport.answer,/问卜者本人/);
+assert.doesNotMatch(feelingsReport.answer,/女性当事人或女性相关人物成为焦点/);
 
 // Moving key cards between positions must change position-aware judgement.
 for(const spread of ["three","five","seven","nine","decision","reconciliation","contact","work","car","investment"]){
