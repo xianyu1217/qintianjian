@@ -76,3 +76,22 @@ const actionAgain=E.interpret({question:"他会不会联系我？",planet:"mercu
 const feelingsAgain=E.interpret({question:"他真实想法是什么？",topic:"对方心理与行动",planet:"mercury",sign:"gemini",house:"3"});
 assert.notEqual(actionAgain.intent,feelingsAgain.intent);
 assert.notEqual(actionAgain.verdict,feelingsAgain.verdict);
+
+const actionPlain=E.interpret({question:"他会主动吗？",planet:"mars",sign:"aries",house:"7"});
+assert.equal(actionPlain.intent,"action","简短的主动行动问法也必须识别为行动判断");
+const actionNotFeelings=E.interpret({question:"他会不会联系我？",planet:"moon",sign:"cancer",house:"3"});
+const feelingsNotAction=E.interpret({question:"他心里到底怎么想我？",planet:"moon",sign:"cancer",house:"3"});
+assert.equal(actionNotFeelings.intent,"action");
+assert.equal(feelingsNotAction.intent,"feelings");
+assert.notEqual(actionNotFeelings.sections[2].text,feelingsNotAction.sections[2].text);
+const explicitProperty=E.interpret({question:"我适合买房吗？",topic:"购车买房",planet:"saturn",sign:"capricorn",house:"4"});
+assert.equal(explicitProperty.domain,"房产居住","购车买房选项必须按问题内容二次分流");
+const solarFall=E.interpret({question:"这件事后续如何发展？",planet:"sun",sign:"libra",house:"10"});
+assert.equal(solarFall.raw.dignityState,"落陷");
+const solarDetriment=E.interpret({question:"这件事后续如何发展？",planet:"sun",sign:"aquarius",house:"10"});
+assert.equal(solarDetriment.raw.dignityState,"落陷");
+const fastTiming=E.interpret({question:"什么时候会有消息？",planet:"mercury",sign:"aries",house:"1"});
+const slowTiming=E.interpret({question:"什么时候会有消息？",planet:"saturn",sign:"taurus",house:"8"});
+assert.notEqual(fastTiming.verdict,slowTiming.verdict,"时间判断需结合星座模式和宫位类型");
+assert.match(fastTiming.verdict,/偏快|中等/);
+assert.match(slowTiming.verdict,/偏慢|中等/);
