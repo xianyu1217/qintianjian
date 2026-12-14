@@ -61,7 +61,7 @@ function actionAssessment(p,s,h,dignityState){
  const pw={sun:.2,moon:-.05,mercury:.38,venus:.16,mars:.42,jupiter:.14,saturn:-.38,uranus:.18,neptune:-.4,pluto:-.12};
  const mw={"基本":.16,"固定":-.06,"变动":.05};
  const hw={1:.04,2:-.08,3:.28,4:-.08,5:.2,6:-.08,7:.24,8:-.2,9:.04,10:.1,11:.14,12:-.3};
- return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+(dignityState==="入庙"?.08:dignityState==="落陷"?-.08:0);
+ return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+(dignityState==="入庙"?.08:(dignityState==="失势"||dignityState==="落陷")?-.08:0);
 }
 function feelingsAssessment(p,s,h){
  const pw={sun:.08,moon:.32,mercury:.06,venus:.4,mars:.02,jupiter:.14,saturn:-.18,uranus:-.05,neptune:.1,pluto:.04};
@@ -98,10 +98,12 @@ const dignity={
  jupiter:{home:["sagittarius","pisces"],exalt:["cancer"],detriment:["gemini","virgo"],fall:["capricorn"]},
  saturn:{home:["capricorn","aquarius"],exalt:["libra"],detriment:["cancer","leo"],fall:["aries"]}
 };
-const dignityState=dignity[p.id]?(dignity[p.id].home.includes(s.id)?"入庙":dignity[p.id].exalt.includes(s.id)?"擢升":dignity[p.id].detriment.includes(s.id)?"落陷":dignity[p.id].fall.includes(s.id)?"落陷":"中性"):"现代行星不采用传统庙旺落陷定级";
+const dignityState=dignity[p.id]?(dignity[p.id].home.includes(s.id)?"入庙":dignity[p.id].exalt.includes(s.id)?"擢升":dignity[p.id].detriment.includes(s.id)?"失势":dignity[p.id].fall.includes(s.id)?"落陷":"中性"):"现代行星不采用传统庙旺落陷定级";
 const planetScore=({sun:.15,moon:0,mercury:.1,venus:.15,mars:-.05,jupiter:.2,saturn:-.15,uranus:-.05,neptune:-.2,pluto:-.1})[p.id];
 const signScore=({aries:0,taurus:.05,gemini:0,cancer:0,leo:.05,virgo:.05,libra:0,scorpio:0,sagittarius:.05,capricorn:.05,aquarius:0,pisces:-.05})[s.id];
-const dignityScore=dignityState==="入庙"?.35:dignityState==="擢升"?.3:dignityState==="落陷"?-.35:0;
+const dignityScore=dignityState==="入庙"?.35:dignityState==="擢升"?.3:dignityState==="失势"?-.2:dignityState==="落陷"?-.35:0;
+const elementAffinity={sun:["火"],mars:["火"],moon:["水"],venus:["水","土"],mercury:["风","土"],jupiter:["火","风"],saturn:["土","风"],uranus:["风"],neptune:["水"],pluto:["水","土"]};
+const elementScore=(elementAffinity[p.id]||[]).includes(s.element)?.1:((p.id==="sun"||p.id==="mars")&&s.element==="水"?-.08:0);
 const modeScore=s.mode==="基本"?.1:s.mode==="固定"?.05:0;
 const houseScore=fit?.25:-.15;
 const angularScore=[1,4,7,10].includes(n)?.1:0;
@@ -119,12 +121,11 @@ const domainPlanetWeights={
 };
 const domainScore=(domainPlanetWeights[d.name]||{})[p.id]||0;
 const intentAdjustment=i.id==="action"?({mars:.3,mercury:.25,uranus:.15,saturn:-.3,neptune:-.25,moon:-.05})[p.id]||0:i.id==="feelings"?({moon:.25,venus:.3,neptune:.1,saturn:-.15,mars:-.1})[p.id]||0:i.id==="success"?({sun:.15,jupiter:.25,saturn:-.1,neptune:-.2,pluto:-.05})[p.id]||0:i.id==="timing"?({mercury:.2,mars:.15,uranus:.15,saturn:-.25,neptune:-.1})[p.id]||0:0;
-const score=planetScore+signScore+dignityScore+modeScore+houseScore+angularScore+domainScore+intentAdjustment;
-const elementAffinity={sun:["火"],mars:["火"],moon:["水"],venus:["水","土"],mercury:["风","土"],jupiter:["火","风"],saturn:["土","风"],uranus:["风"],neptune:["水"],pluto:["水","土"]};
+const score=planetScore+signScore+dignityScore+elementScore+modeScore+houseScore+angularScore+domainScore+intentAdjustment;
 const elementText=(elementAffinity[p.id]||[]).includes(s.element)?"行星动力与星座气质相互呼应，表达比较顺手。":"行星想推动的方向与星座的做事方式有张力，需要调整节奏才能配合。";
 const modeText=s.mode==="基本"?"基本宫倾向先启动、先做决定。":s.mode==="固定"?"固定宫倾向维持现状、持续投入，也可能固执不改。":"变动宫倾向边走边调整，机会多但容易改计划。";
 const houseKind=[1,4,7,10].includes(n)?"角宫：事件容易进入显眼、可推动的现实层面。":[2,5,8,11].includes(n)?"续宫：重点在资源积累、维持和后续投入。":"果宫：事情多通过准备、沟通、调整或幕后环节推进。";
-const combinationText=(dignityState==="入庙"?"行星入庙，比较能按自己的方式发挥。":dignityState==="擢升"?"行星擢升，有较好的发挥条件。":dignityState==="落陷"?"行星落陷，表达容易受阻或走偏。":"行星尊贵状态中性，力量要看具体情境。")+elementText+modeText+houseKind;
+const combinationText=(dignityState==="入庙"?"行星入庙，比较能按自己的方式发挥。":dignityState==="擢升"?"行星擢升，有较好的发挥条件。":dignityState==="失势"?"行星失势，发挥方式不够顺手，容易受对宫议题牵制。":dignityState==="落陷"?"行星落陷，表达容易受阻或走偏。":"行星尊贵状态中性，力量要看具体情境。")+elementText+modeText+houseKind;
 const verdict=score>=.55?"整体条件偏有利，事情有较清楚的推进空间，但仍需落实关键步骤。":score<=-.3?"目前阻力较明显，短期不宜看成稳妥结果，先处理现实卡点更重要。":"有机会，但有利与不利因素交错，成败取决于关键条件能否落实。";
 let domainText;
 if(d.name==="感情关系")domainText="关系重点落在"+h.theme+"。"+p.drive+"，但表达方式是"+s.style+"。现实中要看吸引能否变成持续互动、双方定位能否谈清，以及信任或旧问题是否影响靠近。";
@@ -149,7 +150,7 @@ else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+
 const timing=timingWindows(p,s,h);
 domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这一问最需要观察的环节。";
 const sections=[{title:"先说结论",text:conclusion},{title:"结合问题领域",text:domainText+" "+combinationText+"。"},{title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"三颗骰子共同作用",text:detail},{title:"有利条件",text:p.drive+"；"+s.gift+"。"+s.mode+"星座更偏向"+(s.mode==="基本"?"启动":s.mode==="固定"?"持续": "调整")+"。"+combinationText+"。"}, {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。态度、消息、实际行动和最终兑现要分开看。"}, {title:"时间与进展阶段",text:timing},{title:"实际建议",text:"优先处理"+h.theme+"中最具体、可核实的一件事。"+(i.id==="action"?"观察对方是否主动发起并持续推进，而非只看一次回复。":i.id==="feelings"?"不要把内心感受直接等同于承诺。":"先核实条件，再决定是否加大投入。")}];
-return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
+return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
 function roll(random=Math.random){const pick=a=>a[Math.floor(random()*a.length)];return {planet:pick(PLANETS).id,sign:pick(SIGNS).id,house:pick(HOUSES).id};}
 const api={VERSION,PLANETS,SIGNS,HOUSES,DOMAINS,INTENTS,roll,interpret,infer};if(typeof module!=="undefined"&&module.exports)module.exports=api;root.ASTRO_DICE_ENGINE=api;
