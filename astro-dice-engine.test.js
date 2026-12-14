@@ -174,3 +174,15 @@ for(const [topic,expected] of [
 ]){
  assert.equal(E.infer("这件事接下来如何发展？",topic).domain.name,expected,"下拉框使用领域全称时不能回退到综合事项");
 }
+
+const affectionQuestion=E.interpret({question:"他会不会喜欢我？",planet:"venus",sign:"cancer",house:"5"});
+assert.equal(affectionQuestion.domain,"感情关系","询问对方是否喜欢应归入感情领域");
+assert.equal(affectionQuestion.intent,"feelings","是否喜欢属于内心感受，不应误判为行动");
+const reconciliationQuestion=E.interpret({question:"对方会不会和我复合？",planet:"jupiter",sign:"libra",house:"7"});
+assert.equal(reconciliationQuestion.domain,"感情关系","复合问题应归入感情领域");
+assert.equal(reconciliationQuestion.intent,"success","是否复合属于关系结果判断");
+const returnActionQuestion=E.interpret({question:"他会回来找我吗？",planet:"mercury",sign:"gemini",house:"3"});
+assert.equal(returnActionQuestion.intent,"action","回来找我属于可观察的实际行动");
+assert.equal(returnActionQuestion.domain,"对方心理与行动");
+const feelingQuestion=E.interpret({question:"他是不是对我有感觉？",planet:"moon",sign:"cancer",house:"5"});
+assert.equal(feelingQuestion.intent,"feelings","是否有感觉必须识别为内心想法");
