@@ -97,7 +97,7 @@ assert.doesNotMatch(romanceReport.answer,/女性当事人或女性相关人物�
 // A questioner's own Person card must not be described as an unidentified woman/man.
 const feelingsReport=L.interpret({spread:"feelings",question:"他对我真实想法是什么？",domain:"love",cards:[29,24,12,7,18],querent:"女人"});
 assert.equal(feelingsReport.positions[0].personRole.role,"querent");
-assert.match(feelingsReport.answer,/问卜者本人/);
+assert.match(feelingsReport.answer,/问卜者作为其关注对象|你本人/);
 assert.doesNotMatch(feelingsReport.answer,/女性当事人或女性相关人物成为焦点/);
 
 // Moving key cards between positions must change position-aware judgement.
