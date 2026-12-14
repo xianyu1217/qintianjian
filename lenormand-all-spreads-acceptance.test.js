@@ -26,7 +26,7 @@ const cases = {
   petlost: ["走失的猫还能找回来吗？","petlost",[5,4,20,7,18,3,27,21,33]]
 };
 
-assert.equal(L.version,"0.9.107");
+assert.equal(L.version,"0.9.108");
 assert.equal(Object.keys(cases).length,Object.keys(L.spreadDefinitions).length,
   "acceptance cases must cover every registered spread");
 
@@ -84,7 +84,8 @@ assert.equal(gt.intentEvidenceAudit.topic,"thirdparty");
 
 // Romance wording must be recognized as an outcome question, not left as generic.
 const romanceQuestion="近期会遇到桃花并发展恋爱吗？";
-assert.equal(L.questionIntent(romanceQuestion),"success");
+assert.equal(L.questionIntent(romanceQuestion,"romance"),"success");
+assert.equal(L.questionIntent(romanceQuestion,"five"),"general");
 const romanceReport=L.interpret({spread:"romance",question:romanceQuestion,domain:"love",cards:[29,9,20,28,12,21,25],querent:"女人"});
 assert.equal(romanceReport.intent,"success");
 assert.match(romanceReport.answer,/遇到人|桃花|恋爱/);
