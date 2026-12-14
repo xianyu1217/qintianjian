@@ -28,3 +28,10 @@ const fakeTemplate = html.indexOf("此处将展示");
 assert.ok(crossGuard > 0 && natalGuard > crossGuard && fakeTemplate > natalGuard,
   "真实功能拦截必须先于原型报告模板，避免把占位内容当作真实推演");
 console.log("Homepage readiness checks passed: only connected engines are selectable; unsupported natal and cross reports are blocked.");
+
+const dicePage = fs.readFileSync(require("node:path").join(__dirname, "astro-dice", "index.html"), "utf8");
+assert.match(dicePage, /astro-dice-engine\.js/);
+assert.match(dicePage, /function rollDice\(\)/);
+assert.match(dicePage, /function interpretManual\(\)/);
+assert.match(dicePage, /qintianjian_astro_dice_history/);
+console.log("Astrology dice page readiness checks passed.");
