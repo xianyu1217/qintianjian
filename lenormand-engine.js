@@ -1480,10 +1480,10 @@ function actionSubject(q=""){
 }
 function questionIntent(q="",spread=""){
  // 原因问题必须先于一般结果判断识别，避免“为什么一直……”被当作泛问。
- if(spread==="romance"&&/桃花|正缘|恋爱机会|发展恋爱/.test(q))return "success";
  if(/为什么|为何|原因|怎么回事|怎么会|为什么会|为何会|导致|造成/.test(q))return "why";
  // 先识别时间、地点和决策型意图，避免被宽泛的“能不能”吞掉。
  if(/什么时候|何时|几月|哪天|多久|多长时间|时间窗口|何时发生/.test(q))return "timing";
+ if(spread==="romance"&&/桃花|正缘|恋爱机会|发展恋爱/.test(q))return "success";
  if(/在哪里|哪儿|什么地方|位置|在哪个位置|具体地点|宠物.*在哪|猫.*在哪|狗.*在哪|在哪.*(猫|狗|宠物)/.test(q))return "location";
  if(/第三者|第三方|是否出轨|有没有别人|有别人吗|暧昧对象|新欢|另有对象|是否有对象/.test(q))return "thirdparty";
  if(/复合|重新在一起|重新开始这段关系|还能在一起|重新交往/.test(q))return "reconciliation";
@@ -3569,5 +3569,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis,input);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"",personRole)+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.108",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.109",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
