@@ -186,3 +186,9 @@ assert.equal(returnActionQuestion.intent,"action","回来找我属于可观察�
 assert.equal(returnActionQuestion.domain,"对方心理与行动");
 const feelingQuestion=E.interpret({question:"他是不是对我有感觉？",planet:"moon",sign:"cancer",house:"5"});
 assert.equal(feelingQuestion.intent,"feelings","是否有感觉必须识别为内心想法");
+
+for(const q of ["他是不是喜欢我？","他对我有意思吗？","她对我有好感吗？","对方是不是在意我？","他心里有我吗？"]){
+ const out=E.interpret({question:q,planet:"venus",sign:"cancer",house:"5"});
+ assert.equal(out.domain,"感情关系",q+"应识别为感情领域");
+ assert.equal(out.intent,"feelings",q+"应识别为内心感受");
+}
