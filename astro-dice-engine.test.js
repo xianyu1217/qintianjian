@@ -64,3 +64,15 @@ for(const p of E.PLANETS) for(const s of E.SIGNS) for(const h of E.HOUSES){
 }
 assert.equal(checked,1440,"全部1440种骰面组合必须可正常生成报告");
 console.log("All 1440 astrology-dice combinations generated successfully.");
+
+const sameDiceLove=E.interpret({question:"这段感情能顺利发展吗？",topic:"感情婚恋",planet:"venus",sign:"taurus",house:"5"});
+const sameDiceMoney=E.interpret({question:"这笔钱能顺利赚到吗？",topic:"财务投资",planet:"venus",sign:"taurus",house:"5"});
+const sameDiceCareer=E.interpret({question:"这份工作能顺利发展吗？",topic:"事业工作",planet:"venus",sign:"taurus",house:"5"});
+assert.notEqual(sameDiceLove.raw.domainScore,sameDiceMoney.raw.domainScore);
+assert.notEqual(sameDiceMoney.raw.domainScore,sameDiceCareer.raw.domainScore);
+const property=E.interpret({question:"我适合买房吗？",topic:"购车买房",planet:"saturn",sign:"capricorn",house:"4"});
+assert.equal(property.domain,"房产居住");
+const actionAgain=E.interpret({question:"他会不会联系我？",planet:"mercury",sign:"gemini",house:"3"});
+const feelingsAgain=E.interpret({question:"他真实想法是什么？",topic:"对方心理与行动",planet:"mercury",sign:"gemini",house:"3"});
+assert.notEqual(actionAgain.intent,feelingsAgain.intent);
+assert.notEqual(actionAgain.verdict,feelingsAgain.verdict);
