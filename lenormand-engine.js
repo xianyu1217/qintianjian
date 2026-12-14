@@ -1113,6 +1113,7 @@ function tableau(cs,d,opts){
   for(const ref of reconEvidenceRefs){if(!reconEvidenceByPosition.has(ref.position))reconEvidenceByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});const item=reconEvidenceByPosition.get(ref.position);if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);}
   const reconEvidenceLedger=[...reconEvidenceByPosition.values()];
   const linkChannels=["关系宫位","人物镜像","骑士跳位"].filter(channel=>reconEvidenceLedger.some(x=>x.channels.length===1&&x.channels[0]===channel)).length;
+  intentEvidenceAudit={topic:"reconciliation",linkChannels,reconnectionEvidence:reconEvidenceLedger.map(x=>({position:x.position,card:cards[x.position-1]?.name,channels:x.channels})),blockerHouses:reconBlockers.map(x=>({house:x.house,card:x.occupant,cardId:x.occupantId})),rule:"复合支持证据按实体牌位去重；阻碍只统计落在感情相关宫位的云、蛇、棺材、山、老鼠、十字架，不把无关宫位的阻碍牌直接计入。"};
   intentConclusion=reconBlockers.length>=2?"仍有情感或联系线索，但分开根源／现实阻碍在关键宫位反复出现；短期复合条件偏弱，先看阻碍是否真正改变。":linkChannels>=2?"连接、沟通或关系承诺线索在宫位与镜像／骑士中有交叉呼应，存在重新联系的空间；但复合仍需双方持续沟通、明确态度和实际行动。":"可能仍有牵挂，但尚未形成多通道的联系与修复证据；不能把怀念或单张感情牌当成复合承诺。";
  }
  else if(intent==="comparison")intentConclusion="比较问题不能只数吉牌；应把对应领域的核心条件、代价、风险和结果落点逐一对照。";
