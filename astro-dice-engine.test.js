@@ -104,3 +104,29 @@ const slowTiming=E.interpret({question:"什么时候会有消息？",planet:"sat
 assert.notEqual(fastTiming.verdict,slowTiming.verdict,"时间判断需结合星座模式和宫位类型");
 assert.match(fastTiming.verdict,/偏快|中等/);
 assert.match(slowTiming.verdict,/偏慢|中等/);
+
+const actionFast=E.interpret({question:"他会主动联系我吗？",topic:"对方心理与行动",planet:"mercury",sign:"aries",house:"3"});
+const actionBlocked=E.interpret({question:"他会主动联系我吗？",topic:"对方心理与行动",planet:"saturn",sign:"taurus",house:"12"});
+assert.notEqual(actionFast.sections[2].text,actionBlocked.sections[2].text);
+assert.match(actionFast.sections[2].text,/主动行动的倾向较明显|存在行动可能/);
+assert.match(actionBlocked.sections[2].text,/主动性偏弱/);
+const warmFeelings=E.interpret({question:"他真实想法是什么？",topic:"对方心理与行动",planet:"venus",sign:"cancer",house:"5"});
+const guardedFeelings=E.interpret({question:"他真实想法是什么？",topic:"对方心理与行动",planet:"saturn",sign:"capricorn",house:"12"});
+assert.notEqual(warmFeelings.sections[2].text,guardedFeelings.sections[2].text);
+assert.match(warmFeelings.sections[2].text,/情感关注度偏高|并非完全没有感觉/);
+assert.match(guardedFeelings.sections[2].text,/情感表达偏收敛/);
+for(const domain of ["感情婚恋","对方心理与行动","事业工作","财务投资","学习考试","购车买房","出行旅行","人际关系"]){
+ const houseTexts=new Set();
+ for(let h=1;h<=12;h++){
+  const out=E.interpret({question:"这件事后续如何发展？",topic:domain,planet:"venus",sign:"taurus",house:String(h)});
+  houseTexts.add(out.sections[1].text);
+  assert.match(out.sections[1].text,/现实落点/);
+ }
+ assert.equal(houseTexts.size,12,domain+"必须逐宫给出不同的领域证据");
+}
+const actionByHouse=new Set();
+for(let h=1;h<=12;h++){
+ const out=E.interpret({question:"他会主动联系我吗？",topic:"对方心理与行动",planet:"mercury",sign:"gemini",house:String(h)});
+ actionByHouse.add(out.sections[2].text);
+}
+assert.equal(actionByHouse.size,12,"对方行动判断必须响应12宫位的不同现实落点");
