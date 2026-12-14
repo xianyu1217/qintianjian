@@ -67,7 +67,10 @@ for(const p of E.PLANETS) for(const s of E.SIGNS) for(const h of E.HOUSES){
 }
 assert.equal(checked,1440,"全部1440种骰面组合必须可正常生成报告");
 assert.equal(uniqueReports.size,1440,"1440组骰面不能只生成完全相同的套话报告");
-assert.ok(verdictCounts.size>=2,"组合判断至少要能区分不同的结果倾向");
+assert.ok(verdictCounts.size>=3,"1440组合必须覆盖偏有利、中性和偏受阻三种结果倾向");
+assert.ok([...verdictCounts.keys()].some(x=>x.startsWith("整体条件偏有利")),"必须存在有依据的偏有利结果");
+assert.ok([...verdictCounts.keys()].some(x=>x.startsWith("有机会")),"必须保留条件交错的中间结果");
+assert.ok([...verdictCounts.keys()].some(x=>x.startsWith("目前阻力较明显")),"必须存在明确受阻的结果");
 console.log("1440 report uniqueness:",uniqueReports.size,"verdict distribution:",Object.fromEntries(verdictCounts));
 console.log("All 1440 astrology-dice combinations generated successfully.");
 
