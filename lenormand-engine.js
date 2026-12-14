@@ -1099,7 +1099,7 @@ function tableau(cs,d,opts){
   const independentPositions=new Set(independentChannels.flatMap(x=>x.physicalPositions));
   const independentCardIds=new Set(independentChannels.flatMap(x=>x.cards.map(y=>y.cardId)));
   const channelCount=independentChannels.length,independentCardCount=independentCardIds.size;
-  const personAnchors=(crossPersonEvidence||[]).map(x=>({person:x.person,position:x.point?.i+1,card:cs[x.point?.i]?.name||null}));
+  const personAnchors=[{person:"问卜者",point:p},{person:relatedPersonLabel,point:relatedPersonPoint}].filter(x=>x.point).map(x=>({person:x.person,position:x.point.i+1,card:cs[x.point.i]?.name||null}));
   const strongPattern=channelCount>=2&&independentCardCount>=2;
   intentEvidenceAudit={
    topic:"thirdparty",level:strongPattern?"multiple-independent-channels":channelCount===1?"single-channel":"no-independent-channel",
