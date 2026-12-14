@@ -1093,7 +1093,7 @@ function tableau(cs,d,opts){
   const channelNames=["关系宫位","人物周围","人物镜像","骑士跳位","人物行列"];
   const independentChannels=channelNames.map(channel=>{
    const evidence=relevantEvidence.filter(x=>x.channels.includes(channel)&&x.channels.length===1);
-   return {channel,physicalPositions:evidence.map(x=>x.position),cards:evidence.map(x=>({position:x.position,card:x.card,cardId:x.cardId}))};
+   return {channel,physicalPositions:evidence.map(x=>x.position),cardIds:evidence.map(x=>x.cardId),cards:evidence.map(x=>({position:x.position,card:x.card,cardId:x.cardId}))};
   }).filter(x=>x.cards.length>0);
   const personAnchors=[{person:"问卜者",point:p},{person:relatedPersonLabel,point:relatedPersonPoint}]
    .filter(x=>x.point).map(x=>({person:x.person,position:x.point.i+1,card:cs[x.point.i]?.name||null}));
@@ -1128,7 +1128,7 @@ function tableau(cs,d,opts){
    corroboratedPairs:uniquePairs,
    auxiliaryEvidence:auxiliaryEvidence.map(x=>({position:x.position,card:x.card,channels:x.channels})),
    overlapEvidence:crossPhysicalEvidenceLedger.filter(x=>thirdpartyIds.has(x.cardId)&&x.channels.length>1).map(x=>({position:x.position,card:x.card,channels:x.channels})),
-   rule:"蛇牌仅代表复杂关系或潜在竞争者，不自动等于第三者；须与心、戒指、百合等亲密关系牌在同一结构或近距离形成呼应，才提升为第三人加关系性质的双重线索。鸟、花园、书、信、月亮只作社交、消息、隐私或情绪辅助，不得单独升级为第三者。牌面不是事实证明。"
+   rule:"蛇牌仅代表复杂关系或潜在竞争者，不自动等于第三者；须与心、戒指、百合等亲密关系牌在同一结构或近距离形成呼应，才提升为第三人加关系性质的双重线索。鸟、花园、书、信、月亮只作社交、消息、隐私或情绪辅助，不得单独升级为第三者。同一张实体牌按物理位置只计一次，不因多个结构重复出现而累加。牌面不是事实证明。"
   };
   intentConclusion=level==="person-plus-intimacy"
    ?"盘面同时出现潜在第三人信号与亲密关系性质的牌面呼应，且两者在人物结构或相邻位置上有关联。这比普通社交线索更值得认真核实，但仍不能直接断定出轨；应对照真实互动、关系边界和可验证时间线。"
