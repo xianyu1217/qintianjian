@@ -54,15 +54,21 @@ assert.match(timingText,/启动：/);
 assert.match(timingText,/消息：/);
 assert.match(timingText,/最终落实：/);
 let checked=0;
+const uniqueReports=new Set(),verdictCounts=new Map();
 for(const p of E.PLANETS) for(const s of E.SIGNS) for(const h of E.HOUSES){
   const out=E.interpret({question:"这件事接下来会如何发展？",planet:p.id,sign:s.id,house:h.id});
   assert.equal(out.dice.planet.id,p.id);
   assert.equal(out.dice.sign.id,s.id);
   assert.equal(out.dice.house.id,h.id);
   assert.ok(out.sections.length>=7);
+  uniqueReports.add(out.sections.map(x=>x.text).join("|"));
+  verdictCounts.set(out.verdict,(verdictCounts.get(out.verdict)||0)+1);
   checked++;
 }
 assert.equal(checked,1440,"全部1440种骰面组合必须可正常生成报告");
+assert.equal(uniqueReports.size,1440,"1440组骰面不能只生成完全相同的套话报告");
+assert.ok(verdictCounts.size>=2,"组合判断至少要能区分不同的结果倾向");
+console.log("1440 report uniqueness:",uniqueReports.size,"verdict distribution:",Object.fromEntries(verdictCounts));
 console.log("All 1440 astrology-dice combinations generated successfully.");
 
 const sameDiceLove=E.interpret({question:"这段感情能顺利发展吗？",topic:"感情婚恋",planet:"venus",sign:"taurus",house:"5"});
