@@ -13,7 +13,34 @@ const DOMAINS=[
 ].map(x=>({name:x[0],keys:x[1],houses:x[2]}));
 const INTENTS=[["action",["会主动","会联系","联系我","会不会联系","会行动","会不会行动","会不会找我","会不会回复","会付款","会答应","会来吗","会不会采取行动"],"是否行动"],["feelings",["怎么想","什么想法","真实想法","真实感受","喜欢我吗","在想什么","真实态度","对我感觉","心里怎么想"],"内心想法"],["success",["能不能","能否","能买","可以买","能拿到","能收到","能赚到","会不会成功","成功吗","办成吗","买到吗","考上吗","找到吗","拿到吗","能通过","能顺利"],"结果成败"],["suitability",["适合","值不值得","该不该","要不要","是否合适"],"是否适合"],["timing",["什么时候","几时","多久","几月份","何时","时间"],"时间进程"],["why",["为什么","原因是什么","为何","怎么回事"],"原因分析"],["development",["发展","接下来","未来","后续","趋势"],"后续发展"]].map(x=>({id:x[0],keys:x[1],label:x[2]}));
 const by=(a,id)=>a.find(x=>x.id===id);
-function infer(q,t){q=String(q||"");t=String(t||"");let d=DOMAINS.find(x=>x.keys.some(k=>(q+" "+t).includes(k)))||{name:"综合事项",houses:[1,3,10]};const tm={"感情婚恋":"感情关系","对方心理与行动":"对方心理与行动","事业工作":"事业工作","财务投资":"财务金钱","学习考试":"学习考试","出行旅行":"出行安排","人际关系":"人际合作"};if(t&&tm[t])d=DOMAINS.find(x=>x.name===tm[t])||d;if(t==="购车买房"){const target=q.includes("买房")||q.includes("房产")?"房产居住":"购车交易";d=DOMAINS.find(x=>x.name===target)||d;}let i=INTENTS.find(x=>x.keys.some(k=>q.includes(k)))||{id:"development",label:"后续发展"};return {domain:d,intent:i};}
+function infer(q,t){
+ q=String(q||"");t=String(t||"");
+ const topicMap={"感情婚恋":"感情关系","对方心理与行动":"对方心理与行动","事业工作":"事业工作","财务投资":"财务金钱","学习考试":"学习考试","出行旅行":"出行安排","人际关系":"人际合作"};
+ let d;
+ if(t==="购车买房") d=DOMAINS.find(x=>x.name===(/买房|房产|租房|搬家|房屋/.test(q)?"房产居住":"购车交易"));
+ else if(topicMap[t]) d=DOMAINS.find(x=>x.name===topicMap[t]);
+ else {
+  const domainRules=[
+   ["对方心理与行动",/对方|他对我|她对我|他心里|她心里|他会|她会|联系我|找我|回复我|主动联系/],
+   ["购车交易",/买车|购车|汽车|车辆|提车/],["房产居住",/买房|房产|租房|搬家|房屋/],
+   ["学习考试",/考试|学习|成绩|录取|升学|证书|通过考试/],
+   ["财务金钱",/钱|财运|收入|赚钱|投资|理财|付款|贷款|回款|盈利/],
+   ["事业工作",/工作|事业|求职|面试|升职|跳槽|客户|项目|入职/],
+   ["出行安排",/旅行|出行|旅游|出差|远行/],["寻找失物",/失物|丢失|找回|寻找/],
+   ["人际合作",/朋友|人际|同事关系|合作关系|团队/],["感情关系",/感情|恋爱|桃花|婚姻|复合|约会|暧昧|喜欢|对象/]
+  ];
+  const found=domainRules.find(x=>x[1].test(q));
+  d=found?DOMAINS.find(x=>x.name===found[0]):{name:"综合事项",houses:[1,3,10]};
+ }
+ const action=/会不会.{0,5}(联系|行动|主动|回复|找我|答应|出现|付款)|会.{0,4}(主动联系|联系我|找我|回复我|采取行动)|是否会.{0,5}(联系|行动|回复|付款)|能不能.{0,5}(联系我|找到我|回复我)/.test(q);
+ const feeling=/真实想法|真实感受|怎么想|什么想法|心里想|对我感觉|喜欢我吗|在意我吗|对我有没有感觉/.test(q);
+ const timing=/什么时候|几时|多久|几月份|何时|时间点|哪段时间/.test(q);
+ const suitability=/适合|值不值得|该不该|要不要|是否合适/.test(q);
+ const why=/为什么|原因是什么|为何|怎么回事/.test(q);
+ const success=/能不能|能否|会不会成功|成功吗|办成吗|买到吗|考上吗|找到吗|拿到吗|能通过|能顺利|能赚到|能收到/.test(q);
+ const i=action?INTENTS.find(x=>x.id==="action"):feeling?INTENTS.find(x=>x.id==="feelings"):timing?INTENTS.find(x=>x.id==="timing"):suitability?INTENTS.find(x=>x.id==="suitability"):why?INTENTS.find(x=>x.id==="why"):success?INTENTS.find(x=>x.id==="success"):INTENTS.find(x=>x.id==="development");
+ return {domain:d,intent:i||{id:"development",label:"后续发展"}};
+}
 function interpret(input){input=input||{};const q=String(input.question||"").trim();if(!q)throw Error("请先写下具体问题。");const p=typeof input.planet==="number"?PLANETS[input.planet]:by(PLANETS,input.planet),s=typeof input.sign==="number"?SIGNS[input.sign]:by(SIGNS,input.sign),h=typeof input.house==="number"?HOUSES[input.house-1]:by(HOUSES,String(input.house));if(!p||!s||!h)throw Error("请分别选择一颗行星、一种星座和一个宫位。");const z=infer(q,input.topic),d=z.domain,i=z.intent,n=Number(h.id),fit=d.houses.includes(n);
 const dignity={
  sun:{home:["leo"],exalt:["aries"],detriment:["aquarius","libra"],fall:["libra"]},
@@ -25,8 +52,8 @@ const dignity={
  saturn:{home:["capricorn","aquarius"],exalt:["libra"],detriment:["cancer","leo"],fall:["aries"]}
 };
 const dignityState=dignity[p.id]?(dignity[p.id].home.includes(s.id)?"入庙":dignity[p.id].exalt.includes(s.id)?"擢升":dignity[p.id].detriment.includes(s.id)?"落陷":dignity[p.id].fall.includes(s.id)?"落陷":"中性"):"现代行星不采用传统庙旺落陷定级";
-const planetScore=({sun:1,moon:.2,mercury:.4,venus:.7,mars:.3,jupiter:.8,saturn:-.5,uranus:0,neptune:-.5,pluto:0})[p.id];
-const signScore=({aries:0,taurus:.2,gemini:0,cancer:0,leo:.2,virgo:0,libra:0,scorpio:0,sagittarius:.1,capricorn:0,aquarius:0,pisces:-.1})[s.id];
+const planetScore=({sun:.15,moon:0,mercury:.1,venus:.15,mars:-.05,jupiter:.2,saturn:-.15,uranus:-.05,neptune:-.2,pluto:-.1})[p.id];
+const signScore=({aries:0,taurus:.05,gemini:0,cancer:0,leo:.05,virgo:.05,libra:0,scorpio:0,sagittarius:.05,capricorn:.05,aquarius:0,pisces:-.05})[s.id];
 const dignityScore=dignityState==="入庙"?.35:dignityState==="擢升"?.3:dignityState==="落陷"?-.35:0;
 const modeScore=s.mode==="基本"?.1:s.mode==="固定"?.05:0;
 const houseScore=fit?.25:-.15;
@@ -44,7 +71,8 @@ const domainPlanetWeights={
  "人际合作":{venus:.25,mercury:.2,jupiter:.15,mars:-.1,saturn:-.1}
 };
 const domainScore=(domainPlanetWeights[d.name]||{})[p.id]||0;
-const score=planetScore+signScore+dignityScore+modeScore+houseScore+angularScore+domainScore;
+const intentAdjustment=i.id==="action"?({mars:.3,mercury:.25,uranus:.15,saturn:-.3,neptune:-.25,moon:-.05})[p.id]||0:i.id==="feelings"?({moon:.25,venus:.3,neptune:.1,saturn:-.15,mars:-.1})[p.id]||0:i.id==="success"?({sun:.15,jupiter:.25,saturn:-.1,neptune:-.2,pluto:-.05})[p.id]||0:i.id==="timing"?({mercury:.2,mars:.15,uranus:.15,saturn:-.25,neptune:-.1})[p.id]||0:0;
+const score=planetScore+signScore+dignityScore+modeScore+houseScore+angularScore+domainScore+intentAdjustment;
 const elementAffinity={sun:["火"],mars:["火"],moon:["水"],venus:["水","土"],mercury:["风","土"],jupiter:["火","风"],saturn:["土","风"],uranus:["风"],neptune:["水"],pluto:["水","土"]};
 const elementText=(elementAffinity[p.id]||[]).includes(s.element)?"行星动力与星座气质相互呼应，表达比较顺手。":"行星想推动的方向与星座的做事方式有张力，需要调整节奏才能配合。";
 const modeText=s.mode==="基本"?"基本宫倾向先启动、先做决定。":s.mode==="固定"?"固定宫倾向维持现状、持续投入，也可能固执不改。":"变动宫倾向边走边调整，机会多但容易改计划。";
@@ -73,7 +101,7 @@ else if(i.id==="why"){conclusion="事情卡住的核心，是"+p.drive+"与"+s.s
 else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+"是推动力，"+s.style+"是实际表现方式；有利条件是"+s.gift+"，主要阻碍是"+s.risk+"。";}
 const timing=i.id==="timing"?detail:"启动："+(p.id==="saturn"?"先要满足规则、责任或审批条件，启动偏慢。":p.id==="uranus"?"容易由突发消息或计划变化触发。":p.id==="mercury"?"通常先从沟通、询问或资料流转开始。":p.id==="mars"?"可能由一次主动决定或直接行动启动。":"先出现态度、机会或环境变化，再逐渐推动。")+" 消息："+(p.id==="mercury"||s.element==="风"?"沟通与消息较容易先出现，但还需要后续确认。":p.id==="neptune"?"消息可能含糊或不完整，务必核实内容。":"消息通常在启动后出现，不代表已经办妥。")+" 最终落实："+h.theme+"相关条件需要核实；"+(p.id==="saturn"||s.mode==="固定"?"最终确认偏慢，需等手续、责任或持续性稳定。":"要看后续是否有人持续跟进，不能把第一次进展当成最终结果。");
 const sections=[{title:"先说结论",text:conclusion},{title:"结合问题领域",text:domainText+" "+combinationText+"。"},{title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"三颗骰子共同作用",text:detail},{title:"有利条件",text:p.drive+"；"+s.gift+"。"+s.mode+"星座更偏向"+(s.mode==="基本"?"启动":s.mode==="固定"?"持续": "调整")+"。"+combinationText+"。"}, {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。态度、消息、实际行动和最终兑现要分开看。"}, {title:"时间与进展阶段",text:timing},{title:"实际建议",text:"优先处理"+h.theme+"中最具体、可核实的一件事。"+(i.id==="action"?"观察对方是否主动发起并持续推进，而非只看一次回复。":i.id==="feelings"?"不要把内心感受直接等同于承诺。":"先核实条件，再决定是否加大投入。")}];
-return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
+return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,houseFit:fit,dignityState,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
 function roll(random=Math.random){const pick=a=>a[Math.floor(random()*a.length)];return {planet:pick(PLANETS).id,sign:pick(SIGNS).id,house:pick(HOUSES).id};}
 const api={VERSION,PLANETS,SIGNS,HOUSES,DOMAINS,INTENTS,roll,interpret,infer};if(typeof module!=="undefined"&&module.exports)module.exports=api;root.ASTRO_DICE_ENGINE=api;
