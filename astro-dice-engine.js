@@ -31,7 +31,24 @@ const dignityScore=dignityState==="入庙"?.35:dignityState==="擢升"?.3:dignit
 const modeScore=s.mode==="基本"?.1:s.mode==="固定"?.05:0;
 const houseScore=fit?.25:-.15;
 const angularScore=[1,4,7,10].includes(n)?.1:0;
-const score=planetScore+signScore+dignityScore+modeScore+houseScore+angularScore;
+const domainPlanetWeights={
+ "感情关系":{venus:.45,moon:.35,jupiter:.15,saturn:-.2,neptune:-.15},
+ "对方心理与行动":{mercury:.25,venus:.25,moon:.2,mars:.1,saturn:-.2,neptune:-.15},
+ "事业工作":{sun:.25,saturn:.3,mercury:.2,jupiter:.2,neptune:-.25},
+ "财务金钱":{jupiter:.35,venus:.25,saturn:.1,mercury:.1,neptune:-.3},
+ "学习考试":{mercury:.35,jupiter:.3,saturn:.15,neptune:-.3},
+ "购车交易":{venus:.2,mercury:.25,saturn:.15,jupiter:.1,uranus:-.15,neptune:-.2},
+ "房产居住":{saturn:.25,moon:.2,venus:.15,jupiter:.1,uranus:-.2},
+ "出行安排":{mercury:.25,jupiter:.2,uranus:-.1,saturn:-.15,neptune:-.2},
+ "寻找失物":{mercury:.25,moon:.15,uranus:.1,neptune:-.25},
+ "人际合作":{venus:.25,mercury:.2,jupiter:.15,mars:-.1,saturn:-.1}
+};
+const domainScore=(domainPlanetWeights[d.name]||{})[p.id]||0;
+const score=planetScore+signScore+dignityScore+modeScore+houseScore+angularScore+domainScore;
+const elementAffinity={sun:["火"],mars:["火"],moon:["水"],venus:["水","土"],mercury:["风","土"],jupiter:["火","风"],saturn:["土","风"],uranus:["风"],neptune:["水"],pluto:["水","土"]};
+const elementText=(elementAffinity[p.id]||[]).includes(s.element)?"行星动力与星座气质相互呼应，表达比较顺手。":"行星想推动的方向与星座的做事方式有张力，需要调整节奏才能配合。";
+const modeText=s.mode==="基本"?"基本宫倾向先启动、先做决定。":s.mode==="固定"?"固定宫倾向维持现状、持续投入，也可能固执不改。":"变动宫倾向边走边调整，机会多但容易改计划。";
+const houseKind=[1,4,7,10].includes(n)?"角宫：事件容易进入显眼、可推动的现实层面。":[2,5,8,11].includes(n)?"续宫：重点在资源积累、维持和后续投入。":"果宫：事情多通过准备、沟通、调整或幕后环节推进。";
 const combinationText=(dignityState==="入庙"?"行星入庙，比较能按自己的方式发挥。":dignityState==="擢升"?"行星擢升，有较好的发挥条件。":dignityState==="落陷"?"行星落陷，表达容易受阻或走偏。":"行星尊贵状态中性，力量要看具体情境。")+elementText+modeText+houseKind;
 const verdict=score>=1.25?"整体条件偏有利，事情有较清楚的推进空间。":score<=-.45?"目前阻力较明显，短期不宜看成稳妥结果。":"有机会，但成败取决于关键条件能否落实，现阶段仍有变数。";
 let domainText;
