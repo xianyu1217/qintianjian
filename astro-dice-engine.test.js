@@ -37,3 +37,30 @@ assert.notEqual(swapped.sections[1].text,other.sections[1].text);
 assert.throws(()=>E.interpret({question:"",planet:"sun",sign:"aries",house:"1"}),/具体问题/);
 assert.throws(()=>E.interpret({question:"测试",planet:"x",sign:"aries",house:"1"}),/选择/);
 console.log("Astrology dice cross-domain and intent checks passed.");
+
+const carSuccess=E.interpret({question:"我能买到这辆车吗？",topic:"购车买房",planet:"venus",sign:"taurus",house:"2"});
+assert.equal(carSuccess.domain,"购车交易");
+assert.equal(carSuccess.intent,"success");
+const interpersonal=E.interpret({question:"朋友之间的合作会顺利吗？",planet:"venus",sign:"libra",house:"11"});
+assert.equal(interpersonal.domain,"人际合作");
+const dignity=E.interpret({question:"这份工作能成功吗？",topic:"事业工作",planet:"sun",sign:"leo",house:"10"});
+assert.equal(dignity.raw.dignityState,"入庙");
+assert.match(dignity.sections.find(x=>x.title==="有利条件").text,/入庙/);
+assert.ok(dignity.raw.planet.core,"UI所需的行星简述字段必须存在");
+const domainTexts=new Set([love,money,career,buy,exam,carSuccess,interpersonal].map(x=>x.sections[1].text));
+assert.equal(domainTexts.size,7,"不同领域必须生成各自的领域判断");
+const timingText=timing.sections.find(x=>x.title==="时间与进展阶段").text;
+assert.match(timingText,/启动：/);
+assert.match(timingText,/消息：/);
+assert.match(timingText,/最终落实：/);
+let checked=0;
+for(const p of E.PLANETS) for(const s of E.SIGNS) for(const h of E.HOUSES){
+  const out=E.interpret({question:"这件事接下来会如何发展？",planet:p.id,sign:s.id,house:h.id});
+  assert.equal(out.dice.planet.id,p.id);
+  assert.equal(out.dice.sign.id,s.id);
+  assert.equal(out.dice.house.id,h.id);
+  assert.ok(out.sections.length>=7);
+  checked++;
+}
+assert.equal(checked,1440,"全部1440种骰面组合必须可正常生成报告");
+console.log("All 1440 astrology-dice combinations generated successfully.");
