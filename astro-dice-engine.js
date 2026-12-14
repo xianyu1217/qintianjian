@@ -86,7 +86,7 @@ function timingWindows(p,s,h){
  const start=planetStart[p.id]+"。";
  const message=p.id==="mercury"||s.element==="风"?"消息阶段可能先于实际结果，先留意电话、文字、通知或文件，但要核对内容是否完整。":p.id==="neptune"?"消息容易含糊、延迟或出现信息不对称，收到说法后仍要二次确认。":"消息通常跟随启动信号出现，不要把一次回应当成事情已经落实。";
  const settle=p.id==="saturn"||s.mode==="固定"||[2,8,11].includes(Number(h.id))?"最终落实偏慢，要等资金、手续、责任或持续投入稳定后才能确认。": [1,7,10].includes(Number(h.id))?"若关键人物愿意明确表态，落实阶段相对容易看见，但仍需具体行动佐证。":"最终落实取决于后续流程和持续跟进，通常晚于启动与消息阶段。";
- return "启动窗口："+start+" 消息窗口："+message+" 最终落实窗口："+settle+" 节奏修正："+mode+kind+" 以上是骰面象征的相对时间窗口，不是保证发生的日历日期。";
+ return "启动："+start+" 消息："+message+" 最终落实："+settle+" 节奏修正："+mode+kind+" 以上是骰面象征的相对时间窗口，不是保证发生的日历日期。";
 }
 function interpret(input){input=input||{};const q=String(input.question||"").trim();if(!q)throw Error("请先写下具体问题。");const p=typeof input.planet==="number"?PLANETS[input.planet]:by(PLANETS,input.planet),s=typeof input.sign==="number"?SIGNS[input.sign]:by(SIGNS,input.sign),h=typeof input.house==="number"?HOUSES[input.house-1]:by(HOUSES,String(input.house));if(!p||!s||!h)throw Error("请分别选择一颗行星、一种星座和一个宫位。");const z=infer(q,input.topic),d=z.domain,i=z.intent,n=Number(h.id),fit=d.houses.includes(n);
 const dignity={
