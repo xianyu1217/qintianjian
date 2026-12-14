@@ -98,7 +98,7 @@ assert.equal(explicitProperty.domain,"房产居住","购车买房选项必须按
 const solarFall=E.interpret({question:"这件事后续如何发展？",planet:"sun",sign:"libra",house:"10"});
 assert.equal(solarFall.raw.dignityState,"落陷");
 const solarDetriment=E.interpret({question:"这件事后续如何发展？",planet:"sun",sign:"aquarius",house:"10"});
-assert.equal(solarDetriment.raw.dignityState,"落陷");
+assert.equal(solarDetriment.raw.dignityState,"失势");
 const fastTiming=E.interpret({question:"什么时候会有消息？",planet:"mercury",sign:"aries",house:"1"});
 const slowTiming=E.interpret({question:"什么时候会有消息？",planet:"saturn",sign:"taurus",house:"8"});
 assert.notEqual(fastTiming.verdict,slowTiming.verdict,"时间判断需结合星座模式和宫位类型");
@@ -142,3 +142,35 @@ assert.match(quickWindow,/相对时间窗口/);
 const cardinalTiming=E.interpret({question:"事情什么时候推进？",planet:"venus",sign:"aries",house:"10"}).sections.find(x=>x.title==="时间与进展阶段").text;
 const fixedTiming=E.interpret({question:"事情什么时候推进？",planet:"venus",sign:"taurus",house:"10"}).sections.find(x=>x.title==="时间与进展阶段").text;
 assert.notEqual(cardinalTiming,fixedTiming,"星座模式必须改变阶段时间判断");
+
+const solarFallCorrect=E.interpret({question:"这件事后续如何发展？",planet:"sun",sign:"libra",house:"10"});
+assert.equal(solarFallCorrect.raw.dignityState,"落陷","太阳天秤应为落陷");
+const marsDetriment=E.interpret({question:"这件事后续如何发展？",planet:"mars",sign:"libra",house:"7"});
+const marsFall=E.interpret({question:"这件事后续如何发展？",planet:"mars",sign:"cancer",house:"7"});
+assert.equal(marsDetriment.raw.dignityState,"失势","火星天秤应为失势");
+assert.equal(marsFall.raw.dignityState,"落陷","火星巨蟹应为落陷");
+assert.notEqual(marsDetriment.raw.dignityScore,marsFall.raw.dignityScore,"失势与落陷应有不同权重");
+assert.ok(typeof marsFall.raw.elementScore==="number","元素呼应必须进入实际评分");
+assert.notEqual(
+ E.interpret({question:"事情会怎样？",planet:"mars",sign:"aries",house:"1"}).raw.elementScore,
+ E.interpret({question:"事情会怎样？",planet:"mars",sign:"cancer",house:"1"}).raw.elementScore,
+ "行星与星座元素关系必须影响评分"
+);
+for(const [q,domain,intent] of [
+ ["我这次面试能过吗？","事业工作","success"],
+ ["我会拿到offer吗？","事业工作","success"],
+ ["这次考试会被录取吗？","学习考试","success"],
+ ["这笔投资会盈利吗？","财务金钱","success"],
+ ["我什么时候能买车？","购车交易","timing"],
+ ["他会不会主动找我？","对方心理与行动","action"]
+]){
+ const out=E.interpret({question:q,planet:"jupiter",sign:"sagittarius",house:"10"});
+ assert.equal(out.domain,domain,q+"领域识别错误");
+ assert.equal(out.intent,intent,q+"提问意图识别错误");
+}
+for(const [topic,expected] of [
+ ["感情关系","感情关系"],["财务金钱","财务金钱"],["购车交易","购车交易"],
+ ["房产居住","房产居住"],["寻找失物","寻找失物"],["人际合作","人际合作"]
+]){
+ assert.equal(E.infer("这件事接下来如何发展？",topic).domain.name,expected,"下拉框使用领域全称时不能回退到综合事项");
+}
