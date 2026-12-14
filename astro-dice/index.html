@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>占星骰子独立占研｜钦天鉴</title>
+<style>
+:root{--bg:#090909;--panel:#15130f;--gold:#c8a96b;--gold2:#e7cb91;--text:#eee8dc;--muted:#a99e8b;--line:rgba(200,169,107,.28)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(160,120,55,.13),transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:20px 16px;text-align:center;border-bottom:1px solid var(--line)}header a{color:var(--gold);text-decoration:none}.logo{letter-spacing:7px;color:var(--gold2);font-size:18px}.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:7px}
+main{width:min(900px,94%);margin:22px auto 60px}h1{font-size:25px;font-weight:400;letter-spacing:4px;color:var(--gold2);margin:22px 0 8px}.intro,.notice{font-size:12px;line-height:1.9;color:var(--muted)}.back{background:none;border:0;color:var(--gold);padding:8px 0;cursor:pointer}
+.panel{border:1px solid var(--line);background:linear-gradient(160deg,rgba(35,29,19,.95),rgba(17,16,14,.97));border-radius:11px;padding:20px;margin:16px 0}
+label{display:block;color:var(--gold2);font-size:13px;margin:14px 0 7px}textarea,input,select{width:100%;background:#090909;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:12px;font:inherit}textarea{min-height:80px;resize:vertical}
+button{font:inherit;cursor:pointer}.primary,.secondary{border-radius:7px;padding:11px 16px}.primary{background:var(--gold);color:#17130b;border:1px solid var(--gold);font-weight:650}.secondary{background:transparent;color:var(--gold2);border:1px solid var(--gold)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}.die{border:1px solid var(--line);background:#100f0c;border-radius:10px;padding:15px;text-align:center}.die-symbol{font-size:38px;color:var(--gold2);height:48px}.die-title{font-size:13px;color:var(--gold);margin:4px 0 9px}.die select{font-size:13px}
+.mode-note{font-size:11px;color:var(--muted);line-height:1.8}.result{display:none}.result.show{display:block}.report-title{font-size:19px;color:var(--gold2);font-weight:400;margin:0 0 10px}.block{border-top:1px solid var(--line);padding:15px 0}.block h3{color:var(--gold);font-size:14px;font-weight:500;margin:0 0 9px}.block p{font-size:13px;line-height:2;color:#d0c8ba;margin:0;white-space:pre-line}
+.raw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.raw-card{border:1px solid var(--line);border-radius:9px;padding:15px;text-align:center;background:#100f0c}.raw-card .symbol{font-size:36px;color:var(--gold2)}.raw-card strong{display:block;color:var(--gold2);font-weight:500;margin:6px}.raw-card small{display:block;color:var(--muted);font-size:11px;line-height:1.7}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+@media(max-width:650px){.panel{padding:14px}.dice-grid{grid-template-columns:1fr}.die{display:grid;grid-template-columns:52px 1fr;gap:0 10px;text-align:left;align-items:center}.die-symbol{grid-row:1/3}.die-title{margin:0 0 5px}.raw-grid{grid-template-columns:1fr}.raw-card{display:grid;grid-template-columns:52px 1fr;text-align:left;align-items:center}.raw-card .symbol{grid-row:1/3}}
+</style></head>
+<body><header><a href="../">← 返回占研中心</a><div class="logo">钦 天 鉴</div><div class="sub">QINTIANJIAN · ASTROLOGY DICE STUDY</div></header>
+<main><button class="back" onclick="location.href='../'">← 返回占研中心</button><h1>占星骰子独立占研</h1>
+<p class="intro">掷出行星、星座、宫位三颗骰子。行星看事情由什么力量推动，星座看事情以什么方式发生，宫位看事情具体落在哪个生活领域。报告直接回答你的问题，不堆砌术语。</p>
+<section class="panel"><label for="question">你想问什么？</label><textarea id="question" placeholder="例如：他会主动联系我吗？我12月份能买到车吗？这次考试能通过吗？"></textarea>
+<label for="topic">问题领域（可选）</label><select id="topic"><option value="">自动识别</option><option>感情婚恋</option><option>对方心理与行动</option><option>事业工作</option><option>财务投资</option><option>学习考试</option><option>购车买房</option><option>出行旅行</option><option>人际关系</option><option>其他事项</option></select>
+<div class="dice-grid">
+<div class="die"><div class="die-symbol">☉</div><div class="die-title">第一颗｜行星：发生什么</div><select id="planet"></select></div>
+<div class="die"><div class="die-symbol">♈</div><div class="die-title">第二颗｜星座：如何发生</div><select id="sign"></select></div>
+<div class="die"><div class="die-symbol">Ⅰ</div><div class="die-title">第三颗｜宫位：发生领域</div><select id="house"></select></div>
+</div>
+<p class="mode-note">自动掷骰会独立随机产生三颗骰子的结果。也可以手动选择三个骰面，复现或核对一组骰子。每次解读都会保存原始骰面，方便回看。</p>
+<div class="actions"><button class="primary" onclick="rollDice()">掷骰并生成解读</button><button class="secondary" onclick="interpretManual()">解读当前骰面</button></div></section>
+<section id="result" class="panel result" aria-live="polite"></section>
+<section class="panel"><h2 style="font-size:16px;color:var(--gold2);font-weight:400">最近的占断记录</h2><div id="history"><p class="notice">记录保存在当前设备浏览器中。</p></div></section>
+<p class="notice">本模块使用独立占星骰子规则，不套用塔罗正逆位或雷诺曼牌阵逻辑。占星骰子提供象征性分析与思考线索，不替代现实核验和专业决策。</p></main>
+<script src="../astro-dice-engine.js"></script><script>
+const E=window.ASTRO_DICE_ENGINE,$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function fill(id,list,first){$(id).innerHTML=list.map((x,i)=>'<option value="'+x.id+'" '+(i===0?'selected':'')+'>'+x.name+'</option>').join("");}
+fill("planet",E.PLANETS);fill("sign",E.SIGNS);fill("house",E.HOUSES);
+function current(){return {question:$("question").value.trim(),topic:$("topic").value,planet:$("planet").value,sign:$("sign").value,house:$("house").value};}
+function rollDice(){const r=E.roll();$("planet").value=r.planet;$("sign").value=r.sign;$("house").value=r.house;interpretManual();}
+function interpretManual(){try{const r=E.interpret(current());render(r);save(r);}catch(e){alert(e.message||"解读失败，请重试。");}}
+function render(r){const cards=[["行星｜发生什么",r.raw.planet.symbol,r.raw.planet.name,r.raw.planet.core],["星座｜如何发生","✧",r.raw.sign.name,r.raw.sign.style],["宫位｜发生领域","⌂",r.raw.house.name,r.raw.house.theme]];let html='<h2 class="report-title">占星骰子解读报告</h2><p class="notice">所问：'+esc(r.question)+'｜领域：'+esc(r.domain)+'｜问题类型：'+esc(r.intentLabel)+'</p><div class="block"><h3>本次掷出的三颗骰子</h3><div class="raw-grid">'+cards.map(c=>'<div class="raw-card"><div class="symbol">'+c[1]+'</div><div><strong>'+esc(c[2])+'</strong><small>'+esc(c[0])+'<br>'+esc(c[3])+'</small></div></div>').join("")+'</div></div>'+r.sections.map((s,i)=>'<div class="block"><h3>'+esc((i+1)+"、"+s.title)+'</h3><p>'+esc(s.text)+'</p></div>').join("")+'<div class="block"><h3>判断依据</h3><p>'+esc(r.method)+'</p></div><div class="actions"><button class="secondary" onclick="copyReport()">复制完整报告</button><button class="secondary" onclick="rollDice()">重新掷骰</button></div>';$("result").innerHTML=html;$("result").classList.add("show");window.currentAstroReport=r;$("result").scrollIntoView({behavior:"smooth",block:"start"});}
+function plain(r){return ["占问："+r.question,"领域："+r.domain,"问题类型："+r.intentLabel,"三骰结果："+r.dice.planet.name+" × "+r.dice.sign.name+" × "+r.dice.house.name,...r.sections.map((s,i)=>(i+1)+"、"+s.title+"\n"+s.text),"判断依据："+r.method].join("\n\n");}
+async function copyReport(){if(!window.currentAstroReport)return;try{await navigator.clipboard.writeText(plain(window.currentAstroReport));alert("完整报告已复制");}catch(e){alert("当前浏览器不支持自动复制");}}
+function save(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_astro_dice_history")||"[]");}catch(e){}a.unshift({...r,drawnAt:new Date().toISOString()});localStorage.setItem("qintianjian_astro_dice_history",JSON.stringify(a.slice(0,20)));showHistory();}
+function openHistory(i){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_astro_dice_history")||"[]");}catch(e){}if(a[i])render(a[i]);}
+function showHistory(){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_astro_dice_history")||"[]");}catch(e){}$("history").innerHTML=a.length?a.map((r,i)=>'<div class="history-item">'+esc(new Date(r.drawnAt).toLocaleString())+'<br>'+esc(r.question)+'<br>'+esc(r.dice.planet.name+" × "+r.dice.sign.name+" × "+r.dice.house.name)+'<br><button class="secondary" onclick="openHistory('+i+')">查看报告</button></div>').join(""):'<p class="notice">暂无记录。</p>';}
+const params=new URLSearchParams(location.search);if(params.get("question"))$("question").value=params.get("question");showHistory();
+</script></body></html>
