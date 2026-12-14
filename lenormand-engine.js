@@ -3308,7 +3308,9 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const at=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i,personRoleAt(i));
   const card=i=>"第"+(i+1)+"张「"+cs[i].name+"」";
   if(spread==="feelings"){
-   direct="直接回答：对方目前呈现出来的态度是"+at(0)+"；真正牵动对方注意力的是"+at(1)+"。其内在动机更接近"+at(2)+"，但第4张显示"+at(3)+"是顾虑或保留。最后看近期可观察表现："+at(4)+"。因此，牌面更像在说明对方如何看待这段关系，不等于对方已经决定采取行动。";
+   const firstRole=personRoleAt(0)?.role;
+   const firstReading=firstRole==="querent"?"对方目前的表层关注点落在你本人身上，说明这组牌把问卜者作为其关注对象":at(0);
+   direct="直接回答：对方目前呈现出来的态度是"+firstReading+"；真正牵动对方注意力的是"+at(1)+"。其内在动机更接近"+at(2)+"，但第4张显示"+at(3)+"是顾虑或保留。最后看近期可观察表现："+at(4)+"。因此，牌面更像在说明对方如何看待这段关系，不等于对方已经决定采取行动。";
   }else if(spread==="contact"){
    const desire=at(1),obstacle=at(2),trigger=at(3),resultText=at(4),v=cardImpact(cs[4],d).value;
    direct="直接回答：对方是否想联系，先看"+card(1)+"，显示"+desire+"；但目前受到"+obstacle+"影响。真正可能促成联系的契机是"+trigger+"。最终是否发出消息要看"+card(4)+"："+resultText+"。"+(v>0?"所以近期有实际联系的机会，但仍以收到消息或明确邀约为准。":v<0?"所以短期主动联系的条件偏弱，不宜把有想法当成一定会来找你。":"所以目前还不能断定对方会主动联系，需等触发条件出现。");
@@ -3569,5 +3571,5 @@ function interpret(input){
  const consultation=buildConsultation(cs,d,spread,input.question||"",analysis,input);
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"",personRole)+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.110",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.111",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
