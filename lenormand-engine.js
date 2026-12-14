@@ -1491,7 +1491,7 @@ function questionIntent(q=""){
  if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进|邀约)|是否.*(联系|回复|见面|付款|交付|邀约)|主动联系|主动找|会找我|会主动|行动吗|采取.{0,3}行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会约我|会约我|主动邀约|提出见面|约出来|会不会帮我|会帮我|会不会帮助我|会帮助我|会不会协助我|会协助我|会不会支持我|会支持我|会不会配合我|会配合我|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息|会不会来找|会不会把.{0,6}(说清楚|确定下来)|(?:会|是否会|能否|能不能)[^，。！？?]{0,12}(?:联系|回复|见面|付款|交付|推进|邀约|落实|回消息|来找)/.test(q))return "action";
  if(/怎么想|什么想法|真实.{0,3}想法|对我.{0,6}(态度|感觉|想法)|对.{0,6}(什么态度|什么感觉)|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|适合.{0,8}吗|适合.{0,8}不|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
- if(/能不能|能否|会成功吗|能成功|能赚钱吗|会赚钱吗|能赚到钱吗|能盈利吗|有利润吗|是否赚钱|有没有收益|(?:能|会|有没有|是否有).{0,8}(?:结果|结果出来|结果落地)|能收回来|会收回来|收回款项|追回欠款|会遇到.{0,6}(?:下一任|正缘|对象|伴侣)|能遇到.{0,6}(?:下一任|正缘|对象|伴侣)|面试.{0,8}(?:会有结果|有结果吗|通过|录用)|(?:这次|此次)面试.{0,8}(?:结果|通过|录用)|招聘方.{0,8}(?:录用|聘用|给offer)|会录用我|会聘用我|给我offer|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
+ if(/能不能|能否|会成功吗|能成功|能赚钱吗|会赚钱吗|能赚到钱吗|能盈利吗|有利润吗|是否赚钱|有没有收益|(?:能|会|有没有|是否有).{0,8}(?:结果|结果出来|结果落地)|能收回来|会收回来|收回款项|追回欠款|会遇到.{0,6}(?:下一任|正缘|对象|伴侣)|能遇到.{0,6}(?:下一任|正缘|对象|伴侣)|面试.{0,8}(?:会有结果|有结果吗|通过|录用)|(?:这次|此次)面试.{0,8}(?:结果|通过|录用)|招聘方.{0,8}(?:录用|聘用|给offer)|会录用我|会聘用我|给我offer|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成|桃花|正缘|恋爱机会|发展恋爱/.test(q))return "success";
  return "general";
 }
 const domainCardNotes={
@@ -2711,8 +2711,22 @@ function romanceLocationScene(c){
  return scenes[c.id]||"地点需要结合相邻牌进一步缩小，不能只凭这一张牌锁定具体地址。";
 }
 
-function consultationCardMeaning(c,d,label,spread,index){
+function consultationCardMeaning(c,d,label,spread,index,personRole=null){
  const id=c.id;
+ if([28,29].includes(id)&&personRole&&personRole.role){
+  const roleText={
+   querent:"问卜者本人（按已明确提供的问卜者人物牌设定识别）",
+   love_object:"本次问题中的感情对象／互动对方",
+   future_love_object:"尚未确认身份的未来感情对象线索",
+   rival:"被问题明确指向的竞争者／潜在第三方线索，不能单凭人物牌证明其存在",
+   work_handler:"招聘方、上级或工作经办人，具体职责需结合牌位与周围牌",
+   customer:"客户、买方、卖方或交易对手，具体交易角色需结合问题与周围牌",
+   colleague:"同事或工作协作者",
+   family:"家人、朋友、熟人或其他相关人物",
+   unknown:"身份尚未确定的相关人物，不能只凭人物牌性别推断身份"
+  };
+  return roleText[personRole.role]||"身份尚未确定的相关人物";
+ }
  if(spread==="romance"&&index===2)return "桃花出现地点："+romanceLocationScene(c)+" 这是场景类型而非精确地址；要用相邻牌和现实生活轨迹继续缩小范围。";
  const love={
  1:"对方主动发消息、开启聊天或突然出现联系",
@@ -2767,8 +2781,8 @@ function consultationCardMeaning(c,d,label,spread,index){
  const base=(byDomain[d]&&byDomain[d][id])||(d==="love"?love[id]:null)||event;
  return base||c.core;
 }
-function cardInPosition(c,d,label,spread,index,q){
- const meaning=consultationCardMeaning(c,d,label,spread,index);
+function cardInPosition(c,d,label,spread,index,q,personRole=null){
+ const meaning=consultationCardMeaning(c,d,label,spread,index,personRole);
  if(spread==="decision"&&index<4){const option=index<2?"A":"B";return "这张牌说明"+option+"方案的"+meaning+"；要与另一方案相同位置横向比较，不能只按单张牌的吉凶决定。";}
  if(spread==="romance"){
   if(index===0)return c.id===29?"你目前更像把注意力放在自己的感情状态上，想遇到合适的人，但还没有明确进入一段稳定关系。": "你现在的感情状态受"+meaning+"影响，先看自己是否已经从旧关系或观望状态中走出来。";
@@ -3038,7 +3052,7 @@ function positionSceneExpansion(c,d,label,spread,index,q){
  return scene+" "+example;
 }
 
-function questionFocusedPosition(c,d,label,spread,index,q){
+function questionFocusedPosition(c,d,label,spread,index,q,personRole=null){
  const intent=questionIntent(q),impact=cardImpact(c,d),role=positionRole(label,spread,index);
  const scene=positionSceneExpansion(c,d,label,spread,index,q);
  const event=domainCardEvent(c,d);
@@ -3079,9 +3093,9 @@ function questionFocusedPosition(c,d,label,spread,index,q){
  }
  return "针对当前问题，「"+label+"」位的"+card+"对应"+event+"；放到现实里可以表现为"+scene+"。请把它与其他牌位合起来看，判断这件事是否真正发生。";
 }
-function positionConsultationText(c,d,label,spread,index,q){
- const reading=cardInPosition(c,d,label,spread,index,q);
- return reading+" "+questionFocusedPosition(c,d,label,spread,index,q)+" "+positionSceneExpansion(c,d,label,spread,index,q);
+function positionConsultationText(c,d,label,spread,index,q,personRole=null){
+ const reading=cardInPosition(c,d,label,spread,index,q,personRole);
+ return reading+" "+questionFocusedPosition(c,d,label,spread,index,q,personRole)+" "+positionSceneExpansion(c,d,label,spread,index,q);
 }
 /* legacy implementation retained below for reference */
 function legacyPositionConsultationText(c,d,label,spread,index){
@@ -3268,28 +3282,29 @@ function locationSceneReading(cs,d,spread){
  return "直接回答：这副牌问的是地点，重点应落在现实环境，而不是重复解释抽象牌意。优先核查："+lead.join("；")+"。逐张线索："+rows.join("；")+"。这些是场景类型和排查顺序，不是精确地址；请结合最近实际去过的地方、出行路线和接触过的人进一步缩小范围。";
 }
 
-function buildConsultation(cs,d,spread,q,analysis){
+function buildConsultation(cs,d,spread,q,analysis,context={}){
+ const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
  const blockers=evidence.filter(x=>x.value<0);
- const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"";
+ const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1,personRoleAt(x.positionNumber-1)):"";
  let direct="";
  if(analysis.intent==="location"){
   direct=locationSceneReading(cs,d,spread);
  }else if(spread==="romance"){
   const self=cs[0],approach=cs[1],scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
-  const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0);
-  const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1);
-  const sceneText=consultationCardMeaning(scene,d,"桃花出现的场景",spread,2);
-  const personText=consultationCardMeaning(person,d,"对方特征",spread,3);
-  const meetingText=consultationCardMeaning(meeting,d,"相识／互动契机",spread,4);
-  const delayText=consultationCardMeaning(delay,d,"时间节奏与延迟因素",spread,5);
-  const outcomeText=consultationCardMeaning(out,d,"恋爱机会结果",spread,6);
+  const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0,personRoleAt(0));
+  const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1,personRoleAt(1));
+  const sceneText=consultationCardMeaning(scene,d,"桃花出现的场景",spread,2,personRoleAt(2));
+  const personText=consultationCardMeaning(person,d,"对方特征",spread,3,personRoleAt(3));
+  const meetingText=consultationCardMeaning(meeting,d,"相识／互动契机",spread,4,personRoleAt(4));
+  const delayText=consultationCardMeaning(delay,d,"时间节奏与延迟因素",spread,5,personRoleAt(5));
+  const outcomeText=consultationCardMeaning(out,d,"恋爱机会结果",spread,6,personRoleAt(6));
   const outcomeTone=cardImpact(out,d).value>0?"结果牌给出发展机会，但仍要看双方是否持续投入。":cardImpact(out,d).value<0?"结果牌显示关系发展受阻，前面即使有接触，也未必能走到恋爱。":"结果牌没有给出明确定局，现阶段更像有待观察，不能直接断定会脱单。";
   direct="直接回答：这组牌要区分「遇到人」和「确定恋爱」两件事。你目前的状态由"+self.name+"体现（"+selfText+"）；桃花靠近看"+approach.name+"（"+approachText+"）。相识渠道偏向"+sceneText+"；对方线索是"+personText+"。真正让双方接上的是"+meetingText+"，但进展还受"+delayText+"影响。最后"+out.name+"落在恋爱结果位（"+outcomeText+"），"+outcomeTone;
   if(analysis.intent==="timing")direct+=" 时间上先观察相识渠道对应的消息或邀约何时出现，再判断关系何时明确，两者不是同一个时间点。";
  }else if(["feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
-  const at=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i);
+  const at=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i,personRoleAt(i));
   const card=i=>"第"+(i+1)+"张「"+cs[i].name+"」";
   if(spread==="feelings"){
    direct="直接回答：对方目前呈现出来的态度是"+at(0)+"；真正牵动对方注意力的是"+at(1)+"。其内在动机更接近"+at(2)+"，但第4张显示"+at(3)+"是顾虑或保留。最后看近期可观察表现："+at(4)+"。因此，牌面更像在说明对方如何看待这段关系，不等于对方已经决定采取行动。";
@@ -3550,8 +3565,8 @@ function interpret(input){
  const intent=analysis.intent;
  const timingReport=(intent==="timing"||spread==="timing"||spread==="romance")?timing(cs):null;
  const cautionReport=r.blockers.length?"重点核查"+r.blockers.join("、")+"所代表的风险或不确定性。":"没有突出的重阻碍牌，但仍需核实现实条件。";
- const consultation=buildConsultation(cs,d,spread,input.question||"",analysis);
- return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"")+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
+ const consultation=buildConsultation(cs,d,spread,input.question||"",analysis,input);
+ return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:(personRole?"人物身份判读："+personRole.label+"。"+personRole.description+" ":"")+positionConsultationText(c,d,label,spread,i,input.question||"",personRole)+" 牌位关系："+(related.map(x=>x.meaning).join("；")||"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport,method:"独立采用雷诺曼象征、相邻组合、牌位句法与事件发展逻辑；不使用塔罗正逆位或塔罗牌义。"};
 }
-const api={version:"0.9.106",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.107",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
