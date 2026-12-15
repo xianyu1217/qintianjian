@@ -309,7 +309,7 @@ assert.notEqual(whyCore.sections.find(s=>s.title==="本题意图的宫位解释"
 
 /* Exhaustive domain × house × intent coverage: all 12 houses must produce
    stable evidence metadata and intent-specific explanation without exceptions. */
-const domainQuestions=[
+const domainHouseAuditQuestions=[
  ["这段关系后续发展如何？","感情关系"],
  ["他会主动联系我吗？","对方心理与行动"],
  ["这次工作能成功吗？","事业工作"],
@@ -326,7 +326,7 @@ const auditIntents=[
  ["这次工作为什么迟迟没有结果？","why"],
  ["这次工作后续发展如何？","development"]
 ];
-for(const [question,domain] of domainQuestions){
+for(const [question,domain] of domainHouseAuditQuestions){
  for(let house=1;house<=12;house++){
   const report=E.interpret({question,planet:"mercury",sign:"gemini",house:String(house)});
   assert.equal(report.domain,domain);
