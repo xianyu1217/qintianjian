@@ -281,7 +281,8 @@
     const elementText=elementFit>.04 ? "行星动力与星座元素较协调"
       : elementFit<-.04 ? "行星动力与星座元素存在明显张力" : "行星动力与星座元素大体中性";
     const rulerName={sun:"太阳",moon:"月亮",mercury:"水星",venus:"金星",mars:"火星",jupiter:"木星",saturn:"土星"}[ruler];
-    const planetName=p.name||p.id;\n    const rulerText=p.id===ruler ? "骰出的"+planetName+"本身就是"+s.name+"的传统守护星，主星与所在星座一致，表达主题较直接" : s.name+"由"+rulerName+"守护；骰出的"+planetName+"落在这颗守护星管理的星座中，需通过"+rulerName+"所代表的规则、资源或中间环节来理解。当前只有一颗行星骰，不能据此虚构守护星自身的落座、尊贵状态或接纳关系";
+    const planetName=p.name||p.id;
+    const rulerText=p.id===ruler ? "骰出的"+planetName+"本身就是"+s.name+"的传统守护星，主星与所在星座一致，表达主题较直接" : s.name+"由"+rulerName+"守护；骰出的"+planetName+"落在这颗守护星管理的星座中，需通过"+rulerName+"所代表的规则、资源或中间环节来理解。当前只有一颗行星骰，不能据此虚构守护星自身的落座、尊贵状态或接纳关系";
     const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
       : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
       : "三骰配合度中等，有可用条件，也有需要协调的部分";
