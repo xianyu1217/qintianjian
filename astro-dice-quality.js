@@ -290,7 +290,7 @@
     const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
       : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
       : "三骰配合度中等，有可用条件，也有需要协调的部分";
-    return {adjustment,houseRank:rank+1,houseTier,houseEvidence,signRuler:ruler,houseText,elementText,rulerText,scoreText,modalityText,
+    return {adjustment,houseRank:rank+1,houseTier,houseEvidence,signRuler:ruler,rulerEcho,houseText,elementText,rulerText,scoreText,modalityText,
       text:scoreText+"。"+houseText+"；"+houseEvidence.text+"；"+elementText+"。"+rulerText+"。"+modalityText+"。"};
   }
 
@@ -451,7 +451,7 @@
       if(weakHouseEvidence && adjustedScore>=-.22)
         verdict="暂时不能直接判定适合。当前宫位没有落在这个领域的核心位置，建议先核实预算、实际需求和长期责任，再作决定。";
     } else if(intent==="action" && Number.isFinite(r.raw.actionScore)){
-      const actionScore=r.raw.actionScore;
+      const actionScore=r.raw.actionScore+synthesis.rulerEcho;
       updatedRaw.actionScore=actionScore;
       verdict=actionScore>=.48
         ?"对方主动行动的倾向较明显，比较可能自己开启联系或提出具体安排。"
