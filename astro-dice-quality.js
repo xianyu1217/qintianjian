@@ -179,7 +179,7 @@
     else if (/工作|事业|求职|面试|升职|跳槽|客户|项目|入职|offer|录用|岗位/.test(q)) domain = "事业工作";
     else if (/旅行|出行|旅游|出差|远行/.test(q)) domain = "出行安排";
     else if (/失物|丢失|找回|寻找/.test(q)) domain = "寻找失物";
-    else if (/感情|恋爱|桃花|婚姻|复合|关系修复|修复关系|约会|暧昧|喜欢|好感|在意|对象|在一起|谈恋爱/.test(q)) domain = "感情关系";
+    else if (/感情|恋爱|桃花|婚姻|复合|关系修复|修复关系|关系能|约会|暧昧|喜欢|好感|在意|对象|在一起|谈恋爱/.test(q)) domain = "感情关系";
     else if (/对方|他|她|联系我|找我|回复我|主动/.test(q)) domain = "对方心理与行动";
     const houseId = String(r.raw.house.id);
     if (intent === "timing") {
