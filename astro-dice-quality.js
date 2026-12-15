@@ -370,6 +370,23 @@
     return "三骰合看：以"+p.name+"为主动力。"+planetLens+"这股动力会通过"+s.name+"的方式（"+s.style+"）表现出来；"+modeLine+"最终落在"+h.name+"，现实焦点是"+manifestation+"。"+riskLine+intentLine;
   }
 
+  function dignityContextText(r, domain, intent) {
+    const raw=r.raw||{};
+    const profile=raw.dignityProfile||{};
+    if(!profile.isTraditionalPlanet){
+      return "本题骰出的行星不属于传统七曜尊贵体系，因此不使用入庙、擢升、失势或落陷加减分；它仍可通过星座的传统守护星提供定位线索。";
+    }
+    const flags=profile.flags||[];
+    const state=flags.length?flags.join("、"):"没有主要传统尊贵或失势状态";
+    const contribution=Number(raw.dignityContribution)||0;
+    const relevance=Number(raw.dignityDomainWeight)||0;
+    const intentWeight=Number(raw.dignityIntentWeight)||0;
+    const effect=contribution>.015?"提供有限的正向支持":contribution<-.015?"提示行星发挥受到一定牵制":"对本题结论的分数影响较轻";
+    const relevanceText=relevance>=.8?"这颗行星与当前领域关系较密切":relevance>=.55?"这颗行星与当前领域有一定关联":"这颗行星不是当前领域最直接的判断指标";
+    const intentText=({success:"成败判断",suitability:"适合度判断",action:"对方行动判断",feelings:"情感状态判断",timing:"时间判断",why:"原因排查",development:"后续发展判断"})[intent]||"本题判断";
+    return "传统尊贵状态："+state+"。"+profile.note+"本题属于"+domain+"的"+intentText+"；"+relevanceText+"，因此尊贵状态只"+effect+"，不会单独决定成败、对方是否行动或事情发生时间。它对综合分数的修正限制在较小范围，仍须结合骰出的宫位、问题本身和现实条件。";
+  }
+
   function interpret(input) {
     const r = previous(input);
     const sections = r.sections.map(x => ({...x}));
@@ -404,6 +421,7 @@
     const synthesis=combinationAssessment(r,domain,intent);
     const intentHouseEvidence=intentHouseText(r,domain,intent,synthesis);
     const integratedEvidence=threeFactorText(r,domain,intent);
+    const dignityEvidence=dignityContextText(r,domain,intent);
     const adjustedScore=Math.max(-1.5,Math.min(2.0,r.raw.score+synthesis.adjustment));
     const updatedRaw={...r.raw,score:adjustedScore,combinationQuality:synthesis};
     let verdict=r.verdict;
@@ -460,8 +478,9 @@
     sections.push({title:"宫位证据与判断边界",text:"本题领域的核心宫位是第"+synthesis.houseEvidence.coreHouses.join("、")+"宫，辅助宫位是第"+synthesis.houseEvidence.supportHouses.join("、")+"宫。当前骰出第"+houseId+"宫，属于"+synthesis.houseTier+"位置。"+synthesis.houseEvidence.text});
     sections.push({title:"本题意图的宫位解释",text:intentHouseEvidence});
     sections.push({title:"行星×星座×宫位联合判读",text:integratedEvidence});
+    sections.push({title:"传统尊贵状态与本题权重",text:dignityEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.3.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.4.0"};
   }
 
   E.interpret = interpret;
