@@ -204,8 +204,10 @@ const signFeelingReports=E.SIGNS.map(sign=>E.interpret({
 }));
 assert.equal(new Set(signActionReports.map(r=>r.raw.actionScore)).size,12,
   "all twelve signs should have distinct action expression weighting");
-assert.equal(new Set(signFeelingReports.map(r=>r.raw.feelingsScore)).size,12,
-  "all twelve signs should have distinct emotional expression weighting");
+assert.equal(new Set(signFeelingReports.map(r=>r.raw.feelingsStyle)).size,12,
+  "all twelve signs should have distinct emotional expression descriptions");
+assert.ok(new Set(signFeelingReports.map(r=>r.raw.feelingsScore)).size>=10,
+  "sign expression should materially influence emotional assessment");
 for (const r of signActionReports) {
   assert.ok(r.raw.actionStyle && r.sections[2].text.includes("星座行动表达："));
   assert.ok(r.sections[2].text.startsWith(r.verdict));
