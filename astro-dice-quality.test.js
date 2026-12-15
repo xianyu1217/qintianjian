@@ -415,3 +415,21 @@ assert.ok(rulerMatchAudit.raw.combinationQuality.rulerText.includes("传统守�
 assert.ok(rulerMismatchAudit.raw.combinationQuality.rulerText.includes("不能据此虚构守护星自身"));
 assert.equal(rulerMatchAudit.qualityVersion,"1.3.0");
 console.log("Classical dignity, dispositor, and no-double-counting audits passed.");
+
+/* Exhaustive traditional dignity matrix for all seven classical planets. */
+const dignityMatrix={
+ sun:{leo:["入庙"],aries:["擢升"],aquarius:["失势"],libra:["落陷"]},
+ moon:{cancer:["入庙"],taurus:["擢升"],capricorn:["失势"],scorpio:["落陷"]},
+ mercury:{gemini:["入庙"],virgo:["入庙","擢升"],sagittarius:["失势"],pisces:["失势","落陷"]},
+ venus:{taurus:["入庙"],libra:["入庙"],pisces:["擢升"],aries:["失势"],scorpio:["失势"],virgo:["落陷"]},
+ mars:{aries:["入庙"],scorpio:["入庙"],capricorn:["擢升"],taurus:["失势"],libra:["失势"],cancer:["落陷"]},
+ jupiter:{sagittarius:["入庙"],pisces:["入庙"],cancer:["擢升"],gemini:["失势"],virgo:["失势"],capricorn:["落陷"]},
+ saturn:{capricorn:["入庙"],aquarius:["入庙"],libra:["擢升"],cancer:["失势"],leo:["失势"],aries:["落陷"]}
+};
+for(const [planet,states] of Object.entries(dignityMatrix)){
+ for(const sign of ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"]){
+  const report=E.interpret({question:"这次工作能成功吗？",planet,sign,house:"10"});
+  assert.deepEqual(report.raw.dignityFlags,states[sign]||[],planet+"/"+sign+" dignity");
+ }
+}
+console.log("All 84 classical planet-sign dignity combinations verified.");
