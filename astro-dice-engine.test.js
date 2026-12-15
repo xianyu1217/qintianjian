@@ -218,3 +218,9 @@ const intentContrast=[
 assert.deepEqual(intentContrast.map(x=>x.intent),["action","feelings","success","timing"]);
 assert.equal(new Set(intentContrast.map(x=>x.sections[0].text)).size,4,"同一骰面面对行动、感受、关系结果和时间问题必须给出不同结论责任");
 console.log("Expanded natural-language intent recognition checks passed.");
+
+for(const question of ["我们会在一起吗？","他对我认真吗？","我们能确定关系吗？"]){
+ const out=E.interpret({question,planet:"venus",sign:"libra",house:"7"});
+ assert.equal(out.domain,"感情关系",question+"必须识别为感情关系领域");
+}
+console.log("Relationship-domain wording regression checks passed.");
