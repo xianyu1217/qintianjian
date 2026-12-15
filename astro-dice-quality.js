@@ -246,8 +246,25 @@
   function combinationAssessment(r, domain, intent) {
     const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
     const ruler=SIGN_RULER[s.id];
-    const rank=(HOUSE_RANK[domain]||[]).indexOf(Number(h.id));
-    const houseFit=rank<0?0:Math.max(-.08,.14-rank*.025);
+    const rankedHouses=HOUSE_RANK[domain]||[];
+    const rank=rankedHouses.indexOf(Number(h.id));
+    // A single house shows where the matter manifests, not the whole outcome.
+    // Core houses support a stronger reading; peripheral houses must reduce certainty.
+    const houseFit=rank<0?-.08:rank===0?.14:rank<=2?.07:rank<=5?-.015:rank<=8?-.075:-.12;
+    const houseTier=rank<0?"未匹配":rank<=2?"核心":rank<=5?"辅助":rank<=8?"外围":"弱关联";
+    const coreHouses=rankedHouses.slice(0,3);
+    const supportHouses=rankedHouses.slice(3,6);
+    const houseEvidence={
+      selected:Number(h.id),rank:rank+1,tier:houseTier,
+      coreHouses,supportHouses,
+      text:rank<=2
+        ?"当前宫位属于该领域的核心位置，能直接反映主要议题，但仍需其他现实条件配合。"
+        :rank<=5
+          ?"当前宫位反映的是该领域的辅助环节，能说明过程或条件，不能单独证明最终结果。"
+          :rank<=8
+            ?"当前宫位偏外围，更多显示间接影响；判断成败需要回到该领域的核心宫位核实。"
+            :"当前宫位与该领域的直接关联较弱，不能据此作出肯定结论，应重点检查核心宫位所代表的现实条件。"
+    };
     // Reuse the base engine's planetary-element affinity; do not invent a second table.
     const elementFit=Number(r.raw.elementScore)||0;
     const rulerEcho=p.id===ruler ? .06 : ((p.id==="mercury"||p.id==="venus")&&(ruler==="mercury"||ruler==="venus") ? .025 : 0);
@@ -268,8 +285,8 @@
     const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
       : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
       : "三骰配合度中等，有可用条件，也有需要协调的部分";
-    return {adjustment,houseRank:rank+1,signRuler:ruler,houseText,elementText,rulerText,scoreText,modalityText,
-      text:scoreText+"。"+houseText+"；"+elementText+"。"+rulerText+"。"+modalityText+"。"};
+    return {adjustment,houseRank:rank+1,houseTier,houseEvidence,signRuler:ruler,houseText,elementText,rulerText,scoreText,modalityText,
+      text:scoreText+"。"+houseText+"；"+houseEvidence.text+"；"+elementText+"。"+rulerText+"。"+modalityText+"。"};
   }
 
   function interpret(input) {
@@ -307,18 +324,23 @@
     const adjustedScore=Math.max(-1.5,Math.min(2.0,r.raw.score+synthesis.adjustment));
     const updatedRaw={...r.raw,score:adjustedScore,combinationQuality:synthesis};
     let verdict=r.verdict;
+    const weakHouseEvidence=synthesis.houseRank>=7;
     if(intent==="success"){
       verdict=adjustedScore>=.62
         ?"整体条件偏有利，事情有较清楚的推进空间，但仍要完成关键步骤。"
         :adjustedScore<=-.34
           ?"目前阻力较明显，短期不宜看成稳妥结果；先处理现实卡点。"
           :"有机会，但条件并不完全顺畅；成败取决于核心环节能否落实。";
+      if(weakHouseEvidence && adjustedScore>=.20)
+        verdict="目前能看到一些有利条件，但骰出的宫位偏外围，尚不足以确认事情能成；需要再核实该领域的核心环节。";
     } else if(intent==="suitability"){
       verdict=adjustedScore>=1.12
         ?"整体较值得考虑，可以在核实成本与条件后推进。"
         :adjustedScore<=-.22
           ?"目前不建议急着决定，现实成本或后续压力需要先处理。"
           :"并非完全不合适，但更适合谨慎评估、分阶段决定。";
+      if(weakHouseEvidence && adjustedScore>=-.22)
+        verdict="暂时不能直接判定适合。当前宫位没有落在这个领域的核心位置，建议先核实预算、实际需求和长期责任，再作决定。";
     } else if(intent==="action" && Number.isFinite(r.raw.actionScore)){
       const actionScore=r.raw.actionScore+synthesis.adjustment*.45;
       updatedRaw.actionScore=actionScore;
@@ -327,6 +349,8 @@
         :actionScore<=-.12
           ?"对方短期主动性偏弱，更像观望、拖延或有顾虑，不能把零星回应当成主动推进。"
           :"存在行动可能，但容易先试探、间歇回应或等待合适时机，是否落实还不稳定。";
+      if(weakHouseEvidence)
+        verdict="对方是否行动暂时不能下得太实。当前宫位并非联系、互动或关系推进的核心位置，更多只能看出间接倾向；要以对方是否主动发起并持续跟进来验证。";
       if(sections[2]){
         const oldDetail=sections[2].text;
         const split=oldDetail.indexOf("。");
@@ -340,6 +364,8 @@
         :feelingsScore<=-.05
           ?"对方的情感表达偏收敛，可能更受现实顾虑、距离感或自我保护影响。"
           :"对方并非完全没有感觉，但情绪和理性并存，态度可能不够明确。";
+      if(weakHouseEvidence)
+        verdict="这组骰子不足以确认对方真实感情。当前宫位偏外围，更多显示关系中的间接因素；不能把好感想象或偶尔互动当成明确情感证据。";
       if(sections[2]){
         const oldDetail=sections[2].text;
         const split=oldDetail.indexOf("。");
@@ -348,8 +374,9 @@
     }
     const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
     sections[0]={title:openingTitle,text:verdict};
+    sections.push({title:"宫位证据与判断边界",text:"本题领域的核心宫位是第"+synthesis.houseEvidence.coreHouses.join("、")+"宫，辅助宫位是第"+synthesis.houseEvidence.supportHouses.join("、")+"宫。当前骰出第"+houseId+"宫，属于"+synthesis.houseTier+"位置。"+synthesis.houseEvidence.text});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.9.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.0.0"};
   }
 
   E.interpret = interpret;
