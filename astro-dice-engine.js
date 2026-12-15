@@ -58,16 +58,44 @@ function houseLens(domain,n){
  const arr=common[domain]||["个人状态","资源价值","沟通信息","基础环境","兴趣动力","日常执行","合作对象","风险成本","远期条件","正式结果","外部人脉","隐性因素"];
  return arr[n-1]||arr[0];
 }
+const SIGN_ACTION = {
+ aries:{score:.16,text:"行动表达偏直接，容易先发起联系或临时邀约，但也可能来得快、变化快。"},
+ taurus:{score:-.08,text:"行动表达偏谨慎，通常先观察是否值得投入；一旦决定，节奏较稳定但不算快。"},
+ gemini:{score:.18,text:"行动更容易从消息、聊天、试探性提问开始，沟通频率比郑重表态更能说明问题。"},
+ cancer:{score:-.04,text:"行动受安全感和情绪影响，可能先关心、旁敲侧击，确认对方态度后才靠近。"},
+ leo:{score:.12,text:"行动倾向带有表现和自尊色彩，愿意主动时会希望得到明确回应，不喜欢被冷落。"},
+ virgo:{score:-.02,text:"行动前会先衡量细节和现实条件，可能通过帮忙、解决问题表达，而不是直接示好。"},
+ libra:{score:.04,text:"行动偏向试探与互相回应，常先确认气氛是否合适，容易因犹豫而延后明确表态。"},
+ scorpio:{score:-.08,text:"行动前倾向观察和确认底牌，可能暗中留意但不轻易暴露意图，信任建立后才推进。"},
+ sagittarius:{score:.12,text:"行动可能突然、热情，容易提出见面或开启话题，但后续是否持续要另行观察。"},
+ capricorn:{score:-.12,text:"行动受责任、时间和现实安排约束，通常先评估可行性，表达慢但更看重能否兑现。"},
+ aquarius:{score:.05,text:"行动方式可能不按常规，忽然出现或从朋友式交流切入，连续性需要观察。"},
+ pisces:{score:-.1,text:"行动容易受情绪和顾虑牵动，可能释放含蓄信号，却迟迟不把想法落实成明确安排。"}
+};
+const SIGN_FEELINGS = {
+ aries:{score:.04,text:"情感升温可能较快，容易被新鲜感和直接吸引点燃，但热度是否持久要看后续投入。"},
+ taurus:{score:.12,text:"情感倾向慢热而重视稳定，容易通过陪伴、实际照顾和持续投入表达在意。"},
+ gemini:{score:.04,text:"情感常先表现为好奇、想聊天和精神交流；愿意保持互动是信号，但不等于已经深度投入。"},
+ cancer:{score:.15,text:"情感更受熟悉感、安全感和照顾欲影响，可能在意细节，也容易因不安而收回表达。"},
+ leo:{score:.12,text:"情感表达需要被看见和肯定，容易有欣赏与热情，也会在意自己是否受到重视。"},
+ virgo:{score:.02,text:"在意可能藏在细节、提醒和实际帮助里，表达克制，常先观察对方是否可靠。"},
+ libra:{score:.14,text:"容易被相处氛围、审美和互相欣赏吸引，重视关系感，但也可能为了维持和谐而不说透。"},
+ scorpio:{score:.1,text:"情感可能较深且带防备，容易在意信任、专属感和关系中的真实程度，不一定轻易表露。"},
+ sagittarius:{score:.04,text:"容易因共同兴趣、轻松相处和欣赏而产生好感，同时需要空间，不喜欢过早被束缚。"},
+ capricorn:{score:-.04,text:"情感表达偏克制，往往先判断现实是否可行；不轻易承诺，但会重视长期责任。"},
+ aquarius:{score:-.02,text:"情感可能先以朋友式关注和精神认同出现，需要空间，未必马上表现出传统的亲密热度。"},
+ pisces:{score:.1,text:"容易产生共情、浪漫想象和理想化倾向，感受细腻，但需要分清真实投入与想象期待。"}
+};
 function actionAssessment(p,s,h,dignityState){
  const pw={sun:.2,moon:-.05,mercury:.38,venus:.16,mars:.42,jupiter:.14,saturn:-.38,uranus:.18,neptune:-.4,pluto:-.12};
  const mw={"基本":.16,"固定":-.06,"变动":.05};
  const hw={1:.04,2:-.08,3:.28,4:-.08,5:.2,6:-.08,7:.24,8:-.2,9:.04,10:.1,11:.14,12:-.3};
- return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+(dignityState==="入庙"?.08:(dignityState==="失势"||dignityState==="落陷")?-.08:0);
+ return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+SIGN_ACTION[s.id].score+(dignityState==="入庙"?.08:(dignityState==="失势"||dignityState==="落陷")?-.08:0);
 }
 function feelingsAssessment(p,s,h){
  const pw={sun:.08,moon:.32,mercury:.06,venus:.4,mars:.02,jupiter:.14,saturn:-.18,uranus:-.05,neptune:.1,pluto:.04};
  const hw={1:.04,2:.02,3:.06,4:.12,5:.2,6:-.04,7:.18,8:-.08,9:.02,10:-.04,11:.08,12:-.12};
- return (pw[p.id]||0)+(hw[Number(h.id)]||0)+(s.element==="水"?.1:s.element==="火"?.04:0)+(s.mode==="固定"?.04:0);
+ return (pw[p.id]||0)+(hw[Number(h.id)]||0)+(s.element==="水"?.1:s.element==="火"?.04:0)+(s.mode==="固定"?.04:0)+SIGN_FEELINGS[s.id].score;
 }
 function timingWindows(p,s,h){
  const planetStart={
@@ -151,7 +179,7 @@ else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+
 const timing=timingWindows(p,s,h);
 domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这一问最需要观察的环节。";
 const sections=[{title:"先说结论",text:conclusion},{title:"结合问题领域",text:domainText+" "+combinationText+"。"},{title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"三颗骰子共同作用",text:detail},{title:"有利条件",text:p.drive+"；"+s.gift+"。"+s.mode+"星座更偏向"+(s.mode==="基本"?"启动":s.mode==="固定"?"持续": "调整")+"。"+combinationText+"。"}, {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。态度、消息、实际行动和最终兑现要分开看。"}, {title:"时间与进展阶段",text:timing},{title:"实际建议",text:"优先处理"+h.theme+"中最具体、可核实的一件事。"+(i.id==="action"?"观察对方是否主动发起并持续推进，而非只看一次回复。":i.id==="feelings"?"不要把内心感受直接等同于承诺。":"先核实条件，再决定是否加大投入。")}];
-return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,houseFit:fit,dignityState,actionScore:actionAssessment(p,s,h,dignityState),feelingsScore:feelingsAssessment(p,s,h),combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
+return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,houseFit:fit,dignityState,actionScore:actionAssessment(p,s,h,dignityState),feelingsScore:feelingsAssessment(p,s,h),actionStyle:SIGN_ACTION[s.id].text,feelingsStyle:SIGN_FEELINGS[s.id].text,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
 function roll(random=Math.random){const pick=a=>a[Math.floor(random()*a.length)];return {planet:pick(PLANETS).id,sign:pick(SIGNS).id,house:pick(HOUSES).id};}
 const api={VERSION,PLANETS,SIGNS,HOUSES,DOMAINS,INTENTS,roll,interpret,infer};if(typeof module!=="undefined"&&module.exports)module.exports=api;root.ASTRO_DICE_ENGINE=api;
