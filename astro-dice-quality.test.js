@@ -143,7 +143,8 @@ console.log("Exhaustive astrology dice regression passed: "+checked+" combinatio
 const coreHouse=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"10"});
 const peripheralHouse=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"5"});
 assert.ok(coreHouse.raw.combinationQuality.houseRank < peripheralHouse.raw.combinationQuality.houseRank);
-assert.ok(coreHouse.raw.combinationQuality.adjustment > peripheralHouse.raw.combinationQuality.adjustment);
+assert.ok(coreHouse.raw.score > peripheralHouse.raw.score,
+  "net refined house evidence must favor the domain core over a peripheral house");
 assert.equal(E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"}).raw.dignityState,
   "现代行星不采用传统庙旺落陷定级");
 const rulerMatch=E.interpret({question:"这次工作能成功吗？",planet:"mars",sign:"aries",house:"10"});
