@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.2.0");
+assert.equal(detailedTiming.qualityVersion,"1.2.1");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.2.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.2.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.2.1");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.2.1");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
