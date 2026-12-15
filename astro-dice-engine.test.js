@@ -192,3 +192,29 @@ for(const q of ["他是不是喜欢我？","他对我有意思吗？","她对我
  assert.equal(out.domain,"感情关系",q+"应识别为感情领域");
  assert.equal(out.intent,"feelings",q+"应识别为内心感受");
 }
+
+const expandedIntentCases=[
+ ["他会来找我吗？","action"],
+ ["他会主动示好吗？","action"],
+ ["她会回消息吗？","action"],
+ ["他对我认真吗？","feelings"],
+ ["他到底把我当什么？","feelings"],
+ ["他对我是什么态度？","feelings"],
+ ["这件事能成吗？","success"],
+ ["我们会在一起吗？","success"],
+ ["这次谈判能谈下来吗？","success"],
+ ["对方会不会和我确定关系？","success"]
+];
+for(const [question,intent] of expandedIntentCases){
+ const out=E.interpret({question,planet:"venus",sign:"libra",house:"7"});
+ assert.equal(out.intent,intent,question+"必须识别为正确的问题意图");
+}
+const intentContrast=[
+ ["他会来找我吗？","action"],
+ ["他会想我吗？","feelings"],
+ ["我们会在一起吗？","success"],
+ ["什么时候会联系我？","timing"]
+].map(([question])=>E.interpret({question,planet:"moon",sign:"cancer",house:"7"}));
+assert.deepEqual(intentContrast.map(x=>x.intent),["action","feelings","success","timing"]);
+assert.equal(new Set(intentContrast.map(x=>x.sections[0].text)).size,4,"同一骰面面对行动、感受、关系结果和时间问题必须给出不同结论责任");
+console.log("Expanded natural-language intent recognition checks passed.");
