@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.3.0");
+assert.equal(detailedTiming.qualityVersion,"1.4.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.3.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.3.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.4.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.4.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -413,7 +413,7 @@ const rulerMismatchAudit=E.interpret({question:"这次工作能成功吗？",pla
 assert.ok(Math.abs((rulerMatchAudit.raw.combinationQuality.adjustment-rulerMismatchAudit.raw.combinationQuality.adjustment)-.06)<1e-9);
 assert.ok(rulerMatchAudit.raw.combinationQuality.rulerText.includes("传统守护星"));
 assert.ok(rulerMismatchAudit.raw.combinationQuality.rulerText.includes("不能据此虚构守护星自身"));
-assert.equal(rulerMatchAudit.qualityVersion,"1.3.0");
+assert.equal(rulerMatchAudit.qualityVersion,"1.4.0");
 console.log("Classical dignity, dispositor, and no-double-counting audits passed.");
 
 /* Exhaustive traditional dignity matrix for all seven classical planets. */
@@ -433,3 +433,30 @@ for(const [planet,states] of Object.entries(dignityMatrix)){
  }
 }
 console.log("All 84 classical planet-sign dignity combinations verified.");
+
+/* Dignity contributes according to both domain relevance and question intent,
+   and is deliberately capped so it cannot decide the outcome by itself. */
+const dignityScenarios=[
+ {question:"这次考试能成功吗？",planet:"mercury",sign:"virgo",house:"9"},
+ {question:"这笔钱能顺利到账吗？",planet:"mercury",sign:"virgo",house:"8"},
+ {question:"他会主动联系我吗？",planet:"mercury",sign:"virgo",house:"3"},
+ {question:"他对我有没有感情？",planet:"mercury",sign:"virgo",house:"5"},
+ {question:"这件事什么时候能落实？",planet:"mercury",sign:"virgo",house:"10"}
+];
+const dignityReports=dignityScenarios.map(x=>E.interpret(x));
+for(const report of dignityReports){
+ assert.ok(Math.abs(report.raw.dignityContribution)<=.1200001);
+ assert.ok(report.raw.dignityDomainWeight>=.35 && report.raw.dignityDomainWeight<=1);
+ assert.ok(report.raw.dignityIntentWeight>0 && report.raw.dignityIntentWeight<=1);
+ assert.ok(report.sections.some(s=>s.title==="传统尊贵状态与本题权重"));
+ assert.ok(report.sections.find(s=>s.title==="传统尊贵状态与本题权重").text.includes("不会单独决定"));
+ assert.ok(Math.abs(report.raw.score-report.raw.dignityContribution)<2.5);
+}
+assert.equal(new Set(dignityReports.map(x=>x.raw.dignityIntentWeight)).size,5);
+const workMercury=E.interpret({question:"这次工作能成功吗？",planet:"mercury",sign:"virgo",house:"10"});
+const moneyMercury=E.interpret({question:"这笔钱能顺利到账吗？",planet:"mercury",sign:"virgo",house:"10"});
+assert.notEqual(workMercury.raw.dignityDomainWeight,moneyMercury.raw.dignityDomainWeight);
+const modernDignityReport=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
+assert.equal(modernDignityReport.raw.dignityContribution,0);
+assert.ok(modernDignityReport.sections.find(s=>s.title==="传统尊贵状态与本题权重").text.includes("不使用入庙"));
+console.log("Domain- and intent-weighted dignity calibration passed.");
