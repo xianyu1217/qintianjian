@@ -289,6 +289,29 @@
       text:scoreText+"。"+houseText+"；"+houseEvidence.text+"；"+elementText+"。"+rulerText+"。"+modalityText+"。"};
   }
 
+  function intentHouseText(r, domain, intent, synthesis) {
+    const house=r.raw.house;
+    const rank=synthesis.houseRank;
+    const name=house.name||("第"+house.id+"宫");
+    const focus=HOUSE_NEXT[String(house.id)]||("第"+house.id+"宫所代表的"+house.theme+"环节");
+    if(intent==="timing"){
+      if(rank<=3) return "时间判断落在"+name+"，它属于"+domain+"的核心环节，因此更值得观察该环节何时出现明确进展；但这不等于整件事会在同一时间完成。";
+      if(rank<=6) return "时间判断落在"+name+"，它更像"+domain+"的准备、沟通或配套阶段；这个阶段先动，不代表最终结果同步落地。";
+      return "时间判断落在"+name+"，与"+domain+"核心流程的关联偏弱。即使这个宫位对应的事情先有动静，也不能直接当作目标事件的发生时间。";
+    }
+    if(intent==="why"){
+      if(rank<=3) return "原因分析的焦点落在"+name+"，它与"+domain+"的核心环节直接相关。优先检查"+focus+"是否正是目前卡住事情的地方；这是象征上的排查方向，不等于已证实的现实原因。";
+      if(rank<=6) return "原因线索落在"+name+"，更像是"+domain+"推进过程中的辅助条件。它可能放大问题，但不一定是根本原因；还要回头检查核心环节。";
+      return "原因线索落在"+name+"，但它不是"+domain+"的主要环节。更适合把它视为外围压力或间接诱因，不宜据此认定真正原因。";
+    }
+    if(intent==="development"){
+      if(rank<=3) return "后续发展直接牵涉"+name+"所代表的"+focus+"，这会是接下来最值得观察的主线；若这里有实质进展，事情才算真正向前。";
+      if(rank<=6) return "后续发展先经过"+name+"所代表的辅助环节，可能需要协调、补资料或调整安排，之后才看得出核心结果。";
+      return "后续发展目前更像从外围因素变化，"+name+"并非"+domain+"的核心落点。短期可能有旁支动静，但还不足以据此判断主线已经改变。";
+    }
+    return "当前宫位显示的现实焦点是"+focus+"。";
+  }
+
   function interpret(input) {
     const r = previous(input);
     const sections = r.sections.map(x => ({...x}));
@@ -321,6 +344,7 @@
     sections[6] = {title:"实际建议", text:practical};
     sections.push({title:"现实情景推演", text:sceneText(r, domain, intent)});
     const synthesis=combinationAssessment(r,domain,intent);
+    const intentHouseEvidence=intentHouseText(r,domain,intent,synthesis);
     const adjustedScore=Math.max(-1.5,Math.min(2.0,r.raw.score+synthesis.adjustment));
     const updatedRaw={...r.raw,score:adjustedScore,combinationQuality:synthesis};
     let verdict=r.verdict;
@@ -375,8 +399,9 @@
     const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
     sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"宫位证据与判断边界",text:"本题领域的核心宫位是第"+synthesis.houseEvidence.coreHouses.join("、")+"宫，辅助宫位是第"+synthesis.houseEvidence.supportHouses.join("、")+"宫。当前骰出第"+houseId+"宫，属于"+synthesis.houseTier+"位置。"+synthesis.houseEvidence.text});
+    sections.push({title:"本题意图的宫位解释",text:intentHouseEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.0.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.1.0"};
   }
 
   E.interpret = interpret;
