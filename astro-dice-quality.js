@@ -271,7 +271,7 @@
       if(sections[2]){
         const oldDetail=sections[2].text;
         const split=oldDetail.indexOf("。");
-        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"");
+        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"")+" 星座行动表达："+r.raw.actionStyle
       }
     } else if(intent==="feelings" && Number.isFinite(r.raw.feelingsScore)){
       const feelingsScore=r.raw.feelingsScore+synthesis.adjustment*.3;
@@ -284,13 +284,13 @@
       if(sections[2]){
         const oldDetail=sections[2].text;
         const split=oldDetail.indexOf("。");
-        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"");
+        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"")+" 星座情感表达："+r.raw.feelingsStyle
       }
     }
     const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
     sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.7.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.8.0"};
   }
 
   E.interpret = interpret;
