@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.2.1");
+assert.equal(detailedTiming.qualityVersion,"1.3.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.2.1");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.2.1");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.3.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.3.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -381,3 +381,37 @@ for(const planet of allPlanets){
 }
 assert.equal(interactionGrid.size,1440,"all 1440 planet-sign-house integrated narratives should be context-distinct");
 console.log("Integrated planet-sign-house interpretation passed: 1440 contextual combinations.");
+
+/* Classical essential dignity audit:
+   multiple simultaneous dignities are retained, and outer planets are not
+   assigned invented traditional dignities. */
+const mercuryVirgo=E.interpret({question:"这次考试能成功吗？",planet:"mercury",sign:"virgo",house:"9"});
+assert.deepEqual(mercuryVirgo.raw.dignityFlags,["入庙","擢升"]);
+assert.equal(mercuryVirgo.raw.dignityState,"入庙＋擢升");
+assert.ok(mercuryVirgo.raw.dignityScore>.35);
+const mercuryPisces=E.interpret({question:"这次考试能成功吗？",planet:"mercury",sign:"pisces",house:"9"});
+assert.deepEqual(mercuryPisces.raw.dignityFlags,["失势","落陷"]);
+assert.equal(mercuryPisces.raw.dignityState,"失势＋落陷");
+assert.ok(mercuryPisces.raw.dignityScore<-.3);
+const venusPisces=E.interpret({question:"这段感情会发展吗？",planet:"venus",sign:"pisces",house:"7"});
+assert.deepEqual(venusPisces.raw.dignityFlags,["擢升"]);
+const marsCancer=E.interpret({question:"这次工作能成功吗？",planet:"mars",sign:"cancer",house:"10"});
+assert.deepEqual(marsCancer.raw.dignityFlags,["落陷"]);
+assert.equal(mercuryVirgo.raw.signRuler,"mercury");
+assert.equal(mercuryPisces.raw.signRuler,"jupiter");
+assert.ok(mercuryPisces.raw.dignityProfile.note.includes("不等于事情必然失败"));
+for(const id of ["uranus","neptune","pluto"]){
+ const modern=E.interpret({question:"这次工作能成功吗？",planet:id,sign:"aquarius",house:"10"});
+ assert.equal(modern.raw.dignityFlags.length,0);
+ assert.equal(modern.raw.dignityProfile.isTraditionalPlanet,false);
+ assert.ok(modern.raw.dignityProfile.note.includes("不套用传统七曜"));
+}
+/* Element compatibility already contributes to the base score. The quality
+   layer may describe it, but must not add it to adjustedScore a second time. */
+const rulerMatchAudit=E.interpret({question:"这次工作能成功吗？",planet:"mars",sign:"aries",house:"10"});
+const rulerMismatchAudit=E.interpret({question:"这次工作能成功吗？",planet:"mars",sign:"leo",house:"10"});
+assert.ok(Math.abs((rulerMatchAudit.raw.combinationQuality.adjustment-rulerMismatchAudit.raw.combinationQuality.adjustment)-.06)<1e-9);
+assert.ok(rulerMatchAudit.raw.combinationQuality.rulerText.includes("传统守护星"));
+assert.ok(rulerMismatchAudit.raw.combinationQuality.rulerText.includes("不能据此虚构守护星自身"));
+assert.equal(rulerMatchAudit.qualityVersion,"1.3.0");
+console.log("Classical dignity, dispositor, and no-double-counting audits passed.");
