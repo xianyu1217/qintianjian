@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.0.0");
+assert.equal(detailedTiming.qualityVersion,"1.1.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.0.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.0.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.1.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.1.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -287,3 +287,59 @@ assert.match(weakFeelings.verdict,/不足以确认对方真实感情/);
 const strongWork=E.interpret({question:"这次工作能成功吗？",planet:"jupiter",sign:"sagittarius",house:"10"});
 assert.doesNotMatch(strongWork.verdict,/尚不足以确认事情能成/);
 console.log("Domain-house evidence and confidence calibration tests passed.");
+
+/* House interpretation must change with the question's intent: timing is not
+   a success verdict, causes are diagnostic leads, and development is a process. */
+const timingCore=E.interpret({question:"我什么时候能买到车？",planet:"mercury",sign:"gemini",house:"2"});
+const timingPeripheral=E.interpret({question:"我什么时候能买到车？",planet:"mercury",sign:"gemini",house:"12"});
+assert.match(timingCore.sections.find(s=>s.title==="本题意图的宫位解释").text,/核心环节|明确进展/);
+assert.match(timingPeripheral.sections.find(s=>s.title==="本题意图的宫位解释").text,/不能直接当作目标事件的发生时间/);
+const whyCore=E.interpret({question:"这次工作为什么迟迟没有结果？",planet:"saturn",sign:"capricorn",house:"10"});
+const whyPeripheral=E.interpret({question:"这次工作为什么迟迟没有结果？",planet:"saturn",sign:"capricorn",house:"12"});
+assert.match(whyCore.sections.find(s=>s.title==="本题意图的宫位解释").text,/核心环节直接相关/);
+assert.match(whyPeripheral.sections.find(s=>s.title==="本题意图的宫位解释").text,/外围压力或间接诱因/);
+const developmentCore=E.interpret({question:"这次工作后续发展如何？",planet:"jupiter",sign:"sagittarius",house:"10"});
+const developmentPeripheral=E.interpret({question:"这次工作后续发展如何？",planet:"jupiter",sign:"sagittarius",house:"12"});
+assert.match(developmentCore.sections.find(s=>s.title==="本题意图的宫位解释").text,/后续发展直接牵涉/);
+assert.match(developmentPeripheral.sections.find(s=>s.title==="本题意图的宫位解释").text,/旁支动静/);
+assert.notEqual(timingCore.sections.find(s=>s.title==="本题意图的宫位解释").text,
+  whyCore.sections.find(s=>s.title==="本题意图的宫位解释").text);
+assert.notEqual(whyCore.sections.find(s=>s.title==="本题意图的宫位解释").text,
+  developmentCore.sections.find(s=>s.title==="本题意图的宫位解释").text);
+
+/* Exhaustive domain × house × intent coverage: all 12 houses must produce
+   stable evidence metadata and intent-specific explanation without exceptions. */
+const domainQuestions=[
+ ["这段关系后续发展如何？","感情关系"],
+ ["他会主动联系我吗？","对方心理与行动"],
+ ["这次工作能成功吗？","事业工作"],
+ ["这笔钱能顺利到账吗？","财务金钱"],
+ ["这次考试能通过吗？","学习考试"],
+ ["我这次能买到车吗？","购车交易"],
+ ["我适合买这套房吗？","房产居住"],
+ ["这次旅行能顺利成行吗？","出行安排"],
+ ["我能找回丢失的钥匙吗？","寻找失物"],
+ ["这次合作能谈成吗？","人际合作"]
+];
+const auditIntents=[
+ ["我什么时候能买到车？","timing"],
+ ["这次工作为什么迟迟没有结果？","why"],
+ ["这次工作后续发展如何？","development"]
+];
+for(const [question,domain] of domainQuestions){
+ for(let house=1;house<=12;house++){
+  const report=E.interpret({question,planet:"mercury",sign:"gemini",house:String(house)});
+  assert.equal(report.domain,domain);
+  assert.ok(report.raw.combinationQuality.houseTier);
+  assert.ok(report.sections.some(s=>s.title==="宫位证据与判断边界"));
+  assert.ok(report.sections.some(s=>s.title==="本题意图的宫位解释"));
+ }
+}
+for(const [question,intent] of auditIntents){
+ for(let house=1;house<=12;house++){
+  const report=E.interpret({question,planet:"saturn",sign:"capricorn",house:String(house)});
+  assert.equal(report.intent,intent);
+  assert.ok(report.sections.find(s=>s.title==="本题意图的宫位解释").text.length>25);
+ }
+}
+console.log("Intent-specific house interpretation and 120-domain-house coverage passed.");
