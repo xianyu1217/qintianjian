@@ -260,11 +260,37 @@
         :adjustedScore<=-.22
           ?"目前不建议急着决定，现实成本或后续压力需要先处理。"
           :"并非完全不合适，但更适合谨慎评估、分阶段决定。";
+    } else if(intent==="action" && Number.isFinite(r.raw.actionScore)){
+      const actionScore=r.raw.actionScore+synthesis.adjustment*.45;
+      updatedRaw.actionScore=actionScore;
+      verdict=actionScore>=.48
+        ?"对方主动行动的倾向较明显，比较可能自己开启联系或提出具体安排。"
+        :actionScore<=-.12
+          ?"对方短期主动性偏弱，更像观望、拖延或有顾虑，不能把零星回应当成主动推进。"
+          :"存在行动可能，但容易先试探、间歇回应或等待合适时机，是否落实还不稳定。";
+      if(sections[2]){
+        const oldDetail=sections[2].text;
+        const split=oldDetail.indexOf("。");
+        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"");
+      }
+    } else if(intent==="feelings" && Number.isFinite(r.raw.feelingsScore)){
+      const feelingsScore=r.raw.feelingsScore+synthesis.adjustment*.3;
+      updatedRaw.feelingsScore=feelingsScore;
+      verdict=feelingsScore>=.55
+        ?"对方的情感关注度偏高，较容易有好感、在意或想靠近的感受，但仍不能直接等同于承诺。"
+        :feelingsScore<=-.05
+          ?"对方的情感表达偏收敛，可能更受现实顾虑、距离感或自我保护影响。"
+          :"对方并非完全没有感觉，但情绪和理性并存，态度可能不够明确。";
+      if(sections[2]){
+        const oldDetail=sections[2].text;
+        const split=oldDetail.indexOf("。");
+        sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"");
+      }
     }
     const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
     sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.6.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.7.0"};
   }
 
   E.interpret = interpret;
