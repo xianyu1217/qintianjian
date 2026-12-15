@@ -224,3 +224,9 @@ for(const question of ["我们会在一起吗？","他对我认真吗？","我�
  assert.equal(out.domain,"感情关系",question+"必须识别为感情关系领域");
 }
 console.log("Relationship-domain wording regression checks passed.");
+
+for(const question of ["什么时候会联系我？","他什么时候会主动找我？","几月份会收到对方消息？"]){
+ const out=E.interpret({question,planet:"mercury",sign:"gemini",house:"3"});
+ assert.equal(out.intent,"timing",question+"明确询问时间时必须优先判为时间问题");
+}
+console.log("Timing intent priority regression checks passed.");
