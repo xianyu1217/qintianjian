@@ -38,7 +38,7 @@ function infer(q,t){
  const timing=/什么时候|几时|多久|几月份|何时|时间点|哪段时间/.test(q);
  const suitability=/适合|值不值得|该不该|要不要|是否合适/.test(q);
  const why=/为什么|原因是什么|为何|怎么回事/.test(q);
- const success=/能不能|能否|能买到|能买|可以买|能.{0,4}(找到|考上|录取|通过|买到|买下|成交|入职|拿下|收到|拿到|赚到|办妥|办成|复合|确定关系|在一起)|会不会.{0,5}(成功|考上|录取|成交|买到|入职|通过|找到|复合|确定关系|在一起)|会.{0,4}(拿到|收到|找到|录取|通过|成交|盈利|成吗)|成功吗|办成吗|买到吗|考上吗|录取吗|通过吗|能过吗|入职吗|成交吗|找到吗|拿到吗|盈利吗|能复合吗|能通过|能顺利|能赚到|能收到|能成吗|会成吗|成不成|能谈成吗|能谈下来吗|能确定关系吗|会在一起吗|能不能在一起|会复合吗/.test(q);
+ const success=/能不能|能否|能买到|能买|可以买|能.{0,4}(找到|找回来|寻回|考上|录取|通过|买到|买下|成交|入职|拿下|收到|拿到|赚到|办妥|办成|复合|确定关系|在一起)|会不会.{0,5}(成功|考上|录取|成交|买到|入职|通过|找到|复合|确定关系|在一起)|会.{0,4}(拿到|收到|找到|录取|通过|成交|盈利|成吗)|成功吗|办成吗|买到吗|考上吗|录取吗|通过吗|能过吗|入职吗|成交吗|找到吗|拿到吗|盈利吗|能复合吗|能通过|能顺利|能赚到|能收到|能成吗|会成吗|成不成|能谈成吗|能谈下来吗|能确定关系吗|会在一起吗|能不能在一起|会复合吗/.test(q);
  const i=timing?INTENTS.find(x=>x.id==="timing"):action?INTENTS.find(x=>x.id==="action"):feeling?INTENTS.find(x=>x.id==="feelings"):suitability?INTENTS.find(x=>x.id==="suitability"):why?INTENTS.find(x=>x.id==="why"):success?INTENTS.find(x=>x.id==="success"):INTENTS.find(x=>x.id==="development");
  return {domain:d,intent:i||{id:"development",label:"后续发展"}};
 }
