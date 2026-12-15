@@ -130,7 +130,7 @@ const signChanged=E.interpret({question:"这次工作能成功吗？",planet:"sa
 const houseChanged=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"3"});
 assert.notEqual(baseline.raw.dignityState,signChanged.raw.dignityState,
   "planet-sign dignity must respond to sign changes where relevant");
-assert.notEqual(baseline.raw.houseFocus,houseChanged.raw.houseFocus,
+assert.notEqual(baseline.raw.combination.houseFocus,houseChanged.raw.combination.houseFocus,
   "house focus must respond to house changes");
 assert.notEqual(baseline.raw.score,planetChanged.raw.score,
   "planet changes must alter the combined assessment");
