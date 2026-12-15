@@ -90,7 +90,7 @@ function actionAssessment(p,s,h,dignityState){
  const pw={sun:.2,moon:-.05,mercury:.38,venus:.16,mars:.42,jupiter:.14,saturn:-.38,uranus:.18,neptune:-.4,pluto:-.12};
  const mw={"基本":.16,"固定":-.06,"变动":.05};
  const hw={1:.04,2:-.08,3:.28,4:-.08,5:.2,6:-.08,7:.24,8:-.2,9:.04,10:.1,11:.14,12:-.3};
- return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+SIGN_ACTION[s.id].score+(dignityFlags.includes("入庙")?.08:0)+(dignityFlags.includes("失势")||dignityFlags.includes("落陷")?-.08:0);
+ return (pw[p.id]||0)+(mw[s.mode]||0)+(hw[Number(h.id)]||0)+SIGN_ACTION[s.id].score+(String(dignityState).includes("入庙")?.08:0)+(String(dignityState).includes("失势")||String(dignityState).includes("落陷")?-.08:0);
 }
 function feelingsAssessment(p,s,h){
  const pw={sun:.08,moon:.32,mercury:.06,venus:.4,mars:.02,jupiter:.14,saturn:-.18,uranus:-.05,neptune:.1,pluto:.04};
