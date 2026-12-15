@@ -170,6 +170,57 @@
     return scene+" "+manner+" "+drive+" "+intentLine;
   }
 
+
+  const SIGN_RULER = {aries:"mars",taurus:"venus",gemini:"mercury",cancer:"moon",leo:"sun",virgo:"mercury",libra:"venus",scorpio:"mars",sagittarius:"jupiter",capricorn:"saturn",aquarius:"saturn",pisces:"jupiter"};
+  const PLANET_ELEMENT = {sun:"火",moon:"水",mercury:"风",venus:"土",mars:"火",jupiter:"火",saturn:"土",uranus:"风",neptune:"水",pluto:"水"};
+  const HOUSE_RANK = {
+    "感情关系":[5,7,8,3,11,4,1,12,9,10,2,6],
+    "对方心理与行动":[7,3,5,8,12,1,4,10,11,2,6,9],
+    "事业工作":[10,6,7,11,3,2,8,9,1,4,5,12],
+    "财务金钱":[2,8,10,11,3,6,7,4,1,5,9,12],
+    "学习考试":[9,6,3,10,11,2,5,1,7,4,8,12],
+    "购车交易":[2,3,8,4,10,6,7,11,1,9,5,12],
+    "房产居住":[4,2,8,10,7,6,11,1,3,9,5,12],
+    "出行安排":[9,3,6,12,4,7,10,11,1,2,5,8],
+    "寻找失物":[2,3,4,6,12,8,11,1,7,10,5,9],
+    "人际合作":[7,11,3,8,5,6,10,1,4,2,9,12]
+  };
+  const ELEMENT_TENSION = {
+    "火":{火:.08,土:-.03,风:.10,水:-.12},
+    "土":{火:-.03,土:.08,风:-.08,水:.08},
+    "风":{火:.08,土:-.08,风:.08,水:-.04},
+    "水":{火:-.12,土:.08,风:-.04,水:.08}
+  };
+  function combinationAssessment(r, domain, intent) {
+    const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
+    const ruler=SIGN_RULER[s.id];
+    const rank=(HOUSE_RANK[domain]||[]).indexOf(Number(h.id));
+    const houseFit=rank<0?0:Math.max(-.08,.14-rank*.025);
+    const pElement=PLANET_ELEMENT[p.id];
+    const elementFit=(ELEMENT_TENSION[pElement]||{})[s.element]||0;
+    const rulerEcho=p.id===ruler ? .06 : ((p.id==="mercury"||p.id==="venus")&&(ruler==="mercury"||ruler==="venus") ? .025 : 0);
+    const modality=s.mode==="基本" ? (["mars","sun","uranus"].includes(p.id) ? .055 : .015)
+      : s.mode==="固定" ? (["saturn","pluto","venus"].includes(p.id) ? .055 : .015)
+      : (["mercury","jupiter","uranus"].includes(p.id) ? .055 : .015);
+    const dignity=["入庙","擢升"].includes(r.raw.dignityState) ? .045
+      : ["失势","落陷"].includes(r.raw.dignityState) ? -.045 : 0;
+    const intentFactor=intent==="timing" ? (["mercury","moon","mars"].includes(p.id) ? .025 : p.id==="saturn" ? -.025 : 0) : 0;
+    const adjustment=houseFit+elementFit+rulerEcho+modality+dignity+intentFactor;
+    const houseText=rank===0 ? "宫位直接落在该领域最核心的位置"
+      : rank<=2 ? "宫位与该领域关系较近，但仍需要其他环节配合"
+      : rank<=5 ? "宫位属于辅助环节，不能单凭它认定事情已经落实"
+      : "宫位并非该领域的直接落点，事情更可能从外围条件间接体现";
+    const elementText=elementFit>.04 ? "行星动力与星座元素较协调"
+      : elementFit<-.04 ? "行星动力与星座元素存在明显张力" : "行星动力与星座元素大体中性";
+    const rulerName={sun:"太阳",moon:"月亮",mercury:"水星",venus:"金星",mars:"火星",jupiter:"木星",saturn:"土星"}[ruler];
+    const rulerText=p.id===ruler ? "行星本身就是该星座的传统守护星，表达主题较直接" : "该星座由"+rulerName+"守护，提示事情还会带有相应的处理方式";
+    const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
+      : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
+      : "三骰配合度中等，有可用条件，也有需要协调的部分";
+    return {adjustment,houseRank:rank+1,signRuler:ruler,houseText,elementText,rulerText,scoreText,
+      text:scoreText+"。"+houseText+"；"+elementText+"。"+rulerText+"。"};
+  }
+
   function interpret(input) {
     const r = previous(input);
     const sections = r.sections.map(x => ({...x}));
@@ -199,7 +250,26 @@
       + (HOUSE_NEXT[houseId] ? " 这次尤其要：" + HOUSE_NEXT[houseId] : "");
     sections[6] = {title:"实际建议", text:practical};
     sections.push({title:"现实情景推演", text:sceneText(r, domain, intent)});
-    return {...r, domain, sections, qualityVersion:"0.4.0"};
+    const synthesis=combinationAssessment(r,domain,intent);
+    const adjustedScore=Math.max(-1.5,Math.min(2.0,r.raw.score+synthesis.adjustment));
+    const updatedRaw={...r.raw,score:adjustedScore,combinationQuality:synthesis};
+    let verdict=r.verdict;
+    if(intent==="success"){
+      verdict=adjustedScore>=.62
+        ?"整体条件偏有利，事情有较清楚的推进空间，但仍要完成关键步骤。"
+        :adjustedScore<=-.34
+          ?"目前阻力较明显，短期不宜看成稳妥结果；先处理现实卡点。"
+          :"有机会，但条件并不完全顺畅；成败取决于核心环节能否落实。";
+    } else if(intent==="suitability"){
+      verdict=adjustedScore>=1.12
+        ?"整体较值得考虑，可以在核实成本与条件后推进。"
+        :adjustedScore<=-.22
+          ?"目前不建议急着决定，现实成本或后续压力需要先处理。"
+          :"并非完全不合适，但更适合谨慎评估、分阶段决定。";
+    }
+    sections[0]={title:"先说结论",text:verdict};
+    sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.5.0"};
   }
 
   E.interpret = interpret;
