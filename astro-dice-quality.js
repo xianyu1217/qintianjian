@@ -172,7 +172,6 @@
 
 
   const SIGN_RULER = {aries:"mars",taurus:"venus",gemini:"mercury",cancer:"moon",leo:"sun",virgo:"mercury",libra:"venus",scorpio:"mars",sagittarius:"jupiter",capricorn:"saturn",aquarius:"saturn",pisces:"jupiter"};
-  const PLANET_ELEMENT = {sun:"火",moon:"水",mercury:"风",venus:"土",mars:"火",jupiter:"火",saturn:"土",uranus:"风",neptune:"水",pluto:"水"};
   const HOUSE_RANK = {
     "感情关系":[5,7,8,3,11,4,1,12,9,10,2,6],
     "对方心理与行动":[7,3,5,8,12,1,4,10,11,2,6,9],
@@ -185,27 +184,20 @@
     "寻找失物":[2,3,4,6,12,8,11,1,7,10,5,9],
     "人际合作":[7,11,3,8,5,6,10,1,4,2,9,12]
   };
-  const ELEMENT_TENSION = {
-    "火":{火:.08,土:-.03,风:.10,水:-.12},
-    "土":{火:-.03,土:.08,风:-.08,水:.08},
-    "风":{火:.08,土:-.08,风:.08,水:-.04},
-    "水":{火:-.12,土:.08,风:-.04,水:.08}
-  };
   function combinationAssessment(r, domain, intent) {
     const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
     const ruler=SIGN_RULER[s.id];
     const rank=(HOUSE_RANK[domain]||[]).indexOf(Number(h.id));
     const houseFit=rank<0?0:Math.max(-.08,.14-rank*.025);
-    const pElement=PLANET_ELEMENT[p.id];
-    const elementFit=(ELEMENT_TENSION[pElement]||{})[s.element]||0;
+    // Reuse the base engine's planetary-element affinity; do not invent a second table.
+    const elementFit=Number(r.raw.elementScore)||0;
     const rulerEcho=p.id===ruler ? .06 : ((p.id==="mercury"||p.id==="venus")&&(ruler==="mercury"||ruler==="venus") ? .025 : 0);
-    const modality=s.mode==="基本" ? (["mars","sun","uranus"].includes(p.id) ? .055 : .015)
-      : s.mode==="固定" ? (["saturn","pluto","venus"].includes(p.id) ? .055 : .015)
-      : (["mercury","jupiter","uranus"].includes(p.id) ? .055 : .015);
-    const dignity=["入庙","擢升"].includes(r.raw.dignityState) ? .045
-      : ["失势","落陷"].includes(r.raw.dignityState) ? -.045 : 0;
-    const intentFactor=intent==="timing" ? (["mercury","moon","mars"].includes(p.id) ? .025 : p.id==="saturn" ? -.025 : 0) : 0;
-    const adjustment=houseFit+elementFit+rulerEcho+modality+dignity+intentFactor;
+    // Modality describes pacing, not inherent success. Dignity is already
+    // included in the base engine score, so neither is added a second time.
+    const modalityText=s.mode==="基本" ? "基本宫强调启动与发起"
+      : s.mode==="固定" ? "固定宫强调维持、积累与稳定"
+      : "变动宫强调调整、沟通与多线变化";
+    const adjustment=houseFit+elementFit+rulerEcho;
     const houseText=rank===0 ? "宫位直接落在该领域最核心的位置"
       : rank<=2 ? "宫位与该领域关系较近，但仍需要其他环节配合"
       : rank<=5 ? "宫位属于辅助环节，不能单凭它认定事情已经落实"
@@ -217,8 +209,8 @@
     const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
       : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
       : "三骰配合度中等，有可用条件，也有需要协调的部分";
-    return {adjustment,houseRank:rank+1,signRuler:ruler,houseText,elementText,rulerText,scoreText,
-      text:scoreText+"。"+houseText+"；"+elementText+"。"+rulerText+"。"};
+    return {adjustment,houseRank:rank+1,signRuler:ruler,houseText,elementText,rulerText,scoreText,modalityText,
+      text:scoreText+"。"+houseText+"；"+elementText+"。"+rulerText+"。"+modalityText+"。"};
   }
 
   function interpret(input) {
@@ -244,7 +236,9 @@
         title: "先说时间判断",
         text: "这组骰子更适合判断事情先从哪里启动、消息何时出现，以及最后落实要等多久；不能把第一个动静直接当成最终结果。"
       };
-      sections[5] = {title:"时间与进展阶段", text:timingText(r)};
+      const baseTiming=sections.find(x=>x.title==="时间与进展阶段");
+      const refinedTiming=timingText(r);
+      sections[5] = {title:"时间与进展阶段", text:(baseTiming?baseTiming.text+" ":"")+"补充节奏判断："+refinedTiming};
     }
     const practical = (DOMAIN_NEXT[domain] || DOMAIN_NEXT["综合事项"])
       + (HOUSE_NEXT[houseId] ? " 这次尤其要：" + HOUSE_NEXT[houseId] : "");
@@ -267,9 +261,10 @@
           ?"目前不建议急着决定，现实成本或后续压力需要先处理。"
           :"并非完全不合适，但更适合谨慎评估、分阶段决定。";
     }
-    sections[0]={title:"先说结论",text:verdict};
+    const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
+    sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.5.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.6.0"};
   }
 
   E.interpret = interpret;
