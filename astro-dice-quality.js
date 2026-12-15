@@ -90,7 +90,7 @@
     const practical = (DOMAIN_NEXT[domain] || DOMAIN_NEXT["综合事项"])
       + (HOUSE_NEXT[houseId] ? " 这次尤其要：" + HOUSE_NEXT[houseId] : "");
     sections[6] = {title:"实际建议", text:practical};
-    return {...r, sections, qualityVersion:"0.3.0"};
+    return {...r, domain, sections, qualityVersion:"0.3.0"};
   }
 
   E.interpret = interpret;
