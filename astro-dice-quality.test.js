@@ -310,7 +310,7 @@ assert.notEqual(whyCore.sections.find(s=>s.title==="本题意图的宫位解释"
 /* Exhaustive domain × house × intent coverage: all 12 houses must produce
    stable evidence metadata and intent-specific explanation without exceptions. */
 const domainHouseAuditQuestions=[
- ["这段关系后续发展如何？","感情关系"],
+ ["这段感情后续发展如何？","感情关系"],
  ["他会主动联系我吗？","对方心理与行动"],
  ["这次工作能成功吗？","事业工作"],
  ["这笔钱能顺利到账吗？","财务金钱"],
