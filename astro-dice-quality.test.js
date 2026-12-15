@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"0.7.0");
+assert.equal(detailedTiming.qualityVersion,"0.8.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,6 +190,32 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"0.7.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.7.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"0.8.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.8.0");
 console.log("Intent-specific action and feelings synthesis passed.");
+
+/* Sign expression must affect action and emotional interpretation beyond
+   the broad fire/earth/air/water element and modality labels. */
+const signActionReports=E.SIGNS.map(sign=>E.interpret({
+  question:"他会主动联系我吗？",planet:"mercury",sign:sign.id,house:"3"
+}));
+const signFeelingReports=E.SIGNS.map(sign=>E.interpret({
+  question:"他是不是喜欢我？",planet:"venus",sign:sign.id,house:"5"
+}));
+assert.equal(new Set(signActionReports.map(r=>r.raw.actionScore)).size,12,
+  "all twelve signs should have distinct action expression weighting");
+assert.equal(new Set(signFeelingReports.map(r=>r.raw.feelingsScore)).size,12,
+  "all twelve signs should have distinct emotional expression weighting");
+for (const r of signActionReports) {
+  assert.ok(r.raw.actionStyle && r.sections[2].text.includes("星座行动表达："));
+  assert.ok(r.sections[2].text.startsWith(r.verdict));
+}
+for (const r of signFeelingReports) {
+  assert.ok(r.raw.feelingsStyle && r.sections[2].text.includes("星座情感表达："));
+  assert.ok(r.sections[2].text.startsWith(r.verdict));
+}
+assert.match(signActionReports.find(r=>r.raw.sign.id==="gemini").raw.actionStyle,/消息、聊天/);
+assert.match(signActionReports.find(r=>r.raw.sign.id==="capricorn").raw.actionStyle,/责任、时间和现实安排/);
+assert.match(signFeelingReports.find(r=>r.raw.sign.id==="taurus").raw.feelingsStyle,/稳定/);
+assert.match(signFeelingReports.find(r=>r.raw.sign.id==="scorpio").raw.feelingsStyle,/信任/);
+console.log("Twelve-sign action and feelings expression tests passed.");
