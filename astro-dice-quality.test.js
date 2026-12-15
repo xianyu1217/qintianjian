@@ -460,3 +460,21 @@ const modernDignityReport=E.interpret({question:"这次工作能成功吗？",pl
 assert.equal(modernDignityReport.raw.dignityContribution,0);
 assert.ok(modernDignityReport.sections.find(s=>s.title==="传统尊贵状态与本题权重").text.includes("不使用入庙"));
 console.log("Domain- and intent-weighted dignity calibration passed.");
+
+/* Scoring integrity: refined domain must be fed back into the base engine,
+   and a house's domain relevance must be counted once rather than twice. */
+const mixedDomain=E.interpret({question:"投资买车这笔交易能成吗？",planet:"mercury",sign:"virgo",house:"10"});
+assert.equal(mixedDomain.domain,"购车交易");
+assert.ok(mixedDomain.raw.dignityDomainWeight>=.35 && mixedDomain.raw.dignityDomainWeight<=1);
+assert.ok(mixedDomain.sections.find(x=>x.title==="传统尊贵状态与本题权重").text.includes("购车交易"));
+const workCore=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"10"});
+const workWeak=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"5"});
+const expectedCoreHouse=.14-(workCore.raw.houseFit?.25:-.15);
+const expectedWeakHouse=-.12-(workWeak.raw.houseFit?.25:-.15);
+assert.ok(Math.abs(workCore.raw.combinationQuality.adjustment-expectedCoreHouse-
+  (workCore.raw.combinationQuality.signRuler==="saturn"?.06:0))<1e-9);
+assert.ok(Math.abs(workWeak.raw.combinationQuality.adjustment-expectedWeakHouse-
+  (workWeak.raw.combinationQuality.signRuler==="saturn"?.06:0))<1e-9);
+assert.ok(workCore.raw.combinationQuality.houseTier==="核心");
+assert.ok(workWeak.raw.combinationQuality.houseTier==="弱关联" || workWeak.raw.combinationQuality.houseTier==="外围");
+console.log("Domain recalculation and single-count house evidence checks passed.");
