@@ -167,9 +167,68 @@
       : intent==="timing" ? "判断时间时，先出现的消息或动作不等于最终办妥，三个阶段要分开看。"
       : intent==="why" ? "判断原因时，优先处理这个现实环节的阻塞点，而不是反复猜测动机。"
       : "后续观察应围绕这个现实环节是否出现可核实的变化。";
-    return scene+" "+manner+" "+drive+" "+intentLine;
+    const domainPlanet=domainPlanetText(p.id,domain);
+    const domainLens=domainPlanet ? "这一领域里，"+domainPlanet : "";
+    return scene+" "+manner+" "+drive+" "+domainLens+" "+intentLine;
   }
 
+
+  // Planetary symbolism is translated separately for each practical domain.
+  // These are interpretive lenses, not extra success-score bonuses.
+  const DOMAIN_PLANET_LENS = {
+    "事业工作": {
+      sun:"太阳落在工作问题上，重点是你是否能站到台前承担责任、争取认可，或由负责人作出明确决定。",
+      moon:"月亮让工作进展更受团队气氛、直属上级态度和安全感影响；环境稳定与否会影响发挥。",
+      mercury:"水星把重点放在面试沟通、合同文字、资料传递和谈判细节；信息是否准确比场面话更重要。",
+      venus:"金星强调人际关系、客户好感、团队协作与待遇协商；关系融洽有帮助，但不能替代能力和条件。",
+      mars:"火星代表竞争、执行和主动争取，适合看谁先采取行动；也要防止急于表现引发冲突。",
+      jupiter:"木星带来扩张、推荐、进修或更大平台的机会；要确认机会是否有实际职位、预算和成长空间。",
+      saturn:"土星强调考核、资历、制度和责任门槛；短期推进慢，但能检验岗位是否稳定、要求是否现实。",
+      uranus:"天王星提示岗位调整、团队重组或非传统机会；计划可能突然改变，需准备替代方案。",
+      neptune:"海王星容易出现职责模糊、承诺不清或岗位描述过于理想化；薪酬、汇报关系和工作内容要书面确认。",
+      pluto:"冥王星指向权力结构、资源控制或深层职场变动；表面岗位问题可能牵涉组织内部的利益调整。"
+    },
+    "财务金钱": {
+      sun:"太阳强调收入来源、个人定价和主动掌握资金；关键是把预期收益变成可核实的实际收入。",
+      moon:"月亮让现金流受家庭开支、生活需求和情绪性消费影响；要看钱是否够用、能否稳定留存。",
+      mercury:"水星对应转账、账单、报价、合同和结算信息；核对账户、金额、日期与凭证，避免沟通差错。",
+      venus:"金星强调购买价值、交易价格、分成和资源交换；看起来划算不代表净收益高，要比较真实成本。",
+      mars:"火星带来主动争取收入或快速资金动作，也提示冲动交易、追涨和争执风险。",
+      jupiter:"木星象征扩张、额外收入和资金机会；同时要防止高估收益、过度借贷或把机会当成保证。",
+      saturn:"土星强调预算纪律、债务、回款周期和长期负担；钱可能来得慢，先确认偿付能力和合同期限。",
+      uranus:"天王星提示突发支出、收入波动或非预期款项；不要把不稳定来源纳入固定预算。",
+      neptune:"海王星容易让账目、收益预期或付款承诺变得模糊；警惕隐性费用、信息不对称和无法验证的回报。",
+      pluto:"冥王星涉及大额资金、债务牵连、控制权和利益分配；要查清资金背后的条件与责任。"
+    },
+    "购车交易": {
+      sun:"太阳强调购车决策权、明确车型目标和最终拍板；要确认你真正需要什么，而不是被销售节奏带着走。",
+      moon:"月亮把重点放在家庭使用需求、乘坐舒适度和日常安全感；家人意见或生活安排可能改变选择。",
+      mercury:"水星对应询价、车况资料、配置差异、合同和过户沟通；逐项核对车辆信息与书面条款。",
+      venus:"金星强调外观、舒适度、品牌偏好和价格谈判；喜欢一辆车之外，还要比较配置与实际价值。",
+      mars:"火星带来快速看车、试驾和推进交易的冲劲；避免冲动订车，尤其要留出验车和比价时间。",
+      jupiter:"木星可能带来更多车型选择、优惠渠道或额外资源；要看优惠是否真实，是否附带贷款、保险等条件。",
+      saturn:"土星强调贷款审批、预算上限、车龄车况和长期养护责任；手续与总持有成本比尽快提车更重要。",
+      uranus:"天王星提示临时换车型、库存变化、政策或交付时间变动；不要只依赖单一车源或固定交车计划。",
+      neptune:"海王星提醒车况描述、事故维修记录、里程和附加费用可能不透明；第三方检测与书面承诺不可省。",
+      pluto:"冥王星强调交易中的议价权、隐藏问题和重大资金承诺；查清车辆历史、抵押状态及违约责任。"
+    },
+    "学习考试": {
+      sun:"太阳强调目标感、临场表现和争取成绩；需要把优势科目转化为稳定得分，而不是只追求发挥亮眼。",
+      moon:"月亮反映情绪、作息和熟悉程度对考试状态的影响；稳定睡眠与复习环境很关键。",
+      mercury:"水星对应理解、记忆、答题表达和信息处理；重点检查知识点是否真正掌握并能准确写出来。",
+      venus:"金星强调学习兴趣、表达协调和面试印象；有助于发挥优势，但仍要满足评分标准和硬性要求。",
+      mars:"火星代表冲刺、竞争和限时答题；行动力强，但要防止粗心、抢时间或遇到难题后急躁。",
+      jupiter:"木星对应高等知识、导师帮助、资格机会和拓展学习；机会增加时仍需核对报考条件与实际水平。",
+      saturn:"土星强调基础、纪律、反复训练和评分门槛；进步可能慢，但持续补短板最能改善结果。",
+      uranus:"天王星提示题型变化、临场灵感或计划被打乱；准备时要练习陌生题型，避免只背固定套路。",
+      neptune:"海王星容易出现知识混淆、估分失真或复习重点不清；用真题和标准答案校验，不要凭感觉判断掌握程度。",
+      pluto:"冥王星指向高压竞争、关键短板和深度攻坚；需要集中处理最影响总分的核心弱项。"
+    }
+  };
+  function domainPlanetText(planet, domain) {
+    const map=DOMAIN_PLANET_LENS[domain];
+    return map && map[planet] ? map[planet] : "";
+  }
 
   const SIGN_RULER = {aries:"mars",taurus:"venus",gemini:"mercury",cancer:"moon",leo:"sun",virgo:"mercury",libra:"venus",scorpio:"mars",sagittarius:"jupiter",capricorn:"saturn",aquarius:"saturn",pisces:"jupiter"};
   const HOUSE_RANK = {
@@ -290,7 +349,7 @@
     const openingTitle=intent==="timing"?"先说时间判断":intent==="action"?"先说行动判断":intent==="feelings"?"先说态度倾向":"先说结论";
     sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.8.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"0.9.0"};
   }
 
   E.interpret = interpret;
