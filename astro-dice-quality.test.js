@@ -70,4 +70,69 @@ const intentScenes=[
 ].map(question=>E.interpret({question,planet:"venus",sign:"libra",house:"7"}));
 assert.equal(new Set(intentScenes.map(r=>r.sections.find(x=>x.title==="现实情景推演").text)).size,6,
   "same dice must change the scenario responsibility with the question intent");
-console.log("Astrology dice quality checks passed: domain, house and intent scenario contrasts.");
+console.log("Astrology dice scenario contrast checks passed.");
+/* Full-space regression: every one of the 1,440 planet/sign/house combinations
+   must produce a complete, finite and internally consistent report. */
+let checked=0;
+for (const planet of E.PLANETS) {
+  for (const sign of E.SIGNS) {
+    for (const house of E.HOUSES) {
+      const r=E.interpret({
+        question:"这件事接下来能顺利推进吗？",
+        planet:planet.id, sign:sign.id, house:house.id
+      });
+      assert.equal(r.engine,"astrology-dice");
+      assert.equal(r.raw.planet.id,planet.id);
+      assert.equal(r.raw.sign.id,sign.id);
+      assert.equal(r.raw.house.id,house.id);
+      assert.ok(Number.isFinite(r.raw.score),"finite score: "+planet.id+"/"+sign.id+"/"+house.id);
+      assert.ok(Array.isArray(r.sections) && r.sections.length>=8);
+      assert.ok(r.sections.every(s=>typeof s.title==="string" && typeof s.text==="string" && s.text.length>0));
+      assert.ok(r.verdict && r.summary);
+      checked++;
+    }
+  }
+}
+assert.equal(checked,1440);
+
+/* Wording regression: same dice must still be classified by the actual question,
+   not merely by whichever broad keyword happens to occur first. */
+const wordingCases=[
+ ["他对我有没有意思？","感情关系","feelings"],
+ ["他会不会主动找我？","对方心理与行动","action"],
+ ["我什么时候能提车？","购车交易","timing"],
+ ["买房这件事适不适合我？","房产居住","suitability"],
+ ["我这次面试能不能拿到offer？","事业工作","success"],
+ ["这笔欠款什么时候能到账？","财务金钱","timing"],
+ ["我这次考试能不能过？","学习考试","success"],
+ ["我们这次合作能谈下来吗？","人际合作","success"],
+ ["这次出差能顺利成行吗？","出行安排","success"],
+ ["丢的钥匙还能找回来吗？","寻找失物","success"],
+ ["他为什么一直不回复我？","对方心理与行动","why"],
+ ["我们接下来关系会怎么发展？","感情关系","development"],
+ ["这份工作值不值得继续做？","事业工作","suitability"],
+ ["我应该不应该现在买车？","购车交易","suitability"],
+ ["这笔投资未来发展如何？","财务金钱","development"],
+ ["他什么时候会给我答复？","对方心理与行动","timing"],
+ ["我和朋友之间的问题怎么解决？","人际合作","why"],
+ ["这次租房是否合适？","房产居住","suitability"]
+];
+for (const [question,domain,intent] of wordingCases) {
+  const r=E.interpret({question,planet:"venus",sign:"libra",house:"7"});
+  assert.equal(r.domain,domain, "wording domain: "+question);
+  assert.equal(r.intent,intent, "wording intent: "+question);
+}
+
+/* A change in each die should have an explainable effect, not just a changed label. */
+const baseline=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"10"});
+const planetChanged=E.interpret({question:"这次工作能成功吗？",planet:"mercury",sign:"capricorn",house:"10"});
+const signChanged=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"gemini",house:"10"});
+const houseChanged=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"capricorn",house:"3"});
+assert.notEqual(baseline.raw.dignityState,signChanged.raw.dignityState,
+  "planet-sign dignity must respond to sign changes where relevant");
+assert.notEqual(baseline.raw.houseFocus,houseChanged.raw.houseFocus,
+  "house focus must respond to house changes");
+assert.notEqual(baseline.raw.score,planetChanged.raw.score,
+  "planet changes must alter the combined assessment");
+console.log("Exhaustive astrology dice regression passed: "+checked+" combinations and "+wordingCases.length+" wording cases.");
+
