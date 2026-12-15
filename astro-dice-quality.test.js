@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.1.0");
+assert.equal(detailedTiming.qualityVersion,"1.2.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.1.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.1.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.2.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.2.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -343,3 +343,41 @@ for(const [question,intent] of auditIntents){
  }
 }
 console.log("Intent-specific house interpretation and 120-domain-house coverage passed.");
+
+/* Integrated three-factor reading: planet is the event drive, sign is its
+   expression style, and house is the concrete life area where it manifests. */
+const integratedSection=(x)=>x.sections.find(s=>s.title==="行星×星座×宫位联合判读");
+const integratedCases=[
+ {question:"这次工作能成功吗？",domain:"事业工作",planet:"mars",signs:["aries","taurus","gemini","cancer"],houses:["6","10","7","3"]},
+ {question:"这笔钱能顺利到账吗？",domain:"财务金钱",planet:"mercury",signs:["gemini","virgo","pisces","sagittarius"],houses:["2","3","8","10"]},
+ {question:"我这次能买到车吗？",domain:"购车交易",planet:"saturn",signs:["capricorn","aries","libra","taurus"],houses:["2","3","8","4"]},
+ {question:"他会主动联系我吗？",domain:"对方心理与行动",planet:"venus",signs:["libra","scorpio","aquarius","cancer"],houses:["3","5","7","12"]}
+];
+for(const item of integratedCases){
+ const texts=[];
+ for(let i=0;i<item.signs.length;i++){
+  const report=E.interpret({question:item.question,planet:item.planet,sign:item.signs[i],house:item.houses[i]});
+  const section=integratedSection(report);
+  assert.ok(section && section.text.length>100);
+  assert.ok(section.text.includes(report.raw.planet.name));
+  assert.ok(section.text.includes(report.raw.sign.name));
+  assert.ok(section.text.includes(report.raw.house.name));
+  texts.push(section.text);
+ }
+ assert.equal(new Set(texts).size,texts.length,"planet-sign-house combinations must change the integrated reading");
+}
+const interactionGrid=new Set();
+const allPlanets=["sun","moon","mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"];
+const allSigns=["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
+for(const planet of allPlanets){
+ for(const sign of allSigns){
+  for(let house=1;house<=12;house++){
+   const report=E.interpret({question:"这次工作能成功吗？",planet,sign,house:String(house)});
+   const text=integratedSection(report)?.text;
+   assert.ok(text && text.includes(report.raw.planet.name) && text.includes(report.raw.sign.name) && text.includes(report.raw.house.name));
+   interactionGrid.add(text);
+  }
+ }
+}
+assert.equal(interactionGrid.size,1440,"all 1440 planet-sign-house integrated narratives should be context-distinct");
+console.log("Integrated planet-sign-house interpretation passed: 1440 contextual combinations.");
