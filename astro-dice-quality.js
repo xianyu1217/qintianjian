@@ -312,6 +312,62 @@
     return "当前宫位显示的现实焦点是"+focus+"。";
   }
 
+  function threeFactorText(r, domain, intent) {
+    const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
+    const planetLens=domainPlanetText(p.id,domain)||("行星动力是"+p.drive+"，需要留意"+p.shadow+"。");
+    const modeLine=s.mode==="基本"
+      ?"它会先表现为启动、发起或表态，容易先有动作，再检验能否持续。"
+      :s.mode==="固定"
+        ?"它会表现为坚持、维持和反复确认，进度未必快，但要看能否稳定兑现。"
+        :"它会表现为沟通、调整和多线尝试，过程中可能改变方法，信息需要反复核实。";
+    const domainHouse=({
+      "感情关系":{
+        3:"消息往来与聊天",5:"约会、好感与互动",7:"双方关系定位与承诺",8:"信任、亲密边界与旧问题",
+        11:"朋友圈、介绍与共同社交",12:"隐情、沉默与未表达的情绪"
+      },
+      "对方心理与行动":{
+        3:"主动发消息和开启话题",5:"轻松互动、试探和邀约",7:"明确回应关系与见面安排",8:"信任顾虑和亲密压力",
+        10:"公开态度与现实安排",12:"隐藏想法、回避和不表态"
+      },
+      "事业工作":{
+        3:"面试沟通和材料流转",6:"日常执行与工作细节",7:"客户合作和合同协商",8:"预算审批与责任分配",
+        10:"职位、录用和正式结果",11:"团队支持与人脉机会"
+      },
+      "财务金钱":{
+        2:"个人收入、预算和可用余额",3:"对账、转账和付款沟通",8:"借贷、分账和隐藏成本",
+        10:"正式结算与收入兑现",11:"收益渠道和资源回报"
+      },
+      "购车交易":{
+        2:"购车预算、首付和月供",3:"询价、车况资料和合同沟通",4:"交车、提车和实际使用",
+        8:"贷款、保险和附加费用",10:"审批、上牌和正式交付",6:"验车、维修记录和养护成本"
+      },
+      "房产居住":{
+        2:"首付、月供和持有成本",4:"房屋条件与居住稳定",7:"卖方、中介和合同谈判",
+        8:"贷款、抵押和产权负担",10:"审批、过户和产权登记"
+      },
+      "学习考试":{
+        3:"知识理解、资料和答题表达",6:"训练量、错题和复习执行",9:"考试规则与资格要求",
+        10:"成绩、排名和正式录取",5:"理解力、兴趣和临场发挥"
+      }
+    })[domain]||{};
+    const manifestation=domainHouse[Number(h.id)]||h.theme;
+    const riskLine=s.risk ? "这套表达方式的风险是"+s.risk+"，因此需要留意过程中的偏差。" : "";
+    const intentLine=intent==="action"
+      ?"这组组合最终要看是否出现主动发起并持续跟进的行为。"
+      :intent==="feelings"
+        ?"它只能描述情绪表达倾向，不能替代对方明确、持续的现实表达。"
+        :intent==="timing"
+          ?"它描述的是事情通过这个环节启动或变化的节奏，不等于最终结果完成时间。"
+          :intent==="why"
+            ?"它提供的是排查问题的线索，不能单凭象征描述认定现实原因。"
+            :intent==="suitability"
+              ?"判断是否适合，还要把这种推进方式与长期成本、责任和实际需求放在一起衡量。"
+              :intent==="success"
+                ?"结果能否落地，取决于这个环节是否真正完成，而不是只有意愿或机会。"
+                :"后续变化应以这个环节是否出现可核实的进展为准。";
+    return "三骰合看："+planetLens+"这股动力会通过"+s.name+"的方式（"+s.style+"）表现出来；"+modeLine+"最终落在"+h.name+"，现实焦点是"+manifestation+"。"+riskLine+intentLine;
+  }
+
   function interpret(input) {
     const r = previous(input);
     const sections = r.sections.map(x => ({...x}));
@@ -345,6 +401,7 @@
     sections.push({title:"现实情景推演", text:sceneText(r, domain, intent)});
     const synthesis=combinationAssessment(r,domain,intent);
     const intentHouseEvidence=intentHouseText(r,domain,intent,synthesis);
+    const integratedEvidence=threeFactorText(r,domain,intent);
     const adjustedScore=Math.max(-1.5,Math.min(2.0,r.raw.score+synthesis.adjustment));
     const updatedRaw={...r.raw,score:adjustedScore,combinationQuality:synthesis};
     let verdict=r.verdict;
@@ -400,8 +457,9 @@
     sections[0]={title:openingTitle,text:verdict};
     sections.push({title:"宫位证据与判断边界",text:"本题领域的核心宫位是第"+synthesis.houseEvidence.coreHouses.join("、")+"宫，辅助宫位是第"+synthesis.houseEvidence.supportHouses.join("、")+"宫。当前骰出第"+houseId+"宫，属于"+synthesis.houseTier+"位置。"+synthesis.houseEvidence.text});
     sections.push({title:"本题意图的宫位解释",text:intentHouseEvidence});
+    sections.push({title:"行星×星座×宫位联合判读",text:integratedEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.1.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.2.0"};
   }
 
   E.interpret = interpret;
