@@ -175,3 +175,21 @@ const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"u
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
 console.log("Timing preservation and scoring audit passed.");
+
+/* Intent-specific conclusions now incorporate domain-ranked house evidence.
+   Action and feelings must not silently ignore the house/ruler combination. */
+const actionAtMessageHouse=E.interpret({question:"他会主动联系我吗？",planet:"mercury",sign:"gemini",house:"3"});
+const actionAtHiddenHouse=E.interpret({question:"他会主动联系我吗？",planet:"mercury",sign:"gemini",house:"12"});
+assert.ok(Number.isFinite(actionAtMessageHouse.raw.actionScore));
+assert.ok(Number.isFinite(actionAtHiddenHouse.raw.actionScore));
+assert.notEqual(actionAtMessageHouse.raw.actionScore,actionAtHiddenHouse.raw.actionScore);
+assert.equal(actionAtMessageHouse.sections[2].text.startsWith(actionAtMessageHouse.verdict),true);
+const feelingsAtRomanceHouse=E.interpret({question:"他是不是喜欢我？",planet:"venus",sign:"libra",house:"5"});
+const feelingsAtHiddenHouse=E.interpret({question:"他是不是喜欢我？",planet:"venus",sign:"libra",house:"12"});
+assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
+assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
+assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
+assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
+assert.equal(actionAtMessageHouse.qualityVersion,"0.7.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.7.0");
+console.log("Intent-specific action and feelings synthesis passed.");
