@@ -397,7 +397,8 @@
     const q = String((input && input.question) || "");
     let domain = r.domain;
     // Catch natural phrasing that can evade the base keyword classifier.
-    if (/买.{0,3}车|购车|汽车|车辆|提车|车子/.test(q)) domain = "购车交易";
+    if (/对我.{0,5}(有没有意思|有没有感觉|有好感|喜欢|在意)/.test(q)) domain = "感情关系";
+    else if (/买.{0,3}车|购车|汽车|车辆|提车|车子/.test(q)) domain = "购车交易";
     else if (/买房|买.{0,5}房|房产|租房|搬家|房屋|房子/.test(q)) domain = "房产居住";
     else if (/考试|成绩|录取|升学|证书|考过|通过考试/.test(q)) domain = "学习考试";
     else if (/投资|理财|财运|收入|赚钱|回款|欠款|到账|款项|资金|盈利|付款|贷款|钱款|这笔钱/.test(q)) domain = "财务金钱";
