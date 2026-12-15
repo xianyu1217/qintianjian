@@ -365,7 +365,7 @@
               :intent==="success"
                 ?"结果能否落地，取决于这个环节是否真正完成，而不是只有意愿或机会。"
                 :"后续变化应以这个环节是否出现可核实的进展为准。";
-    return "三骰合看："+planetLens+"这股动力会通过"+s.name+"的方式（"+s.style+"）表现出来；"+modeLine+"最终落在"+h.name+"，现实焦点是"+manifestation+"。"+riskLine+intentLine;
+    return "三骰合看：以"+p.name+"为主动力。"+planetLens+"这股动力会通过"+s.name+"的方式（"+s.style+"）表现出来；"+modeLine+"最终落在"+h.name+"，现实焦点是"+manifestation+"。"+riskLine+intentLine;
   }
 
   function interpret(input) {
@@ -459,7 +459,7 @@
     sections.push({title:"本题意图的宫位解释",text:intentHouseEvidence});
     sections.push({title:"行星×星座×宫位联合判读",text:integratedEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.2.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.2.1"};
   }
 
   E.interpret = interpret;
