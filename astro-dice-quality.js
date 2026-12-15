@@ -274,7 +274,10 @@
       : s.mode==="固定" ? "固定宫强调维持、积累与稳定"
       : "变动宫强调调整、沟通与多线变化";
     // Element compatibility is already included in the base engine score; do not add it again here.
-    const adjustment=houseFit+rulerEcho;
+    // The base engine already applied a coarse domain-house score. Replace it
+    // with this finer ranking instead of counting the same house evidence twice.
+    const baseHouseScore=r.raw.houseFit?.25:-.15;
+    const adjustment=houseFit-baseHouseScore+rulerEcho;
     const houseText=rank===0 ? "宫位直接落在该领域最核心的位置"
       : rank<=2 ? "宫位与该领域关系较近，但仍需要其他环节配合"
       : rank<=5 ? "宫位属于辅助环节，不能单凭它认定事情已经落实"
@@ -388,7 +391,7 @@
   }
 
   function interpret(input) {
-    const r = previous(input);
+    let r = previous(input);
     const sections = r.sections.map(x => ({...x}));
     const intent = r.intent;
     const q = String((input && input.question) || "");
@@ -404,6 +407,10 @@
     else if (/朋友|人际|同事|合作|合伙|团队/.test(q)) domain = "人际合作";
     else if (/对我.{0,5}(有没有意思|有没有感觉|有好感|喜欢|在意)|感情|恋爱|桃花|婚姻|复合|关系修复|修复关系|关系能|约会|暧昧|喜欢|好感|在意|对象|在一起|谈恋爱/.test(q)) domain = "感情关系";
     else if (/对方|他|她|联系我|找我|回复我|主动/.test(q)) domain = "对方心理与行动";
+    // Recalculate the base engine under the refined domain so planetary relevance,
+    // dignity weighting, and base domain scores all use the same question category.
+    if(domain!==r.domain) r=previous({...input,topic:domain});
+    domain=r.domain;
     const houseId = String(r.raw.house.id);
     if (intent === "timing") {
       sections[0] = {
@@ -443,7 +450,7 @@
       if(weakHouseEvidence && adjustedScore>=-.22)
         verdict="暂时不能直接判定适合。当前宫位没有落在这个领域的核心位置，建议先核实预算、实际需求和长期责任，再作决定。";
     } else if(intent==="action" && Number.isFinite(r.raw.actionScore)){
-      const actionScore=r.raw.actionScore+synthesis.adjustment*.45;
+      const actionScore=r.raw.actionScore;
       updatedRaw.actionScore=actionScore;
       verdict=actionScore>=.48
         ?"对方主动行动的倾向较明显，比较可能自己开启联系或提出具体安排。"
@@ -458,7 +465,7 @@
         sections[2].text=verdict+(split>=0?" "+oldDetail.slice(split+1):"")+" 星座行动表达："+r.raw.actionStyle
       }
     } else if(intent==="feelings" && Number.isFinite(r.raw.feelingsScore)){
-      const feelingsScore=r.raw.feelingsScore+synthesis.adjustment*.3;
+      const feelingsScore=r.raw.feelingsScore;
       updatedRaw.feelingsScore=feelingsScore;
       verdict=feelingsScore>=.55
         ?"对方的情感关注度偏高，较容易有好感、在意或想靠近的感受，但仍不能直接等同于承诺。"
@@ -480,7 +487,7 @@
     sections.push({title:"行星×星座×宫位联合判读",text:integratedEvidence});
     sections.push({title:"传统尊贵状态与本题权重",text:dignityEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.4.0"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.5.0"};
   }
 
   E.interpret = interpret;
