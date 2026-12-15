@@ -171,7 +171,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"1.4.0");
+assert.equal(detailedTiming.qualityVersion,"1.5.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -191,8 +191,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"1.4.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.4.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.5.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.5.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -414,7 +414,7 @@ const rulerMismatchAudit=E.interpret({question:"这次工作能成功吗？",pla
 assert.ok(Math.abs((rulerMatchAudit.raw.combinationQuality.adjustment-rulerMismatchAudit.raw.combinationQuality.adjustment)-.06)<1e-9);
 assert.ok(rulerMatchAudit.raw.combinationQuality.rulerText.includes("传统守护星"));
 assert.ok(rulerMismatchAudit.raw.combinationQuality.rulerText.includes("不能据此虚构守护星自身"));
-assert.equal(rulerMatchAudit.qualityVersion,"1.4.0");
+assert.equal(rulerMatchAudit.qualityVersion,"1.5.0");
 console.log("Classical dignity, dispositor, and no-double-counting audits passed.");
 
 /* Exhaustive traditional dignity matrix for all seven classical planets. */
