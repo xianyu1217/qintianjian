@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"0.9.0");
+assert.equal(detailedTiming.qualityVersion,"1.0.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"0.9.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.9.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"1.0.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"1.0.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -254,3 +254,36 @@ const saturnCar=E.interpret({question:"我这次能买到车吗？",planet:"satu
 assert.match(saturnWork,/考核、资历、制度和责任门槛/);
 assert.match(saturnCar,/贷款审批、预算上限、车龄车况/);
 console.log("Domain-specific planetary lens tests passed: 40 domain-planet profiles.");
+
+/* House relevance must calibrate certainty, not merely add a tiny score tweak.
+   Core houses can support a direct reading; peripheral houses must trigger limits. */
+const houseAuditCases=[
+ ["这次工作能成功吗？","事业工作",[10,6,7]],
+ ["这笔钱能顺利到账吗？","财务金钱",[2,8,10]],
+ ["我这次能买到车吗？","购车交易",[2,3,8]],
+ ["我适合买这套房吗？","房产居住",[4,2,8]],
+ ["这次考试能通过吗？","学习考试",[9,6,3]]
+];
+for (const [question,domain,core] of houseAuditCases) {
+  const coreReport=E.interpret({question,planet:"jupiter",sign:"sagittarius",house:String(core[0])});
+  const supportReport=E.interpret({question,planet:"jupiter",sign:"sagittarius",house:String(core[1])});
+  const peripheralReport=E.interpret({question,planet:"jupiter",sign:"sagittarius",house:"12"});
+  assert.equal(coreReport.domain,domain);
+  assert.equal(coreReport.raw.combinationQuality.houseTier,"核心");
+  assert.ok(coreReport.raw.combinationQuality.houseEvidence.coreHouses.includes(core[0]));
+  assert.ok(coreReport.raw.combinationQuality.adjustment>peripheralReport.raw.combinationQuality.adjustment);
+  assert.ok(peripheralReport.sections.some(s=>s.title==="宫位证据与判断边界"));
+  assert.match(peripheralReport.sections.find(s=>s.title==="宫位证据与判断边界").text,/不能据此作出肯定结论|偏外围|核心宫位/);
+  assert.ok(supportReport.raw.combinationQuality.houseRank>coreReport.raw.combinationQuality.houseRank);
+}
+const weakSuccess=E.interpret({question:"这次工作能成功吗？",planet:"jupiter",sign:"sagittarius",house:"12"});
+assert.match(weakSuccess.verdict,/尚不足以确认事情能成|核心环节/);
+const weakSuitability=E.interpret({question:"我适合买这套房吗？",planet:"jupiter",sign:"sagittarius",house:"12"});
+assert.match(weakSuitability.verdict,/暂时不能直接判定适合/);
+const weakAction=E.interpret({question:"他会主动联系我吗？",planet:"mercury",sign:"gemini",house:"9"});
+assert.match(weakAction.verdict,/暂时不能下得太实|间接倾向/);
+const weakFeelings=E.interpret({question:"他是不是喜欢我？",planet:"venus",sign:"libra",house:"9"});
+assert.match(weakFeelings.verdict,/不足以确认对方真实感情/);
+const strongWork=E.interpret({question:"这次工作能成功吗？",planet:"jupiter",sign:"sagittarius",house:"10"});
+assert.doesNotMatch(strongWork.verdict,/尚不足以确认事情能成/);
+console.log("Domain-house evidence and confidence calibration tests passed.");
