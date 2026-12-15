@@ -273,7 +273,7 @@
     const modalityText=s.mode==="基本" ? "基本宫强调启动与发起"
       : s.mode==="固定" ? "固定宫强调维持、积累与稳定"
       : "变动宫强调调整、沟通与多线变化";
-    const adjustment=houseFit+elementFit+rulerEcho;
+    // Element compatibility is already included in the base engine score; do not add it again here.\n    const adjustment=houseFit+rulerEcho;
     const houseText=rank===0 ? "宫位直接落在该领域最核心的位置"
       : rank<=2 ? "宫位与该领域关系较近，但仍需要其他环节配合"
       : rank<=5 ? "宫位属于辅助环节，不能单凭它认定事情已经落实"
@@ -281,7 +281,7 @@
     const elementText=elementFit>.04 ? "行星动力与星座元素较协调"
       : elementFit<-.04 ? "行星动力与星座元素存在明显张力" : "行星动力与星座元素大体中性";
     const rulerName={sun:"太阳",moon:"月亮",mercury:"水星",venus:"金星",mars:"火星",jupiter:"木星",saturn:"土星"}[ruler];
-    const rulerText=p.id===ruler ? "行星本身就是该星座的传统守护星，表达主题较直接" : "该星座由"+rulerName+"守护，提示事情还会带有相应的处理方式";
+    const planetName=p.name||p.id;\n    const rulerText=p.id===ruler ? "骰出的"+planetName+"本身就是"+s.name+"的传统守护星，主星与所在星座一致，表达主题较直接" : s.name+"由"+rulerName+"守护；骰出的"+planetName+"落在这颗守护星管理的星座中，需通过"+rulerName+"所代表的规则、资源或中间环节来理解。当前只有一颗行星骰，不能据此虚构守护星自身的落座、尊贵状态或接纳关系";
     const scoreText=adjustment>=.12 ? "三骰配合度较好，核心环节与推进方式较一致"
       : adjustment<=-.08 ? "三骰之间存在较明显的错位，推进时容易出现节奏或现实条件不匹配"
       : "三骰配合度中等，有可用条件，也有需要协调的部分";
@@ -459,7 +459,7 @@
     sections.push({title:"本题意图的宫位解释",text:intentHouseEvidence});
     sections.push({title:"行星×星座×宫位联合判读",text:integratedEvidence});
     sections.push({title:"三骰组合强弱",text:synthesis.text+"。综合配合度修正后，参考分值为"+adjustedScore.toFixed(2)+"；分值只用于同一套规则下比较组合倾向，不代表现实成功概率。"});
-    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.2.1"};
+    return {...r,domain,verdict,summary:verdict,sections,raw:updatedRaw,qualityVersion:"1.3.0"};
   }
 
   E.interpret = interpret;
