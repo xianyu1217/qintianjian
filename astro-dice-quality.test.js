@@ -272,7 +272,8 @@ for (const [question,domain,core] of houseAuditCases) {
   assert.equal(coreReport.domain,domain);
   assert.equal(coreReport.raw.combinationQuality.houseTier,"核心");
   assert.ok(coreReport.raw.combinationQuality.houseEvidence.coreHouses.includes(core[0]));
-  assert.ok(coreReport.raw.combinationQuality.adjustment>peripheralReport.raw.combinationQuality.adjustment);
+  assert.ok(coreReport.raw.score>peripheralReport.raw.score,
+    "net refined house evidence must favor the core house");
   assert.ok(peripheralReport.sections.some(s=>s.title==="宫位证据与判断边界"));
   assert.match(peripheralReport.sections.find(s=>s.title==="宫位证据与判断边界").text,/不能据此作出肯定结论|偏外围|核心宫位/);
   assert.ok(supportReport.raw.combinationQuality.houseRank>coreReport.raw.combinationQuality.houseRank);
