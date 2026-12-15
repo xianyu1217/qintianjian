@@ -273,7 +273,8 @@
     const modalityText=s.mode==="基本" ? "基本宫强调启动与发起"
       : s.mode==="固定" ? "固定宫强调维持、积累与稳定"
       : "变动宫强调调整、沟通与多线变化";
-    // Element compatibility is already included in the base engine score; do not add it again here.\n    const adjustment=houseFit+rulerEcho;
+    // Element compatibility is already included in the base engine score; do not add it again here.
+    const adjustment=houseFit+rulerEcho;
     const houseText=rank===0 ? "宫位直接落在该领域最核心的位置"
       : rank<=2 ? "宫位与该领域关系较近，但仍需要其他环节配合"
       : rank<=5 ? "宫位属于辅助环节，不能单凭它认定事情已经落实"
