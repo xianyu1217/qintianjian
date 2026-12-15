@@ -170,7 +170,7 @@ assert.match(detailedTiming.sections[5].text,/补充节奏判断/);
 assert.equal(detailedTiming.raw.combinationQuality.adjustment,
   detailedTiming.raw.combinationQuality.adjustment); // finite, deterministic result
 assert.ok(Number.isFinite(detailedTiming.raw.elementScore));
-assert.equal(detailedTiming.qualityVersion,"0.8.0");
+assert.equal(detailedTiming.qualityVersion,"0.9.0");
 const modernPlanet=E.interpret({question:"这次工作能成功吗？",planet:"uranus",sign:"aquarius",house:"10"});
 assert.equal(modernPlanet.raw.dignityState,"现代行星不采用传统庙旺落陷定级");
 assert.ok(!/入庙|擢升|失势|落陷/.test(modernPlanet.sections.find(x=>x.title==="三骰组合强弱").text));
@@ -190,8 +190,8 @@ assert.ok(Number.isFinite(feelingsAtRomanceHouse.raw.feelingsScore));
 assert.ok(Number.isFinite(feelingsAtHiddenHouse.raw.feelingsScore));
 assert.notEqual(feelingsAtRomanceHouse.raw.feelingsScore,feelingsAtHiddenHouse.raw.feelingsScore);
 assert.equal(feelingsAtRomanceHouse.sections[2].text.startsWith(feelingsAtRomanceHouse.verdict),true);
-assert.equal(actionAtMessageHouse.qualityVersion,"0.8.0");
-assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.8.0");
+assert.equal(actionAtMessageHouse.qualityVersion,"0.9.0");
+assert.equal(feelingsAtRomanceHouse.qualityVersion,"0.9.0");
 console.log("Intent-specific action and feelings synthesis passed.");
 
 /* Sign expression must affect action and emotional interpretation beyond
@@ -221,3 +221,36 @@ assert.match(signActionReports.find(r=>r.raw.sign.id==="capricorn").raw.actionSt
 assert.match(signFeelingReports.find(r=>r.raw.sign.id==="taurus").raw.feelingsStyle,/稳定/);
 assert.match(signFeelingReports.find(r=>r.raw.sign.id==="scorpio").raw.feelingsStyle,/信任/);
 console.log("Twelve-sign action and feelings expression tests passed.");
+
+/* Domain-specific planetary lenses: the same planet must describe different
+   real-world mechanisms in work, money, car purchase and exams. */
+const domainQuestions=[
+ ["这次工作能成功吗？","事业工作"],
+ ["这笔钱能顺利到账吗？","财务金钱"],
+ ["我这次能买到车吗？","购车交易"],
+ ["这次考试能通过吗？","学习考试"]
+];
+for (const [question,domain] of domainQuestions) {
+  const reports=E.PLANETS.map(planet=>E.interpret({
+    question,planet:planet.id,sign:"virgo",house:"10"
+  }));
+  const scenes=reports.map(r=>r.sections.find(x=>x.title==="现实情景推演").text);
+  assert.ok(scenes.every(text=>text.includes("这一领域里，")),
+    domain+" should include a domain-specific planetary lens");
+  assert.equal(new Set(scenes).size,10,
+    domain+" should distinguish all ten planetary roles");
+}
+for (const planet of E.PLANETS) {
+  const scenes=domainQuestions.map(([question])=>E.interpret({
+    question,planet:planet.id,sign:"virgo",house:"10"
+  }).sections.find(x=>x.title==="现实情景推演").text);
+  assert.equal(new Set(scenes).size,4,
+    planet.id+" should be interpreted differently across practical domains");
+}
+const saturnWork=E.interpret({question:"这次工作能成功吗？",planet:"saturn",sign:"virgo",house:"10"})
+ .sections.find(x=>x.title==="现实情景推演").text;
+const saturnCar=E.interpret({question:"我这次能买到车吗？",planet:"saturn",sign:"virgo",house:"10"})
+ .sections.find(x=>x.title==="现实情景推演").text;
+assert.match(saturnWork,/考核、资历、制度和责任门槛/);
+assert.match(saturnCar,/贷款审批、预算上限、车龄车况/);
+console.log("Domain-specific planetary lens tests passed: 40 domain-planet profiles.");
