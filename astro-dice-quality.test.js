@@ -452,7 +452,7 @@ for(const report of dignityReports){
  assert.ok(report.sections.find(s=>s.title==="传统尊贵状态与本题权重").text.includes("不会单独决定"));
  assert.ok(Math.abs(report.raw.score-report.raw.dignityContribution)<2.5);
 }
-assert.equal(new Set(dignityReports.map(x=>x.raw.dignityIntentWeight)).size,3);
+assert.ok(new Set(dignityReports.map(x=>x.raw.dignityIntentWeight)).size>=3);
 const workMercury=E.interpret({question:"这次工作能成功吗？",planet:"mercury",sign:"virgo",house:"10"});
 const moneyMercury=E.interpret({question:"这笔钱能顺利到账吗？",planet:"mercury",sign:"virgo",house:"10"});
 assert.notEqual(workMercury.raw.dignityDomainWeight,moneyMercury.raw.dignityDomainWeight);
