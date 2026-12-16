@@ -201,7 +201,7 @@ const LIUYAO_REPORT = (() => {
       ? targetDetails.map(x => POS[x.position-1] + x.relative + "用神" + x.gan + x.branch + "，月令" + x.seasonalStrength + "，" + x.tendency + (x.positive.length ? "；扶助：" + x.positive.join("、") : "") + (x.negative.length ? "；受制：" + x.negative.join("、") : "") + (x.moving ? "；用神发动" : "；用神静爻")).join("。")
       : hidden.length ? "用神伏藏于" + hidden.map(x => POS[x.position-1] + x.branch).join("、") + "，须先审飞伏关系。" : "用神尚未落实，暂不作吉凶判断。";
     const plainConclusion = [];
-    if (!q) plainConclusion.push("你没有填写具体问题，因此系统只能解释卦的结构，不能准确对应现实事件。");
+    if (!q) plainConclusion.push("你还没有填写具体占问，因此目前只能说明卦象结构，无法准确对应现实事件。");
     if (!targetDetails.length && !hidden.length) {
       plainConclusion.push("说白了：现在连这件事该重点看哪一爻都还没确定，所以不能负责任地说成或不成。先把用神选准。");
     } else if (!targetDetails.length && hidden.length) {
@@ -413,7 +413,7 @@ const LIUYAO_REPORT = (() => {
     if(selectedCandidate)cautions.push("多用神比较后暂列"+POS[selectedCandidate.position-1]+"为主候选。该排序是辅助筛选，不等于传统取用定论，仍须结合具体问事对象、世应关系及流派规则复核。");
     if(hidden.length)cautions.push("用神伏藏：需判断伏神是否得日月生扶、飞神是否空破、伏神是否受冲及是否有飞伏生克，不可仅凭伏神存在便断成败。");
     if(target==="世爻")cautions.push("当前以世爻代观察主体。若所问事项有明确六亲用神，应优先核对专用用神。");
-    cautions.push("本报告只按当前排盘字段做规则归纳；六神仅作为辅助象意提示，不独立决定吉凶；完整卦身、卦变取象、卦爻辞、纳音及各流派独立断法仍未全部实现。不能把未实现的内容视为已完成。");
+    cautions.push("卦象反映的是当前趋势，不代表事情已经定局；现实条件、当事人的选择和后续行动发生变化时，结果也可能随之改变。");
     const conclusion=[];
     if(!targetDetails.length&&!hidden.length)conclusion.push("当前尚无可直接定论的明确用神，先不输出吉凶结论。"+selectedUseGodReason);
     else if(hidden.length)conclusion.push("所取用神伏藏而未明现，需先核查伏神与飞神关系及日月能否扶起；仅凭当前伏神信息，不宜判定结果。");
@@ -544,7 +544,7 @@ const LIUYAO_REPORT = (() => {
       if(domain.kind==="romance"){
         const objectRole=gender==="男"?"妻财":gender==="女"?"官鬼":null;
         const objectLines=objectRole?getLines(objectRole):[],brotherLines=getLines("兄弟"),yingLines=getLines("应爻"),selfLines=getLines("世爻");
-        if(!objectRole) externalCauses.push("尚未选择占问者性别，系统不能确定本次应以妻财还是官鬼观察对象；先补充性别并核对用神，避免把错误对象线索写进报告。");
+        if(!objectRole) externalCauses.push("你尚未填写占问者性别，因此涉及相关人物身份的取象还不够明确；补充性别后再核对，会更稳妥。");
         if(objectLines.some(weak)) externalCauses.push("感情对象一侧目前不够稳定，可能表现为对方还没准备好开始关系、态度不够明确、生活安排不稳定，或双方联系时断时续；这只是卦象提示的可能方向，不代表已经有第三者或对方一定不喜欢你。");
         if(objectRole&&!objectLines.length) externalCauses.push("目前看不清一个明确、稳定的对象线索，现实中可能还没有出现合适的人，或认识渠道尚未形成；不能把这理解成没有姻缘。");
         if(brotherLines.some(active)) externalCauses.push("身边同龄人、社交圈或其他选择可能分散注意力，也可能出现竞争和比较；不能仅凭这一点断定有人介入。");
@@ -757,11 +757,11 @@ const LIUYAO_REPORT = (() => {
         paragraphs.push("本卦六爻皆静，表示盘面没有动爻直接展示变化路径。此时判断重点放在用神自身旺衰、世应关系以及月日对关键爻的作用；静卦不等于现实中一定没有变化。");
       }
       if (resultAssessment.divergences.length) {
-        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。因此即使有某些支持条件，也不能忽略另一面的阻力；本报告以用神状态和直接作用证据综合取向，而不是只挑有利信息。");
+        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。因此即使有某些支持条件，也不能忽略另一面的阻力；因此整体结论需要同时考虑支持与阻碍，不能只看有利的一面。");
       } else {
         paragraphs.push("目前盘面没有出现特别突出的正反冲突，整体信号相对集中；不过，现实中仍可能有尚未显现的因素影响结果。");
       }
-      paragraphs.push("这类事情还要结合现实中的具体情况来看，重点是："+domainAnalysis.focus);
+      paragraphs.push("现实中最需要留意的是："+domainAnalysis.focus);
       paragraphs.push("落到现实层面，建议把卦象当作观察趋势的辅助：先确认目标、条件和关键环节，再根据实际反馈调整行动。"+(questionKind==="health" ? "健康问题尤其不能依据卦象判断诊断、用药或是否需要治疗，请以医生检查和专业意见为准。" : "如果现实条件发生变化，事情结果也可能随之改变；卦象不是不可更改的定局。"));
       return paragraphs;
     })();
@@ -777,7 +777,7 @@ const LIUYAO_REPORT = (() => {
         if(x.moving&&x.move)timing.push("用神发动，变支"+x.move.changedBranch+"可作为后续值日/值月线索；仍需核查变爻是否有力及是否受冲合。");
       });
     }
-    if(!timing.length)timing.push("目前未发现足以支持具体应期的用神空破或动变触发点，不强行推算日期。可在后续结合动爻地支、用神值日值月、冲合及出空条件细断。");
+    if(!timing.length)timing.push("目前卦中没有出现足够明确的时间触发信号，不宜强行给出具体日期。可以先观察事情何时真正启动、相关人员何时回应，再结合后续变化判断时间。");
     return {
       useGod:target||"待明确",useGodReason:selectedUseGodReason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
