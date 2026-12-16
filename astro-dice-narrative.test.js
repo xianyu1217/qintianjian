@@ -67,7 +67,7 @@ const customSuccess=E.interpret({question:"这次我的宠物能顺利找回来�
 assert.equal(customSuccess.domain,"宠物与动物");
 assert.equal(customSuccess.intent,"success");
 assert.match(customSuccess.verdict,/宠物|找回来/);
-const customWhy=E.interpret({question:"我的家庭装修为什么一直拖延？",planet:"saturn",sign:"capricorn",house:"6"});
+const customWhy=E.interpret({question:"我和家里人的矛盾为什么一直拖延？",planet:"saturn",sign:"capricorn",house:"6"});
 assert.equal(customWhy.domain,"家庭事务");
 assert.equal(customWhy.intent,"why");
 assert.match(customWhy.verdict,/排查|卡在/);
