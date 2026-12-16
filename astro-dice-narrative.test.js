@@ -28,6 +28,7 @@ const unknownB=E.interpret({question:"我这次能顺利完成家庭装修吗？
 assert.equal(unknownA.domain,"自定义事项");
 assert.equal(unknownB.domain,"自定义事项");
 assert.notEqual(unknownA.sections.find(x=>x.title==="综合解读").text,unknownB.sections.find(x=>x.title==="综合解读").text);
+assert.match(unknownA.sections.find(x=>x.title==="综合解读").text,/个人收藏整理/);
 assert.match(unknownA.sections.find(x=>x.title==="师傅给你的建议").text,/个人收藏整理/);
 assert.match(unknownB.sections.find(x=>x.title==="师傅给你的建议").text,/家庭装修/);
 
@@ -63,6 +64,9 @@ assert.equal(visaCore.domain,"证件与手续");
 assert.equal(visaCore.raw.customDomainAssessment.rank,1);
 assert.notEqual(visaCore.raw.score,visaPeripheral.raw.score,"自定义领域的宫位权重必须参与判断");
 assert.match(visaCore.sections.find(x=>x.title==="综合解读").text,/证件与手续|核心环节/);
+assert.match(visaCore.sections.find(x=>x.title==="师傅给你的建议").text,/申请资格|政策规则/);
+assert.match(visaCore.sections.find(x=>x.title==="现实情景推演").text,/申请资格|政策规则/);
+assert.match(visaPeripheral.sections.find(x=>x.title==="综合解读").text,/未公开审核|后台等待/);
 const customSuccess=E.interpret({question:"这次我的宠物能顺利找回来吗？",planet:"moon",sign:"cancer",house:"4"});
 assert.equal(customSuccess.domain,"宠物与动物");
 assert.equal(customSuccess.intent,"success");
