@@ -229,7 +229,7 @@ assert.equal(houseSpecificLove.positions.length, 36);
 assert.ok(houseSpecificLove.positions.every(p => p.reading.length > 90 && p.domainRole && Array.isArray(p.neighbors)));
 assert.equal(houseSpecificLove.eventChain.length, 4);
 assert.ok(houseSpecificLove.eventChainNarrative.includes("事情的发展脉络"));
-assert.ok(houseSpecificLove.scenario.includes("事件链推演"));
+assert.ok(houseSpecificLove.scenario.includes("事情的发展脉络"));
 assert.ok(houseSpecificLove.houseQuestionReport.every(h => h.domainRole && !h.domainRole.includes("外围背景与相关条件")), "all 36 houses must receive a domain-specific role, not a generic fallback");
 assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 25 && h.reading.includes("关系定位和承诺")));
 assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 27 && h.reading.includes("消息、聊天与明确答复")));
@@ -261,7 +261,7 @@ for (const [question, domain] of tableauDomains) {
   const report = L.interpret({ question, spread: "grand_tableau", querent: "女人", cards: Array.from({ length: 36 }, (_, i) => (i * 7 + 3) % 36 + 1) });
   assert.equal(report.eventChain.length, 4, domain + " must have a four-stage domain event chain");
   assert.ok(report.eventChain.every(stage => stage.houses.length > 0), domain + " event stages must be backed by actual house occupants");
-  assert.ok(report.scenario.includes("事件链推演"), domain + " event chain must be integrated into the visible scenario");
+  assert.ok(report.scenario.includes("事情的发展脉络"), domain + " event chain must be integrated into the visible scenario");
 }
 
  // Intent must override the layout's default summary without erasing its position-specific reading.
@@ -372,7 +372,7 @@ assert.equal(L.version, "0.9.111");
   assert.ok(report.eventModel,spread+" must have its own position-aware report model");
   assert.ok(report.spreadAnalysis.eventModel,spread+" must retain its own report model in spread analysis");
   if(!isDedicatedLine){
-    assert.doesNotMatch(report.scenario,/事件链推演|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
+    assert.doesNotMatch(report.scenario,/事情的发展脉络|第1段「|所有牌位均已进入至少一条事件关系链/,spread+" must not prepend a generic multi-stage event chain");
     assert.equal(report.pairReadings.filter(x=>x.cards.length===3).length,0,spread+" must not receive generic triplet chains");
     assert.doesNotMatch(report.answer,/逐位推演|第1步|起点、转折和落点的连续关系/,spread+" must not inherit a generic continuous-event paragraph");
   }else{
