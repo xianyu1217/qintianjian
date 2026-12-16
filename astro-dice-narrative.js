@@ -181,7 +181,7 @@
     const relation = domain==="自定义事项"
       ? "这件事主要围绕“"+subject+"”展开，目前没有必要硬套进其他常见领域。"
       : "这次占问的重点落在"+focus+"，它与最终结果有直接关系。";
-    const evidence = "这组骰面把重点落在"+h.theme+"：事情的推动方式与表达风格彼此呼应，现实中最需要留意的是"+houseLens(domain,Number(h.id))+"。";
+    const evidence = "这组骰面把重点落在"+h.theme+"：事情的推动方式与表达风格彼此呼应，现实中最需要留意的是"+focus+"。";
     const boundary = "有利条件是"+p.gift+"；需要注意的是"+p.shadow+"，同时"+s.risk+"可能拖慢进度。整体"+direction+"，但最终仍要看现实条件能否落实。";
     const next = intent==="timing"
       ? "留意事情何时真正启动、何时收到明确反馈，以及最后何时完成；这几个节点可能并不同步。"
