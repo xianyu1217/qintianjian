@@ -23,6 +23,8 @@ const LIUYAO_REPORT = (() => {
   };
   function classifyDomain(question, topic) {
     const q=(question||"")+" "+(topic||"");
+    if(/宠物|猫咪|猫|狗狗|小狗|小猫/.test(q)&&/走失|走丢|跑丢|丢失|不见|找回|寻回/.test(q))
+      return {kind:"lost",subtype:"pet",label:"宠物寻回"};
     if(/复合|挽回|前任|和好/.test(q)) return {kind:"romance",subtype:"reconcile",label:"复合与挽回"};
     if(/婚姻|结婚|领证|订婚/.test(q)) return {kind:"romance",subtype:"marriage",label:"婚姻与确定关系"};
     if(/单身|桃花|脱单|相亲|认识新人|谈恋爱|恋爱机会|遇到对象|新对象/.test(q)) return {kind:"romance",subtype:"single",label:"单身桃花与认识新人"};
@@ -60,6 +62,8 @@ const LIUYAO_REPORT = (() => {
     const q=(question||"")+" "+(topic||"");
     if(/考试|考研|升学|成绩|证书|论文|毕业|录取/.test(q))
       return {relative:"父母",reason:"考试、成绩与升学以父母爻观察试卷、知识、成绩与录取文书；同时要看世爻代表应试者的状态、官鬼所代表的名次/资格压力，以及子孙对官鬼的制约。",secondary:["世爻","官鬼","子孙"]};
+    if(/宠物|猫咪|猫|狗狗|小狗|小猫/.test(q)&&/走失|走丢|跑丢|丢失|不见|找回|寻回/.test(q))
+      return {relative:"子孙",reason:"宠物寻回先以子孙爻作为动物/宠物的观察用神候选，同时兼看世爻代表问卦者、应爻代表外部环境与接触者，并结合父母爻所示住所、遮蔽处和相关信息；具体仍须按卦中实际爻位、旺衰与动变核验。",secondary:["世爻","应爻","父母"]};
     if(/证件|文件|合同|资料/.test(q)&&/失物|丢失|遗失|找东西|找回|丢了/.test(q))
       return {relative:"父母",reason:"所寻为证件、文件或合同，父母爻比泛用妻财更贴近物品属性；仍须结合世应、伏神与物品是否有明确对应爻。",secondary:["世爻","应爻"]};
     if(/出行|旅行|出差|远行|搬家|迁居/.test(q))
@@ -478,7 +482,7 @@ const LIUYAO_REPORT = (() => {
       career:["官鬼","父母","世爻","应爻","兄弟","子孙"],
       purchase:["父母","妻财","世爻","应爻","兄弟"],
       money:["妻财","子孙","兄弟","世爻","应爻"],
-      lost:["妻财","父母","世爻","应爻","兄弟"],
+      lost:domain.subtype==="pet"?["子孙","世爻","应爻","父母"]:["妻财","父母","世爻","应爻","兄弟"],
       travel:["父母","世爻","应爻","官鬼","子孙"],
       health:["世爻","官鬼","子孙","父母"],
       children:["子孙","世爻","应爻","父母"],
@@ -520,7 +524,8 @@ const LIUYAO_REPORT = (() => {
         domain.subtype==="investment"?"投资重点看妻财与资金回报，同时审兄弟爻分耗、子孙爻生财来源及世爻承受能力；不把卦象当作投资建议或收益保证。":
         domain.subtype==="business"?"生意经营重点看妻财与利润、子孙生财来源、兄弟分耗竞争，以及世应双方的合作/交易关系；账面营收不等于实际利润。":
         "收入与财运重点看妻财是否有源、子孙是否能生财、兄弟是否分耗，以及世爻能否承接；财爻出现不等于钱一定到账。";
-      else if(domain.kind==="lost") focus=domain.subtype==="document"?"证件文件类失物优先核对父母爻及伏神，兼看世应、空亡与动爻；若父母爻多现或伏藏，需结合物品最后出现地点缩小对应，不凭单一地支断方位。":
+      else if(domain.kind==="lost") focus=domain.subtype==="pet"?"宠物寻回以子孙爻作为动物/宠物的主要观察候选，兼看世爻、应爻、父母爻与伏神；判断重点是宠物是否仍有活动线索、是否受惊躲藏、是否发生移动，以及熟悉环境和他人协助能否形成寻回路径。不能仅凭单一地支断定具体地址，也不能把象义当成宠物当前健康状况的事实。":
+        domain.subtype==="document"?"证件文件类失物优先核对父母爻及伏神，兼看世应、空亡与动爻；若父母爻多现或伏藏，需结合物品最后出现地点缩小对应，不凭单一地支断方位。":
         "一般失物需先确认物品属性：财物可看妻财，证件文书看父母，日用品还需按具体物品取用；再看用神是否明现、入墓/空破、受冲合及世应远近。当前若物品类型未明确，寻回结论应保留。";
       else if(domain.kind==="travel") focus=domain.subtype==="move"?"搬迁重点看父母爻所示住所、手续与车辆，世爻看本人是否能动，应爻看新环境，官鬼看阻碍；需区分能否搬成与搬后是否适应。":
         "出行重点看父母爻所示交通与行程、世爻自身状态、应爻目的地/外部环境及官鬼阻碍；能否成行与途中是否顺利是两个问题，应分别判断。";
@@ -651,7 +656,7 @@ const LIUYAO_REPORT = (() => {
         children:{good:"子女相关事项出现一定支持信号，但涉及生育或健康须以医学检查为准",bad:"子女相关事项当前阻力较多，涉及生育或健康须以医学检查为准",mixed:"子女相关事项支持与压力并见，不宜仅凭卦象作现实决定"},
         purchase:{good:"买到或落实目标物品的机会偏大",bad:"近期买成或顺利落实的机会偏小，条件可能尚未成熟",mixed:"有落实机会，但预算、手续、选择或外部条件仍可能带来反复"},
         money:{good:"求财或款项落实偏有希望，进账机会偏大",bad:"求财或回款不算顺，近期落实的机会偏小",mixed:"有进财或回款机会，但过程可能拖延、折损或伴随支出"},
-        lost:{good:"失物有找回线索，寻回机会偏大",bad:"寻回线索较弱，短期找回机会偏小",mixed:"并非全无线索，但寻找过程可能反复，暂不能断定一定找回"},
+        lost:{good:domain.subtype==="pet"?"宠物寻回方面仍有支持线索，建议沿熟悉活动范围、邻里目击与可核实消息并行寻找":"失物有找回线索，寻回机会偏大",bad:domain.subtype==="pet"?"宠物寻回线索偏弱，可能受惊躲藏或发生移动；应扩大搜索并联系周边救助资源":"寻回线索较弱，短期找回机会偏小",mixed:domain.subtype==="pet"?"宠物仍有待核实的线索，熟悉环境与外部目击信息都要查，暂不能断定具体位置":"并非全无线索，但寻找过程可能反复，暂不能断定一定找回"},
         travel:{good:"出行或变动整体偏有利，顺利成行的机会偏大",bad:"出行或变动阻力较多，按计划顺利完成的机会偏小",mixed:"有成行或变动机会，但安排、过程或外部条件仍有变数"},
         health:{good:"卦象显示缓解与改善方面的支持因素较多，但不能据此替代医学判断",bad:"卦象显示压力因素较多，宜重视现实症状并及时寻求专业医疗意见",mixed:"卦象中支持与压力并见，不能据此判断病情走向，应以医生评估和检查为准"},
         general:{good:"所问之事整体偏向有望推进或达成，机会偏大",bad:"所问之事目前阻力较多，按预期达成的机会偏小",mixed:"所问之事有推进机会，但支持与阻碍并存，结果存在变数"}
@@ -773,7 +778,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:selectedUseGodReason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,sixSpiritCues,evidence,timing,cautions,
-      conclusion:[directAnswer],summary:directAnswer,resultAssessment,directAnswer,answer:directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:(()=>{const view=buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target);view.headline=directAnswer;view.plainConclusion=[directAnswer];view.detail=String(view.detail||"").split(/(?<=[。！？])/)[0]||"";return view;})()
+      conclusion:[directAnswer],summary:directAnswer,resultAssessment,directAnswer,answer:directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:(()=>{const view=buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target);view.headline=directAnswer;view.plainConclusion=[directAnswer];view.detail=String(view.detail||"");return view;})()
     };
   }
   return {analyze,inferRelative,classifyDomain};
