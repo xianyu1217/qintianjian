@@ -1461,7 +1461,7 @@ function draw(question,spread,selection){
   majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
  const direct=buildDirectAnswer(q,result,spread);
- const conclusion=conciseReaderText(direct,1,180);
+ const conclusion=questionIntent(q).profile?direct:conciseReaderText(direct,1,180);
  const specialized=specializedReading(q,result,spread);
  const synthesis=buildQuestionFocusedSynthesis(q,result,spread,conclusion);
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
