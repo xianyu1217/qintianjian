@@ -1411,6 +1411,14 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  if(!lines.length)lines.push(rows.map(x=>x.position+"："+read(x)).join("；"));
  return lines.join("\n\n");
 };
+function conciseReaderText(value,maxSentences=1,maxChars=120){
+ const text=String(value||"").replace(/\s+/g," ").trim();
+ if(!text)return "";
+ const sentences=text.split(/(?<=[。！？!?])/).map(x=>x.trim()).filter(Boolean);
+ let out=sentences.slice(0,maxSentences).join("");
+ if(out.length>maxChars)out=out.slice(0,maxChars).replace(/[，、；：,;:]?[^，、；：,;:。！？!?]*$/,"")+"。";
+ return out;
+}
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
@@ -1428,7 +1436,7 @@ function draw(question,spread,selection){
   const positionDef=positions[spread][i];
   const position=Array.isArray(positionDef)?positionDef[0]:positionDef;
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
-  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide).replace(/结合主问题/g,"围绕本次问题")};
+  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:conciseReaderText(cardDetail(card,reversed,topic,q,position,positionGuide).replace(/结合主问题/g,"围绕本次问题"),1,115)};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
@@ -1447,7 +1455,7 @@ function draw(question,spread,selection){
  const direct=buildDirectAnswer(q,result,spread);
  const specialized=specializedReading(q,result,spread);
  const synthesis=buildNarrativeSynthesis(q,result,spread);
- const conclusion=direct;
+ const conclusion=conciseReaderText(direct,1,135);
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
