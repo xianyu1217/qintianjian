@@ -71,6 +71,23 @@
     "技术与项目":[6,3,10,11,2,7,1,8,9,4,5,12]
   };
 
+  const CUSTOM_HOUSE_FOCUS = {
+    "证件与手续":{3:"申请材料、邮件往来和受理通知",6:"补件、格式检查与办理细节",7:"经办人员、受理窗口和审核沟通",9:"申请资格、政策规则和跨地域要求",10:"审批决定、正式签发和结果通知",12:"未公开审核、遗漏材料或后台等待"},
+    "宠物与动物":{3:"走失前后的路线、交通和目击消息",4:"家中、熟悉环境和固定休息处",6:"日常活动路线、喂养地点和照护安排",11:"邻居、社群和救助资源",12:"遮挡处、隐蔽角落和暂时无法确认的线索"},
+    "家庭事务":{2:"家庭预算、共同资源和实际分担",3:"家人之间的沟通、消息和误会",4:"家庭根基、居住环境和长期安排",7:"家人之间的立场、协商和责任边界",8:"共同财务、旧矛盾和未说开的压力"},
+    "健康与身心":{1:"自身状态和主观感受",6:"日常作息、检查安排和恢复执行",8:"治疗负担、隐性压力和需要专业评估的问题",9:"专业意见、检查规则和进一步评估",12:"尚未明确的症状、等待结果和心理压力"},
+    "法律与纠纷":{3:"证据材料、沟通记录和书面往来",7:"对方立场、协商和责任边界",8:"赔偿、债务和潜在法律风险",9:"法律依据、程序规则和专业意见",10:"正式裁决、审批或书面处理结果"},
+    "创作与内容":{3:"选题、脚本、资料和表达方式",5:"创意、作品表现和受众兴趣",6:"制作流程、更新节奏和细节执行",10:"发布结果、平台反馈和公开影响",11:"粉丝社群、合作资源和传播渠道"},
+    "社交与活动":{3:"报名消息、通知和活动联络",5:"现场氛围、兴趣和参与体验",7:"共同参与者、合作方和组织沟通",10:"活动正式安排、公开呈现和主办方决定",11:"社群、人脉和朋友邀约"},
+    "搬迁与定居":{2:"搬迁预算、资金储备和生活成本",3:"申请材料、交通信息和沟通",4:"新居、家庭安置和居住稳定",7:"共同居住者、合同和协商",9:"签证政策、资格和跨境规定",10:"审批、录取或正式安置结果"},
+    "技术与项目":{2:"项目预算、资源和成本",3:"需求沟通、文档和信息同步",6:"开发执行、测试、修复和日常流程",7:"客户、合作团队和需求方确认",10:"上线验收、正式发布和交付结果",11:"团队支持、用户反馈和外部资源"}
+  };
+
+  function domainFocus(r, domain) {
+    const n=String(r.raw.house.id);
+    return (CUSTOM_HOUSE_FOCUS[domain]||{})[n] || r.raw.houseFocus || r.raw.house.theme;
+  }
+
   function customDomainScore(r, domain) {
     const ranking = CUSTOM_HOUSE_RANK[domain];
     if (!ranking) return { score:Number(r.raw.score)||0, rank:null, evidence:"" };
@@ -112,7 +129,7 @@
 
   function scene(r, domain, intent, subject) {
     const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
-    const focus = (r.raw.houseFocus || h.theme);
+    const focus = domainFocus(r,domain);
     const drive = p.drive;
     const style = s.style;
     const risk = s.risk;
@@ -141,10 +158,10 @@
     return [opening,domainLine,houseLine,intentLine,friction].join("\n\n");
   }
 
-  function comprehensive(r, domain, intent, subject, custom) {
+  function comprehensive(r, domain, intent, subject, custom, assessment) {
     const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
-    const focus=r.raw.houseFocus || h.theme;
-    const score=Number(r.raw.score)||0;
+    const focus=domainFocus(r,domain);
+    const score=Number(assessment?.score ?? r.raw.score)||0;
     const direction=score>=.62?"整体象征偏支持，事情有可推进的空间":score<=-.34?"整体象征偏受阻，当前更需要处理限制条件":"整体呈现机会与阻力并存，不能简单看成顺利或失败";
     const intentText=({
       success:"你问的是能否达成目标，核心判断不是有没有机会，而是最后能不能完成关键步骤。",
@@ -181,7 +198,7 @@
   function advice(r, domain, intent, subject, custom) {
     const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
     const houseNo=Number(h.id);
-    const focus=r.raw.houseFocus || h.theme;
+    const focus=domainFocus(r,domain);
     const base = (DOMAIN_GUIDANCE[domain] || (custom
       ? "先明确这件事的目标、参与者、时间要求和成功标准；把问题拆成能核实的小步骤，不要因为它不属于常见类别就只得到笼统结论。"
       : "把目标拆成具体步骤，核实所需资源、参与者、时间和结果标准。"));
@@ -217,14 +234,15 @@
     const custom=classification.custom;
     const subject=inferSubject(q);
     const intent=classifyIntent(q);
-    const sections=(r.sections||[]).map(x=>({...x}));
-    const overview=comprehensive(r,domain,intent,subject,custom);
-    const sceneText=scene(r,domain,intent,subject);
-    const adviceText=advice(r,domain,intent,subject,custom);
-    const houseFocus=r.raw.houseFocus || r.raw.house.theme;
-    const score=Number(r.raw.score)||0;
     const customAssessment=customDomainScore(r,domain);
     const decisionScore=customAssessment.score;
+    const houseFocus=domainFocus(r,domain);
+    const narrativeR={...r,raw:{...r.raw,houseFocus}};
+    const sections=(r.sections||[]).map(x=>({...x}));
+    const overview=comprehensive(narrativeR,domain,intent,subject,custom,customAssessment);
+    const sceneText=scene(narrativeR,domain,intent,subject);
+    const adviceText=advice(narrativeR,domain,intent,subject,custom);
+    const score=decisionScore;
     const tailoredVerdict=({
       success:decisionScore>=.62?"整体条件偏有利，"+subject+"有较清楚的推进空间，但仍要完成关键步骤。":decisionScore<=-.34?"目前阻力较明显，"+subject+"短期不宜看成稳妥结果；先处理现实卡点。":"有机会，但"+subject+"的条件并不完全顺畅；成败取决于核心环节能否落实。",
       action:r.verdict,
