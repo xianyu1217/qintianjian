@@ -219,7 +219,7 @@ const sections=[
  {title:"有利条件",text:p.gift+"；"+dignityProfile.note},
  {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。"},
  {title:"时间与进展阶段",text:timing},
- {title:"实际建议",text:shortReason+" 优先核对"+h.theme+"中最具体、可核实的一项条件。"}
+ {title:"实际建议",text:shortReason+"\n\n具体落实时，先把"+h.theme+"拆成一到两个能核实的步骤，确认谁来推进、需要什么资料或条件、下一次反馈何时出现。不要只凭态度、口头说法或一时的动静作结论，重点看是否形成持续、明确的实际行动。\n\n如果事情涉及金钱、合同、工作或出行，先核实成本、责任、时间安排和可能的替代方案；如果涉及感情，则观察沟通是否双向、安排是否兑现、关系边界是否说清。等现实反馈出现后，再判断是否继续投入，不必为了追求一个确定答案而仓促决定。"}
 ];;
 return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,dignityContribution,dignityIntentWeight:intentDignityWeight,dignityDomainWeight:domainDignityWeight,houseFit:fit,dignityState,dignityProfile,dignityFlags,signRuler,actionScore:actionAssessment(p,s,h,dignityState),feelingsScore:feelingsAssessment(p,s,h),actionStyle:SIGN_ACTION[s.id].text,feelingsStyle:SIGN_FEELINGS[s.id].text,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
