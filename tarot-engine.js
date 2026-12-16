@@ -1385,7 +1385,7 @@ function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
  const parts=["围绕你问的「"+question+"」，先给出的判断是："+answer];
  const evidence=roles.map(role=>({role,items:rows.filter(x=>x.role===role)})).filter(x=>x.items.length);
- if(evidence.length)parts.push("关键牌位依据："+evidence.map(group=>group.role+"位（"+group.items.map(x=>x.position+"："+x.card).join("、")+"）").join("；")+"。这里只标明各牌负责的环节，具体解释放在对应牌位，不在总结里重复牌意。");
+ if(evidence.length)parts.push("关键牌位依据："+evidence.map(group=>group.role+"位（"+group.items.map(x=>x.position+"："+x.card).join("、")+"）").join("；")+"。这些位置共同指出事情的关键环节，最终要看结果位能否落实。");
  return parts.join("\n\n");
 }
 function draw(question,spread,selection){
