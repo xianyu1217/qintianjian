@@ -38,23 +38,48 @@
   }
 
   function inferSubject(q) {
-    let s = String(q || "").trim();
-    s = s.replace(/[？?！!。,.，、；;：:]/g, "");
-    s = s.replace(/^(请问|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
-    s = s.replace(/(会不会|能不能|可不可以|是否|能否|有没有|是不是|什么时候|几时|多久|几月份|何时|为什么|为何|怎么回事|怎么解决|如何解决|怎么处理|如何处理|怎样才能|如何才能|怎么办|值不值得|适不适合|是否合适|该不该|要不要|吗|呢|啊|呀|了|吗)$/g, "");
-    s = s.replace(/^(我这次|我现在|我以后|我的|我们这次|我们|自己|对方|他|她|我)/, "");
-    s = s.replace(/^(的|这次|这件事|这件|这份|这笔|这个|这项)/, "");
-    s = s.replace(/(能不能|能否|可不可以|会不会|能.{0,8}(得到|获得|拿到|取得|顺利|完成|解决|找到|恢复|通过|拿下|收到|提车|上线)|会.{0,8}(成功|出现|发生|落实)|顺利|成功|找回来|找回|实现|达成|完成|处理|解决|拿到|得到|取得|上线|吗|呢|啊|呀|了)$/g, "");
-    return s.trim().slice(0, 48) || "这件事";
+    let s = String(q || "").trim().replace(/[？?！!。,.，、；;：:]/g, "");
+    s = s.replace(/^(请问|麻烦问一下|我想问一下|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
+    s = s.replace(/^(我这次|我现在|我最近|我今年|我们这次|我们现在|我的|我们|我|自己|对方|他|她)/, "");
+    s = s.replace(/^(什么时候|几时|多久|几月份|何时|哪段时间|什么时间)/, "");
+    s = s.replace(/^(能不能|能否|可不可以|是否能够|是否可以|是否会|会不会|会|能|可以|是否|有没有)/, "");
+    s = s.replace(/^(顺利地|顺利|成功地|成功)/, "");
+    s = s.replace(/(什么时候|几时|多久|几月份|何时|哪段时间|什么时间).*/, "");
+    s = s.replace(/(会不会|能不能|可不可以|是否能够|是否可以|是否会|能否|是否|怎么解决|如何解决|怎么处理|如何处理|怎么改善|如何改善|怎样才能|如何才能|怎么办|怎么做|该怎么做|为什么|为何|怎么回事|值不值得|适不适合|是否合适|该不该|要不要|吗|呢|啊|呀|了).*$/, "");
+    s = s.replace(/^(这次|现在|最近|这件事|这件|这个|这项|这份|这笔|的|去|拿到|获得|得到|完成|解决|处理|找回|找到|通过|顺利)/, "");
+    s = s.replace(/(吗|呢|啊|呀|了)$/, "").trim();
+    return s.slice(0, 48) || "这件事";
   }
 
   function domainFor(q, baseDomain) {
     const found = DOMAIN_RULES.find(x => x[1].test(q));
-    // A clearly named special subject (pet, family, legal matter, project, etc.)
-    // should not be swallowed by a broad fallback such as "lost property".
     if (found) return { name: found[0], custom: true };
     if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
     return { name: "自定义事项", custom: true };
+  }
+
+  const CUSTOM_HOUSE_RANK = {
+    "证件与手续":[9,3,10,6,7,2,1,11,4,8,5,12],
+    "宠物与动物":[6,4,3,12,2,5,11,1,7,10,8,9],
+    "家庭事务":[4,7,2,3,8,5,6,1,11,10,9,12],
+    "健康与身心":[6,1,8,4,9,2,3,10,5,7,11,12],
+    "法律与纠纷":[9,7,8,10,3,2,6,11,1,4,5,12],
+    "创作与内容":[5,3,10,11,2,6,1,9,7,4,8,12],
+    "社交与活动":[11,5,3,7,10,6,1,9,2,4,8,12],
+    "搬迁与定居":[9,4,2,10,3,7,8,6,11,1,5,12],
+    "技术与项目":[6,3,10,11,2,7,1,8,9,4,5,12]
+  };
+
+  function customDomainScore(r, domain) {
+    const ranking = CUSTOM_HOUSE_RANK[domain];
+    if (!ranking) return { score:Number(r.raw.score)||0, rank:null, evidence:"" };
+    const houseId=Number(r.raw.house.id), rank=ranking.indexOf(houseId);
+    const fit=rank===0?.14:rank<=2?.07:rank<=5?-.015:rank<=8?-.075:-.12;
+    const priorRank=Number(r.raw.combinationQuality?.houseRank)||0;
+    const priorFit=priorRank===1?.14:priorRank>=2&&priorRank<=3?.07:priorRank>=4&&priorRank<=6?-.015:priorRank>=7&&priorRank<=9?-.075:priorRank>0?-.12:0;
+    const score=(Number(r.raw.score)||0)+fit-priorFit;
+    const tier=rank<=2?"核心环节":rank<=5?"辅助环节":rank<=8?"外围环节":"关联较弱";
+    return {score,rank:rank+1,tier,evidence:"按"+domain+"重新核对宫位：第"+houseId+"宫属于"+tier+"，在本题对应的宫位顺序中排第"+(rank+1)+"位。"};
   }
 
   const DOMAIN_GUIDANCE = {
@@ -197,19 +222,28 @@
     const adviceText=advice(r,domain,intent,subject,custom);
     const houseFocus=r.raw.houseFocus || r.raw.house.theme;
     const score=Number(r.raw.score)||0;
+    const customAssessment=customDomainScore(r,domain);
+    const decisionScore=customAssessment.score;
     const tailoredVerdict=({
+      success:decisionScore>=.62?"整体条件偏有利，"+subject+"有较清楚的推进空间，但仍要完成关键步骤。":decisionScore<=-.34?"目前阻力较明显，"+subject+"短期不宜看成稳妥结果；先处理现实卡点。":"有机会，但"+subject+"的条件并不完全顺畅；成败取决于核心环节能否落实。",
+      action:r.verdict,
+      feelings:r.verdict,
+      timing:"时间上先看"+houseFocus+"何时出现启动信号，再看是否进入持续推进；最终落实通常晚于最初动静，不能把象征节奏当成保证日期。",
+      suitability:decisionScore>=1.12?"整体较值得考虑"+subject+"，但仍要核实成本与长期责任。":decisionScore<=-.22?"目前不建议急着决定"+subject+"，现实成本或后续压力需要先处理。":"并非完全不合适"+subject+"，但应先核实条件，适合谨慎推进。",
+      why:"目前最值得优先排查的是"+houseFocus+"；"+r.raw.planet.shadow+"与"+r.raw.sign.risk+"可能让事情卡在这一环节，但这只是排查方向，不是已证实的现实原因。",
       howto:"先从"+houseFocus+"这个最具体的环节入手，采取小步验证、逐项推进的方式；不要一开始就把所有问题混在一起处理。",
       comparison:score>=.35?"当前骰面更支持先选择条件清楚、能持续落实的一边；比较时仍要核对两边的成本和长期责任。":score<=-.2?"目前不宜急着在两个选项中拍板，先补齐信息并排除明显风险，再作决定。":"两边暂时各有利弊，当前骰面不足以直接替你定胜负；应以实际成本、可执行性和长期结果作最后比较。",
       where:"地点只能给出场景方向：优先围绕"+r.raw.house.theme+"所代表的环境或环节排查，不能把骰面当成精确地址。",
       who:"目前更适合判断关键人物的角色：重点留意掌握"+houseFocus+"资源、信息或决定权的人，不能仅凭骰面认定具体身份。",
       identification:"这件事目前更突出的是"+r.raw.planet.drive+"，并通过"+r.raw.sign.style+"表现；还需要结合现实信息确认具体性质。",
-      status:score>=.35?"当前状态偏向有进展，已经具备一定推动条件，但仍要确认关键环节是否真正完成。":score<=-.2?"当前状态偏受阻，事情可能停在条件不足、沟通不畅或现实安排未落实的阶段。":"当前处于有动静但尚未完全明朗的阶段，既有推进因素，也有需要核实的部分。"
+      status:decisionScore>=.35?"当前状态偏向有进展，"+subject+"已经具备一定推动条件，但仍要确认关键环节是否真正完成。":decisionScore<=-.2?"当前状态偏受阻，"+subject+"可能停在条件不足、沟通不畅或现实安排未落实的阶段。":"当前处于有动静但尚未完全明朗的阶段，既有推进因素，也有需要核实的部分。",
+      development:"后续要看"+houseFocus+"能否从准备或意向转成实际动作；如果这一环节持续没有变化，其他外围信号也难以单独推动结果。"
     })[intent] || r.verdict;
     const finalVerdict=tailoredVerdict;
     const removeTitles=new Set(["现实情景推演","实际建议","师傅给你的建议","综合解读"]);
     const kept=sections.filter(x=>!removeTitles.has(x.title));
     const insertAt=Math.max(1,kept.findIndex(x=>x.title==="宫位证据与判断边界"));
-    kept.splice(insertAt,0,{title:"综合解读",text:overview});
+    kept.splice(insertAt,0,{title:"综合解读",text:overview+(customAssessment.evidence?"\n\n"+customAssessment.evidence:"")});
     kept.splice(Math.min(insertAt+2,kept.length),0,{title:"现实情景推演",text:sceneText});
     kept.push({title:"师傅给你的建议",text:adviceText});
     return {
@@ -220,7 +254,7 @@
         where:"地点线索",who:"人物线索",identification:"性质判断",status:"当前状态",development:"后续发展"
       })[intent] || "后续发展",
       sections:kept,
-      raw:{...r.raw,questionDomain:domain,questionIntent:intent,customQuestion:custom,customSubject:custom?subject:null,houseFocus:r.raw.houseFocus||r.raw.house.theme}
+      raw:{...r.raw,score:customAssessment.score,questionDomain:domain,questionIntent:intent,customQuestion:custom,customSubject:custom?subject:null,customDomainAssessment:customAssessment,houseFocus:r.raw.houseFocus||r.raw.house.theme}
     };
   }
 
