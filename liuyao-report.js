@@ -223,7 +223,7 @@ const LIUYAO_REPORT = (() => {
       else plainConclusion.push("用神本身没有发动，事情的核心暂时没有显示出主动变化；更要看其他动爻、月日和外部条件怎样影响它。静爻不代表现实绝对不动。");
     }
     if (movers.length) plainConclusion.push("另外，卦中有动爻直接对用神形成五行作用：" + movers.map(x => POS[x.movingPosition-1] + "的" + x.relative + x.branch + x.label).join("；") + "。这表示变化力量会影响事情核心，需重点观察。");
-    else if (movingEffects.length) plainConclusion.push("卦里虽有动爻，但当前规则没有识别到它们对用神的直接五行生克；它们仍可能通过合冲、变爻或其他结构起作用，不能简单当作无关。");
+    else if (movingEffects.length) plainConclusion.push("卦里虽有动爻，但没有直接生扶或克制核心用神；它们仍可能通过合冲或变爻产生间接影响，不能简单视为无关。");
     plainConclusion.push("这份卦更适合当作趋势与问题结构的参考：先找出真正的关键因素，再看支持和阻碍分别来自哪里，最后结合现实行动验证，不要把卦象当成不可改变的定局。");
     const termExplanations = [
       ["用神","这次占问里最能代表目标、对象或核心结果的那一爻。"],
@@ -738,30 +738,30 @@ const LIUYAO_REPORT = (() => {
     const consultationNarrative = (() => {
       const paragraphs = [];
       const asked = (question||"").trim() ? "你问的是「"+(question||"").trim()+"」。" : "这次没有填写具体占问。";
-      paragraphs.push(asked + directAnswer + "以下只解释与这个结论直接相关的用神、世应和动变证据，不重复逐条讲术语。");
+      paragraphs.push(asked + directAnswer + "下面结合关键爻位、双方关系和卦中变化，说明这个结论是怎样体现出来的。");
       if (targetDetails.length === 1) {
         const x = targetDetails[0];
         paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+selectedUseGodReason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));
       } else if (hidden.length) {
-        paragraphs.push("本次所取"+target+"没有在主卦六爻中明现，系统在伏神中找到对应线索。伏藏的含义是事情关键因素不在明面，并不等于事情必然无望；必须继续核对飞神是否压制、伏神是否得月日扶助，以及有无动爻引拔。");
+        paragraphs.push("本次所取"+target+"没有在主卦六爻中明现，而是藏在伏神之下。事情的关键条件目前不够明朗，仍要看压在上面的爻是否形成阻碍，以及后续有没有力量把这条线索带出来。");
       } else if (multiTarget) {
-        paragraphs.push("主卦中出现多个"+target+"候选，分别落在"+targetDetails.map(x=>POS[x.position-1]+" "+x.gan+x.branch+"（"+x.tendency+"）").join("；")+"。这些候选不能简单相加或平均。需要结合你问的具体对象/目标，判断哪一爻真正对应所问之事，因此本次结论保留条件。");
+        paragraphs.push("主卦中出现多个"+target+"候选，分别落在"+targetDetails.map(x=>POS[x.position-1]+" "+x.gan+x.branch+"（"+x.tendency+"）").join("；")+"。这些爻都可能与所问之事有关，但代表的侧重点不同，不能把它们当成同一个信号。结合你问的具体对象和事情，现阶段仍需保留一定条件。");
       } else {
         paragraphs.push("目前未能在主卦或伏神中落实可靠的专用用神，所以不宜仅凭世爻或卦名强行断成败。");
       }
       if (narrativeMovers.length) {
-        paragraphs.push("变化方面，真正值得优先看的不是“有几个动爻”，而是动爻与用神之间的作用方向。本卦识别到："+narrativeMovers.map(x=>POS[x.position-1]+" "+x.branch+" "+x.label).join("；")+"。这些作用需要与动爻自身旺衰、变爻回头生克及空破合冲合看，不能把动爻数量直接等同于吉凶强弱。");
+        paragraphs.push("变化方面，关键在于动爻究竟是在帮事情推进，还是给核心环节增加压力。本卦中，"+narrativeMovers.map(x=>POS[x.position-1]+" "+x.branch+" "+x.label).join("；")+"。这些作用需要与动爻自身旺衰、变爻回头生克及空破合冲合看，不能把动爻数量直接等同于吉凶强弱。");
       } else if (movingEffects.length) {
-        paragraphs.push("本卦虽有动爻，但当前规则没有识别到动爻对用神的直接五行生克。这不代表动爻一定无关，还要看它们是否通过地支合冲、间接生克或变爻结构影响事情。");
+        paragraphs.push("卦中虽然有动爻，但它们没有直接生扶或克制代表这件事的核心爻。它们仍可能通过地支合冲或变爻带来间接影响，所以不能完全忽略。");
       } else {
         paragraphs.push("本卦六爻皆静，表示盘面没有动爻直接展示变化路径。此时判断重点放在用神自身旺衰、世应关系以及月日对关键爻的作用；静卦不等于现实中一定没有变化。");
       }
       if (resultAssessment.divergences.length) {
         paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。因此即使有某些支持条件，也不能忽略另一面的阻力；本报告以用神状态和直接作用证据综合取向，而不是只挑有利信息。");
       } else {
-        paragraphs.push("目前没有识别到特别突出的正反证据冲突，但这只代表现有字段未显示明显矛盾，不代表所有传统断卦因素都已覆盖。");
+        paragraphs.push("目前盘面没有出现特别突出的正反冲突，整体信号相对集中；不过，现实中仍可能有尚未显现的因素影响结果。");
       }
-      paragraphs.push("本类事项还需要按专门取象核对："+domainAnalysis.focus);
+      paragraphs.push("这类事情还要结合现实中的具体情况来看，重点是："+domainAnalysis.focus);
       paragraphs.push("落到现实层面，建议把卦象当作观察趋势的辅助：先确认目标、条件和关键环节，再根据实际反馈调整行动。"+(questionKind==="health" ? "健康问题尤其不能依据卦象判断诊断、用药或是否需要治疗，请以医生检查和专业意见为准。" : "如果现实条件发生变化，事情结果也可能随之改变；卦象不是不可更改的定局。"));
       return paragraphs;
     })();
