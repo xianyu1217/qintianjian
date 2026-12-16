@@ -1134,7 +1134,7 @@ assert.equal(investmentGrandTableau.intent,"success");
 assert.match(investmentGrandTableau.crossEvidenceNarrative,/投资交易的关键环节/);
 assert.doesNotMatch(investmentGrandTableau.crossEvidenceNarrative,/关系宫位|心宫|戒指宫/);
 const workGrandTableau=L.interpret({question:"招聘方会录用我吗？",spread:"grand_tableau",cards:allThirtySixCards});
-assert.match(workGrandTableau.crossEvidenceNarrative,/工作领域的关键环节/);
+assert.match(workGrandTableau.crossEvidenceNarrative,/工作的关键环节/);
 assert.doesNotMatch(workGrandTableau.counterpartInterpretation,/双方互动距离无法判断|不能单独断定感情深浅/);
 assert.match(workGrandTableau.counterpartInterpretation,/不套用恋爱双方距离/);
 assert.match(workGrandTableau.personInterpretation,/未指定问卜者代表牌/);
