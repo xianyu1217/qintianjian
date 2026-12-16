@@ -52,7 +52,7 @@ assert.match(ex.conclusion, /主动|联系|回应/);
 
 
 // Implied counterpart subject: “会主动联系我吗” must be treated as an action question, not a generic yes/no outcome.
-const impliedAction = tarot.draw("近期会主动联系我吗？", "contact", [
+const impliedAction = tarot.draw("近期会主动联系我吗？", "love", [
   {cardId:"M0",reversed:false},{cardId:"M6",reversed:false},{cardId:"M2",reversed:false},{cardId:"M3",reversed:false},{cardId:"M4",reversed:false}
 ]);
 assert.match(impliedAction.conclusion,/主动|联系|行动/);
