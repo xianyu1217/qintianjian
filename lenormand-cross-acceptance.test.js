@@ -976,7 +976,8 @@ for (const item of evidenceAudit.weightedPhysicalEvidenceLedger) {
     "overlapping structures must retain only the highest evidence weight for the same physical card");
 }
 assert.match(evidenceBase.crossEvidenceNarrative,/人物行列线索/);
-assert.match(evidenceBase.summary,/同一实体牌只保留最高一档权重/);
+assert.doesNotMatch(evidenceBase.summary,/权重|去重后|最高一档|证据分配/,"internal evidence scoring must remain in audit data, not the reader-facing summary");
+assert.ok(evidenceAudit.weightedPhysicalEvidenceLedger.length>0,"internal evidence audit remains available to the engine");
 assert.equal(evidenceAudit.channelAudit.length,5,
   "the audit must keep house, local, mirror, knight and row/column channels distinct");
 
