@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary{border-radius:7px;padding
 <section id="result" class="panel result" aria-live="polite"></section>
 <section class="panel"><h2 style="font-size:16px;color:var(--gold2);font-weight:400">最近的占断记录</h2><div id="history"><p class="notice">记录保存在当前设备浏览器中。</p></div></section>
 <p class="notice">本模块使用独立占星骰子规则，不套用塔罗正逆位或雷诺曼牌阵逻辑。占星骰子提供象征性分析与思考线索，不替代现实核验和专业决策。</p></main>
-<script src="../astro-dice-engine.js"></script><script src="../astro-dice-enhancements.js"></script><script src="../astro-dice-quality.js"></script><script>
+<script src="../astro-dice-engine.js"></script><script src="../astro-dice-enhancements.js"></script><script src="../astro-dice-quality.js"></script><script src="../astro-dice-narrative.js"></script><script>
 const E=window.ASTRO_DICE_ENGINE,$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function fill(id,list,first){$(id).innerHTML=list.map((x,i)=>'<option value="'+x.id+'" '+(i===0?'selected':'')+'>'+x.name+'</option>').join("");}
 fill("planet",E.PLANETS);fill("sign",E.SIGNS);fill("house",E.HOUSES);
