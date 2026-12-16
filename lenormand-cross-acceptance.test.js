@@ -228,7 +228,7 @@ assert.equal(houseSpecificLove.houseQuestionReport.length, 36);
 assert.equal(houseSpecificLove.positions.length, 36);
 assert.ok(houseSpecificLove.positions.every(p => p.reading.length > 90 && p.domainRole && Array.isArray(p.neighbors)));
 assert.equal(houseSpecificLove.eventChain.length, 4);
-assert.ok(houseSpecificLove.eventChainNarrative.includes("事件链推演"));
+assert.ok(houseSpecificLove.eventChainNarrative.includes("事情的发展脉络"));
 assert.ok(houseSpecificLove.scenario.includes("事件链推演"));
 assert.ok(houseSpecificLove.houseQuestionReport.every(h => h.domainRole && !h.domainRole.includes("外围背景与相关条件")), "all 36 houses must receive a domain-specific role, not a generic fallback");
 assert.ok(houseSpecificLove.houseQuestionReport.some(h => h.house === 25 && h.reading.includes("关系定位和承诺")));
