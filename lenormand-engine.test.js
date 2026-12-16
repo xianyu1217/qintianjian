@@ -4,6 +4,8 @@ const inlineScripts=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x
 assert.equal(inlineScripts.length,1,"Lenormand page must have one inline application script");
 new vm.Script(inlineScripts[0],{filename:"lenormand/index.html"});
 assert.equal(L.cards.length,36);assert.equal(Object.keys(L.spreadDefinitions).length,22);assert.equal(L.detectDomain("我12月能买到车吗？"),"car");assert.equal(L.detectDomain("考试能通过吗？"),"exam");assert.equal(L.detectDomain("她会主动联系我吗？"),"love");
+assert.equal(L.detectDomain("走失的猫还能找回来吗？"),"petlost");
+assert.equal(L.detectDomain("我家猫最近身体状态怎么样？"),"general","ordinary pet-care questions must not be misclassified as lost-pet searches");
 const r=L.interpret({question:"我能顺利通过考试吗？",spread:"three",cards:[26,31,33]});assert.equal(r.domain,"考试");assert.equal(r.cards.length,3);assert.ok(r.pairReadings.length>=3);assert.match(r.answer,/考试|成绩|知识/);
 assert.ok(!r.positions[0].reading.includes("牌意深层"),"position report must omit standalone card meaning");
 assert.ok(r.cards[0].core.includes("建设性一面")&&r.cards[0].core.includes("需要防的是"),"card summary must retain balanced deep meaning");
