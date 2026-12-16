@@ -76,6 +76,15 @@ assert.equal(new Set(intentCases.map(x=>x.scenario)).size,4);
 // A/B option comparison must keep each option's condition and outcome separate.
 assert.match(reports.decision.answer,/A方案/);
 assert.match(reports.decision.answer,/B方案/);
+assert.match(reports.decision.answer,/B方案/);
+// Reversing the two option pairs must reverse the comparative preference, not keep favoring slot A.
+const decisionA=L.interpret({question:"A和B哪个更适合我？",spread:"decision",cards:[31,33,36,8,15]});
+const decisionB=L.interpret({question:"A和B哪个更适合我？",spread:"decision",cards:[36,8,31,33,15]});
+assert.equal(decisionA.spreadAnalysis.structural.crossPosition.decisionOptions.preferred,"A");
+assert.equal(decisionB.spreadAnalysis.structural.crossPosition.decisionOptions.preferred,"B");
+assert.match(decisionA.answer,/A方案/);
+assert.match(decisionB.answer,/B方案/);
+
 
 // Grand Tableau intent must not be buried under a generic love/work summary.
 const gt=L.interpret({question:"对方是否有第三者？",spread:"grand_tableau",domain:"love",querent:"女人",cards:cases.grand_tableau[2]});
