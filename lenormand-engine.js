@@ -3561,11 +3561,14 @@ function conciseLenormandText(value,maxSentences=2,maxChars=220){
 function concisePositionAnswer(c,d,label,spread,index,q,personRole){
  const focused=questionFocusedPosition(c,d,label,spread,index,q,personRole);
  const scene=positionSceneExpansion(c,d,label,spread,index,q);
+ const role=positionRole(label,spread,index);
+ const verification=d==="money"&&role==="collection"?"核对银行流水、实际到账记录或付款截图。":d==="work"&&(role==="outcome"||role==="contract")?"以书面通知、录用邮件或正式工作文件确认。":d==="exam"&&role==="outcome"?"以正式成绩单、录取通知或考试结果核实。":"";
  const parts=[
   conciseLenormandText(cardInPosition(c,d,label,spread,index,q,personRole),1,160),
   conciseLenormandText(focused,2,190),
   conciseLenormandText(scene,2,190),
-  domainCardEvent(c,d)
+  domainCardEvent(c,d),
+  verification
  ].filter(Boolean);
  return parts.join(" ");
 }
