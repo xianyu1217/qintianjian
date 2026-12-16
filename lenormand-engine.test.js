@@ -1139,7 +1139,7 @@ assert.doesNotMatch(workGrandTableau.counterpartInterpretation,/双方互动距�
 assert.match(workGrandTableau.counterpartInterpretation,/不套用恋爱双方距离/);
 assert.match(workGrandTableau.personInterpretation,/未指定问卜者代表牌/);
 const moneyGrandTableau=L.interpret({question:"客户会付款吗？",spread:"grand_tableau",cards:allThirtySixCards});
-assert.match(moneyGrandTableau.crossEvidenceNarrative,/财运领域关键宫位/);
+assert.match(moneyGrandTableau.crossEvidenceNarrative,/财运的关键环节/);
 assert.doesNotMatch(moneyGrandTableau.crossEvidenceNarrative,/关系宫位|心宫|戒指宫/);
 assert.doesNotMatch(moneyGrandTableau.counterpartInterpretation,/双方互动距离无法判断|不能单独断定感情深浅/);
 assert.match(moneyGrandTableau.intentConclusion,/客户／交易对手/);
