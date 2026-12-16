@@ -3125,7 +3125,7 @@ function legacyPositionConsultationText(c,d,label,spread,index){
  if(role==="evidence")return "这里提供的是"+note+"的核验方向；没有现实证据前，不宜据此认定事实。";
  return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
-function consultationAdvice(d,intent,spread){
+function consultationAdviceBase(d,intent,spread){
  if(spread==="romance")return "不要只等着桃花自己出现。把社交范围打开，接受朋友介绍或活动邀约；如果有人先通过消息接近，先自然聊天、约一次轻松见面，观察对方是否持续主动。牌面提示对象或机会尚有未明之处，先了解对方的感情状态、现实责任和相处方式，不要因为一开始热情就急着投入。";
  if(intent==="action")return d==="love"?"别替对方补足没有发生的行动。给对方留出回应空间，观察是否主动发起联系、提出见面并持续兑现。":"把下一步落实为可核对的动作和时间点，不要只凭口头表示判断事情已经推进。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
@@ -3140,6 +3140,17 @@ function consultationAdvice(d,intent,spread){
  if(d==="travel")return "再次确认交通、住宿、证件和预订信息，并准备延误或改期方案。";
  if(d==="lost"||d==="petlost")return "按牌面提示的环境逐项实地排查，并询问可能接触过物品／宠物的人；把搜索范围建立在最后出现地点上。";
  return "先处理报告中指出的关键阻碍，再推进最有把握的一步；每一步都以实际反馈核实，不要把可能性当成已经发生。";
+}
+function consultationAdvice(d,intent,spread,analysis){
+ const base=consultationAdviceBase(d,intent,spread),evidence=analysis?.positionEvidence||[];
+ const action=evidence.filter(x=>x.role==="action").slice(0,2),risks=evidence.filter(x=>x.role==="risk"&&x.value<0).slice(0,2),support=evidence.filter(x=>["support","opportunity"].includes(x.role)&&x.value>0).slice(0,2);
+ const cite=items=>items.map(x=>"「"+x.position+"」的"+x.card).join("、");
+ const proof=action.length?"本次需要重点观察的行动位置是"+cite(action)+"；":"若牌阵没有专门的行动位，就不要把建议牌或机会牌当成对方已经行动；";
+ const risk=risks.length?"当前应优先处理"+cite(risks)+"所对应的现实卡点。":"目前没有足够集中的阻碍证据，不必自行假设一定存在隐藏问题。";
+ const help=support.length?"可先利用"+cite(support)+"所代表的现实条件打开局面。":"先从自己能够核实和推动的环节入手。";
+ const intentGuide=intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以最后的结果位置作为判断落点；前面有机会不等于事情已经完成。":intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
+ const domainGuide=d==="car"?"购车时先独立核验车况、事故维修记录、里程、权属、贷款总成本、保险税费和过户条件；报价与承诺尽量留书面记录，未核实前不急着付不可退定金。":d==="home"?"房产事项要核对产权或出租资格、房屋状况、合同责任、贷款与税费、维修义务及交接日期；不要把口头承诺当成正式保障。":d==="money"||d==="investment"?"财务事项先算清本金、费用、现金流、流动性和最大可承受损失，设定投入上限及退出条件；不因短期信号或沉没成本继续追加。":d==="work"?"工作事项要确认岗位职责、薪酬、资源、审批人和下一次反馈时间；正式录用、合作或付款以书面文件为准。":d==="exam"?"考试事项用限时模拟、错题和阶段成绩检验真实水平，把时间优先分配给最薄弱环节，并留出复盘时间。":d==="travel"?"出行前复核交通、住宿、证件、预订和目的地要求，预留衔接时间并准备改期方案；安全信息以官方通知为准。":"把关键沟通、约定、费用和时间节点记录下来；出现新信息时及时调整，不要为了维持原先判断而忽略现实变化。";
+ return [base,proof+help+risk,intentGuide,domainGuide].join("\\n\\n");
 }
 function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
  const impact=i=>cs[i]?cardImpact(cs[i],d).value:0;
@@ -3470,7 +3481,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
  const scenario=analysis.intent==="why"&&["three","five","seven"].includes(spread)
   ?"原因脉络："+cs.map((c,i)=>"第"+(i+1)+"位「"+positionLabel(spread,i,d)+"」由"+c.name+"体现，重点是"+consultationCardMeaning(c,d,positionLabel(spread,i,d),spread,i)).join("；")+"。这部分是在解释当前状态如何形成，不是把最后一张牌当成未来必然发生的事。"
   :(analysis.scenario||"");
- return {direct,evidence:why.map(line=>line).join("\n"),advice:consultationAdvice(d,analysis.intent,spread),scenario};
+ return {direct,evidence:why.map(line=>line).join("\n"),advice:consultationAdvice(d,analysis.intent,spread,analysis),scenario};
 }
 
 function classifyPersonRole(card,context={}) {
