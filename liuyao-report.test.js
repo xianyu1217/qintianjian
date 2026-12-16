@@ -111,6 +111,15 @@ assert.equal(petLost.useGod,"子孙");
 assert.match(petLost.useGodReason,/宠物寻回/);
 assert.match(petLost.domainAnalysis.focus,/熟悉环境|活动范围/);
 assert.ok(petLost.directAnswer.length>10);
+
+for (const animal of ["乌龟","金鱼","刺猬","龙猫"]) {
+  const lostAnimal=REPORT.analyze({...input,question:`我家的${animal}走丢了还能找回来吗？`,gender:"女"});
+  assert.equal(lostAnimal.domainAnalysis.kind,"lost",animal+" loss must be classified as pet recovery");
+  assert.equal(lostAnimal.domainAnalysis.subtype,"pet",animal+" loss must use pet-loss subtype");
+  assert.equal(lostAnimal.useGod,"子孙",animal+" loss must use 子孙");
+  assert.match(lostAnimal.useGodReason,/宠物寻回/);
+}
+
 assert.ok(input.question.length>0);
 assert.ok(REPORT.analyze({...input,question:"这次考试能通过吗"}).readable.detail.length>20,
   "plain reading must preserve the complete multi-sentence evidence explanation rather than truncate after the first sentence");
