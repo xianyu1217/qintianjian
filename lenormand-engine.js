@@ -986,7 +986,8 @@ function tableau(cs,d,opts){
  const rowColumnOverlap=crossPhysicalEvidenceLedger.filter(x=>x.channels.includes("人物行列")&&x.channels.length>1).map(x=>x.position);
  const crossEvidenceNarrative="交叉核验："+(d==="love"?"感情关系宫位":domains[d][0]+"领域关键宫位")+"中出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"没有集中信号")+"；人物镜像呼应"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士跳位呼应"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；人物行列线索"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无")+
  "（独立牌位"+(rowColumnUnique.map(pos=>pos+"位").join("、")||"无")+"；与其他结构重叠"+(rowColumnOverlap.map(pos=>pos+"位").join("、")||"无")+"）"+
- "。 const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
+ ";
+ const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
  const targetCards=relatedPersonPoint?around(relatedPersonPoint)||[]:[];
  const counterpartProfile=(()=>{
   if(d!=="love")return relatedPersonPoint?{role:namedRoleHint||"unknown",person:relatedPersonLabel,signals:targetCards.map(x=>x.card),temperament:"此处只记录与本问题相关人物周围的现实线索，不推断恋爱性格、情感态度或相识方式。",meeting:"不适用（非感情问题）"}:null;
