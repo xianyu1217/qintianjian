@@ -179,7 +179,8 @@
       ? "因为这是非预设类别的问题，建议不要套用其他领域的固定处理方式。围绕“"+subject+"”确认：你希望得到什么结果、谁能影响结果、目前缺少什么条件、怎样才算真正完成。"
       : "本题尤其要盯住“"+focus+"”，因为它是骰面落到现实中的主要环节。";
     const caution = "骰面显示的推进方式偏向"+s.style+"；尽量发挥"+p.gift+"，同时防止"+p.shadow+"和"+s.risk+"。";
-    return [tailored,base,house,intentAdvice,caution].join("\n\n");
+    const execution = "落地顺序：第一步，把目前已经确认的事实和仍然未知的部分分开；第二步，围绕“"+focus+"”找出最影响结果的一项条件，主动核实它；第三步，根据核实结果决定继续推进、补充准备还是暂缓。每一步都尽量留下可检查的结果，不要只凭感觉判断事情有无进展。";
+    return [tailored,base,house,intentAdvice,caution,execution].join("\n\n");
   }
 
   function interpret(input) {
