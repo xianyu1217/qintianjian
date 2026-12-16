@@ -1046,8 +1046,11 @@ assert.equal(
  actionBaseAudit.blockEvidenceLedger.length,
  "action blocker ledger must not duplicate physical positions"
 );
-assert.match(actionBaseAudit.text,/支持线索：.*阻碍线索：.*净差/,
- "action conclusion must name the supporting and blocking card evidence");
+assert.match(actionBaseAudit.text,/支持行动的线索包括：.*需要留意的阻碍包括:/,
+  "action conclusion must name the supporting and blocking card evidence");
+assert.doesNotMatch(actionBaseAudit.text,/净差|权重|\\d+分/,
+  "internal scoring values must not appear in the reader-facing action conclusion");
+assert.equal(typeof actionBaseAudit.evidenceWeightScore,"number","numeric scoring remains available in internal audit data");
 
 // Swap two cards that alter the person's row/column evidence. The report must
 // update the evidence details and weights, not merely change a generic label.
