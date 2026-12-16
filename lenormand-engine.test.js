@@ -930,7 +930,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(workManager.personIdentities.find(x=>x.cardId===28).role,"work_handler");
  assert.match(page,/28／29人物身份识别/,"Grand Tableau person identity details must be visible in the browser report");
  assert.match(page,/两张人物牌的相对位置与互动边界/,"person-pair geometry must be visible in the browser report");
- assert.match(page,/第三者证据独立性核验/,"third-party evidence audit must be visible in the browser report");
+ assert.ok(!page.includes("第三者证据独立性核验"),"internal third-party evidence audit wording must stay hidden from the reader");
  assert.match(page,/人物身份细项/,"copied plain-text report must include the person identity details");
  // v0.9.88: core-house weighting must follow the asked domain, not a global list of unrelated houses.
  const fixedBoard=Array.from({length:36},(_,i)=>i+1);
