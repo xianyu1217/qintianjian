@@ -97,6 +97,9 @@ assert.equal(L.questionIntent(romanceQuestion,"romance"),"success");
 assert.equal(L.questionIntent(romanceQuestion,"five"),"general");
 const romanceReport=L.interpret({spread:"romance",question:romanceQuestion,domain:"love",cards:[29,9,20,28,12,21,25],querent:"女人"});
 assert.equal(romanceReport.intent,"success");
+const romanceAction=L.interpret({spread:"romance",question:"桃花会主动联系我吗？",domain:"love",cards:[29,9,20,28,12,21,25],querent:"女人"});
+assert.equal(romanceAction.intent,"action","explicit action intent must outrank the romance spread default");
+
 assert.match(romanceReport.answer,/遇到人|桃花|恋爱/);
 assert.equal(romanceReport.positions[0].personRole.role,"querent");
 assert.equal(romanceReport.positions[3].personRole.role,"future_love_object");
