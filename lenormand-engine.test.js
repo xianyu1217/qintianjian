@@ -1131,7 +1131,7 @@ assert.equal(L.questionIntent("这笔投资能赚钱吗？"),"success");
 const investmentGrandTableau=L.interpret({question:"这笔投资能赚钱吗？",spread:"grand_tableau",cards:allThirtySixCards});
 assert.equal(investmentGrandTableau.domain,"投资交易");
 assert.equal(investmentGrandTableau.intent,"success");
-assert.match(investmentGrandTableau.crossEvidenceNarrative,/投资交易关键宫位/);
+assert.match(investmentGrandTableau.crossEvidenceNarrative,/投资交易领域关键宫位/);
 assert.doesNotMatch(investmentGrandTableau.crossEvidenceNarrative,/关系宫位|心宫|戒指宫/);
 const workGrandTableau=L.interpret({question:"招聘方会录用我吗？",spread:"grand_tableau",cards:allThirtySixCards});
 assert.match(workGrandTableau.crossEvidenceNarrative,/工作领域关键宫位/);
