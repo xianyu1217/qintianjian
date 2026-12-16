@@ -157,7 +157,7 @@ assert.ok(tableauLove.crossEvidence);
 assert.ok(tableauLove.crossEvidence.personAxes.length > 0);
 assert.ok(Array.isArray(tableauLove.crossEvidence.relevantHouses));
 assert.ok(tableauLove.crossEvidenceNarrative.includes("镜像"));
-assert.ok(tableauLove.scenario.includes("交叉核验"));
+assert.ok(tableauLove.scenario.includes("从牌面看"));
 assert.ok(tableauLove.summary.includes("骑士跳位"));
 const tableauAction = L.interpret({
   question: "对方会主动联系我吗？",
