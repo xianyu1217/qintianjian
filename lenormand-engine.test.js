@@ -932,7 +932,7 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.match(page,/两张人物牌的相对位置与互动边界/,"person-pair geometry must be visible in the browser report");
  assert.ok(!page.includes("第三者证据独立性核验"),"internal third-party evidence audit wording must stay hidden from the reader");
  assert.match(page,/人物身份细项/,"copied plain-text report must include the person identity details");
- assert.match(page,/第三者证据独立性核验/,"third-party evidence must be presented in plain reader-facing language");
+ assert.ok(!page.includes("第三者证据独立性核验")&&!page.includes("intentEvidenceAudit"),"internal third-party audit details must not be exposed in browser report");
  // v0.9.88: core-house weighting must follow the asked domain, not a global list of unrelated houses.
  const fixedBoard=Array.from({length:36},(_,i)=>i+1);
  const carBoard=L.interpret({question:"我12月份能买到车吗？",querent:"女人",spread:"grand_tableau",cards:fixedBoard});
