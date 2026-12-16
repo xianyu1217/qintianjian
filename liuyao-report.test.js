@@ -95,6 +95,10 @@ assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"recon
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
 assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
 assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
+const dogLost=REPORT.analyze({...input,question:"我家狗走丢了还能找回来吗？",gender:"女"});
+assert.equal(dogLost.domainAnalysis.kind,"lost","dog loss must be classified as pet recovery");
+assert.equal(dogLost.domainAnalysis.subtype,"pet");
+assert.equal(dogLost.useGod,"子孙","lost dog must use 子孙 rather than generic lost-item use god");
 const petLost=REPORT.analyze({...input,question:"走失的猫还能找回来吗？",gender:"女"});
 assert.equal(petLost.domainAnalysis.kind,"lost");
 assert.equal(petLost.domainAnalysis.subtype,"pet");
