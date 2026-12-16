@@ -3562,7 +3562,7 @@ function concisePositionAnswer(c,d,label,spread,index,q,personRole){
  const focused=questionFocusedPosition(c,d,label,spread,index,q,personRole);
  const scene=positionSceneExpansion(c,d,label,spread,index,q);
  const parts=[
-  ...(spread==="decision"?[conciseLenormandText(cardInPosition(c,d,label,spread,index,q,personRole),1,160)]:[]),
+  conciseLenormandText(cardInPosition(c,d,label,spread,index,q,personRole),1,160),
   conciseLenormandText(focused,2,190),
   conciseLenormandText(scene,2,190),
   domainCardEvent(c,d)
