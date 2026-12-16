@@ -82,6 +82,8 @@ assert.ok(personalitySlot&&/温柔|理性|内敛|热情|稳重|成熟|开朗|独
 assert.equal(tarot.classify("我什么时候能买到车？"),"car");
 assert.equal(tarot.classify("买房交易能落实吗？"),"home");
 assert.equal(tarot.classify("这笔投资能赚钱吗？"),"investment");
+assert.equal(tarot.classify("我和同事的关系最近怎么样？"),"work","workplace relationship wording must stay in work domain");
+assert.equal(tarot.classify("我和家人的关系最近怎么样？"),"family","family relationship wording must stay in family domain");
 const carDomain=tarot.draw("我什么时候能买到车？","one",[{cardId:"M0",reversed:false}]);
 const homeDomain=tarot.draw("买房交易能落实吗？","one",[{cardId:"M0",reversed:false}]);
 const investmentDomain=tarot.draw("这笔投资能赚钱吗？","one",[{cardId:"M0",reversed:false}]);
