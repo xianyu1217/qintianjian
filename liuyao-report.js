@@ -224,7 +224,7 @@ const LIUYAO_REPORT = (() => {
     }
     if (movers.length) plainConclusion.push("另外，卦中有动爻直接对用神形成五行作用：" + movers.map(x => POS[x.movingPosition-1] + "的" + x.relative + x.branch + x.label).join("；") + "。这表示变化力量会影响事情核心，需重点观察。");
     else if (movingEffects.length) plainConclusion.push("卦里虽有动爻，但没有直接生扶或克制核心用神；它们仍可能通过合冲或变爻产生间接影响，不能简单视为无关。");
-    plainConclusion.push("这份卦更适合当作趋势与问题结构的参考：先找出真正的关键因素，再看支持和阻碍分别来自哪里，最后结合现实行动验证，不要把卦象当成不可改变的定局。");
+    plainConclusion.push("这份卦显示的是目前的趋势与主要影响因素。后续仍要看现实条件是否变化、关键阻碍能否缓解；卦象不是不可改变的定局。");
     const termExplanations = [
       ["用神","这次占问里最能代表目标、对象或核心结果的那一爻。"],
       ["原神","五行上能生助用神的力量，可以理解为资源、帮助或补给线索。"],
@@ -719,7 +719,7 @@ const LIUYAO_REPORT = (() => {
     const ordinaryReading = [directAnswer,
       resultAssessment.basis.length ? "这样判断的原因是："+resultAssessment.basis.join("；")+"。" : "",
       resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
-      "综合来看，可能性等级为："+likelihood+"。这不是统计学概率百分比，而是按本卦用神、旺衰、空破和动变证据给出的方向判断。"
+      "综合来看，可能性等级为："+likelihood+"。这是对当前趋势的判断，不代表现实结果已经确定。"
     ].filter(Boolean);
     const narrativeMovers=[];
     targetDetails.forEach(t=>movingEffects.forEach(m=>{
