@@ -984,7 +984,7 @@ function tableau(cs,d,opts){
  const rowColumnUnique=rowColumnChannel?.uniquePositions||[];
  const rowColumnSeen=rowColumnChannel?.physicalPositions||[];
  const rowColumnOverlap=crossPhysicalEvidenceLedger.filter(x=>x.channels.includes("人物行列")&&x.channels.length>1).map(x=>x.position);
- const crossEvidenceNarrative="从牌面看，"+(d==="love"?"感情相关宫位":domains[d][0]+"关键宫位")+"出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"暂时没有集中信号")+"；人物镜像中的呼应为"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士位置带来的相关线索为"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；人物所在行列还出现"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无明显线索")+"。";
+ const crossEvidenceNarrative="从牌面看，"+(d==="love"?"感情关系宫位":domains[d][0]+"领域关键宫位")+"出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"暂时没有集中信号")+"；人物镜像中的呼应为"+(mirroredRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；骑士位置带来的相关线索为"+(knightRelationSignals.map(x=>x.person+"侧"+x.card).join("、")||"不明显")+"；人物所在行列还出现"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无明显线索")+"。";
  const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
  const targetCards=relatedPersonPoint?around(relatedPersonPoint)||[]:[];
  const counterpartProfile=(()=>{
