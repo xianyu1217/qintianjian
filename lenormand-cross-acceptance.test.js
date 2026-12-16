@@ -156,9 +156,10 @@ const tableauLove = L.interpret({
 assert.ok(tableauLove.crossEvidence);
 assert.ok(tableauLove.crossEvidence.personAxes.length > 0);
 assert.ok(Array.isArray(tableauLove.crossEvidence.relevantHouses));
-assert.ok(tableauLove.crossEvidenceNarrative.includes("镜像"));
+assert.ok(tableauLove.crossEvidenceNarrative.includes("人物之间的间接呼应"));
+assert.ok(JSON.stringify(tableauLove.crossEvidence).includes("knight"),"knight-jump evidence remains in internal structural data");
 assert.ok(tableauLove.scenario.includes("从牌面看"));
-assert.ok(tableauLove.summary.includes("骑士跳位"));
+assert.ok(!tableauLove.summary.includes("骑士跳位"),"technical reading method must not leak into the public summary");
 const tableauAction = L.interpret({
   question: "对方会主动联系我吗？",
   spread: "grand_tableau",
