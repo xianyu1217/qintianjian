@@ -1,0 +1,213 @@
+/* Astrology Dice Narrative Layer v1.0
+ * Adds question-led synthesis and practical, non-repetitive advice.
+ * Keeps astrology-dice symbolism independent from Tarot/Lenormand methods.
+ */
+(function(root) {
+  "use strict";
+  const E = root.ASTRO_DICE_ENGINE || (typeof module !== "undefined" ? require("./astro-dice-engine.js") : null);
+  if (!E) return;
+  const previous = E.interpret.bind(E);
+
+  const DOMAIN_RULES = [
+    ["证件与手续", /签证|护照|证件|执照|许可|审批|申请材料|公证|认证|报批|手续办理/],
+    ["宠物与动物", /宠物|猫咪|猫|狗狗|狗|小动物|走失的猫|走失的狗/],
+    ["家庭事务", /家人|父母|母亲|父亲|兄弟|姐妹|亲戚|家庭矛盾|家里人/],
+    ["健康与身心", /身体|健康|恢复|康复|睡眠|状态好转|检查结果|治疗进展/],
+    ["法律与纠纷", /官司|诉讼|仲裁|纠纷|投诉|维权|赔偿|调解|判决/],
+    ["创作与内容", /创作|写作|作品|发布|账号|流量|粉丝|视频|文章|自媒体/],
+    ["社交与活动", /活动|聚会|演出|比赛|报名|参赛|社群|社交平台/],
+    ["搬迁与定居", /移民|定居|搬迁|迁居|海外生活|出国生活|留学申请/],
+    ["技术与项目", /开发|程序|软件|网站|系统|产品上线|技术项目|上线|发布版本/]
+  ];
+
+  function classifyIntent(q) {
+    if (/什么时候|几时|多久|几月份|何时|时间点|哪段时间|何时开始/.test(q)) return "timing";
+    if (/真实想法|真实感受|怎么想|什么想法|心里想|喜欢我吗|有好感|有感觉|在意我|心里有我|想不想我|对我什么态度|怎么看我/.test(q)) return "feelings";
+    if (/会不会.{0,8}(联系|行动|主动|回复|找我|答应|出现|付款|回来|约我|见面|表白)|会.{0,6}(主动|联系|行动|回复|找我|答应|付款|回来|约我|见面|表白)|是否会.{0,6}(联系|行动|回复|付款|找我)|主动联系|回来找我/.test(q)) return "action";
+    if (/适合|值不值得|该不该|应该不应该|是否应该|要不要|是否合适/.test(q)) return "suitability";
+    if (/为什么|原因是什么|为何|怎么回事|为什么会|问题出在哪里/.test(q)) return "why";
+    if (/怎么解决|如何解决|怎么处理|如何处理|怎么改善|如何改善|怎样才能|如何才能|怎么做|该怎么做|有什么办法|怎么办/.test(q)) return "howto";
+    if (/和.{0,12}相比|比较|哪个更好|哪一个更|二选一|选哪个|哪个更适合/.test(q)) return "comparison";
+    if (/在哪里|哪儿|什么地方|哪个位置|能找到.*吗|会出现在哪里/.test(q)) return "where";
+    if (/是谁|什么人|哪类人|什么样的人|谁会/.test(q)) return "who";
+    if (/是什么|是什么情况|是什么性质|属于哪种|到底是什么/.test(q)) return "identification";
+    if (/目前.*情况|现状如何|现在.*怎么样|目前怎么样|处于什么状态/.test(q)) return "status";
+    if (/能不能|能否|可不可以|会不会|是否|有没有机会|成功吗|成不成|能成吗|可以吗|办成吗|顺利吗/.test(q)) return "success";
+    if (/后续|接下来|未来|发展|趋势|之后会/.test(q)) return "development";
+    return "development";
+  }
+
+  function inferSubject(q) {
+    let s = String(q || "").trim();
+    s = s.replace(/[？?！!。,.，、；;：:]/g, "");
+    s = s.replace(/^(请问|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
+    s = s.replace(/(会不会|能不能|可不可以|是否|能否|有没有|是不是|什么时候|几时|多久|几月份|何时|为什么|为何|怎么回事|怎么解决|如何解决|怎么处理|如何处理|怎样才能|如何才能|怎么办|值不值得|适不适合|是否合适|该不该|要不要|吗|呢|啊|呀|了|吗)$/g, "");
+    s = s.replace(/^(我|我们|自己|对方|他|她)/, "");
+    return s.trim().slice(0, 48) || "这件事";
+  }
+
+  function domainFor(q, baseDomain) {
+    if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
+    const found = DOMAIN_RULES.find(x => x[1].test(q));
+    if (found) return { name: found[0], custom: true };
+    return { name: "自定义事项", custom: true };
+  }
+
+  const DOMAIN_GUIDANCE = {
+    "证件与手续": "把申请资格、材料清单、有效期、受理部门和补件要求逐项核实，关键沟通留存书面记录。",
+    "宠物与动物": "优先核对最后出现地点、日常活动路线、熟悉的人和环境变化；涉及走失应尽快联系附近救助点与相关机构。",
+    "家庭事务": "先区分事实、情绪和各方期待，避免在情绪最高时逼迫表态；把能协商的具体事项拆开处理。",
+    "健康与身心": "把象征性解读当作情绪与行动参考，不替代检查、诊断或专业治疗；按专业意见观察变化并记录实际指标。",
+    "法律与纠纷": "整理时间线、合同、票据、聊天记录和正式通知；涉及权利义务时以法律专业意见及正式文件为准。",
+    "创作与内容": "把创意拆成选题、制作、发布、反馈和持续更新几个环节，先用小规模测试验证受众反应。",
+    "社交与活动": "核实主办方、时间地点、报名条件和参与者安排，主动确认关键联系人，避免只凭口头消息安排行程。",
+    "搬迁与定居": "先确认资格政策、资金储备、居住安排和时间窗口，分别核对申请获批与真正搬迁不是同一个节点。",
+    "技术与项目": "明确需求范围、负责人、依赖条件、测试标准和上线回滚方案，先解决阻塞项目落地的关键依赖。"
+  };
+
+  const HOUSE_GUIDANCE = {
+    1:"先确认自己真正想要的结果、可投入的精力，以及哪些部分能由自己主动推动。",
+    2:"先盘点预算、资源、成本和可承受的损失，不要只看眼前收益或表面条件。",
+    3:"把消息、文件、约定和沟通记录核对清楚；重要信息尽量获得明确答复。",
+    4:"回到基础环境、家庭支持、稳定条件或事情的根基，确认底层条件是否可靠。",
+    5:"留意兴趣、吸引力、创意和主动表达，但不要把一时热情直接当成长期承诺。",
+    6:"把日常执行、流程、时间安排和细节逐项落实，避免计划停留在口头层面。",
+    7:"明确相关人的立场、合作边界、责任分配和双方是否愿意配合。",
+    8:"重点检查隐性成本、风险、共同责任、信任问题和容易被忽略的条件。",
+    9:"核实规则、资格、跨地域因素、专业知识或较长远的安排。",
+    10:"确认正式决定、审批、公开结果、负责人和最终交付标准。",
+    11:"善用团队、人脉、朋友或平台资源，同时辨别建议是否真正可执行。",
+    12:"不要忽略幕后流程、未公开信息、拖延因素和自己尚未掌握的部分。"
+  };
+
+  function scene(r, domain, intent, subject) {
+    const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
+    const focus = (r.raw.houseFocus || h.theme);
+    const drive = p.drive;
+    const style = s.style;
+    const risk = s.risk;
+    const houseNo = Number(h.id);
+    const opening = "这件事（"+subject+"）的动力来自"+drive+"，但它不会凭空变成结果；"+s.name+"说明事情更可能通过“"+style+"”的方式推进。";
+    const domainLine = domain === "自定义事项"
+      ? "目前没有必要把它硬塞进感情、工作或财务等预设类别，报告按你问题里的具体对象“"+subject+"”来判断。"
+      : "放在"+domain+"里看，真正需要观察的是"+focus+"，而不是泛泛地看事情顺不顺。";
+    const houseLine = "第"+houseNo+"宫把焦点落在"+h.theme+"；"+(HOUSE_GUIDANCE[houseNo]||"先核对最关键的现实条件。");
+    const intentLine = ({
+      success:"因此这题要看目标能否跨过关键门槛：有推动力不等于已经成功，必须出现可验证的进展。",
+      action:"因此重点不是对方有没有一闪而过的念头，而是有没有主动发起、给出明确安排并持续跟进。",
+      feelings:"因此骰面更适合观察情绪倾向与表达方式；内心感受不能直接当作承诺或长期投入。",
+      timing:"因此时间要分成启动、消息或阶段性反馈、最终落实三个节点，不能把最早的动静当成完成日期。",
+      suitability:"因此适不适合要同时看眼前吸引力和长期成本，不能只凭一时顺手或期待做决定。",
+      why:"因此要从事情卡住的环节倒查原因，骰面指出的是值得优先核实的方向，不是对某个人动机的定罪。",
+      howto:"因此解决方式应从最具体、最可控的环节开始，先补条件，再推进下一步。",
+      comparison:"因此比较时要用同一套标准衡量双方的成本、可行性和长期结果，不能只比较表面优势。",
+      where:"因此地点线索应结合宫位所指的生活场景与实际路线排查，骰子不能提供精确地址。",
+      who:"因此人物线索应看谁掌握资源、承担责任或处于关键关系位置，不宜凭骰面断定具体身份。",
+      identification:"因此当前更适合判断事情的性质和主要特征，再用现实信息确认，不把象征描述当成事实证明。",
+      status:"因此要把当前状态拆成已经发生、正在酝酿和仍未落实三部分，避免把潜在动向误认为既成事实。",
+      development:"因此后续更像围绕关键环节逐步变化，先出现"+s.style+"式的动静，再看能否形成持续结果。"
+    })[intent] || "因此需要围绕问题本身的目标，观察动力、表达方式和现实落点能否形成一致。";
+    const friction = "需要防范的是"+p.shadow+"，以及"+risk+"；这两点容易让事情出现“看似有动静、关键处却没有落实”的落差。";
+    return [opening,domainLine,houseLine,intentLine,friction].join("\n\n");
+  }
+
+  function comprehensive(r, domain, intent, subject, custom) {
+    const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
+    const focus=r.raw.houseFocus || h.theme;
+    const score=Number(r.raw.score)||0;
+    const direction=score>=.62?"整体象征偏支持，事情有可推进的空间":score<=-.34?"整体象征偏受阻，当前更需要处理限制条件":"整体呈现机会与阻力并存，不能简单看成顺利或失败";
+    const intentText=({
+      success:"你问的是能否达成目标，核心判断不是有没有机会，而是最后能不能完成关键步骤。",
+      action:"你问的是是否会出现实际行动，所以主动发起、明确安排和持续跟进，比偶尔回应更重要。",
+      feelings:"你问的是内心态度，需要区分好感、情绪牵动、现实投入和承诺，不把它们混为一谈。",
+      timing:"你问的是时间进程，需要分辨事情何时启动、何时收到消息、何时真正完成。",
+      suitability:"你问的是是否适合，判断重点是需求、成本、长期责任和替代方案能否匹配。",
+      why:"你问的是原因，应该把最可能的卡点找出来，再核实它是否真的存在。",
+      howto:"你问的是怎样处理，报告应把象征线索转成可执行步骤，而不是只给一个好坏判断。",
+      comparison:"你问的是比较选择，需要统一标准后看哪一边更符合你的目标和承受能力。",
+      where:"你问的是地点线索，适合缩小排查范围，不应把象征位置说成精确地址。",
+      who:"你问的是相关人物，应从职责、关系和资源位置判断角色，不宜武断指认某个人。",
+      identification:"你问的是事情性质，重点是识别目前最突出的状态和待核实的信息。",
+      status:"你问的是当前状态，要区分已经发生的事实、正在形成的变化和仍然未知的部分。",
+      development:"你问的是后续发展，要观察当前动力能否转成连续行动，以及关键环节是否有人落实。"
+    })[intent] || "这道问题需要围绕你实际关心的对象来判断，不应套用其他领域的固定话术。";
+    const relation = domain==="自定义事项"
+      ? "系统没有把“"+subject+"”误归到预设领域，而是保留为独立事项，并以你原问题中的目标和措辞确定判断方向。"
+      : "本题按"+domain+"处理；宫位焦点“"+focus+"”与问题目标之间的关系，是判断时必须优先考虑的现实环节。";
+    const evidence = "三骰合看："+p.name+"给出"+p.drive+"的推动方式；"+s.name+"决定它通过"+s.style+"表现；"+h.name+"则把事情落在"+h.theme+"。三者不是三个互不相关的关键词，而是“为什么会动、怎么动、动到哪里”的一条判断链。";
+    const boundary = "有利的一面是"+p.gift+"；需要留心的是"+p.shadow+"，同时"+s.risk+"可能拖慢或改变进度。"+direction+"，但这只是骰面内部的相对倾向，不等于现实概率或必然结果。";
+    const next = intent==="timing"
+      ? "实际观察时请分别记录首次启动、收到明确反馈、最终完成三个节点；如果只有消息而没有后续手续或行动，就只能算进入过程，不能算事情已经办成。"
+      : intent==="action"
+        ? "现实验证时看对方是否主动开启下一轮互动、提出具体时间或安排，并按约兑现；单次点赞、简短回复或含糊寒暄都不足以证明持续行动。"
+        : intent==="feelings"
+          ? "现实验证时看对方是否愿意稳定投入时间、坦诚沟通并尊重边界；一时热情和真正愿意经营关系不是同一回事。"
+          : intent==="why"
+            ? "核实时先分开客观事实、他人说法和自己的猜测，优先检查最能影响结果的那一项，不要把象征线索直接当成事实证据。"
+            : "接下来最值得观察的是“"+focus+"”有没有出现具体变化；如果这一环节没有动静，其他看似有利的信号也未必能带来最终结果。";
+    return [relation,intentText,evidence,boundary,next].join("\n\n");
+  }
+
+  function advice(r, domain, intent, subject, custom) {
+    const p=r.raw.planet, s=r.raw.sign, h=r.raw.house;
+    const houseNo=Number(h.id);
+    const focus=r.raw.houseFocus || h.theme;
+    const base = (DOMAIN_GUIDANCE[domain] || (custom
+      ? "先明确这件事的目标、参与者、时间要求和成功标准；把问题拆成能核实的小步骤，不要因为它不属于常见类别就只得到笼统结论。"
+      : "把目标拆成具体步骤，核实所需资源、参与者、时间和结果标准。"));
+    const house = HOUSE_GUIDANCE[houseNo] || "先核对最关键的现实条件。";
+    const intentAdvice = ({
+      success:"先写清楚达成目标必须满足的三项条件，逐一核实；缺少关键条件时先补齐，不要提前把机会当成结果。",
+      action:"给对方留下自然回应的空间，不要替对方完成全部沟通；只把主动发起、明确安排并兑现的行为算作有效行动。",
+      feelings:"不要靠猜测填补对方没有表达的部分。可以坦诚表达一次自己的感受，再观察对方是否持续回应、投入和尊重你的界限。",
+      timing:"把启动、反馈、最终落实分开记录，并给每个节点设一个复查时间；象征性时间窗口不是保证日期。",
+      suitability:"列出实际需求、总成本、长期责任和至少一个替代方案；关键条件无法承受时，就算有吸引力也不宜仓促投入。",
+      why:"按“事实—可能原因—验证方式”逐项排查，先查最可能影响进展的环节，避免未经核实就归咎于某个人。",
+      howto:"先做一件成本低、能验证方向的小行动；根据反馈再决定下一步，不要一次性投入全部资源。",
+      comparison:"先统一预算、时间、风险、长期收益和退出难度等标准，再逐项比较；不要因为某一项特别亮眼就忽略短板。",
+      where:"从最近一次确认的线索开始，按路线、场景和接触人员逐步排查；不要把骰面当成精确定位工具。",
+      who:"先列出实际参与者及其职责、信息和资源，再判断谁对结果有影响；不要仅凭象征线索指认具体个人。",
+      identification:"把骰面提示当作待核对的假设，找一到两条现实证据验证；信息不足时保留判断，不急着定性。",
+      status:"把已确认事实、正在发生的变化和未知事项分开记录，避免把推测当成现状。",
+      development:"先处理眼前最关键的环节，再观察下一阶段是否出现持续进展；如果只有口头承诺而无实际行动，就及时调整预期。"
+    })[intent] || "围绕你提出的具体目标制定下一步，并用可以观察或核实的结果检查判断。";
+    const tailored = custom
+      ? "因为这是非预设类别的问题，建议不要套用其他领域的固定处理方式。围绕“"+subject+"”确认：你希望得到什么结果、谁能影响结果、目前缺少什么条件、怎样才算真正完成。"
+      : "本题尤其要盯住“"+focus+"”，因为它是骰面落到现实中的主要环节。";
+    const caution = "骰面显示的推进方式偏向"+s.style+"；尽量发挥"+p.gift+"，同时防止"+p.shadow+"和"+s.risk+"。";
+    return [tailored,base,house,intentAdvice,caution].join("\n\n");
+  }
+
+  function interpret(input) {
+    const r=previous(input);
+    const q=String(input && input.question || "").trim();
+    const classification=domainFor(q,r.domain);
+    const domain=classification.name;
+    const custom=classification.custom;
+    const subject=inferSubject(q);
+    const intent=classifyIntent(q);
+    const sections=(r.sections||[]).map(x=>({...x}));
+    const overview=comprehensive(r,domain,intent,subject,custom);
+    const sceneText=scene(r,domain,intent,subject);
+    const adviceText=advice(r,domain,intent,subject,custom);
+    const removeTitles=new Set(["现实情景推演","实际建议","师傅给你的建议","综合解读"]);
+    const kept=sections.filter(x=>!removeTitles.has(x.title));
+    const insertAt=Math.max(1,kept.findIndex(x=>x.title==="宫位证据与判断边界"));
+    kept.splice(insertAt,0,{title:"综合解读",text:overview});
+    kept.splice(Math.min(insertAt+2,kept.length),0,{title:"现实情景推演",text:sceneText});
+    kept.push({title:"师傅给你的建议",text:adviceText});
+    return {
+      ...r, domain, intent,
+      intentLabel:({
+        success:"结果成败",action:"是否行动",feelings:"内心想法",timing:"时间进程",
+        suitability:"是否适合",why:"原因分析",howto:"解决办法",comparison:"比较选择",
+        where:"地点线索",who:"人物线索",identification:"性质判断",status:"当前状态",development:"后续发展"
+      })[intent] || "后续发展",
+      verdict:r.verdict, summary:r.verdict, sections:kept,
+      raw:{...r.raw,questionDomain:domain,questionIntent:intent,customQuestion:custom,customSubject:custom?subject:null,houseFocus:r.raw.houseFocus||r.raw.house.theme}
+    };
+  }
+
+  E.interpret=interpret;
+  if(typeof module!=="undefined" && module.exports) module.exports=E;
+})(typeof window!=="undefined"?window:globalThis);
