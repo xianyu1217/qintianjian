@@ -1419,6 +1419,14 @@ function conciseReaderText(value,maxSentences=1,maxChars=120){
  if(out.length>maxChars)out=out.slice(0,maxChars).replace(/[，、；：,;:]?[^，、；：,;:。！？!?]*$/,"")+"。";
  return out;
 }
+function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
+ const roles=["原因","现状","他人","支持","阻碍","行动","阶段","结果","选项"];
+ const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const parts=["围绕你问的「"+question+"」，先给出的判断是："+answer];
+ const evidence=roles.map(role=>({role,items:rows.filter(x=>x.role===role)})).filter(x=>x.items.length);
+ if(evidence.length)parts.push("关键牌位依据："+evidence.map(group=>group.role+"位（"+group.items.map(x=>x.position+"："+x.card).join("、")+"）").join("；")+"。这里只标明各牌负责的环节，具体解释放在对应牌位，不在总结里重复牌意。");
+ return parts.join("\\n\\n");
+}
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
  if(!positions[spread])throw new Error("请选择有效的牌阵。");
@@ -1453,9 +1461,9 @@ function draw(question,spread,selection){
   majors===0?"本次以小阿尔卡那为主，焦点更偏向日常互动、行动安排、沟通和现实条件。":
   "大、小阿尔卡那并存：既有较大的阶段主题，也有能够通过日常行动调整的具体环节。";
  const direct=buildDirectAnswer(q,result,spread);
+ const conclusion=conciseReaderText(direct,1,180);
  const specialized=specializedReading(q,result,spread);
- const synthesis=buildNarrativeSynthesis(q,result,spread);
- const conclusion=conciseReaderText(direct,1,135);
+ const synthesis=buildQuestionFocusedSynthesis(q,result,spread,conclusion);
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
