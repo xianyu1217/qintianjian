@@ -70,6 +70,8 @@ for (const [question,gender,kind,subtype,useGod] of cases) {
   assert.ok(result.domainAnalysis.factors.length>0,question+" domain factors");
   assert.ok(Array.isArray(result.domainAnalysis.externalCauses)&&result.domainAnalysis.externalCauses.length>0,question+" external causes");
   assert.ok(Array.isArray(result.domainAnalysis.recommendations)&&result.domainAnalysis.recommendations.length>0,question+" practical advice");
+  assert.ok(result.consultationNarrative.some(paragraph=>paragraph.startsWith("具体怎么做：")),"consultation narrative must surface concrete domain recommendations: "+question);
+  assert.ok(result.domainAnalysis.recommendations.slice(0,4).every(item=>result.consultationNarrative.join(" ").includes(item)),"all selected domain recommendations must be visible in the main reading: "+question);
 }
 
 const noGender = REPORT.analyze({...input,question:"我最近有桃花吗",gender:""});
