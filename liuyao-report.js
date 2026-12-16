@@ -636,10 +636,10 @@ const LIUYAO_REPORT = (() => {
       const d=resultAssessment.direction;
       if(!targetDetails.length || hidden.length || multiTarget || (romanceQuestion&&!gender))
         return romanceQuestion&&!gender ? "暂不能判断桃花有无：请先选择占问者性别，核准妻财/官鬼用神后再断。" : resultAssessment.verdict+"。目前关键用神尚未落实，不能为了给出肯定答复而跳过取用与核验。";
-      const asksAction=/(对方|他|她|前任|这个人).{0,12}(主动|联系|回复|回应|找我|回消息|行动|回来)|(主动|联系|回复|回应|找我|回消息).{0,12}(对方|他|她|前任)/.test(q);
-      const asksSuitability=/适合|合不合适|值得|该不该|是否应该|是否值得|适配|匹配度/.test(q);
-      const asksWhy=/为什么|为何|原因|怎么回事|怎么会/.test(q);
-      const asksTime=/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(q);
+      const asksAction=/(对方|他|她|前任|这个人).{0,12}(主动|联系|回复|回应|找我|回消息|行动|回来)|(主动|联系|回复|回应|找我|回消息).{0,12}(对方|他|她|前任)/.test(String(question||""));
+      const asksSuitability=/适合|合不合适|值得|该不该|是否应该|是否值得|适配|匹配度/.test(String(question||""));
+      const asksWhy=/为什么|为何|原因|怎么回事|怎么会/.test(String(question||""));
+      const asksTime=/什么时候|何时|几月|多久|多长时间|时间点|时间范围/.test(String(question||""));
       if(asksAction)return d==="偏有利"?"对方主动联系或采取实际行动的倾向偏强，比较值得留意主动消息、明确回应或见面安排。":d==="偏不利"?"对方短期主动性偏弱，更像观望、拖延或暂时保持距离，不宜把零星回应当成主动推进。":"对方并非完全没有行动可能，但目前信号不稳定；要看是否主动发起联系并持续落实安排。";
       if(asksSuitability)return d==="偏有利"?"整体适配度偏高，可以考虑推进；仍要确认预算、资源、时间和长期责任是否承受得起。":d==="偏不利"?"目前不太适合急着决定，主要问题在现实成本或关键条件尚未成熟。":"属于有条件适合，先把关键条件和潜在代价核实清楚，再决定是否投入。";
       if(asksWhy){const reasons=(domainAnalysis.externalCauses||[]).slice(0,2);return reasons.length?"主要卡点在于："+reasons.join("；")+"。这些是盘面提示的核查方向，需用现实情况确认。":"目前卦中没有足够证据锁定单一原因，不宜凭空归因；先核对用神受制、外部反馈和资料手续。";}
