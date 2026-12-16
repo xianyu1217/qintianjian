@@ -52,10 +52,8 @@
     const found = DOMAIN_RULES.find(x => x[1].test(q));
     // A clearly named special subject (pet, family, legal matter, project, etc.)
     // should not be swallowed by a broad fallback such as "lost property".
-    if (found && (found[0] === "宠物与动物" || found[0] === "家庭事务" || !baseDomain || baseDomain === "综合事项"))
-      return { name: found[0], custom: true };
-    if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
     if (found) return { name: found[0], custom: true };
+    if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
     return { name: "自定义事项", custom: true };
   }
 
