@@ -765,7 +765,7 @@ const LIUYAO_REPORT = (() => {
       useGod:target||"待明确",useGodReason:selectedUseGodReason,useGodSource:useGodChoice==="auto"?"自动建议":"手动指定",
       targets:targetDetails,hidden,candidateSummary, candidateAssessment, selectedCandidate,multiTarget,lineDetails,shiYingText,movingText,movingAnalysis,branchNetwork,
       branchEvidence:branchNetwork.map(x=>x.text),supportGods,hiddenRelations,sixSpiritCues,evidence,timing,cautions,
-      conclusion,summary:conclusion.join(" "),resultAssessment,directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target)
+      conclusion:[directAnswer],summary:directAnswer,resultAssessment,directAnswer,answer:directAnswer,likelihood,ordinaryReading,consultationNarrative,domainAnalysis,readable:(()=>{const view=buildPlainReading(input,targetDetails,hidden,multiTarget,movingEffects,target);view.headline=directAnswer;view.plainConclusion=[directAnswer];view.detail=String(view.detail||"").split(/(?<=[。！？])/)[0]||"";return view;})()
     };
   }
   return {analyze,inferRelative,classifyDomain};
