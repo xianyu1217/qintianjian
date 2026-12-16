@@ -422,16 +422,16 @@ function buildDirectAnswer(q,result,spreadId){
  const score=xs=>xs.reduce((n,x)=>n+signalScore(x),0),evidence=outcomes.length?outcomes:tagged.filter(x=>!["行动","内在","他人"].includes(x.role));
  const total=score(evidence),up=evidence.filter(x=>signalScore(x)>0).length,down=evidence.filter(x=>signalScore(x)<0).length;
  let answer="";
- if(intent.personAction){const xs=actions.length?actions:(outcomes.length?outcomes:evidence),v=score(xs);answer=v>0?"对方有主动行动的可能，值得留意主动联系、明确回应或实际邀约；但要看行动是否持续落实。":v<0?"对方短期主动性偏弱，更像观望、拖延或保持距离，不宜把偶尔回应当成主动推进。":"对方是否行动尚不明确，可能有试探或零星回应，但目前不足以判断会稳定采取行动。";}
+ if(intent.personAction){const counterpart=tagged.filter(x=>x.role==="他人"||/对方|他人|行动|联系|回应/.test(x.position+" "+x.positionGuide));if(!counterpart.length)answer="这个牌阵没有设置对方主动联系或行动的专属位置，不能仅凭建议位判断对方会不会行动。";else{const xs=actions.length?actions:counterpart,v=score(xs);answer=v>0?"对方有主动行动的可能，值得留意主动联系、明确回应或实际邀约；但要看行动是否持续落实。":v<0?"对方短期主动性偏弱，更像观望、拖延或保持距离，不宜把偶尔回应当成主动推进。":"对方是否行动尚不明确，可能有试探或零星回应，但目前不足以判断会稳定采取行动。";}}
  else if(intent.time){const xs=stages.length?stages:(outcomes.length?outcomes:tagged),bands=xs.map(x=>timingBand(x).band),fast=bands.some(x=>["较快","转折窗口"].includes(x)),slow=bands.some(x=>["较慢","等待观察"].includes(x));answer=fast&&!slow?"时间节奏偏快，先留意近期出现的消息、邀约或启动信号。":slow&&!fast?"进展偏慢，需要等现实条件或前置流程成熟，不像马上就能定下来。":fast&&slow?"前期可能先有动静，但真正落实仍有等待或反复，需把启动时间和最终结果分开看。":"这组牌没有足够明确的时间依据，暂时不能负责任地压缩成具体日期。";}
- else if(intent.suitability){answer=total>0&&down===0?"整体较适合推进，现有条件偏支持；仍需确认成本、责任和长期需求是否匹配。":total<0&&up===0?"目前不太适合贸然投入，关键条件或现实成本存在明显阻力。":"属于有条件适合：有可利用的优势，也有需要先确认的风险，核清条件后再决定。";}
+ else if(intent.suitability){answer=total>0&&down===0?"整体适合，适配度偏高；仍需确认成本、责任和长期需求是否匹配。":total<0&&up===0?"目前不太适合，关键条件或现实成本存在明显阻力。":"属于有条件适合，适配度取决于风险、成本和长期需求能否接受。";}
  else if(intent.choice){answer="应比较各选项的实际条件与结果位，不以单张牌的好坏决定；优先考虑证据更完整、风险更可控的一方。";}
- else if(intent.why){answer="主要原因要看原因位与阻碍位，而不是把结果牌当成原因。"+(obstacles.length?"目前最需要处理的是"+obstacles.slice(0,2).map(x=>x.position).join("、")+"所代表的问题。":"牌面未指出单一明确卡点，需结合现实经过核对。");}
- else if(intent.yesno){answer=total>0&&up>down?"对你的问题，牌面倾向肯定，但仍有条件需要落实。":total<0&&down>up?"对你的问题，牌面倾向否定或延迟，当前不宜按顺利成局来安排。":"对你的问题，机会与阻力并存或结果尚未明朗，目前不能直接断定成败。";}
+ else if(intent.why){answer="主要原因是"+(obstacles.length?obstacles.slice(0,2).map(x=>x.position).join("、")+"所代表的现实问题":"当前牌面尚未显示单一明确原因")+"；还需要结合实际经过核对，不能把结果表现误当成起因。";}
+ else if(intent.yesno){answer=total>0&&up>down?"对你的问题，偏向肯定，有机会成，但仍有条件需要落实。":total<0&&down>up?"对你的问题，偏向否定或暂时不容易成，当前不宜按顺利成局来安排。":"对你的问题，机会与阻力并存，结果没有明显偏向，目前不能直接断定成败。";}
  else {const key=outcomes[outcomes.length-1]||tagged.find(x=>x.role==="现状"||x.role==="主题")||tagged[0];answer=key?"这组牌显示，当前最关键的是"+key.position+"所代表的环节；"+(total>0?"整体条件略偏支持。":total<0?"整体仍受现实阻力牵制。":"目前信号不够集中，需要结合实际进展判断。"):"牌面信息不足，暂不能形成可靠结论。";}
  const basis=[];if(outcomes.length)basis.push("结果位："+outcomes.map(x=>x.position).join("、"));if(supports.length)basis.push("有利条件："+supports.slice(0,2).map(x=>x.position).join("、"));if(obstacles.length)basis.push("主要阻碍："+obstacles.slice(0,2).map(x=>x.position).join("、"));if(actions.length)basis.push("行动重点："+actions.slice(0,2).map(x=>x.position).join("、"));
  const advice=actions.length?actions.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"")).join("\n"):"先核实牌面指出的关键条件，再根据现实反馈决定下一步。";
- return "【主问题直接回答】"+answer+"\n\n【关键依据】"+(basis.join("；")||"结合各牌位职责判断")+"\n\n【行动重点】"+advice;
+ return "直接回答："+answer+"\n\n主要依据："+(basis.join("；")||"结合各牌位职责判断")+"\n\n行动重点："+advice;
 }
 
 function questionIntent(q){
