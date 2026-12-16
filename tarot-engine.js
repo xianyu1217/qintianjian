@@ -1260,8 +1260,9 @@ buildDirectAnswer=function(q,result,spreadId){
   if(total>0)verdict="目前牌面偏向对方有一定主动或回应的可能，但还不能当成确定承诺；重点看是否出现持续、具体的联系。";
   else if(total<0)verdict="目前对方主动行动的信号偏弱，更像是观望、拖延或暂时保持距离；短期内不要只靠等待安排自己的生活。";
   else verdict="目前看不出明确的主动行动倾向，可能有想法但未必落实；需要以对方实际发起联系、回复内容和后续安排验证。";
+  const timingNote=intent.time?(stages.length?" 时间节奏："+stages.map(x=>"「"+x.position+"」"+x.card+"对应"+timingBand(x).band+"（"+timingBand(x).basis+"）").join("；")+"。这只能提示联系或回应的节奏，不是确定日期。":" 时间判断：这副牌没有专门的时间位置，不能负责任地硬报月份；目前只能判断行动倾向，具体何时联系仍需观察是否出现主动消息、明确邀约及持续跟进。"):"";
   return verdict+" 主要依据："+usable.map(x=>"「"+x.position+"」"+x.card+"（"+x.orientation+"）"+read(x)).join("；")+
-   (positive.length&&negative.length?" 正反信号并存，行动是否发生仍有不确定性。":"");
+   (positive.length&&negative.length?" 正反信号并存，行动是否发生仍有不确定性。":"")+timingNote;
  }
  if(intent.why){
   const main=causes[0]||obstacles[0]||rows.find(x=>x.role==="现状");
