@@ -762,6 +762,9 @@ const LIUYAO_REPORT = (() => {
         paragraphs.push("目前盘面没有出现特别突出的正反冲突，整体信号相对集中；不过，现实中仍可能有尚未显现的因素影响结果。");
       }
       paragraphs.push("现实中最需要留意的是："+domainAnalysis.focus);
+      if (Array.isArray(domainAnalysis.recommendations) && domainAnalysis.recommendations.length) {
+        paragraphs.push("具体怎么做："+domainAnalysis.recommendations.slice(0,4).map((item,index)=>(index+1)+"、"+item).join(" "));
+      }
       paragraphs.push("落到现实层面，建议把卦象当作观察趋势的辅助：先确认目标、条件和关键环节，再根据实际反馈调整行动。"+(questionKind==="health" ? "健康问题尤其不能依据卦象判断诊断、用药或是否需要治疗，请以医生检查和专业意见为准。" : "如果现实条件发生变化，事情结果也可能随之改变；卦象不是不可更改的定局。"));
       return paragraphs;
     })();
