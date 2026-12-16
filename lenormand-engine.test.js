@@ -19,10 +19,10 @@ for(let id=1;id<=36;id++){
 const gt=L.interpret({question:"感情发展如何？",spread:"grand_tableau",querent:"女人",cards:Array.from({length:36},(_,i)=>i+1)});assert.equal(gt.type,"grand_tableau");assert.equal(gt.rows.length,4);assert.equal(gt.columns.length,9);assert.ok(gt.person.knight.length>0);assert.equal(gt.houses.length,36);
 
  // v0.9.45: browser report and copied report must both expose the same event model.
- assert.match(page,/具体事件推演｜按牌阵结构串联/);
+ assert.match(page,/具体事件推演｜整体发展脉络/);
  assert.match(page,/r\.eventModel\?\.narrative/);
  assert.ok(page.includes("r.eventModel.stages"),"event stages must render in the browser report");
-assert.ok(page.includes("普通牌阵成败核验｜结果与过程不能混为一谈"),"regular spread result/process audit must render");
+assert.ok(page.includes("结果与过程分析"),"regular spread result/process audit must render");
 assert.ok(page.includes("stageRiskEvidence"),"process risk evidence must be visible and copyable");
 
 
