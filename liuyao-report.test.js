@@ -95,5 +95,15 @@ assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"recon
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
 assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
 assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
+const petLost=REPORT.analyze({...input,question:"走失的猫还能找回来吗？",gender:"女"});
+assert.equal(petLost.domainAnalysis.kind,"lost");
+assert.equal(petLost.domainAnalysis.subtype,"pet");
+assert.equal(petLost.useGod,"子孙");
+assert.match(petLost.useGodReason,/宠物寻回/);
+assert.match(petLost.domainAnalysis.focus,/熟悉环境|活动范围/);
+assert.ok(petLost.directAnswer.length>10);
+assert.ok(input.question.length>0);
+assert.ok(REPORT.analyze({...input,question:"这次考试能通过吗"}).readable.detail.length>80,
+  "plain reading must preserve the complete multi-sentence evidence explanation rather than truncate after the first sentence");
 
 console.log("Liuyao report tests passed:",cases.length+4);
