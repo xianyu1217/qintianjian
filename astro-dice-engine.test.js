@@ -230,3 +230,8 @@ for(const question of ["什么时候会联系我？","他什么时候会主动�
  assert.equal(out.intent,"timing",question+"明确询问时间时必须优先判为时间问题");
 }
 console.log("Timing intent priority regression checks passed.");
+
+const page=require("node:fs").readFileSync(require("node:path").join(__dirname,"astro-dice/index.html"),"utf8");
+assert.match(page,/sections\.filter/,"public report must filter internal methodology sections");
+assert.doesNotMatch(page,/判断依据.{0,40}r\.method/,"internal method notes must not be rendered");
+assert.doesNotMatch(page,/r\.method/,"copyable report must not include internal method notes");
