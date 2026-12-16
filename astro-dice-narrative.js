@@ -32,7 +32,7 @@
     if (/是谁|什么人|哪类人|什么样的人|谁会/.test(q)) return "who";
     if (/是什么|是什么情况|是什么性质|属于哪种|到底是什么/.test(q)) return "identification";
     if (/目前.*情况|现状如何|现在.*怎么样|目前怎么样|处于什么状态/.test(q)) return "status";
-    if (/能不能|能否|可不可以|会不会|是否|有没有机会|成功吗|成不成|能成吗|可以吗|办成吗|顺利吗/.test(q)) return "success";
+    if (/能不能|能否|可不可以|会不会|是否|有没有机会|成功吗|成不成|能成吗|可以吗|办成吗|顺利吗|能.{0,8}(得到|获得|拿到|取得|顺利|完成|解决|找到|恢复|通过|拿下|收到|提车|上线)|能.{0,6}(办妥|办下来|实现|达成)/.test(q)) return "success";
     if (/后续|接下来|未来|发展|趋势|之后会/.test(q)) return "development";
     return "development";
   }
@@ -42,13 +42,19 @@
     s = s.replace(/[？?！!。,.，、；;：:]/g, "");
     s = s.replace(/^(请问|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
     s = s.replace(/(会不会|能不能|可不可以|是否|能否|有没有|是不是|什么时候|几时|多久|几月份|何时|为什么|为何|怎么回事|怎么解决|如何解决|怎么处理|如何处理|怎样才能|如何才能|怎么办|值不值得|适不适合|是否合适|该不该|要不要|吗|呢|啊|呀|了|吗)$/g, "");
-    s = s.replace(/^(我|我们|自己|对方|他|她)/, "");
+    s = s.replace(/^(我这次|我现在|我以后|我的|我们这次|我们|自己|对方|他|她|我)/, "");
+    s = s.replace(/^(的|这次|这件事|这件|这份|这笔|这个|这项)/, "");
+    s = s.replace(/(能不能|能否|可不可以|会不会|能.{0,8}(得到|获得|拿到|取得|顺利|完成|解决|找到|恢复|通过|拿下|收到|提车|上线)|会.{0,8}(成功|出现|发生|落实)|顺利|成功|找回来|找回|实现|达成|完成|处理|解决|拿到|得到|取得|上线|吗|呢|啊|呀|了)$/g, "");
     return s.trim().slice(0, 48) || "这件事";
   }
 
   function domainFor(q, baseDomain) {
-    if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
     const found = DOMAIN_RULES.find(x => x[1].test(q));
+    // A clearly named special subject (pet, family, legal matter, project, etc.)
+    // should not be swallowed by a broad fallback such as "lost property".
+    if (found && (found[0] === "宠物与动物" || found[0] === "家庭事务" || !baseDomain || baseDomain === "综合事项"))
+      return { name: found[0], custom: true };
+    if (baseDomain && baseDomain !== "综合事项") return { name: baseDomain, custom: false };
     if (found) return { name: found[0], custom: true };
     return { name: "自定义事项", custom: true };
   }
@@ -190,6 +196,17 @@
     const overview=comprehensive(r,domain,intent,subject,custom);
     const sceneText=scene(r,domain,intent,subject);
     const adviceText=advice(r,domain,intent,subject,custom);
+    const houseFocus=r.raw.houseFocus || r.raw.house.theme;
+    const score=Number(r.raw.score)||0;
+    const tailoredVerdict=({
+      howto:"先从"+houseFocus+"这个最具体的环节入手，采取小步验证、逐项推进的方式；不要一开始就把所有问题混在一起处理。",
+      comparison:score>=.35?"当前骰面更支持先选择条件清楚、能持续落实的一边；比较时仍要核对两边的成本和长期责任。":score<=-.2?"目前不宜急着在两个选项中拍板，先补齐信息并排除明显风险，再作决定。":"两边暂时各有利弊，当前骰面不足以直接替你定胜负；应以实际成本、可执行性和长期结果作最后比较。",
+      where:"地点只能给出场景方向：优先围绕"+r.raw.house.theme+"所代表的环境或环节排查，不能把骰面当成精确地址。",
+      who:"目前更适合判断关键人物的角色：重点留意掌握"+houseFocus+"资源、信息或决定权的人，不能仅凭骰面认定具体身份。",
+      identification:"这件事目前更突出的是"+r.raw.planet.drive+"，并通过"+r.raw.sign.style+"表现；还需要结合现实信息确认具体性质。",
+      status:score>=.35?"当前状态偏向有进展，已经具备一定推动条件，但仍要确认关键环节是否真正完成。":score<=-.2?"当前状态偏受阻，事情可能停在条件不足、沟通不畅或现实安排未落实的阶段。":"当前处于有动静但尚未完全明朗的阶段，既有推进因素，也有需要核实的部分。"
+    })[intent] || r.verdict;
+    const finalVerdict=tailoredVerdict;
     const removeTitles=new Set(["现实情景推演","实际建议","师傅给你的建议","综合解读"]);
     const kept=sections.filter(x=>!removeTitles.has(x.title));
     const insertAt=Math.max(1,kept.findIndex(x=>x.title==="宫位证据与判断边界"));
@@ -197,13 +214,13 @@
     kept.splice(Math.min(insertAt+2,kept.length),0,{title:"现实情景推演",text:sceneText});
     kept.push({title:"师傅给你的建议",text:adviceText});
     return {
-      ...r, domain, intent,
+      ...r, domain, intent, verdict:finalVerdict, summary:finalVerdict,
       intentLabel:({
         success:"结果成败",action:"是否行动",feelings:"内心想法",timing:"时间进程",
         suitability:"是否适合",why:"原因分析",howto:"解决办法",comparison:"比较选择",
         where:"地点线索",who:"人物线索",identification:"性质判断",status:"当前状态",development:"后续发展"
       })[intent] || "后续发展",
-      verdict:r.verdict, summary:r.verdict, sections:kept,
+      sections:kept,
       raw:{...r.raw,questionDomain:domain,questionIntent:intent,customQuestion:custom,customSubject:custom?subject:null,houseFocus:r.raw.houseFocus||r.raw.house.theme}
     };
   }
