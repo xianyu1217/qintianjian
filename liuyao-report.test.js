@@ -95,6 +95,11 @@ assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"recon
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
 assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
 assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
+const petHealth=REPORT.analyze({...input,question:"我家猫最近生病了，身体情况怎么样？",gender:"女"});
+assert.equal(petHealth.domainAnalysis.kind,"health","pet illness must be routed to health analysis");
+assert.equal(petHealth.domainAnalysis.subtype,"pet_health");
+assert.equal(petHealth.useGod,"子孙","pet health must observe the animal through 子孙");
+assert.match(petHealth.useGodReason,/宠物本身的健康状态/);
 const dogLost=REPORT.analyze({...input,question:"我家狗走丢了还能找回来吗？",gender:"女"});
 assert.equal(dogLost.domainAnalysis.kind,"lost","dog loss must be classified as pet recovery");
 assert.equal(dogLost.domainAnalysis.subtype,"pet");
