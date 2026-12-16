@@ -389,7 +389,7 @@ function appliedCardReading(card,reversed,topic,question,position,guide,role){
   topic==="money"?"现实核验：对照实际预算、现金流、合同、隐性费用和最坏情况下的承受能力。":
   topic==="study"?"现实核验：用模拟题、错题率、复述能力和阶段目标检查判断，不只凭主观感觉。":
   "现实核验：把牌面提示与已经发生的事实对照，区分事实、感受和未经证实的推测。";
- return "牌义核心："+core+" "+(majorMeaning||rankLens(card))+"\n主问题中的具体落点："+domain+" "+roleMeaning[role]+"\n"+reversal+"\n"+practical;
+ return (majorMeaning||rankLens(card))+" "+core+" "+domain+" "+roleMeaning[role];
 }
 function cardDetail(card,reversed,topic,question,position,guide){
  const role=positionRole(position,guide);
@@ -407,7 +407,7 @@ function cardDetail(card,reversed,topic,question,position,guide){
   role==="行动"?"建议把提醒转成一项近期能执行、能检查结果的具体行动。":
   role==="选项"?"比较时要把收益、成本、风险和长期适配度放在同一尺度上。":
   "最后仍要对照已经发生的事实，分清事实、感受和未经证实的推测。";
- return "【主问题】"+question+"\n【本位置小问题】"+position+"："+guideText+"\n【本位置的牌面解读】"+card.name+"（"+(reversed?"逆位":"正位")+"）："+reading+(specific?"\n"+specific:"")+"\n"+verification;
+ return reading+(specific?" "+specific:"");
 }
 function outcomeTone(card){
  const name=card.card||card.name,rev=card.reversed;
