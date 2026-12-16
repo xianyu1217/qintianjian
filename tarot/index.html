@@ -81,7 +81,7 @@ function render(r,fromHistory=false){
  const block=(title,body)=>body?'<div class="block"><h3>'+esc(title)+'</h3><p style="white-space:pre-line">'+esc(body)+'</p></div>':'';
  $("result").innerHTML='<h2>塔罗断事报告</h2><p class="notice">所问：'+esc(r.question)+'｜'+esc(spread.name)+'｜'+(r.drawMethod==="manual"?"人工抽牌":"自动抽牌")+'</p>'+
  block("一、先断结果",r.conclusion)+
- '<div class="block"><h3>二、逐张断牌</h3><p>'+esc(spread.desc)+'</p></div><div class="cards">'+cards+'</div>'+
+ '<div class="block"><h3>二、逐张解读</h3></div><div class="cards">'+cards+'</div>'+
  block("三、合起来看",a.synthesis)+
  block("四、师傅给你的建议",r.advice)+
  '<div class="actions"><button class="secondary" onclick="setMode(&quot;manual&quot;);shuffleForManual()">重新人工选牌</button><button class="secondary" onclick="mainAction()">重新抽牌</button><button class="secondary" onclick="copyResult()">复制报告</button></div>';
