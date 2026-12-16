@@ -46,4 +46,29 @@ for(const [question,intent] of qTypes){
 const report=E.interpret({question:"我这次能顺利拿到签证吗？",planet:"jupiter",sign:"sagittarius",house:"9"});
 assert.ok(report.sections.findIndex(x=>x.title==="综合解读")<report.sections.findIndex(x=>x.title==="师傅给你的建议"));
 assert.equal(report.sections.filter(x=>x.title==="师傅给你的建议").length,1);
-console.log("Astrology dice narrative and open-question tests passed:",tests.length+qTypes.length);
+
+const subjectCases=[
+ ["我什么时候能拿到签证？","签证"],
+ ["请问我这次能顺利完成个人收藏整理吗？","个人收藏整理"],
+ ["我和家里人的矛盾怎么解决？","家里人的矛盾"],
+ ["这个网站项目什么时候能正式上线？","网站项目"]
+];
+for(const [question,subject] of subjectCases){
+ const r=E.interpret({question,planet:"mercury",sign:"virgo",house:"3"});
+ assert.equal(r.raw.customSubject,subject,question+" subject extraction");
+}
+const visaCore=E.interpret({question:"我什么时候能拿到签证？",planet:"jupiter",sign:"sagittarius",house:"9"});
+const visaPeripheral=E.interpret({question:"我什么时候能拿到签证？",planet:"jupiter",sign:"sagittarius",house:"12"});
+assert.equal(visaCore.domain,"证件与手续");
+assert.equal(visaCore.raw.customDomainAssessment.rank,1);
+assert.notEqual(visaCore.raw.score,visaPeripheral.raw.score,"自定义领域的宫位权重必须参与判断");
+assert.match(visaCore.sections.find(x=>x.title==="综合解读").text,/证件与手续|核心环节/);
+const customSuccess=E.interpret({question:"这次我的宠物能顺利找回来吗？",planet:"moon",sign:"cancer",house:"4"});
+assert.equal(customSuccess.domain,"宠物与动物");
+assert.equal(customSuccess.intent,"success");
+assert.match(customSuccess.verdict,/宠物|找回来/);
+const customWhy=E.interpret({question:"我的家庭装修为什么一直拖延？",planet:"saturn",sign:"capricorn",house:"6"});
+assert.equal(customWhy.domain,"家庭事务");
+assert.equal(customWhy.intent,"why");
+assert.match(customWhy.verdict,/排查|卡在/);
+console.log("Astrology dice narrative and open-question tests passed:",tests.length+qTypes.length+subjectCases.length+4);
