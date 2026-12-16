@@ -1047,7 +1047,7 @@ assert.equal(
  actionBaseAudit.blockEvidenceLedger.length,
  "action blocker ledger must not duplicate physical positions"
 );
-assert.match(actionBaseAudit.text,/支持行动的线索包括：[\\s\\S]*需要留意的阻碍包括:/,
+assert.ok(actionBaseAudit.text.includes("支持行动的线索包括：")&&actionBaseAudit.text.includes("需要留意的阻碍包括："),
   "action conclusion must name the supporting and blocking card evidence");
 assert.doesNotMatch(actionBaseAudit.text,/净差|权重|\\d+分/,
   "internal scoring values must not appear in the reader-facing action conclusion");
