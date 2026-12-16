@@ -57,5 +57,11 @@ const impliedAction = tarot.draw("近期会主动联系我吗？", "love", [
 ]);
 assert.match(impliedAction.conclusion,/主动|联系|行动/);
 assert.doesNotMatch(impliedAction.conclusion,/偏向肯定，有机会成/);
+const impliedActionTiming=tarot.draw("对方什么时候会主动联系我？","love",[
+  {cardId:"M0",reversed:false},{cardId:"M6",reversed:false},{cardId:"M2",reversed:false},{cardId:"M3",reversed:false},{cardId:"M4",reversed:false}
+]);
+assert.match(impliedActionTiming.conclusion,/对方|联系/);
+assert.match(impliedActionTiming.conclusion,/时间节奏|日期|消息|延迟/,"action timing must address both counterpart action and timing");
+
 
 console.log("Tarot counterpart-action acceptance tests passed.");
