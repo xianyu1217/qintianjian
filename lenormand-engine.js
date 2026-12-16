@@ -3551,7 +3551,7 @@ function expandedSpreadScenario(cs,spread,d,q,base){
 }
 
 function conciseLenormandText(value,maxSentences=2,maxChars=220){
- const text=String(value||"").replace(/\\s+/g," ").trim();
+ const text=String(value||"").replace(/\s+/g," ").trim();
  if(!text)return "";
  const sentences=text.split(/(?<=[。！？!?])/).map(x=>x.trim()).filter(Boolean);
  let out=sentences.slice(0,maxSentences).join("");
