@@ -729,7 +729,7 @@ const LIUYAO_REPORT = (() => {
     const consultationNarrative = (() => {
       const paragraphs = [];
       const asked = (question||"").trim() ? "你问的是「"+(question||"").trim()+"」。" : "这次没有填写具体占问。";
-      paragraphs.push(asked + directAnswer + "下面按本卦能确认的证据说明理由，不把单一旺衰或某个动爻孤立地当成最终答案。");
+      paragraphs.push(asked + directAnswer + "以下只解释与这个结论直接相关的用神、世应和动变证据，不重复逐条讲术语。");
       if (targetDetails.length === 1) {
         const x = targetDetails[0];
         paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+selectedUseGodReason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));

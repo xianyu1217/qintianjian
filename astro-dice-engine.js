@@ -214,12 +214,10 @@ domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这�
 const shortReason=i.id==="action"?"重点观察对方是否主动发起联系并持续推进，不把一次回复当成行动承诺。":i.id==="feelings"?"判断的是情感关注程度，不能把内心感受直接等同于承诺。":i.id==="timing"?"区分首次出现动静、收到消息和事情最终办妥，不把它们当成同一个时间点。":i.id==="suitability"?"重点核对现实成本、长期需求和自己能否承担相应风险。":i.id==="why"?"问题集中在"+h.theme+"，需要核对这个环节的现实限制。":"现实结果仍取决于"+h.theme+"能否落实。";
 const sections=[
  {title:"直接回答",text:conclusion},
- {title:"结合问题领域",text:domainText+" "+houseLens(d.name,n)},
- {title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"具体表现",text:(i.id==="action"||i.id==="feelings"?conclusion+" ":"")+(detail.replace(conclusion,"").trim()||shortReason)},
- {title:"有利条件",text:p.gift+"；"+dignityProfile.note},
- {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。"},
- {title:"时间与进展阶段",text:timing},
- {title:"实际建议",text:shortReason+" 优先核对"+h.theme+"中最具体、可核实的一项条件。"}
+ {title:"判断依据",text:detail.replace(conclusion,"").trim()||shortReason},
+ {title:"现实落点",text:domainText},
+ {title:"时间节奏",text:timing},
+ {title:"下一步",text:i.id==="action"?"只把主动发起联系、明确邀约或兑现安排算作实际行动，不把态度或偶尔回复算成落实。":i.id==="feelings"?"把好感、情绪和承诺分开看，重点观察对方是否持续投入。":"先核实"+h.theme+"对应的现实条件，再决定是否推进。"}
 ];;
 return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,dignityContribution,dignityIntentWeight:intentDignityWeight,dignityDomainWeight:domainDignityWeight,houseFit:fit,dignityState,dignityProfile,dignityFlags,signRuler,actionScore:actionAssessment(p,s,h,dignityState),feelingsScore:feelingsAssessment(p,s,h),actionStyle:SIGN_ACTION[s.id].text,feelingsStyle:SIGN_FEELINGS[s.id].text,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}},method:"独立占星骰子组合判断：行星描述事件动力，星座描述动力的表达方式，并参考传统行星尊贵状态；宫位确定现实发生领域。三者共同判断，不将三个骰面拆成独立词义。"};
 }
