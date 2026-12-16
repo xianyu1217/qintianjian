@@ -432,7 +432,7 @@ function buildDirectAnswer(q,result,spreadId){
  else {const key=outcomes[outcomes.length-1]||tagged.find(x=>x.role==="现状"||x.role==="主题")||tagged[0];answer=key?"这组牌显示，当前最关键的是"+key.position+"所代表的环节；"+(total>0?"整体条件略偏支持。":total<0?"整体仍受现实阻力牵制。":"目前信号不够集中，需要结合实际进展判断。"):"牌面信息不足，暂不能形成可靠结论。";}
  const basis=[];if(outcomes.length)basis.push("结果位："+outcomes.map(x=>x.position).join("、"));if(supports.length)basis.push("有利条件："+supports.slice(0,2).map(x=>x.position).join("、"));if(obstacles.length)basis.push("主要阻碍："+obstacles.slice(0,2).map(x=>x.position).join("、"));if(actions.length)basis.push("行动重点："+actions.slice(0,2).map(x=>x.position).join("、"));
  const advice=actions.length?actions.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"")).join("\n"):"先核实牌面指出的关键条件，再根据现实反馈决定下一步。";
- return "直接回答："+answer+"\n\n主要依据："+(basis.join("；")||"结合各牌位职责判断")+"\n\n行动重点："+advice;
+ return "直接回答："+answer+"\n\n主要依据："+(basis.join("；")||"结合整组牌面呈现的情况判断")+"\n\n行动重点："+advice;
 }
 
 function questionIntent(q){
