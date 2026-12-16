@@ -215,7 +215,7 @@ const shortReason=i.id==="action"?"重点观察对方是否主动发起联系并
 const sections=[
  {title:"先说结论",text:conclusion},
  {title:"结合问题领域",text:"现实落点："+domainText+" "+houseLens(d.name,n)},
- {title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"具体表现",text:detail.replace(conclusion,"").trim()||shortReason},
+ {title:i.id==="action"?"对方会怎样行动":i.id==="feelings"?"对方真实想法":i.id==="success"?"成败关键":i.id==="suitability"?"适合程度":i.id==="why"?"问题卡点":"具体表现",text:i.id==="action"?detail:(detail.replace(conclusion,"").trim()||shortReason)},
  {title:"有利条件",text:p.gift+"；"+dignityProfile.note},
  {title:"阻碍与提醒",text:p.shadow+"；"+s.risk+"。"},
  {title:"时间与进展阶段",text:timing},
