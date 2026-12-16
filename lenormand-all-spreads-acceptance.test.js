@@ -80,8 +80,8 @@ assert.match(reports.decision.answer,/B方案/);
 // Reversing the two option pairs must reverse the comparative preference, not keep favoring slot A.
 const decisionA=L.interpret({question:"A和B哪个更适合我？",spread:"decision",cards:[31,33,36,8,15]});
 const decisionB=L.interpret({question:"A和B哪个更适合我？",spread:"decision",cards:[36,8,31,33,15]});
-assert.equal(decisionA.spreadAnalysis.structural.crossPosition.decisionOptions.preferred,"A");
-assert.equal(decisionB.spreadAnalysis.structural.crossPosition.decisionOptions.preferred,"B");
+assert.equal(decisionA.spreadAnalysis.crossPosition.decisionOptions.preferred,"A");
+assert.equal(decisionB.spreadAnalysis.crossPosition.decisionOptions.preferred,"B");
 assert.match(decisionA.answer,/A方案/);
 assert.match(decisionB.answer,/B方案/);
 
