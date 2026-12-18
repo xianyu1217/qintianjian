@@ -148,7 +148,7 @@ function randomInt(max){
   do{root.crypto.getRandomValues(a);value=a[0];}while(value>=limit);
   return value%max;
  }
- return Math.floor(Math.random()*max);
+ throw new Error("当前环境不支持安全随机数，已停止抽牌；请使用支持 Web Crypto 的浏览器。");
 }
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function classify(q){
