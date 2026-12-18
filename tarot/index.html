@@ -76,7 +76,7 @@ function cleanReportText(value){
   seen.add(key);out.push(block);
  }
  return out.join("\n\n");
-}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
+}
 function chooseSpread(s){selectedSpread=s;document.querySelectorAll(".spread").forEach(b=>b.classList.toggle("active",b.dataset.spread===s));showSpreadDetail();if(mode==="manual"&&manualSlots.length)resetManual();}
 function spreadCategory(id){const key=String(id).toLowerCase();if(/love|ex|breakup|marriage|friend|triangle|attraction|relationship|reconciliation|communication|apple|nextpartner/.test(key))return "love";if(/career|interview|promotion|business|money|purchase|property|collaboration|competition/.test(key))return "work";if(/study|exam|creativity|goal/.test(key))return "study";if(/daily|week|month|year|birthday|newmoon|fullmoon|season|quarter|timeline|timing/.test(key))return "time";if(/family|friend|relationship|communication|collaboration/.test(key))return "people";return "general";}
 function renderSpreadChoices(){const all=QINTIANJIAN_TAROT.getSpreads();$("spreadList").innerHTML=Object.entries(all).map(([id,s])=>'<button class="spread '+(id===selectedSpread?"active":"")+'" data-spread="'+id+'" data-category="'+spreadCategory(id)+'" onclick="chooseSpread(this.dataset.spread)"><strong>'+esc(s.name)+'</strong><small>'+esc(s.fit)+'</small></button>').join("");$("spreadCount").textContent="当前收录 "+Object.keys(all).length+" 种牌阵｜可按主题筛选或搜索";showSpreadDetail();filterSpreads("all");}
