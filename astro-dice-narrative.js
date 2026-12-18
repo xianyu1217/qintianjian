@@ -41,8 +41,7 @@
     let s = String(q || "").trim().replace(/[？?！!。,.，、；;：:]/g, "");
     if (/为什么|为何|怎么回事|原因是什么/.test(s)) {
       s = s.replace(/^(请问|麻烦问一下|我想问一下|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
-      s = s.replace(/为什么|为何|原因是什么|怎么回事/g, "").replace(/突然|一直|总是/g, "  function inferSubject(q) {
-    let s = String(q || "").trim().replace(/[？?！!。,.，、；;：:]/g, "");").trim();
+      s = s.replace(/为什么|为何|原因是什么|怎么回事/g, "").trim();
       return s.slice(0, 48) || "这件事";
     }
     s = s.replace(/^(请问|麻烦问一下|我想问一下|我想问|想问一下|我想知道|帮我看看|占问|问题是)/, "");
@@ -57,7 +56,6 @@
     s = s.replace(/(吗|呢|啊|呀|了)$/, "").trim();
     return s.slice(0, 48) || "这件事";
   }
-
   function domainFor(q, baseDomain) {
     const found = DOMAIN_RULES.find(x => x[1].test(q));
     if (found) return { name: found[0], custom: true };
