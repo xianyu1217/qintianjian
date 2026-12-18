@@ -1383,7 +1383,7 @@ function conciseReaderText(value,maxSentences=1,maxChars=120){
 function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
  const roles=["原因","现状","他人","支持","阻碍","行动","阶段","结果","选项"];
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
- const parts=["围绕你问的「"+question+"」，先给出的判断是："+answer];
+ const parts=[];
  const evidence=roles.map(role=>({role,items:rows.filter(x=>x.role===role)})).filter(x=>x.items.length);
  if(evidence.length)parts.push("关键牌位依据："+evidence.map(group=>group.role+"位（"+group.items.map(x=>x.position+"："+x.card).join("、")+"）").join("；")+"。这些位置共同指出事情的关键环节，最终要看结果位能否落实。");
  return parts.join("\n\n");
