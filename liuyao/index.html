@@ -67,7 +67,21 @@ const positions=["初爻","二爻","三爻","四爻","五爻","上爻"];
 let currentRecord=null;
 const HISTORY_KEY="qintianjian_liuyao_history_v1";
 const el=id=>document.getElementById(id);
-function cleanReportText(value){const raw=String(value??"").replace(/\\n/g,"\n").replace(/\/n/g,"\n").replace(/\r\n/g,"\n");const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
+function cleanReportText(value){
+ let raw=String(value??"");
+ for(let i=0;i<3;i++){
+  raw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\/n/gi,"\n").replace(/\\r/g,"\n").replace(/\r\n?/g,"\n");
+ }
+ raw=raw.replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").trim();
+ const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+ const seen=new Set(),out=[];
+ for(const block of blocks){
+  const key=block.replace(/\s+/g," ").replace(/[。！？!?；;，,：:]+$/,"").trim();
+  if(!key||seen.has(key))continue;
+  seen.add(key);out.push(block);
+ }
+ return out.join("\n\n");
+}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
 
 function initInputs(){el("yaoInputs").innerHTML=positions.map((p,i)=>'<div><label>'+p+'</label><select id="yao'+i+'"><option value="7">7 少阳</option><option value="8">8 少阴</option><option value="6">6 老阴</option><option value="9">9 老阳</option></select></div>').join("");}
 function randomCast(){const cast=LIUYAO.cast();cast.lines.forEach((line,i)=>el("yao"+i).value=line.value);makeChart();}
