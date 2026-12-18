@@ -46,4 +46,21 @@ for (const relative of ["astro-dice/index.html", "tarot/index.html", "lenormand/
   assert.equal(slashNText, "第一行\n第二行", relative + " removes visible /n artifacts");
   assert.equal(normalizer("重复段落。\n\n重复段落。"), "重复段落。", relative + " removes repeated paragraphs");
 }
-console.log(`Site integrity checks passed: ${pages.length} HTML pages and all local src/href references resolve.`);
+
+const productionScripts = walk(root).filter(file =>
+  /\.(?:js|html)$/.test(file) && !/\.test\.js$/.test(file)
+);
+const insecureRandom = [];
+for (const file of productionScripts) {
+  const source = fs.readFileSync(file, "utf8");
+  if (/\bMath\s*\.\s*random\s*\(/.test(source)) {
+    insecureRandom.push(path.relative(root, file));
+  }
+}
+assert.deepEqual(
+  insecureRandom,
+  [],
+  "production draw/shuffle/coin-toss code must not fall back to Math.random"
+);
+
+console.log(`Site integrity checks passed: ${pages.length} HTML pages, local references, report line breaks, and cryptographic-randomness guardrails.`);
