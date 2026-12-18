@@ -31,6 +31,7 @@ const LIUYAO_REPORT = (() => {
     if(/婚姻|结婚|领证|订婚/.test(q)) return {kind:"romance",subtype:"marriage",label:"婚姻与确定关系"};
     if(/单身|桃花|脱单|相亲|认识新人|谈恋爱|恋爱机会|遇到对象|新对象/.test(q)) return {kind:"romance",subtype:"single",label:"单身桃花与认识新人"};
     if(/感情|恋爱|对象|男友|女友|伴侣|丈夫|妻子/.test(q)) return {kind:"romance",subtype:"relationship",label:"现有感情关系"};
+    if(/朋友|友情|友谊|闺蜜|同学|同事|人际关系|不联系我|不理我|突然冷淡/.test(q)) return {kind:"relationship",subtype:"friendship",label:"友情与人际关系"};
     if(/考试|考研|升学|成绩|证书|论文|毕业|录取/.test(q)) return {kind:"exam",subtype:/录取|升学/.test(q)?"admission":"exam",label:/录取|升学/.test(q)?"升学与录取":"考试与成绩"};
     if(/失物|丢失|遗失|找东西|找回|丢了/.test(q)) return {kind:"lost",subtype:/证件|文件|合同|资料/.test(q)?"document":/钱包|现金|首饰|财物|钱/.test(q)?"valuable":"item",label:"失物寻回"};
     if(/买.{0,4}车|购车|车辆|汽车|买房|购房|房子|房屋|置业/.test(q)) return {kind:"purchase",subtype:/买房|购房|房子|房屋|置业/.test(q)?"property":"vehicle",label:/买房|购房|房子|房屋|置业/.test(q)?"购房置业":"购车与车辆"};
@@ -79,6 +80,8 @@ const LIUYAO_REPORT = (() => {
       if(gender==="女")return {relative:"官鬼",reason:"感情/桃花占，按传统六爻常用取法以官鬼爻观察异性缘与感情对象，并兼看世应、子孙及动变；仍需结合具体关系阶段。",secondary:["世爻","应爻","子孙"]};
       return {relative:null,reason:"感情/桃花占需先明确问卦者性别，传统取用通常男问感情看妻财、女问感情看官鬼，同时兼看世应与动变。",secondary:["世爻","应爻"]};
     }
+    if(/朋友|友情|友谊|闺蜜|同学|同事|人际关系|不联系我|不理我|突然冷淡/.test(q) && !/恋爱|感情对象|前任|男友|女友|伴侣|复合|桃花/.test(q))
+      return {relative:"兄弟",reason:"本题问的是朋友或同辈人际关系，先以兄弟爻观察同辈、朋友及同类关系；同时重点看应爻代表的对方状态、世爻代表的问卜者处境，以及父母爻所示沟通消息。若问题实际涉及恋爱关系，应改按感情用神另行取用。",secondary:["应爻","世爻","父母"]};
     if(/考试|考研|升学|学业|成绩|证书|论文|毕业|文书|合同|消息|通知|录取|offer|出行|旅行|车辆|汽车|购车|买.{0,2}车|房产|房子|房屋|搬家/.test(q))
       return {relative:"父母",reason:"事项涉及文书、考试资料、消息、交通工具或房屋，父母爻可作为主要用神候选。",secondary:[]};
     if(/工作|事业|求职|面试|升职|职位|官职|事业编|公务员|入职|跳槽/.test(q))
