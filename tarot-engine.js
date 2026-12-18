@@ -1474,7 +1474,7 @@ function draw(question,spread,selection){
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const adviceIntent=/(对方|他|她|前任).{0,10}(主动|联系|回复|行动|回来)|(主动|联系|回复|行动).{0,10}(对方|他|她|前任)/.test(q)?"对方行动":/(什么时候|何时|几月|多久|时间)/.test(q)?"时间":/(适合|合不合适|值得|该不该)/.test(q)?"适配":/(为什么|为何|原因|怎么回事)/.test(q)?"原因":/(能不能|会不会|是否|可不可以|能否|成功|结果)/.test(q)?"结果":"发展";
  const adviceEvidence=result.filter(x=>["他人","行动","阻碍","支持","结果","原因"].includes(positionRole(x.position,x.positionGuide))).slice(0,3);
- const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position」的"+x.card+"提示："+conciseReaderText(x.detail,1,150)).join("\\n\\n");
+ const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position+"」的"+x.card+"提示："+conciseReaderText(x.detail,1,150)).join("\n\n");
  const advice=(()=>{
   const opening=intent.why?"不要急着把某一种猜测当成事实。先对照牌面指出的原因线索，回想事情从什么时候开始变化，再用对方实际说过的话和做过的事核实。":
    intent.personAction?"不要替对方完成行动，也不要把礼貌回复当成主动推进。观察对方是否自己开启联系、提出明确安排，并且后续持续兑现。":
