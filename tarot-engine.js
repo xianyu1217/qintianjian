@@ -1469,6 +1469,7 @@ function draw(question,spread,selection){
  const conclusion=questionIntent(q).profile?direct:conciseReaderText(direct,1,180);
  const specialized=specializedReading(q,result,spread);
  const synthesis=buildQuestionFocusedSynthesis(q,result,spread,conclusion);
+ const reportSummary=[conclusion,synthesis].filter(Boolean).join("\n\n");
  const actionCards=result.filter(x=>positionRole(x.position,x.positionGuide)==="行动");
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
@@ -1489,7 +1490,7 @@ function draw(question,spread,selection){
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
- return {question:q,spread,topic,cards:result,conclusion,caution,external:outside,advice,analysis,drawnAt:new Date().toISOString()};
+ return {question:q,spread,topic,cards:result,conclusion:reportSummary,caution,external:outside,advice,analysis,drawnAt:new Date().toISOString()};
 }
 function getDeck(){return deck.map(({id,name,arcana,suit,element,number,keywords})=>({id,name,arcana,suit,element,number,keywords}));}
 const api={draw,getDeck,classify,getSpreads:()=>JSON.parse(JSON.stringify(spreads))};
