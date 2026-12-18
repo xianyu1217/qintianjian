@@ -135,5 +135,24 @@ function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianj
 function openHistory(i){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_lenormand_history")||"[]")}catch(e){}if(a[i])render(a[i],true)}
 function showHistory(){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_lenormand_history")||"[]")}catch(e){}$("history").innerHTML=a.length?a.map((r,i)=>'<div class="history-item">'+esc(new Date(r.drawnAt).toLocaleString())+'<br>'+esc(r.question)+'<br>'+esc(r.cards.map(c=>c.name).join("、"))+'<br><button class="secondary" onclick="openHistory('+i+')">查看完整报告</button></div>').join(""):'<p class="notice">暂无记录。</p>'}
 const params=new URLSearchParams(location.search);if(params.get("question"))$("question").value=params.get("question");renderSpreadChoices();showHistory();
+
+function sanitizeVisibleReportText(root){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  const before=node.nodeValue||"";
+  const after=before.replace(/\\\\+n|\\/n/gi,"\n");
+  if(after!==before){node.nodeValue=after;if(node.parentElement)node.parentElement.style.whiteSpace="pre-line";}
+ }
+}
+function installVisibleReportTextGuard(){
+ const ids=["result","interpretationReport","summary"];
+ const clean=()=>ids.forEach(id=>sanitizeVisibleReportText(document.getElementById(id)));
+ clean();
+ const observer=new MutationObserver(clean);
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+}
+installVisibleReportTextGuard();
 </script>
 </body></html>
