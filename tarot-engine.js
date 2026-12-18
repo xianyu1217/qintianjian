@@ -1392,7 +1392,7 @@ function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
  const intent=questionIntent(question);
  const pick=role=>rows.filter(x=>x.role===role);
  const read=x=>(x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role)||"").replace(/[。；;]+$/,"");
- const compact=(label,items)=>items.length?label+items.slice(0,2).map(x=>"「"+x.position」"+x.card+"："+read(x)).join("；"):"";
+ const compact=(label,items)=>items.length?label+items.slice(0,2).map(x=>"「"+x.position+"」"+x.card+"："+read(x)).join("；"):"";
  const parts=[];
  if(intent.why){
   const causes=pick("原因"),others=pick("他人"),obstacles=pick("阻碍"),supports=pick("支持");
