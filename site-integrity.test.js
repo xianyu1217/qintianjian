@@ -47,6 +47,10 @@ for (const relative of ["astro-dice/index.html", "tarot/index.html", "lenormand/
   assert.equal(normalizer("重复段落。\n\n重复段落。"), "重复段落。", relative + " removes repeated paragraphs");
 }
 
+const lenormandPage = fs.readFileSync(path.join(root, "lenormand", "index.html"), "utf8");
+assert.match(lenormandPage, /function block\(title,body\)[\s\S]*?white-space:\s*pre-line/, "Lenormand report paragraphs preserve line breaks");
+assert.match(lenormandPage, /p\?\.reading[\s\S]*?white-space:\s*pre-line|white-space:\s*pre-line[\s\S]*?p\?\.reading/, "Lenormand card readings preserve line breaks");
+
 const productionScripts = walk(root).filter(file =>
   /\.(?:js|html)$/.test(file) && !/\.test\.js$/.test(file)
 );
