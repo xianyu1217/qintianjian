@@ -45,7 +45,7 @@ assert.throws(()=>tarot.draw("","three"),/请先填写/);
 const communication=tarot.draw("她最近为什么突然对我冷淡？","communication",["M0","M1","M2","M3","M4"].map(cardId=>({cardId,reversed:false})));
 assert.ok(communication.conclusion.includes("主要原因是")&&!communication.conclusion.includes("牌义核心"),"coldness question receives a direct cause");
 assert.ok(communication.analysis.synthesis.includes("最可能的起因")||communication.analysis.synthesis.includes("让问题持续的因素"),"why-question synthesis must explain causes instead of listing card roles");
-const actionQuestion=tarot.draw("她会主动联系我吗？","contact",["M6","M2","M18","M1","M14"].map(cardId=>({cardId,reversed:false})));
+const actionQuestion=tarot.draw("她会主动联系我吗？","love",["M6","M2","M18","M1","M14"].map(cardId=>({cardId,reversed:false})));
 assert.ok(/主动|联系|回应|行动/.test(actionQuestion.conclusion),"other-person action question must answer whether the person will act");
 assert.ok(!/你应该主动联系|建议你先发消息/.test(actionQuestion.conclusion),"other-person action conclusion must not replace their action with advice to the querent");
 assert.ok(communication.cards[0].detail.includes("你对这段关系")&&communication.cards[1].detail.includes("愿意沟通"),"communication spread distinguishes self and other");
