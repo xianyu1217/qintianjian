@@ -229,7 +229,9 @@
     const caution = "骰面显示的推进方式偏向"+s.style+"；尽量发挥"+p.drive+"，同时防止"+p.shadow+"和"+s.risk+"。";
     const realityCheck = "本题真正需要核实的是“"+focus+"”。把“"+subject+"”拆成已经完成、仍未落实和下一步由谁处理三部分，尽量用明确消息、文件、安排或实际结果确认；如果关键条件没有变化，就不要仅凭短暂动静改变判断。";
     const nextStep = ({success:"不要急着把眼前的机会当成最终结果，等关键条件真正落实后再作决定。",action:"给对方留出主动回应的空间，观察是否有持续联系、明确安排和实际兑现。",feelings:"可以坦诚表达自己的感受，但也要看对方是否用稳定行动回应，而不只听口头表达。",timing:"把最初出现动静和最终办妥分开看，给现实流程留出时间，不必因短暂延迟就认定失败。",suitability:"在投入之前，先确认长期成本和责任是否在自己能够接受的范围内。",why:"先核实最直接的现实原因，不要仅凭一次沟通或单个迹象判断他人的动机。",howto:"先采取一个风险较低、能看出实际反馈的行动，再决定是否继续投入。",comparison:"选择时优先考虑条件是否稳定、成本是否可承受，以及后续是否容易调整。",where:"沿着最近一次确切线索回想和排查，骰面只能提示场景方向，不能代替实际定位。",who:"结合对方实际承担的职责和做出的决定来判断，不要只凭印象认定身份。",identification:"先保留判断，等出现能够核实的现实信息后再定性。",status:"不要把暂时的沉默或短期变化直接当成最终状态，留意后续是否持续。",development:"关注接下来是否出现持续、可见的进展；如果长期只有口头承诺，就需要调整预期。"})[intent] || "以现实进展为准，条件有变化时及时调整安排。";
-    const selected=[tailored,intentAdvice,base,caution,nextStep,realityCheck,house].filter(Boolean);
+    // Advice cites the exact three dice already rolled; no reroll or extra signal.
+    const diceEvidence="本次建议依据当前骰面："+p.name+"（"+p.drive+"）、"+s.name+"（"+s.style+"）、第"+houseNo+"宫（"+focus+"）。三项合起来看，行动重点是把"+p.drive+"落实到"+focus+"，并留意"+s.risk+"；不额外掷骰补充信息。";
+    const selected=[tailored,intentAdvice,diceEvidence,base,caution,nextStep,realityCheck,house].filter(Boolean);
     const unique=[]; const seen=new Set();
     for(const item of selected){const key=String(item).replace(/\\s+/g," ").trim();if(key&&!seen.has(key)){seen.add(key);unique.push(key);}}
     return unique.slice(0,6).join("\n\n");
