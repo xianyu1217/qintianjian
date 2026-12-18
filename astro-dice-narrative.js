@@ -274,7 +274,7 @@
       {title:"师傅给你的建议",text:adviceText}
     ].filter(x=>x.text&&String(x.text).trim());
     return {
-      ...r, domain, intent, verdict:finalVerdict, summary:finalVerdict,
+      ...r, domain, intent, verdict:finalVerdict, summary:[finalVerdict,overview].filter(Boolean).join("\n\n"),
       intentLabel:({
         success:"结果成败",action:"是否行动",feelings:"内心想法",timing:"时间进程",
         suitability:"是否适合",why:"原因分析",howto:"解决办法",comparison:"比较选择",
