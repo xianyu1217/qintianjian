@@ -15,11 +15,11 @@ const LIUYAO = {
     OLD_YANG: 9
   },
 
-  // 三枚铜钱：正面记3，反面记2
+  // 三枚铜钱：正面记3，反面记2；使用浏览器/运行时密码学随机源。
   tossCoins() {
     const coins = Array.from(
       { length: 3 },
-      () => Math.random() < 0.5 ? 2 : 3
+      () => { if (!globalThis.crypto || typeof globalThis.crypto.getRandomValues !== "function") throw new Error("当前环境不支持安全随机数，已停止摇卦；请使用支持 Web Crypto 的浏览器。"); const bit = new Uint8Array(1); do { globalThis.crypto.getRandomValues(bit); } while (bit[0] >= 254); return (bit[0] % 2) === 0 ? 2 : 3; }
     );
 
     return {
