@@ -22,6 +22,9 @@ const changedCounterpart = tarot.draw("对方会主动联系我吗？", "love", 
 ]);
 
 assert.match(action.conclusion, /主动|联系|回应/);
+assert.match(action.advice, /对方表现/,"counterpart-action advice must cite the actual counterpart-behavior position");
+assert.doesNotMatch(action.advice, /发展建议/,"counterpart-action advice must not use the advice position as evidence of the other person's actions");
+
 assert.ok(!action.conclusion.includes("建议行动"), "counterpart action verdict must not be replaced by advice-position language");
 assert.equal(action.conclusion, changedAdvice.conclusion, "changing only the advice card must not change the other person's action verdict");
 assert.notEqual(action.conclusion, changedCounterpart.conclusion, "changing the counterpart behavior card must change or qualify the action verdict");
@@ -36,6 +39,9 @@ const noCounterpartSlot = tarot.draw("对方会主动联系我吗？", "five", [
 ]);
 assert.match(noCounterpartSlot.conclusion, /没有设置对方主动联系或行动的专属位置/);
 assert.doesNotMatch(noCounterpartSlot.conclusion, /偏向对方有一定主动|对方主动行动的信号偏弱/);
+assert.match(noCounterpartSlot.advice,/没有设置对方现实行为的专属位置/,"advice must not infer counterpart actions when the spread has no counterpart-behavior position");
+assert.doesNotMatch(noCounterpartSlot.advice,/本次建议优先依据与问题类型对应的实际牌位：.*建议行动/,"advice position must not be substituted for missing counterpart evidence");
+
 
 // The ex spread has an explicit observable counterpart behavior position.
 const ex = tarot.draw("前任会主动重新联系我吗？", "ex", [
