@@ -422,8 +422,10 @@
       const refinedTiming=timingText(r);
       sections[5] = {title:"时间与进展阶段", text:(baseTiming?baseTiming.text+" ":"")+"补充节奏判断："+refinedTiming};
     }
+    const diceEvidence="本次建议依据当前骰面："+r.raw.planet.name+"（"+r.raw.planet.drive+"）、"+r.raw.sign.name+"（"+r.raw.sign.style+"）、第"+houseId+"宫（"+r.raw.house.theme+"）。三项合起来看，建议把"+r.raw.planet.drive+"落实到"+r.raw.house.theme+"，并留意"+r.raw.sign.risk+"。";
     const practical = (DOMAIN_NEXT[domain] || DOMAIN_NEXT["综合事项"])
-      + (HOUSE_NEXT[houseId] ? " 这次尤其要：" + HOUSE_NEXT[houseId] : "");
+      + (HOUSE_NEXT[houseId] ? " 这次尤其要：" + HOUSE_NEXT[houseId] : "")
+      + " " + diceEvidence;
     sections[6] = {title:"实际建议", text:practical};
     sections.push({title:"现实情景推演", text:sceneText(r, domain, intent)});
     const synthesis=combinationAssessment(r,domain,intent);
