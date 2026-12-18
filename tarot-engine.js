@@ -1392,7 +1392,7 @@ function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
  const intent=questionIntent(question);
  const pick=role=>rows.filter(x=>x.role===role);
  const read=x=>{const value=x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role)||"";return value.replace(/(?:联系互动|感情|事业|财务|购车|考试|出行)方面，结合(?:他人位|行动位|阻碍位|支持位|结果位|原因位|现状位|建议位)[^。]*。?$/,"").replace(/[。；;]+$/,"").trim();};
- const compact=(label,items)=>items.length?label+items.slice(0,2).map(x=>"「"+x.position+"」"+x.card+"："+read(x)).join("；"):"";
+ const compact=(label,items)=>items.length?label+items.slice(0,3).map(x=>"「"+x.position+"」"+x.card+"："+read(x)).join("；"):"";
  const parts=[];
  if(intent.why){
   const causes=pick("原因"),others=pick("他人"),obstacles=pick("阻碍"),supports=pick("支持");
@@ -1473,7 +1473,19 @@ function draw(question,spread,selection){
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const adviceIntent=/(对方|他|她|前任).{0,10}(主动|联系|回复|行动|回来)|(主动|联系|回复|行动).{0,10}(对方|他|她|前任)/.test(q)?"对方行动":/(什么时候|何时|几月|多久|时间)/.test(q)?"时间":/(适合|合不合适|值得|该不该)/.test(q)?"适配":/(为什么|为何|原因|怎么回事)/.test(q)?"原因":/(能不能|会不会|是否|可不可以|能否|成功|结果)/.test(q)?"结果":"发展";
- const advice=(topic==="love"||intent.love)?(adviceIntent==="对方行动"?"不要替对方补全动机，观察对方是否主动开启沟通、提出具体见面安排并持续兑现；只有零散回应而没有后续行动时，先不要把它当成关系进展。":"先看双方是否愿意主动沟通、安排相处并明确关系期待；如果互动一直由你推动，就放慢投入，直接确认彼此的想法和关系定位。"):action||"先把这次占问中最关键的现实条件确认清楚，再决定是否继续投入。";
+ const adviceEvidence=result.filter(x=>["他人","行动","阻碍","支持","结果","原因"].includes(positionRole(x.position,x.positionGuide))).slice(0,3);
+ const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position」的"+x.card+"提示："+conciseReaderText(x.detail,1,150)).join("\\n\\n");
+ const advice=(()=>{
+  const opening=intent.why?"不要急着把某一种猜测当成事实。先对照牌面指出的原因线索，回想事情从什么时候开始变化，再用对方实际说过的话和做过的事核实。":
+   intent.personAction?"不要替对方完成行动，也不要把礼貌回复当成主动推进。观察对方是否自己开启联系、提出明确安排，并且后续持续兑现。":
+   intent.time?"不要把牌面节奏直接当成确定日期。把启动、收到明确反馈和最终落实分开观察，等现实触发条件出现后再缩小时间范围。":
+   intent.suitability?"不要只看眼前吸引力。把牌面提示的优势与代价放在一起，核对时间、金钱、责任和长期承受能力，再决定投入程度。":
+   intent.choice?"不要只凭单张好牌作决定。按牌面指出的优势、阻碍和最终落点，把两个选项放到同一套现实标准下比较。":
+   intent.love?"把注意力放在双方实际互动上：谁在主动、沟通是否稳定、约定能否兑现。不要只凭一时热情替对方补全态度。":
+   "先围绕本次问题最关键的环节采取一步可验证的行动，再根据实际反馈调整，不要把可能性直接当成已经发生的结果。";
+  const domainStep=topic==="car"?"涉及购车，先核对车况、事故维修记录、贷款总成本、保险税费和过户条件，未核实前不要付不可退定金。":topic==="money"||topic==="investment"?"涉及资金，先算清现金流、费用、最大可承受损失和退出条件，不因短期信号追加投入。":topic==="work"?"涉及工作，先确认职责、薪酬、资源和书面流程，关键承诺以正式文件为准。":topic==="study"?"涉及考试，先用限时模拟和错题确认薄弱点，把时间留给最影响结果的部分。":"把关键沟通、约定和时间节点记下来，后续只根据可核实的新信息调整判断。";
+  return [opening,evidenceAdvice,domainStep].filter(Boolean).join("\\n\\n");
+ })();
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
