@@ -1388,12 +1388,49 @@ function conciseReaderText(value,maxSentences=1,maxChars=120){
  return out;
 }
 function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
- const roles=["原因","现状","他人","支持","阻碍","行动","阶段","结果","选项"];
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
+ const intent=questionIntent(question);
+ const pick=role=>rows.filter(x=>x.role===role);
+ const read=x=>(x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role)||"").replace(/[。；;]+$/,"");
+ const compact=(label,items)=>items.length?label+items.slice(0,2).map(x=>"「"+x.position」"+x.card+"："+read(x)).join("；"):"";
  const parts=[];
- const evidence=roles.map(role=>({role,items:rows.filter(x=>x.role===role)})).filter(x=>x.items.length);
- if(evidence.length)parts.push("关键牌位依据："+evidence.map(group=>group.role+"位（"+group.items.map(x=>x.position+"："+x.card).join("、")+"）").join("；")+"。这些位置共同指出事情的关键环节，最终要看结果位能否落实。");
- return parts.join("\n\n");
+ if(intent.why){
+  const causes=pick("原因"),others=pick("他人"),obstacles=pick("阻碍"),supports=pick("支持");
+  if(causes.length)parts.push(compact("最可能的起因：",causes));
+  if(others.length)parts.push(compact("相关人的表现：",others));
+  if(obstacles.length)parts.push(compact("让问题持续的因素：",obstacles));
+  if(supports.length)parts.push(compact("仍可改善的条件：",supports));
+  if(!parts.length)parts.push("这副牌没有设置明确的原因位，不能把结果表现直接当成起因；需要结合现状位和现实经过进一步核对。");
+ }else if(intent.personAction){
+  const others=pick("他人"),actions=pick("行动"),obstacles=pick("阻碍"),outcomes=pick("结果");
+  if(others.length)parts.push(compact("对方当前表现：",others));
+  if(actions.length)parts.push(compact("是否会落实行动：",actions));
+  if(obstacles.length)parts.push(compact("行动阻力：",obstacles));
+  if(outcomes.length)parts.push(compact("可能落点：",outcomes));
+  if(!parts.length)parts.push("这副牌没有对方行动专属位置，不能用问卜者的建议牌代替对方是否行动的判断。");
+ }else if(intent.time){
+  const stages=pick("阶段"),outcomes=pick("结果");
+  if(stages.length)parts.push(compact("推进节奏：",stages));
+  if(outcomes.length)parts.push(compact("最终落点：",outcomes));
+  if(!parts.length)parts.push("牌阵没有明确的时间位置，不能仅凭普通结果牌硬报具体月份。");
+ }else if(intent.suitability){
+  const supports=pick("支持"),obstacles=pick("阻碍"),outcomes=pick("结果");
+  if(supports.length)parts.push(compact("适配优势：",supports));
+  if(obstacles.length)parts.push(compact("需要承担的代价：",obstacles));
+  if(outcomes.length)parts.push(compact("长期结果参考：",outcomes));
+ }else if(intent.choice){
+  const options=pick("选项"),outcomes=pick("结果");
+  if(options.length)parts.push(compact("选项差异：",options));
+  if(outcomes.length)parts.push(compact("选择后的落点：",outcomes));
+ }else{
+  const outcomes=pick("结果"),causes=pick("原因"),supports=pick("支持"),obstacles=pick("阻碍"),actions=pick("行动");
+  if(causes.length)parts.push(compact("事情的起因：",causes));
+  if(supports.length)parts.push(compact("有利条件：",supports));
+  if(obstacles.length)parts.push(compact("主要阻力：",obstacles));
+  if(outcomes.length)parts.push(compact("照目前条件发展：",outcomes));
+  if(actions.length)parts.push(compact("下一步：",actions));
+ }
+ return parts.filter(Boolean).join("\n\n");
 }
 function draw(question,spread,selection){
  const q=(question||"").trim();if(!q)throw new Error("请先填写具体问题。");
