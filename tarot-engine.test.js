@@ -36,6 +36,9 @@ const manual=tarot.draw("我该如何处理目前的感情问题？","love",[
 assert.equal(manual.cards.length,5,"manual card selection still works");
 assert.ok(manual.advice,"manual selection includes action guidance");
 assert.ok(manual.advice.split(/\n{2,}/).length<=2,"Tarot advice is limited to two non-repetitive practical paragraphs");
+assert.ok(manual.advice.length>500,"Tarot advice should be substantial without adding standalone card meanings");
+assert.match(manual.advice,/观察对方|沟通|关系定位/,"relationship advice must include observable next steps");
+assert.match(manual.advice,/持续行动|实际行为|需求和底线/,"relationship advice must explain what to monitor after the first step");
 assert.ok(!manual.advice.includes("结果核对点")&&!manual.advice.includes("可利用的条件"),"internal evidence labels are not exposed as filler in the advice block");
 assert.ok(manual.analysis.positionAnalysis&&manual.analysis.crossLinks,"manual selection includes full position and cross-card analysis");
 assert.throws(()=>tarot.draw("","three"),/请先填写/);
