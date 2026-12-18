@@ -21,6 +21,8 @@ for(const [question,domain,intent] of tests){
  assert.ok(r.sections.find(x=>x.title==="综合解读").text.length>250);
  assert.ok(r.sections.find(x=>x.title==="现实情景推演").text.length>100);
  assert.ok(r.sections.find(x=>x.title==="师傅给你的建议").text.length>250);
+ assert.deepEqual(r.sections.map(x=>x.title),["先说结论","综合解读","现实情景推演","师傅给你的建议"],"Astrology Dice must render only four question-led sections, without duplicate technical blocks");
+ assert.equal(new Set(r.sections.map(x=>x.title)).size,4,"Astrology Dice report titles must not repeat");
  assert.ok(r.raw.questionDomain===domain);
 }
 const unknownA=E.interpret({question:"我这次能顺利完成个人收藏整理吗？",planet:"saturn",sign:"capricorn",house:"6"});
