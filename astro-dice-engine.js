@@ -223,6 +223,7 @@ const sections=[
 ];;
 return {engine:"astrology-dice",version:VERSION,question:q,topic:input.topic||d.name,dice:{planet:{id:p.id,name:p.name,symbol:p.symbol},sign:{id:s.id,name:s.name},house:{id:h.id,name:h.name}},domain:d.name,intent:i.id,intentLabel:i.label,verdict:conclusion,summary:conclusion,sections,raw:{planet:{...p,core:p.drive},sign:s,house:h,score,domainScore,intentAdjustment,elementScore,dignityScore,dignityContribution,dignityIntentWeight:intentDignityWeight,dignityDomainWeight:domainDignityWeight,houseFit:fit,dignityState,dignityProfile,dignityFlags,signRuler,actionScore:actionAssessment(p,s,h,dignityState),feelingsScore:feelingsAssessment(p,s,h),actionStyle:SIGN_ACTION[s.id].text,feelingsStyle:SIGN_FEELINGS[s.id].text,combination:{planetSign:p.drive+" × "+s.style,houseFocus:h.theme,interaction:combinationText}}};
 }
-function roll(random=Math.random){const pick=a=>a[Math.floor(random()*a.length)];return {planet:pick(PLANETS).id,sign:pick(SIGNS).id,house:pick(HOUSES).id};}
+function secureRandom(){if(root.crypto&&typeof root.crypto.getRandomValues==="function"){const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]/0x100000000;}throw new Error("当前环境不支持安全随机数，已停止掷骰；请使用支持 Web Crypto 的浏览器。");}
+function roll(random){const source=typeof random==="function"?random:secureRandom;const pick=a=>a[Math.min(a.length-1,Math.floor(source()*a.length))];return {planet:pick(PLANETS).id,sign:pick(SIGNS).id,house:pick(HOUSES).id};}
 const api={VERSION,PLANETS,SIGNS,HOUSES,DOMAINS,INTENTS,roll,interpret,infer};if(typeof module!=="undefined"&&module.exports)module.exports=api;root.ASTRO_DICE_ENGINE=api;
 })(typeof window!=="undefined"?window:globalThis);
