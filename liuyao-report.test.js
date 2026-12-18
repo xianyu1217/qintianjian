@@ -91,6 +91,15 @@ const dayClashSpecial=input.specialEffects.map((x,i)=>i===0?{...x,dayClash:true,
 const dayClashReport=REPORT.analyze({...input,question:"这次考试能通过吗",specialEffects:dayClashSpecial});
 assert.ok(dayClashReport.lineDetails[0].positive.includes("旺相静爻受日冲，暗动候选"),"旺相静爻日冲 is surfaced as an active candidate");
 
+const evidenceAdviceReport=REPORT.analyze({
+  ...input,
+  question:"这次考试能通过吗",
+  strengths:input.strengths.map((x,i)=>i===0?{...x,seasonalStrength:"囚",isVoid:true}:x)
+});
+assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/本卦实际爻位/,"Liuyao advice should prioritize actual chart evidence when a key line is weak or void");
+assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/父母.*第1爻/,"Liuyao advice should name the actual domain-relevant line instead of giving only generic advice");
+
+
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
 assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
