@@ -137,7 +137,7 @@ function renderInterpretationReport(report,strengths){
  const box=el("interpretationReport");
  const d=report.domainAnalysis||{}, factors=d.factors||[], result=report.resultAssessment||{};
  const section=(title,body)=>'<h3 style="color:var(--gold2);font-weight:400;margin:20px 0 8px">'+title+'</h3>'+body;
- const list=items=>items&&items.length?'<ul class="hint" style="line-height:2">'+items.map(x=>'<li>'+escapeText(x)+'</li>').join('')+'</ul>':'<p class="hint">当前没有足够证据作进一步判断。</p>';
+ const list=items=>items&&items.length?'<ul class="hint" style="line-height:2;white-space:pre-line">'+items.map(x=>'<li>'+escapeText(x)+'</li>').join('')+'</ul>':'<p class="hint">当前没有足够证据作进一步判断。</p>';
  const factorHtml=roles=>roles.map(role=>{
    const f=factors.find(x=>x.role===role); if(!f)return '';
    const lines=f.lines||[];
