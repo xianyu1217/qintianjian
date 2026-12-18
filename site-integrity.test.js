@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = __dirname;
 function walk(dir) {
@@ -30,4 +31,19 @@ for (const page of pages) {
 }
 
 assert.deepEqual(broken, [], "all local script, stylesheet, image and page links must resolve");
+
+for (const relative of ["astro-dice/index.html", "tarot/index.html", "lenormand/index.html", "liuyao/index.html"]) {
+  const html = fs.readFileSync(path.join(root, relative), "utf8");
+  const start = html.indexOf("function cleanReportText(value){");
+  const end = html.indexOf("\nfunction ", start + 10);
+  assert.ok(start >= 0 && end > start, relative + " has a report text normalizer");
+  const normalizer = vm.runInNewContext(html.slice(start, end) + "\ncleanReportText");
+  const slashN = normalizer("第一行\\n第二行");
+  assert.equal(slashN, "第一行\n第二行", relative + " converts literal backslash-n into a real line break");
+  const slashSlashN = normalizer("第一行\\\\n第二行");
+  assert.equal(slashSlashN, "第一行\n第二行", relative + " converts double-escaped line breaks");
+  const slashNText = normalizer("第一行/n第二行");
+  assert.equal(slashNText, "第一行\n第二行", relative + " removes visible /n artifacts");
+  assert.equal(normalizer("重复段落。\n\n重复段落。"), "重复段落。", relative + " removes repeated paragraphs");
+}
 console.log(`Site integrity checks passed: ${pages.length} HTML pages and all local src/href references resolve.`);
