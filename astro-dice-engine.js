@@ -37,7 +37,7 @@ function infer(q,t){
  const feeling=/真实想法|真实感受|怎么想|什么想法|心里想|对我感觉|喜欢我吗|在意我吗|对我有没有感觉|会不会喜欢我|是不是喜欢我|是不是喜欢|有没有喜欢我|有没有感觉|是不是对我有感觉|有没有意思|对我有意思|对我有好感|是不是在意我|心里有我|对我有感觉吗|会想我吗|想不想我|对我认真吗|是否认真|把我当什么|对我什么态度|对我是什么态度|对我的态度|怎么看待我|有多喜欢|有多在意|是否把我放在心上|对我有吸引力/.test(q);
  const timing=/什么时候|几时|多久|几月份|何时|时间点|哪段时间/.test(q);
  const suitability=/适合|值不值得|该不该|要不要|是否合适/.test(q);
- const why=/为什么|原因是什么|为何|怎么回事/.test(q);
+ const why=/为什么|原因是什么|为何|怎么回事|问题出在哪里|主要问题在哪里|核心原因|卡在哪里/.test(q);
  const success=/还能.{0,5}(找回来|寻回)|找回来吗|寻回吗|能不能|能否|能买到|能买|可以买|能.{0,4}(找到|找回来|寻回|考上|录取|通过|买到|买下|成交|入职|拿下|收到|拿到|赚到|办妥|办成|复合|确定关系|在一起)|会不会.{0,5}(成功|考上|录取|成交|买到|入职|通过|找到|复合|确定关系|在一起)|会.{0,4}(拿到|收到|找到|录取|通过|成交|盈利|成吗)|成功吗|办成吗|买到吗|考上吗|录取吗|通过吗|能过吗|入职吗|成交吗|找到吗|拿到吗|盈利吗|能复合吗|能通过|能顺利|能赚到|能收到|能成吗|会成吗|成不成|能谈成吗|能谈下来吗|能确定关系吗|会在一起吗|能不能在一起|会复合吗/.test(q);
  const i=timing?INTENTS.find(x=>x.id==="timing"):action?INTENTS.find(x=>x.id==="action"):feeling?INTENTS.find(x=>x.id==="feelings"):suitability?INTENTS.find(x=>x.id==="suitability"):why?INTENTS.find(x=>x.id==="why"):success?INTENTS.find(x=>x.id==="success"):INTENTS.find(x=>x.id==="development");
  return {domain:d,intent:i||{id:"development",label:"后续发展"}};
@@ -207,7 +207,7 @@ else if(i.id==="feelings"){const fScore=feelingsAssessment(p,s,h);conclusion=fSc
 else if(i.id==="timing"){const pace=[1,4,7,10].includes(n)&&s.mode==="基本"?"偏快：近期较容易先出现启动信号":([2,5,8,11].includes(n)&&s.mode==="固定"?"偏慢：需要持续积累或等待条件成熟":"中等：通常先有变化，再经过一轮调整");conclusion="时间上更像"+pace+"；但启动、收到消息和最终办妥不是同一时间。";detail=timingWindows(p,s,h);}
 else if(i.id==="suitability"){conclusion=score>=1.1?"整体值得考虑，条件具备时可以推进。":score<=-.2?"目前不建议急着决定，现实成本或后续压力需要先处理。":"并非完全不合适，但应先核实条件，适合谨慎推进。";detail=conclusion+"重点核对"+h.theme+"；"+p.shadow+"，同时留意"+s.risk+"。";}
 else if(i.id==="success"){conclusion=verdict;detail="成败关键在"+h.theme+"。"+p.drive+"提供推动力，过程采用"+s.style+"；真正决定结果的是能否处理"+s.risk+"以及宫位对应的实际条件。";}
-else if(i.id==="why"){conclusion="事情卡住的核心，是"+p.drive+"与"+s.style+"之间的落差。";detail=p.shadow+"；问题落在"+h.theme+"，说明这个环节尚未解决，还要检查流程、资源或现实限制。";}
+else if(i.id==="why"){conclusion="牌面更偏向：事情卡住的核心，是"+p.drive+"与"+s.style+"之间的落差；具体问题落在"+h.theme+"，同时受到"+p.shadow+"的影响。";detail=p.shadow+"；问题落在"+h.theme+"，说明这个环节尚未解决，还要检查流程、资源或现实限制。";}
 else{conclusion=verdict;detail="接下来会围绕"+h.theme+"发展。"+p.drive+"是推动力，"+s.style+"是实际表现方式；有利条件是"+s.gift+"，主要阻碍是"+s.risk+"。";}
 const timing=timingWindows(p,s,h);
 domainText+=" 从骰子对应的现实落点看，"+houseLens(d.name,n)+"是这一问最需要观察的环节。";
