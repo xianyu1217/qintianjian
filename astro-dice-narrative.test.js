@@ -44,8 +44,12 @@ const qTypes=[
 for(const [question,intent] of qTypes){
  const r=E.interpret({question,planet:"moon",sign:"cancer",house:"4"});
  assert.equal(r.intent,intent);
+ if(intent==="why") assert.ok(r.sections[0].text.includes("牌面更偏向")&&!r.sections[0].text.includes("主要问题出在哪里"),"why summary must state likely causal factors rather than a generic investigation prompt");
  assert.ok(r.sections.find(x=>x.title==="综合解读").text.length>200);
 }
+const friendWhy=E.interpret({question:"她为什么突然不联系我？",topic:"人际合作",planet:"mercury",sign:"virgo",house:"3"});
+assert.match(friendWhy.summary,/关于她突然不联系我/);
+assert.match(friendWhy.summary,/信息不全|口头多于行动|顾虑过多/);
 const report=E.interpret({question:"我这次能顺利拿到签证吗？",planet:"jupiter",sign:"sagittarius",house:"9"});
 assert.ok(report.sections.findIndex(x=>x.title==="综合解读")<report.sections.findIndex(x=>x.title==="师傅给你的建议"));
 assert.equal(report.sections.filter(x=>x.title==="师傅给你的建议").length,1);
