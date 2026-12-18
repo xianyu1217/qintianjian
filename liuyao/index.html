@@ -176,6 +176,7 @@ function renderInterpretationReport(report,strengths){
    section('接下来怎么做',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
    section('时间与应期',list(timing.length?timing:['当前没有足够明确的时间触发信号，不强行指定日期。']))+
    '</div>';
+}
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
 function renderHistory(){
  const records=readHistory(),box=el("historyList");
