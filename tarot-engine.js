@@ -1405,7 +1405,7 @@ function draw(question,spread,selection){
   const positionDef=positions[spread][i];
   const position=Array.isArray(positionDef)?positionDef[0]:positionDef;
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
-  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:conciseReaderText(cardDetail(card,reversed,topic,q,position,positionGuide).replace(/结合主问题/g,"围绕本次问题"),1,160)};
+  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:conciseReaderText(cardDetail(card,reversed,topic,q,position,positionGuide).replace(/结合主问题/g,"围绕本次问题"),2,220)};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
