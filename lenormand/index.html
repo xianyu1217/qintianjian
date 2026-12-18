@@ -128,7 +128,7 @@ function plain(r){
  if(r.pairReadings?.length)base.push("牌面组合："+r.pairReadings.map(x=>x.cards.join(x.sequence?" → ":" ＋ ")+"："+(x.reading||x.meaning||x.context||"")).join("\n"));
  if(grand&&r.personIdentities?.length)base.push("人物身份细项："+r.personIdentities.map(x=>x.card+"："+x.label+"（"+x.houseName+"宫，周围"+x.around.join("、")+"）").join("；"));
  if(grand)base.push("大牌阵整体发展："+(r.eventModel?.narrative||r.eventChainNarrative||""),"人物与现实环境："+(r.personInterpretation||""),"人物互动："+(r.counterpartInterpretation||r.personPairAnalysis?.reading||""),"镜像对照："+(r.mirrorAnalysis||""),"骑士跳位所见："+(r.knightAnalysis||""),"四行发展："+(r.rowDevelopment||[]).map(x=>x.summary).join("\n"),"九列贯穿："+(r.columns||[]).map(x=>x.cards.join(" → ")).join("\n"),"关键宫位："+(r.keyHouses||[]).map(x=>x.house+"宫落"+x.occupant+"："+x.impactNote).join("\n"));
- return base.filter(x=>x&&!/：\s*$/.test(x)).join("\n\n");
+ return cleanReportText(base.filter(x=>x&&!/：\s*$/.test(x)).join("\n\n"));
 }
 async function copyResult(){if(!currentReading)return;try{await navigator.clipboard.writeText(plain(currentReading));alert("完整报告已复制")}catch(e){alert("当前浏览器不支持自动复制")}}
 function saveHistory(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_lenormand_history")||"[]")}catch(e){}a.unshift({...r,drawnAt:new Date().toISOString()});localStorage.setItem("qintianjian_lenormand_history",JSON.stringify(a.slice(0,20)));showHistory()}
