@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary,.mode{border-radius:7px;p
 </main>
 <script src="../lenormand-engine.js"></script>
 <script>
-const E=window.LENORMAND_ENGINE,$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const E=window.LENORMAND_ENGINE,$=id=>document.getElementById(id),esc=s=>String(cleanReportText(s??"")).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let selectedSpread="three",mode="auto",manualDeck=[],manualSlots=[],currentReading=null,pendingManualCardId=null;
 const symbols=["🐎","🍀","⛵","⌂","🌳","☁","🐍","⚰","💐","⚔","⚡","🐦","🧒","🦊","🐻","✦","🕊","🐕","🏛","🌷","⛰","⑂","🐁","♥","💍","📖","✉","👨","👩","⚜","☀","☾","🗝","🐟","⚓","✝"];
 const allSpreads=E.spreadDefinitions;
