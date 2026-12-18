@@ -61,7 +61,7 @@ label{display:block;color:var(--gold);font-size:13px;margin:16px 0 8px}textarea{
 <script>
 let selectedSpread="three",mode="auto",manualDeck=[],manualSlots=[],currentReading=null;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(cleanReportText(s??"")).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function cleanReportText(value){const raw=String(value??"").replace(/\\n/g,"\n").replace(/\/n/g,"\n").replace(/\r\n/g,"\n");const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
 function chooseSpread(s){selectedSpread=s;document.querySelectorAll(".spread").forEach(b=>b.classList.toggle("active",b.dataset.spread===s));showSpreadDetail();if(mode==="manual"&&manualSlots.length)resetManual();}
 function spreadCategory(id){const key=String(id).toLowerCase();if(/love|ex|breakup|marriage|friend|triangle|attraction|relationship|reconciliation|communication|apple|nextpartner/.test(key))return "love";if(/career|interview|promotion|business|money|purchase|property|collaboration|competition/.test(key))return "work";if(/study|exam|creativity|goal/.test(key))return "study";if(/daily|week|month|year|birthday|newmoon|fullmoon|season|quarter|timeline|timing/.test(key))return "time";if(/family|friend|relationship|communication|collaboration/.test(key))return "people";return "general";}
