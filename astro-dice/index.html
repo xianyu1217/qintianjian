@@ -31,7 +31,21 @@ button{font:inherit;cursor:pointer}.primary,.secondary{border-radius:7px;padding
 <p class="notice">本模块使用独立占星骰子规则，不套用塔罗正逆位或雷诺曼牌阵逻辑。占星骰子提供象征性分析与思考线索，不替代现实核验和专业决策。</p></main>
 <script src="../astro-dice-engine.js"></script><script src="../astro-dice-enhancements.js"></script><script src="../astro-dice-quality.js"></script><script src="../astro-dice-narrative.js"></script><script>
 const E=window.ASTRO_DICE_ENGINE,$=id=>document.getElementById(id),esc=s=>String(cleanReportText(s??"")).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function cleanReportText(value){const raw=String(value??"").replace(/\\n/g,"\n").replace(/\/n/g,"\n").replace(/\r\n/g,"\n");const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
+function cleanReportText(value){
+ let raw=String(value??"");
+ for(let i=0;i<3;i++){
+  raw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\/n/gi,"\n").replace(/\\r/g,"\n").replace(/\r\n?/g,"\n");
+ }
+ raw=raw.replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").trim();
+ const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+ const seen=new Set(),out=[];
+ for(const block of blocks){
+  const key=block.replace(/\s+/g," ").replace(/[。！？!?；;，,：:]+$/,"").trim();
+  if(!key||seen.has(key))continue;
+  seen.add(key);out.push(block);
+ }
+ return out.join("\n\n");
+}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
 function fill(id,list,first){$(id).innerHTML=list.map((x,i)=>'<option value="'+x.id+'" '+(i===0?'selected':'')+'>'+x.name+'</option>').join("");}
 fill("planet",E.PLANETS);fill("sign",E.SIGNS);fill("house",E.HOUSES);
 function current(){return {question:$("question").value.trim(),topic:$("topic").value,planet:$("planet").value,sign:$("sign").value,house:$("house").value};}
