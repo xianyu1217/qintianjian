@@ -37,4 +37,25 @@ assert.doesNotMatch(work.answer, /单身状态|桃花机会/, "work cause readin
 const success = engine.interpret({ question: "我能不能脱单？", spread: "three", cards: [29, 9, 20] });
 assert.equal(success.intent, "success", "success intent must remain distinct from why intent");
 
+const successAdvice = engine.interpret({
+  question:"我这次能顺利通过考试吗",
+  spread:"five",
+  cards:[1,2,3,4,5]
+});
+assert.equal(successAdvice.intent,"success");
+assert.doesNotMatch(successAdvice.consultation.advice,/本次需要重点观察的行动位置/,
+  "success advice must not cite an action slot as its primary evidence");
+assert.match(successAdvice.consultation.advice,/结果位|实际牌位|现实卡点/,
+  "success advice should point to result and relevant evidence positions");
+
+const actionAdvice = engine.interpret({
+  question:"对方会主动联系我吗",
+  spread:"five",
+  cards:[1,2,3,4,5]
+});
+assert.equal(actionAdvice.intent,"action");
+assert.match(actionAdvice.consultation.advice,/没有专门的行动位|不拿其他职责的牌位代替/,
+  "when a spread has no action position, advice must not infer action from unrelated slots");
+
+
 console.log("Lenormand why-question acceptance tests passed.");
