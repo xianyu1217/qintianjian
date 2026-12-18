@@ -1463,7 +1463,7 @@ function draw(question,spread,selection){
  ].filter(Boolean).join("");
  const adviceParagraphOne=adviceSteps.filter(Boolean).join(" ");
  const adviceParagraphTwo=[nextStep,domainFollow,evidenceNarrative].filter(Boolean).join(" ");
- const advice=[adviceParagraphOne,adviceParagraphTwo].filter(Boolean).join("\\n\\n");
+ const advice=[adviceParagraphOne,adviceParagraphTwo].filter(Boolean).join("\n\n");
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
