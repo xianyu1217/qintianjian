@@ -85,7 +85,7 @@ function cleanReportText(value){
   seen.add(key);out.push(block);
  }
  return out.join("\n\n");
-}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
+}
 function block(title,body){body=cleanReportText(body);return body?'<div class="block"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p></div>':""}
 function render(r,fromHistory=false){const spreadId=r.spread||(r.type==="grand_tableau"?"grand_tableau":null);if(!spreadId||!allSpreads[spreadId])throw Error("无法识别这条牌阵记录，请重新抽牌。");r.spread=spreadId;r.spreadName=r.spreadName||allSpreads[spreadId].name;currentReading=r;const s=allSpreads[spreadId],grand=spreadId==="grand_tableau";const cards=r.cards.map((c,i)=>{const p=r.positions?.[i];return '<article class="reading-card">'+art(c.id)+'<div class="card-copy"><div class="card-pos">第'+(i+1)+'位｜'+esc(p?.label||c.position||"全景牌面")+'</div><div class="card-name">'+esc(c.name)+'</div><p>'+esc(cleanReportText(p?.reading||"结合本牌阵牌位与问题判断"))+'</p></div></article>'}).join("");
 let html='<h2 class="report-title">雷诺曼占断报告</h2><p class="notice">所问：'+esc(r.question)+'｜'+esc(s.name)+'｜'+(r.drawMethod==="manual"?"人工抽牌":"自动抽牌")+'｜36张雷诺曼独立牌义，不设正逆位</p>'+block("一、先断结果",r.summary||r.answer||r.judgement?.judgement);
