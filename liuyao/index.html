@@ -170,27 +170,12 @@ function renderInterpretationReport(report,strengths){
  box.innerHTML=
    '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0">'+
    '<h2 style="margin-top:0">六爻解卦</h2>'+
-   '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong><p class="hint">整体倾向：'+escapeText(report.likelihood||"证据不足")+'。这是按卦象作出的定性判断，不是统计学概率。</p></div>'+
-   section('一、为什么这样判断','<p class="hint" style="line-height:2">'+escapeText((result.basis||[]).join('；')||report.useGodReason||'当前缺少足够的定向证据。')+'</p>')+
-   section('二、关键爻位','<p class="hint" style="line-height:2">'+escapeText(targetText)+'</p>')+
-   
-   (hiddenText?section('伏神与飞神的关系','<p class="hint" style="line-height:2">'+escapeText(hiddenText)+'</p>'):'')+
-   (supportGodText?section('助力与阻力来源','<p class="hint" style="line-height:2">'+escapeText(supportGodText)+'</p>'):'')+
-   
-   section(isRomance?'三、感情关系交叉分析':isPurchase?'三、购车条件交叉分析':'三、相关因素交叉分析',
-     (isRomance?'<p class="hint">感情不能只看对象用神旺衰，还要同时看世应双方是否接应、关系是否有推进或疏离信号；兄弟、子孙须结合具体关系阶段判断，不单独定吉凶。</p>':
-      isPurchase?'<p class="hint">购车分别核对车辆与手续、资金预算、买方承受能力、卖方车源及竞争/额外支出，不能只凭父母爻或妻财爻单独断成交。</p>':'<p class="hint">'+escapeText(focus)+'</p>')+
-     factorHtml(roles))+
-   section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving)+list(movementText))+ 
-   section('五、六神象意提示',list(sixSpiritText?[sixSpiritText]:[]))+
-   section('六、完整白话分析',list(narrative))+
-   section('七、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
-   section('八、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
-   section('九、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
-
-   '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。卦象判断仅作参考，实际结果仍受现实条件影响。</p>'+
+   '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong></div>'+
+   section('为什么这样判断',list(narrative.length?narrative:[(result.basis||[]).join('；')||report.useGodReason||'当前证据不足，暂时不能进一步判断。']))+
+   section('需要核实的现实因素',list(d.externalCauses||['目前没有足够证据确认具体外部原因，不对任何人作无依据的归因。']))+
+   section('接下来怎么做',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
+   section('时间与应期',list(timing.length?timing:['当前没有足够明确的时间触发信号，不强行指定日期。']))+
    '</div>';
-}
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
 function renderHistory(){
  const records=readHistory(),box=el("historyList");
