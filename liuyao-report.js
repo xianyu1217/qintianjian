@@ -638,6 +638,19 @@ const LIUYAO_REPORT = (() => {
         recommendations.push("把目标拆成最关键的两三个现实环节，逐项确认负责人、材料、费用和完成时间。");
         recommendations.push("对外部承诺尽量取得可核实的书面信息，先处理最容易卡住结果的环节，再决定是否继续投入。");
       }
+      // 把建议落回本卦实际出现的用神/世应爻：优先处理空破、受制或发动的关键爻，
+      // 不额外起卦、不抽取新信息，也不把静态领域模板冒充卦象证据。
+      const evidenceLines=factors.flatMap(f=>(f.lines||[]).map(line=>({...line,role:f.role,roleMeaning:f.meaning})))
+        .filter(line=>weak(line)||line.moving)
+        .sort((a,b)=>(weak(b)?1:0)-(weak(a)?1:0))
+        .slice(0,3);
+      if(evidenceLines.length){
+        const evidenceText=evidenceLines.map(line=>{
+          const state=[line.strength,line.moving?"发动":"静爻",line.isVoid?"旬空":"",line.monthBreak?"月破":"",line.tendency].filter(Boolean).join("、");
+          return line.role+"（"+line.roleMeaning+"）第"+line.position+"爻 "+line.relative+line.branch+"，当前"+state;
+        }).join("；");
+        recommendations.unshift("结合本卦实际爻位，建议优先核对："+evidenceText+"。先处理这些爻位对应的现实环节，再判断事情能否继续推进；若相关条件尚未改变，不要只因其他方面出现机会就提前认定结果。");
+      }
       if(!externalCauses.length) externalCauses.push("这次盘面没有显示出足够明确的外部阻碍来源，不能为了让报告显得具体而编造某个第三方原因；更适合结合现实反馈继续核对。");
       return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,externalCauses,recommendations,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"外部原因属于根据盘面线索提出的现实核查方向，不代表已经证实的事实。"};
     })();
