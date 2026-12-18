@@ -47,6 +47,15 @@ for (const relative of ["astro-dice/index.html", "tarot/index.html", "lenormand/
   assert.equal(normalizer("重复段落。\n\n重复段落。"), "重复段落。", relative + " removes repeated paragraphs");
 }
 
+const tarotPage = fs.readFileSync(path.join(root, "tarot", "index.html"), "utf8");
+assert.match(tarotPage, /function render\(r,fromHistory=false\)[\s\S]*?white-space:\s*pre-line/, "Tarot card readings and report blocks preserve line breaks");
+
+const astroPage = fs.readFileSync(path.join(root, "astro-dice", "index.html"), "utf8");
+assert.match(astroPage, /\.block p\s*\{[^}]*white-space:\s*pre-line/, "Astrology dice report paragraphs preserve line breaks");
+
+const liuyaoPage = fs.readFileSync(path.join(root, "liuyao", "index.html"), "utf8");
+assert.match(liuyaoPage, /white-space:\s*pre-line[\s\S]*?items\.map\(x=>'<li>'/, "Liuyao narrative lists preserve line breaks");
+
 const lenormandPage = fs.readFileSync(path.join(root, "lenormand", "index.html"), "utf8");
 assert.match(lenormandPage, /function block\(title,body\)[\s\S]*?white-space:\s*pre-line/, "Lenormand report paragraphs preserve line breaks");
 assert.match(lenormandPage, /p\?\.reading[\s\S]*?white-space:\s*pre-line|white-space:\s*pre-line[\s\S]*?p\?\.reading/, "Lenormand card readings preserve line breaks");
