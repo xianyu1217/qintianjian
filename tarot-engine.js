@@ -1429,41 +1429,7 @@ function draw(question,spread,selection){
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const adviceIntent=/(对方|他|她|前任).{0,10}(主动|联系|回复|行动|回来)|(主动|联系|回复|行动).{0,10}(对方|他|她|前任)/.test(q)?"对方行动":/(什么时候|何时|几月|多久|时间)/.test(q)?"时间":/(适合|合不合适|值得|该不该)/.test(q)?"适配":/(为什么|为何|原因|怎么回事)/.test(q)?"原因":/(能不能|会不会|是否|可不可以|能否|成功|结果)/.test(q)?"结果":"发展";
- const adviceSteps=[];
- adviceSteps.push(action||"先把这次占问中最关键的现实条件确认清楚，再决定是否继续投入。");
- if(topic==="love"||intent.love||/感情|恋爱|桃花|复合|暧昧|伴侣|对象/.test(q)){
-  adviceSteps.push(adviceIntent==="对方行动"?"不要替对方补全动机，也不要把点赞、试探或偶尔回复直接当成行动。观察对方是否主动开启对话、提出具体见面安排，并在之后持续兑现。":"感情上先看互动是否双向：对方是否愿意回应、主动安排时间、讨论关系定位。若一直只有你推动，就先放慢投入，不要用更多付出来换一个不明确的态度。");
-  adviceSteps.push("给自己设一个清楚的观察边界：看实际行为，不只听口头承诺；重要问题尽量直接沟通。若对方持续回避、反复失约或让你长期猜测，就把自己的需求和底线放在前面。");
- }else if(topic==="car"||topic==="home"){
-  adviceSteps.push("把交易拆成可核验的步骤：实物或房屋状况、权属与手续、合同条款、付款方式、贷款成本、税费及交付安排，逐项确认并保留书面记录。");
-  adviceSteps.push("不要因为急于成交而跳过检查。遇到信息不一致、临时加价、催促先付款或拒绝提供材料时，先暂停交易，核实清楚再决定。");
- }else if(topic==="money"||topic==="investment"){
-  adviceSteps.push("先把可用现金、固定支出、债务成本和最坏情况下的损失算清楚，确认这件事不会挤压必要生活资金。");
-  adviceSteps.push("把预期收益和实际风险分开看，设定投入上限、退出条件和复核时间；不要把占卜结果当作收益保证或单独的买卖依据。");
- }else if(topic==="work"){
-  adviceSteps.push("把目标拆成具体动作，例如补齐材料、主动跟进、确认岗位职责和待遇、准备面试或争取资源；每一步都尽量留下可核实的反馈。");
-  adviceSteps.push("如果关键决定掌握在别人或制度流程手里，不要只等待口头消息，确认负责人员、下一节点和预计反馈时间，同时准备替代方案。");
- }else if(topic==="study"){
-  adviceSteps.push("用模拟题、错题和阶段测验检验真实进度，不要只凭学习时长判断准备是否充分。");
-  adviceSteps.push("把剩余时间优先分配给最影响结果的薄弱环节，并预留复盘和临场调整的时间。");
- }else{
-  adviceSteps.push("把牌面提示转成现实中可以验证的事项：谁需要回应、哪份资料需要补齐、哪个条件尚未落实，以及下一步由谁负责。");
-  adviceSteps.push("不要一次性把所有精力押在单一路径上。先完成最关键的一步，再根据实际反馈调整节奏；若出现新信息，以新事实修正原先判断。");
- }
- const roleCards=(role)=>result.filter(x=>positionRole(x.position,x.positionGuide)===role);
- const outcomeCards=roleCards("结果"),supportCards=roleCards("支持"),riskCards=roleCards("阻碍");
- const evidenceLine=(label,items)=>items.length?label+"："+items.map(x=>x.position+"位（"+x.card+"）").join("、")+"。":"";
- const evidenceAdvice=[evidenceLine("结果核对点",outcomeCards),evidenceLine("可利用的条件",supportCards),evidenceLine("需要先处理的卡点",riskCards)].filter(Boolean).join("\n");
- const nextStep=adviceIntent==="对方行动"?"接下来不要用你主动发消息的次数来衡量对方是否在意。给对方自然回应的空间，观察对方是否自己开启话题、提出明确见面或沟通安排，并且按时兑现。如果只有零散点赞、临时寒暄或模糊暗示，却没有持续行动，就先把它视为有限互动，不要提前当成关系进展。":adviceIntent==="时间"?"时间上分成三个节点观察：是否出现启动信号、启动后有没有连续推进、最后是否真正完成。若第一个节点迟迟没有出现，就先处理前置条件，不要把象征性的快慢直接当成确定日期。":adviceIntent==="适配"?"判断适不适合，不只看眼前能不能得到，还要把长期成本算进去。逐项核对时间、金钱、精力、责任和可替代选择；如果必须长期委屈自己的需求，或关键条件一直靠口头承诺支撑，就应该放慢决定。":adviceIntent==="原因"?"处理原因类问题，先区分表面现象和真正卡点。把最近发生的事情按时间顺序梳理，确认哪些是事实、哪些只是猜测；优先处理最能影响结果的一项，不要在证据不足时把责任归到某一个人身上。":"把这件事拆成近期能完成的一步和之后需要观察的一步。先完成自己能控制的部分，再根据对方回应、流程反馈或实际条件决定是否继续；如果关键条件没有改善，就及时调整计划。";
- const domainFollow=topic==="love"||intent.love?"沟通时尽量把需求说具体，例如希望对方何时回复、是否愿意见面、双方对关系的期待是否一致。不要靠试探、冷处理或反复猜测来验证感情；看对方是否愿意一起解决问题。":topic==="car"||topic==="home"?"付款或签约前，把报价、附加费用、交付时间、违约责任和退出条件逐项写下来；涉及车辆要独立验车，涉及房屋要核验产权、房屋状态及合同责任。关键材料没有核实前，不要因为对方催促而先交大额款项。":topic==="money"||topic==="investment"?"把最坏情况下的损失先算清楚，设定明确的投入上限和停止条件。若收益依赖他人承诺、短期价格波动或尚未兑现的回款，就先降低预期并保留现金余地。":topic==="work"?"推进工作事项时，明确负责人、下一节点、所需材料和反馈日期；面试或合作要核实职责、待遇、资源和书面条件。不要把口头认可等同于正式录用或项目落地。":topic==="study"?"把复习安排落实到可检查的结果，例如限时模拟、错题回炉和薄弱章节正确率；根据测验结果调整投入，不要只用学习时长判断准备程度。":"每一步都设置可核实的完成标准，并保留重要沟通、费用和流程记录。现实反馈与预期不一致时，以新事实为准及时修正计划。";
- const evidenceNarrative=[
-  outcomeCards.length?"最后要核对"+outcomeCards.map(x=>x.position+"位的"+x.card).join("、")+"所代表的结果条件是否真正落实。":"",
-  supportCards.length?"可以利用"+supportCards.map(x=>x.position+"位的"+x.card).join("、")+"所代表的有利条件推进。":"",
-  riskCards.length?"眼下优先处理"+riskCards.map(x=>x.position+"位的"+x.card).join("、")+"所提示的现实阻碍。":""
- ].filter(Boolean).join("");
- const adviceParagraphOne=adviceSteps.filter(Boolean).join(" ");
- const adviceParagraphTwo=(["对方行动","时间","适配","原因"].includes(adviceIntent)?nextStep:domainFollow);
- const advice=[adviceParagraphOne,adviceParagraphTwo].filter(Boolean).join("\n\n");
+ const advice=action||"先把这次占问中最关键的现实条件确认清楚，再决定是否继续投入。";
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
  const analysis={theme:themeLine,majorArcana:majors,reversed:reversedCount,suitCounts,courtCards:courtCount,specialized,synthesis,polarity:polarityLine,majorTheme:majorLine,crossLinks:crossReading(result),positionAnalysis:result.map((x,i)=>(i+1)+"｜"+x.position+"："+x.card+"（"+x.orientation+"）\n"+x.detail).join("\n\n")};
