@@ -424,7 +424,7 @@ function buildDirectAnswer(q,result,spreadId){
  const total=score(evidence),up=evidence.filter(x=>signalScore(x)>0).length,down=evidence.filter(x=>signalScore(x)<0).length;
  let answer="";
  if(intent.why){answer="主要原因需要从"+(obstacles.length?obstacles.slice(0,2).map(x=>x.position+"位的"+x.card).join("、")+"所代表的阻碍":"本次牌阵中的现状、他人表现和现实阻碍")+"来判断；结合相关牌位看，更像是这些因素共同影响了事情，而不是仅凭沉默就能认定某个人故意疏远。";}
- else if(intent.personAction){const counterpart=tagged.filter(x=>x.role==="他人"||/对方|他人|行动|联系|回应/.test(x.position+" "+x.positionGuide));let actionText="";if(!counterpart.length)actionText="这个牌阵没有设置对方主动联系或行动的专属位置，不能仅凭建议位判断对方会不会行动。";else{const xs=actions.length?actions:counterpart,v=score(xs);actionText=v>0?"对方有主动行动的可能，值得留意主动联系、明确回应或实际邀约；但要看行动是否持续落实。":v<0?"对方短期主动性偏弱，更像观望、拖延或保持距离，不宜把偶尔回应当成主动推进。":"对方是否行动尚不明确，可能有试探或零星回应，但目前不足以判断会稳定采取行动。";}if(intent.time){const timed=stages.length?stages:(outcomes.length?outcomes:tagged),bands=timed.map(x=>timingBand(x).band),fast=bands.some(x=>["较快","转折窗口"].includes(x)),slow=bands.some(x=>["较慢","等待观察"].includes(x));const timingText=fast&&!slow?"时间节奏偏快，可先留意近期消息或邀约。":slow&&!fast?"时间节奏偏慢，需要等对方顾虑或现实条件变化。":fast&&slow?"可能先有零星动静，但稳定联系或实际见面仍有延迟。":"牌面不足以支持具体联系日期。";answer=actionText+" "+timingText;}else answer=actionText;}
+ else if(intent.personAction){const counterpart=tagged.filter(x=>x.role==="他人"||/对方表现|对方现实行为|朋友的现实表现|家人的表现|对方的表达方式/.test(x.position+" "+x.positionGuide));let actionText="";if(!counterpart.length)actionText="这个牌阵没有设置对方现实行为的专属位置，不能用问卜者的建议牌代替对方是否主动联系的判断。";else{const v=score(counterpart);actionText=v>0?"对方有一定主动或回应的可能，但仍要看是否出现持续联系、明确邀约和实际落实。":v<0?"对方短期主动性偏弱，更像观望、回避或保持距离，不宜把礼貌回复当成主动推进。":"对方是否行动尚不明确，目前的互动线索不足以判断会稳定采取行动。";}if(intent.time){const timed=stages.length?stages:counterpart,bands=timed.map(x=>timingBand(x).band),fast=bands.some(x=>["较快","转折窗口"].includes(x)),slow=bands.some(x=>["较慢","等待观察"].includes(x));const timingText=fast&&!slow?"时间节奏偏快，可先留意近期消息或邀约。":slow&&!fast?"时间节奏偏慢，需要等对方顾虑或现实条件变化。":fast&&slow?"可能先有零星动静，但稳定联系或实际见面仍有延迟。":"牌面不足以支持具体联系日期。";answer=actionText+" "+timingText;}else answer=actionText;}
  else if(intent.time){const xs=stages.length?stages:(outcomes.length?outcomes:tagged),bands=xs.map(x=>timingBand(x).band),fast=bands.some(x=>["较快","转折窗口"].includes(x)),slow=bands.some(x=>["较慢","等待观察"].includes(x));answer=fast&&!slow?"时间节奏偏快，先留意近期出现的消息、邀约或启动信号。":slow&&!fast?"进展偏慢，需要等现实条件或前置流程成熟，不像马上就能定下来。":fast&&slow?"前期可能先有动静，但真正落实仍有等待或反复，需把启动时间和最终结果分开看。":"这组牌没有足够明确的时间依据，暂时不能负责任地压缩成具体日期。";}
  else if(intent.suitability){answer=total>0&&down===0?"整体适合，适配度偏高；仍需确认成本、责任和长期需求是否匹配。":total<0&&up===0?"目前不太适合，关键条件或现实成本存在明显阻力。":"属于有条件适合，适配度取决于风险、成本和长期需求能否接受。";}
  else if(intent.choice){answer="应比较各选项的实际条件与结果位，不以单张牌的好坏决定；优先考虑证据更完整、风险更可控的一方。";}
@@ -1403,9 +1403,8 @@ function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
   if(supports.length)parts.push(compact("仍可改善的条件：",supports));
   if(!parts.length)parts.push("这副牌没有设置明确的原因位，不能把结果表现直接当成起因；需要结合现状位和现实经过进一步核对。");
  }else if(intent.personAction){
-  const others=pick("他人"),actions=pick("行动"),obstacles=pick("阻碍"),outcomes=pick("结果");
+  const others=pick("他人"),obstacles=pick("阻碍"),outcomes=pick("结果");
   if(others.length)parts.push(compact("对方当前表现：",others));
-  if(actions.length)parts.push(compact("是否会落实行动：",actions));
   if(obstacles.length)parts.push(compact("行动阻力：",obstacles));
   if(outcomes.length)parts.push(compact("可能落点：",outcomes));
   if(!parts.length)parts.push("这副牌没有对方行动专属位置，不能用问卜者的建议牌代替对方是否行动的判断。");
