@@ -45,7 +45,7 @@ function cleanReportText(value){
   seen.add(key);out.push(block);
  }
  return out.join("\n\n");
-}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
+}
 function fill(id,list,first){$(id).innerHTML=list.map((x,i)=>'<option value="'+x.id+'" '+(i===0?'selected':'')+'>'+x.name+'</option>').join("");}
 fill("planet",E.PLANETS);fill("sign",E.SIGNS);fill("house",E.HOUSES);
 function current(){return {question:$("question").value.trim(),topic:$("topic").value,planet:$("planet").value,sign:$("sign").value,house:$("house").value};}
