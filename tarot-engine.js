@@ -1477,15 +1477,17 @@ function draw(question,spread,selection){
  const adviceEvidence=result.filter(x=>["他人","行动","阻碍","支持","结果","原因"].includes(positionRole(x.position,x.positionGuide))).slice(0,3);
  const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position+"」的"+x.card+"提示："+conciseReaderText(x.detail,1,150)).join("\n\n");
  const advice=(()=>{
-  const opening=intent.why?"不要急着把某一种猜测当成事实。先对照牌面指出的原因线索，回想事情从什么时候开始变化，再用对方实际说过的话和做过的事核实。":
-   intent.personAction?"不要替对方完成行动，也不要把礼貌回复当成主动推进。观察对方是否自己开启联系、提出明确安排，并且后续持续兑现。":
-   intent.time?"不要把牌面节奏直接当成确定日期。把启动、收到明确反馈和最终落实分开观察，等现实触发条件出现后再缩小时间范围。":
-   intent.suitability?"不要只看眼前吸引力。把牌面提示的优势与代价放在一起，核对时间、金钱、责任和长期承受能力，再决定投入程度。":
-   intent.choice?"不要只凭单张好牌作决定。按牌面指出的优势、阻碍和最终落点，把两个选项放到同一套现实标准下比较。":
-   intent.love?"把注意力放在双方实际互动上：谁在主动、沟通是否稳定、约定能否兑现。不要只凭一时热情替对方补全态度。":
-   "先围绕本次问题最关键的环节采取一步可验证的行动，再根据实际反馈调整，不要把可能性直接当成已经发生的结果。";
-  const domainStep=topic==="car"?"涉及购车，先核对车况、事故维修记录、贷款总成本、保险税费和过户条件，未核实前不要付不可退定金。":topic==="money"||topic==="investment"?"涉及资金，先算清现金流、费用、最大可承受损失和退出条件，不因短期信号追加投入。":topic==="work"?"涉及工作，先确认职责、薪酬、资源和书面流程，关键承诺以正式文件为准。":topic==="study"?"涉及考试，先用限时模拟和错题确认薄弱点，把时间留给最影响结果的部分。":"把关键沟通、约定和时间节点记下来，后续只根据可核实的新信息调整判断。";
-  return [opening,evidenceAdvice,domainStep].filter(Boolean).join("\n\n");
+  const opening=intent.why?"先回想关系或事情从哪个具体节点开始变化，再核对当时发生的对话和行为；不要仅凭沉默就认定某个人在背后影响。":
+   intent.personAction?"不要替对方找理由，也不要把礼貌回复当成主动。重点观察对方是否主动开启联系、提出具体安排并持续兑现。":
+   intent.time?"把最初出现动静、收到明确反馈和最终落实分开看；没有时间牌位时，不把象征节奏硬换算成日期。":
+   intent.suitability?"把牌面提示的优势和代价放在一起，核对时间、金钱、责任及长期承受能力，再决定投入程度。":
+   intent.choice?"把两个选项按同一标准比较：实际收益、隐性成本、风险和长期影响，不要只挑看起来最好的一张牌。":
+   intent.love?"关系里先看真实互动：谁在主动、沟通是否稳定、约定能否兑现；不要只凭一时热情替对方补全态度。":
+   "先处理本次牌面指出的关键环节，选择一件近期能执行、能观察结果的行动，再根据实际变化调整。";
+  const evidence=adviceEvidence.slice(0,2).join("；");
+  const domainStep=topic==="car"?"购车先核验车况、贷款总成本和过户条件，再决定是否付款。":topic==="money"||topic==="investment"?"资金问题先算清现金流、费用和最大可承受损失。":topic==="work"?"工作问题先确认职责、薪酬、资源及书面流程。":topic==="study"?"考试先用限时模拟和错题找出最影响成绩的薄弱点。":intent.love?"把关键沟通落到具体事情上，留意对方是否愿意说明、回应并落实。":"把关键约定和时间节点记下来，只根据可核实的新信息调整判断。";
+  const second=[evidence,domainStep].filter(Boolean).join("。");
+  return [opening,second].filter(Boolean).join("\n\n").slice(0,310);
  })();
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
  const outside=result.filter(x=>/外部|对方|阻力|挑战|风险|误会|环境|潜在|压力|竞争/.test(x.position)).map(x=>x.position+"（"+x.card+"·"+x.orientation+"）："+x.meaning+"\n牌位说明："+x.positionGuide).join("\n\n")||"本牌阵没有专门的外部环境位置，因此不推断具体外因。可结合对方实际行为、制度流程、客观资源与可核实信息判断。";
