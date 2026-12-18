@@ -94,6 +94,8 @@ assert.ok(dayClashReport.lineDetails[0].positive.includes("旺相静爻受日冲
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
 assert.equal(REPORT.classifyDomain("我什么时候能买到车","").kind,"purchase");
 assert.equal(REPORT.classifyDomain("我什么时候能谈恋爱","").subtype,"single");
+assert.equal(REPORT.classifyDomain("她为什么这么久不联系我","友情").kind,"relationship","friendship questions must not fall into generic matters");
+assert.equal(REPORT.inferRelative("她为什么这么久不联系我","友情","").relative,"兄弟","friendship questions should observe peer relationship and counterpart");
 assert.equal(REPORT.classifyDomain("我能找回证件吗","").kind,"lost");
 const petHealth=REPORT.analyze({...input,question:"我家猫最近生病了，身体情况怎么样？",gender:"女"});
 assert.equal(petHealth.domainAnalysis.kind,"health","pet illness must be routed to health analysis");
