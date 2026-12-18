@@ -12,6 +12,8 @@ for (const [spread, cards] of cases) {
   assert.equal(report.domain, "感情", spread + " must classify singlehood as a love question");
   assert.equal(report.intent, "why", spread + " must preserve why-question intent");
   assert.match(report.answer, /单身状态|发展关系的条件/, spread + " must answer the actual singlehood question");
+  assert.match(report.summary, /^直接回答：/, spread + " summary must start with the actual question-specific answer");
+  assert.doesNotMatch(report.summary, /重点核对原因位|时间判断以触发信号|适合与否要看长期条件/, spread + " summary must not use generic intent placeholders");
   assert.doesNotMatch(report.answer, /当前背景由|事情的核心问题是/, spread + " must not fall back to a generic position summary");
   assert.match(report.consultation.scenario, /原因脉络/, spread + " must explain how the current situation formed");
 }
