@@ -215,7 +215,11 @@ function sanitizeVisibleReportText(root){
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){
   const before=node.nodeValue||"";
-  const after=before.replace(/\\\\+n|\\/n/gi,"\n");
+  let after=before;
+  for(let i=0;i<4;i++){
+   after=after.split(String.fromCharCode(92)+"n").join(String.fromCharCode(10));
+   after=after.split("/n").join(String.fromCharCode(10));
+  }
   if(after!==before){node.nodeValue=after;if(node.parentElement)node.parentElement.style.whiteSpace="pre-line";}
  }
 }
