@@ -436,11 +436,18 @@ function buildDirectAnswer(q,result,spreadId){
 }
 
 function questionIntent(q){
+ q=String(q||"").trim();
  const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
- const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成/.test(q);
- const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系/.test(q);
+ const why=/为什么|为何|原因是什么|怎么回事|为什么会|什么原因|因为什么|问题出在哪里|为何如此/.test(q);
+ const personAction=/(对方|他|她|前任|朋友|同事).{0,12}(会不会|是否会|能不能|会|主动|联系|回复|回应|找我|行动|回来|出现)|(主动|联系|回复|回应|找我|行动|回来).{0,10}(对方|他|她|前任|朋友|同事)/.test(q);
+ const feelings=/喜欢我吗|爱我吗|对我什么感觉|对我什么态度|真实想法|真实感受|心里怎么想|在意我吗|有没有好感|是否喜欢|是否在意/.test(q);
+ const personality=/性格|个性|为人|脾气|气质|人品/.test(q);
+ const profile=/下一任|未来伴侣|未来对象|未来恋人|正缘长什么样|对象是什么样/.test(q);
+ const suitability=/适合|适不适合|值不值得|该不该|要不要|是否合适|值得买吗/.test(q);
  const choice=/哪个更好|哪一个|选哪|选择|方案A|方案B|A方案|B方案|还是|比较|二选一/.test(q);
- return {time,yesno,love,choice};
+ const love=/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|友情|朋友|冷淡|不理我/.test(q);
+ const yesno=/能不能|能否|会不会|可不可以|是否|有没有|能.*吗|是不是|成不成/.test(q);
+ return {time,why,personAction,feelings,personality,profile,suitability,choice,love,yesno};
 }
 function timingBand(card){
  const name=card.card||"";
