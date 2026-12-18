@@ -1481,9 +1481,22 @@ function draw(question,spread,selection){
  const intent=questionIntent(q);
  const action=actionCards.length?actionCards.map(x=>humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,topic,q,x.position,x.positionGuide,positionRole(x.position,x.positionGuide))).join("\n"):intent.personality?"":intent.love?"别只看一时的热情，留意对方是否持续主动、愿意沟通，并把见面或相处安排真正落实。":topic==="car"?"先取得完整落地报价，独立核验车况与维修记录，并把首付、贷款总利息、保险、税费和后续养车成本算清，再决定是否付款。":topic==="home"?"先核验产权或出租权限、房屋状况、合同责任、首付或租金、贷款总成本和税费，不要只凭口头承诺签约。":topic==="investment"?"先写清投资依据、仓位上限、最大可承受亏损、流动性和退出规则，不把牌面趋势当作买卖信号。":topic==="money"?"先核对收入、支出、现金流和债务成本，再决定是否承担新的财务义务。":topic==="work"?"把岗位要求、薪酬、职责和实际资源问清楚，重要承诺尽量留有书面记录。":topic==="study"?"用模拟题和错题情况检查真实水平，再把剩余时间分配给最薄弱的部分。":intent.time?"这副牌没有明确的时间位置，不要硬猜日期；换用时间牌阵再看会更准确。":result.some(x=>positionRole(x.position,x.positionGuide)==="阻碍")?"先处理牌面指出的主要阻碍，再利用现有条件推进。":"先观察牌面指出的关键变化，再根据现实反馈决定下一步。";
  const adviceIntent=/(对方|他|她|前任).{0,10}(主动|联系|回复|行动|回来)|(主动|联系|回复|行动).{0,10}(对方|他|她|前任)/.test(q)?"对方行动":/(什么时候|何时|几月|多久|时间)/.test(q)?"时间":/(适合|合不合适|值得|该不该)/.test(q)?"适配":/(为什么|为何|原因|怎么回事)/.test(q)?"原因":/(能不能|会不会|是否|可不可以|能否|成功|结果)/.test(q)?"结果":"发展";
- // Advice must never cherry-pick cards by question intent or position role.
- // Keep the complete actual draw, in its original spread order, as the evidence base.
- const adviceEvidence=result.slice();
+ // Advice uses only cards already present in this draw. Select evidence by the
+ // question's actual intent and the spread's semantic position roles; never draw,
+ // reroll, or substitute a card to make the advice fit.
+ const adviceRoles=intent.personAction?["他人"]:
+  intent.why?["原因","阻碍","外部","他人","现状"]:
+  intent.time?["阶段","结果"]:
+  intent.suitability?["结果","支持","阻碍","选项"]:
+  intent.choice?["选项","支持","阻碍","结果"]:
+  intent.love?["他人","内在","阻碍","结果","行动"]:
+  intent.yesno?["结果","支持","阻碍","现状"]:
+  ["现状","主题","支持","阻碍","结果","行动","阶段","外部","原因","他人"];
+ const matchedAdviceEvidence=result.filter(x=>adviceRoles.includes(x.positionRole));
+ // For an action question, absence of a dedicated counterpart-behavior slot is
+ // meaningful: do not fill that gap with advice, support, or outcome cards.
+ const adviceEvidence=intent.personAction?matchedAdviceEvidence.slice(0,3):
+  (matchedAdviceEvidence.length?matchedAdviceEvidence.slice(0,4):result.slice(0,4));
  const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position+"」"+x.card+"（"+x.orientation+"）： "+conciseReaderText(x.detail,1,105)).join("；");
  const advice=(()=>{
   const opening=intent.why?"先回想关系或事情从哪个具体节点开始变化，再核对当时发生的对话和行为；不要仅凭沉默就认定某个人在背后影响。":
@@ -1495,7 +1508,10 @@ function draw(question,spread,selection){
    "先处理本次牌面指出的关键环节，选择一件近期能执行、能观察结果的行动，再根据实际变化调整。";
   const evidence=adviceEvidence.map(x=>x.position+"的"+x.card+"（"+x.orientation+"）").join("、");
   const domainStep=topic==="car"?"购车先拿到完整报价和合同明细，核验车况、贷款总成本与过户条件后再付款。":topic==="money"||topic==="investment"?"资金问题先算清现金流、费用和最大可承受损失。":topic==="work"?"工作问题先确认职责、薪酬、资源及书面流程。":topic==="study"?"考试先用限时模拟和错题找出最影响成绩的薄弱点。":intent.love?"把关键沟通落到具体事情上，留意对方是否愿意说明、回应并落实。":"把关键约定和时间节点记下来，只根据可核实的新信息调整判断。";
-  const second=[evidence?"本次建议依据整副牌阵："+evidence:"",domainStep].filter(Boolean).join("。");
+  const evidenceLine=intent.personAction&&!adviceEvidence.length
+   ?"本牌阵没有设置对方现实行为的专属位置，因此不拿建议牌、机会牌或结果牌冒充对方的行动证据。"
+   :evidence?"本次建议优先依据与问题类型对应的实际牌位："+evidence+"。":"本次牌阵没有明确对应的专属牌位，以下只作一般现实提醒。";
+  const second=[evidenceLine,domainStep].filter(Boolean).join(" ");
   return [opening,second].filter(Boolean).join("\n\n").slice(0,310);
  })();
  const caution="正逆位并非好坏评分。正位也可能包含责任和代价；逆位也可能提示调整、释放或重新理解。若不同牌位出现相反信号，不强行消除矛盾，而是区分它们分别描述的层面，并优先核对现实证据。";
