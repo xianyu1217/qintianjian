@@ -223,7 +223,10 @@
       : "本题尤其要盯住“"+focus+"”，因为它是骰面落到现实中的主要环节。";
     const caution = "骰面显示的推进方式偏向"+s.style+"；尽量发挥"+p.gift+"，同时防止"+p.shadow+"和"+s.risk+"。";
     const nextStep = ({success:"不要急着把眼前的机会当成最终结果，等关键条件真正落实后再作决定。",action:"给对方留出主动回应的空间，观察是否有持续联系、明确安排和实际兑现。",feelings:"可以坦诚表达自己的感受，但也要看对方是否用稳定行动回应，而不只听口头表达。",timing:"把最初出现动静和最终办妥分开看，给现实流程留出时间，不必因短暂延迟就认定失败。",suitability:"在投入之前，先确认长期成本和责任是否在自己能够接受的范围内。",why:"先核实最直接的现实原因，不要仅凭一次沟通或单个迹象判断他人的动机。",howto:"先采取一个风险较低、能看出实际反馈的行动，再决定是否继续投入。",comparison:"选择时优先考虑条件是否稳定、成本是否可承受，以及后续是否容易调整。",where:"沿着最近一次确切线索回想和排查，骰面只能提示场景方向，不能代替实际定位。",who:"结合对方实际承担的职责和做出的决定来判断，不要只凭印象认定身份。",identification:"先保留判断，等出现能够核实的现实信息后再定性。",status:"不要把暂时的沉默或短期变化直接当成最终状态，留意后续是否持续。",development:"关注接下来是否出现持续、可见的进展；如果长期只有口头承诺，就需要调整预期。"})[intent] || "以现实进展为准，条件有变化时及时调整安排。";
-    return [tailored,base,house,intentAdvice,caution,nextStep].join("\n\n");
+    const selected=[tailored,intentAdvice,base,house].filter(Boolean);
+    const unique=[]; const seen=new Set();
+    for(const item of selected){const key=String(item).replace(/\\s+/g," ").trim();if(key&&!seen.has(key)){seen.add(key);unique.push(key);}}
+    return unique.slice(0,4).join("\n\n");
   }
 
   function interpret(input) {
@@ -259,12 +262,12 @@
       development:"后续要看"+houseFocus+"能否从准备或意向转成实际动作；如果这一环节持续没有变化，其他外围信号也难以单独推动结果。"
     })[intent] || r.verdict;
     const finalVerdict=tailoredVerdict;
-    const removeTitles=new Set(["现实情景推演","实际建议","师傅给你的建议","综合解读"]);
-    const kept=sections.filter(x=>!removeTitles.has(x.title));
-    const insertAt=Math.max(1,kept.findIndex(x=>x.title==="宫位证据与判断边界"));
-    kept.splice(insertAt,0,{title:"综合解读",text:overview+(customAssessment.evidence?"\n\n"+customAssessment.evidence:"")});
-    kept.splice(Math.min(insertAt+2,kept.length),0,{title:"现实情景推演",text:sceneText});
-    kept.push({title:"师傅给你的建议",text:adviceText});
+    const cleanSections=[
+      {title:"先说结论",text:finalVerdict},
+      {title:"综合解读",text:overview+(customAssessment.evidence?"\n\n"+customAssessment.evidence:"")},
+      {title:"现实情景推演",text:sceneText},
+      {title:"师傅给你的建议",text:adviceText}
+    ].filter(x=>x.text&&String(x.text).trim());
     return {
       ...r, domain, intent, verdict:finalVerdict, summary:finalVerdict,
       intentLabel:({
@@ -272,7 +275,7 @@
         suitability:"是否适合",why:"原因分析",howto:"解决办法",comparison:"比较选择",
         where:"地点线索",who:"人物线索",identification:"性质判断",status:"当前状态",development:"后续发展"
       })[intent] || "后续发展",
-      sections:kept,
+      sections:cleanSections,
       raw:{...r.raw,score:customAssessment.score,questionDomain:domain,questionIntent:intent,customQuestion:custom,customSubject:custom?subject:null,customDomainAssessment:customAssessment,houseFocus:r.raw.houseFocus||r.raw.house.theme}
     };
   }
