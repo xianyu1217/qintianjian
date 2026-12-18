@@ -81,8 +81,7 @@ function cleanReportText(value){
   seen.add(key);out.push(block);
  }
  return out.join("\n\n");
-}/).map(x=>x.trim()).filter(Boolean);const seen=new Set();return blocks.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;}).join("\n\n");}
-
+}
 function initInputs(){el("yaoInputs").innerHTML=positions.map((p,i)=>'<div><label>'+p+'</label><select id="yao'+i+'"><option value="7">7 少阳</option><option value="8">8 少阴</option><option value="6">6 老阴</option><option value="9">9 老阳</option></select></div>').join("");}
 function randomCast(){const cast=LIUYAO.cast();cast.lines.forEach((line,i)=>el("yao"+i).value=line.value);makeChart();}
 function lineHtml(bit){return bit===1?'<span class="line yang"><i></i></span>':'<span class="line yin"><i></i><i></i></span>';}
