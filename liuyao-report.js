@@ -757,12 +757,10 @@ const LIUYAO_REPORT = (() => {
         paragraphs.push("本卦六爻皆静，表示盘面没有动爻直接展示变化路径。此时判断重点放在用神自身旺衰、世应关系以及月日对关键爻的作用；静卦不等于现实中一定没有变化。");
       }
       if (resultAssessment.divergences.length) {
-        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。因此即使有某些支持条件，也不能忽略另一面的阻力；因此整体结论需要同时考虑支持与阻碍，不能只看有利的一面。");
+        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。有利条件与现实阻力同时存在，判断时需要两边一起看。");
       } else {
         paragraphs.push("目前盘面没有出现特别突出的正反冲突，整体信号相对集中；不过，现实中仍可能有尚未显现的因素影响结果。");
       }
-      paragraphs.push("现实中最需要留意的是："+domainAnalysis.focus);
-      paragraphs.push("落到现实层面，建议把卦象当作观察趋势的辅助：先确认目标、条件和关键环节，再根据实际反馈调整行动。"+(questionKind==="health" ? "健康问题尤其不能依据卦象判断诊断、用药或是否需要治疗，请以医生检查和专业意见为准。" : "如果现实条件发生变化，事情结果也可能随之改变；卦象不是不可更改的定局。"));
       return paragraphs;
     })();
     const timing=[];
