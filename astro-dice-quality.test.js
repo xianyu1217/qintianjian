@@ -28,7 +28,7 @@ for (const [planet, expected] of [
   assert.match(r.sections[5].text, new RegExp(expected));
 }
 const anchoredAdvice=E.interpret({question:"他会主动联系我吗？",planet:"mercury",sign:"gemini",house:"3"});
-const adviceText=anchoredAdvice.sections.find(s=>s.title==="师傅给你的建议").text;
+const adviceText=anchoredAdvice.sections.find(s=>s.title==="实际建议").text;
 assert.match(adviceText,/本次建议依据当前骰面：水星/,"Astrology dice advice must explicitly cite the actual planet");
 assert.match(adviceText,/双子座/,"Astrology dice advice must explicitly cite the actual sign");
 assert.match(adviceText,/第3宫/,"Astrology dice advice must explicitly cite the actual house");
