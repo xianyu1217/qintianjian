@@ -1391,7 +1391,7 @@ function buildQuestionFocusedSynthesis(question,result,spreadId,answer){
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide)}));
  const intent=questionIntent(question);
  const pick=role=>rows.filter(x=>x.role===role);
- const read=x=>{const value=x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role)||"";return value.replace(/(?:联系互动|感情|事业|财务|购车|考试|出行)方面，结合(?:他人位|行动位|阻碍位|支持位|结果位|原因位|现状位)[^。]*$/,"").replace(/[。；;]+$/,"").trim();};
+ const read=x=>{const value=x.detail||humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role)||"";return value.replace(/(?:联系互动|感情|事业|财务|购车|考试|出行)方面，结合(?:他人位|行动位|阻碍位|支持位|结果位|原因位|现状位|建议位)[^。]*。?$/,"").replace(/[。；;]+$/,"").trim();};
  const compact=(label,items)=>items.length?label+items.slice(0,2).map(x=>"「"+x.position+"」"+x.card+"："+read(x)).join("；"):"";
  const parts=[];
  if(intent.why){
