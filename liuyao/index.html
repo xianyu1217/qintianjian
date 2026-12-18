@@ -170,9 +170,9 @@ function renderInterpretationReport(report,strengths){
    section('四、双方关系与变化','<p class="hint" style="line-height:2">'+escapeText(report.shiYingText||'世应资料不足。')+'</p>'+list(moving)+list(movementText))+ 
    section('五、六神象意提示',list(sixSpiritText?[sixSpiritText]:[]))+
    section('六、完整白话分析',list(narrative))+
-   section('八、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
-   section('九、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
-   section('十、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
+   section('七、可能的外部原因',list(d.externalCauses||['目前盘面没有足够证据确认具体外部原因，不凭空猜测。']))+
+   section('八、怎么做会更好',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
+   section('九、应期与时间窗口',list(timing.length?timing:['当前证据不足，不强行指定日期。']))+
 
    '<p class="notice">本报告由网站本地规则引擎生成，不是实时大语言模型或人工师傅断语。卦象判断仅作参考，实际结果仍受现实条件影响。</p>'+
    '</div>';
