@@ -13,5 +13,7 @@ const recordAt=html.indexOf('currentRecord={date:el("castDate").value');
 assert.ok(validationAt>0&&recordAt>validationAt,"invalid questions must be rejected before a history record is created");
 assert.ok(html.includes('LIUYAO_CALENDAR.build({date:el("castDate").value,time:el("castTime").value||"12:00",dayBoundary:el("dayBoundary").value})'));
 assert.ok(html.includes('el("castTime").value=r.time||"12:00"'),"history restores cast time");
-assert.ok(html.includes("section('六、完整白话分析'"),"full narrative is rendered");
+assert.ok(html.includes("section('完整白话分析'"),"full narrative is rendered");
+assert.ok(!html.includes("section('六、六神象意提示'"),"duplicate technical six-spirit block is not rendered in the consultation report");
+assert.ok(!html.includes("不是统计学概率"),"remove unnecessary explanatory filler from the report");
 console.log("Liuyao page checks passed: inline syntax, required inputs, calendar wiring, history and report sections.");
