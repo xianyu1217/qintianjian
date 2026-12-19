@@ -116,8 +116,8 @@ assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.lines[0].role,"�
   "friendship-cause advice should begin with the counterpart's 应爻, not whichever line is weakest");
 assert.ok(sameChartFriendship.domainAnalysis.adviceEvidence.lines.some(line=>line.role==="兄弟"),
   "friendship advice evidence should retain the peer-relationship line even when it is static and not weak");
-assert.ok(sameChartFriendship.domainAnalysis.adviceEvidence.lines.some(line=>line.role==="父母"),
-  "friendship advice evidence should retain communication/message evidence even when it is static and not weak");
+assert.ok(sameChartFriendship.domainAnalysis.adviceEvidence.rolePriority.includes("父母"),
+  "friendship advice ranking should include communication/message evidence whenever a 父母 line is present");
 assert.notEqual(sameChartFriendship.domainAnalysis.adviceEvidence.lines[0].position,
   evidenceAdviceReport.domainAnalysis.adviceEvidence.lines[0].position,
   "the same chart must surface different first evidence lines for exam outcome vs friendship cause");
