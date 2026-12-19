@@ -85,9 +85,43 @@ function cleanReportText(value){
  }
  return out.join("\n\n");
 }
-function block(title,body){body=cleanReportText(body);return body?'<div class="block"><h3>'+esc(title)+'</h3><p style="white-space:pre-line">'+esc(body)+'</p></div>':""}
-function render(r,fromHistory=false){const spreadId=r.spread||(r.type==="grand_tableau"?"grand_tableau":null);if(!spreadId||!allSpreads[spreadId])throw Error("无法识别这条牌阵记录，请重新抽牌。");r.spread=spreadId;r.spreadName=r.spreadName||allSpreads[spreadId].name;currentReading=r;const s=allSpreads[spreadId],grand=spreadId==="grand_tableau";const cards=r.cards.map((c,i)=>{const p=r.positions?.[i];return '<article class="reading-card">'+art(c.id)+'<div class="card-copy"><div class="card-pos">第'+(i+1)+'位｜'+esc(p?.label||c.position||"全景牌面")+'</div><div class="card-name">'+esc(c.name)+'</div><p style="white-space:pre-line">'+esc(cleanReportText(p?.reading||"结合本牌阵牌位与问题判断"))+'</p></div></article>'}).join("");
-let html='<h2 class="report-title">雷诺曼占断报告</h2><p class="notice">所问：'+esc(r.question)+'｜'+esc(s.name)+'｜'+(r.drawMethod==="manual"?"人工抽牌":"自动抽牌")+'｜36张雷诺曼独立牌义，不设正逆位</p>'+block("一、先断结果",r.summary||r.answer||r.judgement?.judgement);
+function block(title,body){body=friendlyConsultationText(body);return body?'<div class="block"><h3>'+esc(title)+'</h3><p style="white-space:pre-line">'+esc(body)+'</p></div>':""}
+function friendlyConsultationText(value){
+ let s=cleanReportText(value);
+ const rules=[
+  [/本次建议依据当前骰面：/g,"我这么建议，是因为这次掷出的结果里，"],
+  [/本次建议优先依据与问题类型对应的实际牌位：/g,"我主要结合这次抽到的"],
+  [/本次牌阵没有设置对方现实行为的专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/这副牌没有对方行动专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/不能用问卜者的建议牌代替对方是否行动的判断/g,"所以不能拿给你的建议，去当成对方一定会行动的证据"],
+  [/问题类型/g,"你这次真正想问的事"],
+  [/综合来看/g,"把这些放在一起看"],
+  [/综合判断/g,"合起来看"],
+  [/关键环节/g,"最要紧的地方"],
+  [/现实条件/g,"现实里的具体情况"],
+  [/推进落实/g,"真正做起来"],
+  [/落实结果/g,"最后有没有真正办成"],
+  [/核验/g,"确认一下"],
+  [/核查/g,"仔细确认"],
+  [/证据不足/g,"目前能看到的信息还不够"],
+  [/不宜强行断定/g,"现在还不能直接下定论"],
+  [/不宜仅凭/g,"不能只凭"],
+  [/牌位/g,"位置"],
+  [/用神/g,"这件事最关键的对象或条件"],
+  [/旺衰/g,"力量强弱"],
+  [/旬空/g,"暂时落空、还没落实"],
+  [/月破/g,"眼下受到明显冲击"],
+  [/动爻/g,"发生变化的爻"],
+  [/世应关系/g,"你和对方（或外部环境）之间的关系"],
+  [/三骰组合/g,"这三颗骰子放在一起"],
+  [/骰面/g,"这次掷出的结果"],
+  [/象征性节奏/g,"大致的发展节奏"]
+ ];
+ for(const [re,to] of rules)s=s.replace(re,to);
+ return s;
+}
+function render(r,fromHistory=false){const spreadId=r.spread||(r.type==="grand_tableau"?"grand_tableau":null);if(!spreadId||!allSpreads[spreadId])throw Error("无法识别这条牌阵记录，请重新抽牌。");r.spread=spreadId;r.spreadName=r.spreadName||allSpreads[spreadId].name;currentReading=r;const s=allSpreads[spreadId],grand=spreadId==="grand_tableau";const cards=r.cards.map((c,i)=>{const p=r.positions?.[i];return '<article class="reading-card">'+art(c.id)+'<div class="card-copy"><div class="card-pos">第'+(i+1)+'位｜'+esc(p?.label||c.position||"全景牌面")+'</div><div class="card-name">'+esc(c.name)+'</div><p style="white-space:pre-line">'+esc(friendlyConsultationText(p?.reading||"结合这次抽到的牌和你问的事来判断"))+'</p></div></article>'}).join("");
+let html='<h2 class="report-title">雷诺曼占断报告</h2><p class="notice">所问：'+esc(r.question)+'｜'+esc(s.name)+'｜'+(r.drawMethod==="manual"?"人工抽牌":"自动抽牌")+'｜36张雷诺曼独立牌义，不设正逆位</p>'+block("一、先说结果",r.summary||r.answer||r.judgement?.judgement);
 if(!grand)html+='<div class="block"><h3>二、逐张牌面与牌位解读</h3><p>'+esc(s.positions.map((x,i)=>(i+1)+". "+x).join("\n"))+'</p></div><div class="reading-cards">'+cards+'</div>';
 if(grand){html+='<div class="block"><h3>二、36张大牌阵全景</h3><div class="tableau">'+r.cards.map(c=>art(c.id)).join("")+'</div></div><div class="block"><h3>三、36宫逐宫解读</h3><div class="reading-cards">'+cards+'</div></div>'}
 if(grand&&(r.eventModel?.narrative||r.eventModel?.stages?.length||r.eventChainNarrative||r.eventChain?.length))html+=block("具体事件推演｜整体发展脉络",r.eventModel?.narrative||r.eventModel?.stages?.map((x,i)=>(i+1)+"、"+x.name+"（第"+x.positions.join("、")+"张："+x.cards.join("→")+"）\n"+x.reading).join("\n\n")||r.eventChainNarrative||r.eventChain.map(x=>x.reading).join("\n\n"));
@@ -97,7 +131,7 @@ if(r.consultation)html+=block("三、关键依据｜为什么这样判断",r.con
 if(r.tableauOutcomeAssessment?.isApplicable)html+=block("大牌阵结果与关键环节","主结果宫位："+r.tableauOutcomeAssessment.resultHouse+"宫（"+r.tableauOutcomeAssessment.resultHouseName+"宫）落"+r.tableauOutcomeAssessment.outcomeCard+"；判断："+r.tableauOutcomeAssessment.verdictText+"\n其他结果宫位："+r.tableauOutcomeAssessment.outcomeEvidence.slice(1).map(x=>x.house+"宫落"+x.card+"（"+(x.value>0?"支持":x.value<0?"风险":"中性")+"）").join("；")+"\n关键阻碍："+(r.tableauOutcomeAssessment.criticalBlockers.map(x=>x.house+"宫"+x.houseName+"落"+x.card+"（"+x.note+"）").join("；")||"未见明确硬阻碍")+"\n事件阶段风险："+(r.tableauOutcomeAssessment.stageRiskEvidence.map(x=>x.house+"宫"+x.houseName+"落"+x.card).join("；")||"未集中")+"\n关键支持："+(r.tableauOutcomeAssessment.criticalSupports.map(x=>x.house+"宫"+x.houseName+"落"+x.card+"（"+x.note+"）").join("；")||"未形成集中支持")+"\n阶段核验："+r.tableauOutcomeAssessment.stageEvidence.map(x=>x.stage+"：支持宫位"+(x.support.join("、")||"无")+"；风险宫位"+(x.risk.join("、")||"无")).join("\n"));
 if(r.spreadAnalysis?.gridAnalysis)html+=block("九宫格横纵与对角结构",r.spreadAnalysis.gridAnalysis.lines.map(x=>x.name+"："+x.reading).join("\n"));
 if(!grand&&!r.eventModel&&(r.consultation?.scenario||r.scenario||r.spreadAnalysis?.scenario))html+=block(r.intent==="why"?"四、问题是怎样形成的":"四、事情接下来可能怎么发展",r.consultation?.scenario||r.scenario||r.spreadAnalysis.scenario);
-if(r.consultation?.advice)html+=block("五、给你的实际建议",r.consultation.advice);
+if(r.consultation?.advice)html+=block("五、师傅想对你说",r.consultation.advice);
 if(grand&&r.spreadAnalysis?.contradictions?.conflicts?.length)html+=block("六、矛盾牌位与冲突处理",r.spreadAnalysis.contradictions.conflicts.map(x=>x.title+"\n"+x.detail).join("\n\n"));
 if(grand&&r.pairReadings?.some(p=>!p.sequence))html+='<div class="block"><h3>七、相邻双牌组合</h3><p>'+r.pairReadings.filter(p=>!p.sequence).map(p=>p.cards.join(" ＋ ")+"\n"+(p.meaning||"这组牌需要结合前后牌位判断")+(p.context?"\n"+p.context:"")).join("\n\n")+'</p></div>';
 if(grand&&r.pairReadings?.some(p=>p.sequence))html+='<div class="block"><h3>八、三张牌连续发展</h3><p>'+r.pairReadings.filter(p=>p.sequence).map(p=>p.cards.join(" → ")+"\n"+(p.reading||p.syntax||p.meaning||"这组三张牌需结合对应牌位理解")).join("\n\n")+'</p></div>';
