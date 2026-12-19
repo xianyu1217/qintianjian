@@ -110,6 +110,7 @@ const sameChartFriendship=REPORT.analyze({
   strengths:input.strengths.map((x,i)=>i===4?{...x,seasonalStrength:"囚",isVoid:true}:x)
 });
 assert.equal(sameChartFriendship.domainAnalysis.kind,"relationship");
+assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.intent,"why","friendship-cause intent should be classified before recommendations are assembled");
 assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.intent,"why");
 assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.lines[0].role,"应爻",
   "friendship-cause advice should begin with the counterpart's 应爻, not whichever line is weakest");
