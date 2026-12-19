@@ -130,6 +130,29 @@ const sameChartAction=REPORT.analyze({...input,question:"她会不会主动联�
 assert.equal(sameChartAction.domainAnalysis.adviceEvidence.intent,"other_action");
 assert.equal(sameChartAction.domainAnalysis.adviceEvidence.lines[0].role,"应爻",
   "other-person-action intent should prioritize 应爻");
+assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.shiYingRelation,"受克",
+  "the current fixture should identify the counterpart as controlling the querent");
+
+const relationCases = [
+  ["申","受克"],
+  ["亥","得生"],
+  ["巳","泄气"],
+  ["丑","克制对方"]
+];
+for (const [yingBranch, expectedRelation] of relationCases) {
+  const relationChart = input.data.mainYao.map(line =>
+    line.isYing ? {...line, branch:yingBranch, element:({申:"金",亥:"水",巳:"火",丑:"土"})[yingBranch]} : line
+  );
+  const relationReport = REPORT.analyze({
+    ...input,
+    question:"这段友情目前适合继续维系吗？",
+    topic:"友情",
+    data:{...input.data,mainYao:relationChart,changedYao:relationChart.map(line=>({...line}))}
+  });
+  assert.equal(relationReport.domainAnalysis.adviceEvidence.shiYingRelation,expectedRelation,
+    "shi-ying five-element relation should be calculated correctly for ying branch "+yingBranch);
+}
+
 
 
 
