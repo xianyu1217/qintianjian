@@ -33,9 +33,8 @@ button{font:inherit;cursor:pointer}.primary,.secondary{border-radius:7px;padding
 const E=window.ASTRO_DICE_ENGINE,$=id=>document.getElementById(id),esc=s=>String(cleanReportText(s??"")).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function cleanReportText(value){
  let raw=String(value??"");
- for(let i=0;i<3;i++){
-  raw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\/n/gi,"\n").replace(/\\r/g,"\n").replace(/\r\n?/g,"\n");
- }
+ // Normalize any depth of escaped line breaks (\\n, \\\\n, etc.) before rendering.
+ raw=raw.replace(/\\\\+n/gi,"\n").replace(/\\\\+r/gi,"\n").replace(/\/n/gi,"\n").replace(/\r\n?/g,"\n");
  raw=raw.replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").trim();
  const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
  const seen=new Set(),out=[];
