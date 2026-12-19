@@ -79,7 +79,7 @@ function friendlyConsultationText(value){
   [/牌位/g,"位置"],
   [/三骰组合/g,"这三颗骰子放在一起"],
   [/骰面/g,"这次掷出的结果"],
-  [/综合来看[，,：:]?/g,"所以我把前面几处放在一起看，"],
+  [/综合来看[，,：:]?/g,"把前面这些情况合起来看，"],
   [/综合判断[，,：:]?/g,"合起来看，"],
   [/从牌面来看[，,：:]?/g,"这次抽到的牌给我的感觉是，"],
   [/从卦象来看[，,：:]?/g,"这卦给我的感觉是，"],
@@ -127,7 +127,7 @@ function friendlyConsultationText(value){
   [/不宜仅凭/g,"不能只凭"]
  ];
  for(const [re,to] of rules)s=s.replace(re,to);
- s=s.replace(/，(所以|但|不过|如果|同时)/g,"。$1").replace(/。+/g,"。").replace(/，+/g,"，");
+ s=s.replace(/，(所以|但|不过|如果|同时)/g,"。$1").replace(/([。！？])\s*([。！？])+/g,"$1").replace(/，{2,}/g,"，").replace(/^[，。\s]+|[，。\s]+$/g,"");
  return s;
 }
 function render(r){const cards=[["行星｜发生什么",r.raw.planet.symbol,r.raw.planet.name,r.raw.planet.core],["星座｜如何发生","✧",r.raw.sign.name,r.raw.sign.style],["宫位｜发生领域","⌂",r.raw.house.name,r.raw.house.theme]];let html='<h2 class="report-title">占星骰子解读报告</h2><p class="notice">所问：'+esc(r.question)+'｜领域：'+esc(r.domain)+'｜问题类型：'+esc(r.intentLabel)+'</p><div class="block"><h3>本次掷出的三颗骰子</h3><div class="raw-grid">'+cards.map(c=>'<div class="raw-card"><div class="symbol">'+c[1]+'</div><div><strong>'+esc(c[2])+'</strong><small>'+esc(c[0])+'<br>'+esc(c[3])+'</small></div></div>').join("")+'</div></div>'+r.sections.filter(s=>!['实际建议','宫位证据与判断边界','本题意图的宫位解释','行星×星座×宫位联合判读','传统尊贵状态与本题权重','三骰组合强弱'].includes(s.title)).map((s,i)=>'<div class="block"><h3>'+esc((i+1)+"、"+(s.title==="实际建议"?"师傅想对你说":s.title==="先说结论"?"先跟你说结果":s.title==="先说行动判断"?"先说对方会不会行动":s.title==="先说态度倾向"?"先说对方的态度":s.title))+'</h3><p style="white-space:pre-line">'+esc(friendlyConsultationText(s.text))+'</p></div>').join("")+'<div class="actions"><button class="secondary" onclick="copyReport()">复制完整报告</button><button class="secondary" onclick="rollDice()">重新掷骰</button></div>';$("result").innerHTML=html;$("result").classList.add("show");window.currentAstroReport=r;$("result").scrollIntoView({behavior:"smooth",block:"start"});}
