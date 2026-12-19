@@ -96,7 +96,7 @@ const evidenceAdviceReport=REPORT.analyze({
   question:"这次考试能通过吗",
   strengths:input.strengths.map((x,i)=>i===0?{...x,seasonalStrength:"囚",isVoid:true}:x)
 });
-assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/本卦实际爻位/,"Liuyao advice should prioritize actual chart evidence when a key line is weak or void");
+assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/这类占事真正需要核对的证据/,"Liuyao advice should prioritize actual chart evidence when a key line is weak or void");
 assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/父母.*第1爻/,"Liuyao advice should name the actual domain-relevant line instead of giving only generic advice");
 assert.equal(evidenceAdviceReport.domainAnalysis.adviceEvidence.intent,"outcome");
 assert.equal(evidenceAdviceReport.domainAnalysis.adviceEvidence.lines[0].role,"父母");
