@@ -8,7 +8,7 @@ assert.ok(!html.includes('<script src="../tarot-report-enhancer.js"></script>'),
 for(const id of ["spreadSearch","spreadFilter","spreadCount","spreadList","spreadDetail","slots","interpretBtn"])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(script.includes("function render(r,fromHistory=false)"));
 assert.ok(script.includes("塔罗断事报告")&&script.includes("一、先断结果"));
-assert.ok(script.includes("二、逐张解读")&&script.includes("三、合起来看")&&script.includes("四、师傅给你的建议"));
+assert.ok(script.includes("二、逐张解读")&&script.includes("三、我把这几张牌放在一起说")&&script.includes("四、师傅想对你说"));
 assert.ok(script.includes("analysis:r.analysis"),"history preserves native analysis");
 assert.ok(script.includes("function plain(r)")&&script.includes("一、先断结果：")&&script.includes("合起来看：")&&script.includes("建议："),"copy exports the full report");
 assert.ok(script.includes("function openHistory(i)"));
