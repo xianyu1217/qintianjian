@@ -3124,7 +3124,7 @@ function legacyPositionConsultationText(c,d,label,spread,index){
  return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
 function consultationAdviceBase(d,intent,spread){
- if(intent==="action")return d==="love"?"别替对方补足没有发生的行动。给对方留出回应空间，观察是否主动发起联系、提出见面并持续兑现。":"把下一步落实为可核对的动作和时间点，不要只凭口头表示判断事情已经推进。";
+ if(intent==="action")return d==="love"?"我不建议你一直追着对方问，也别替对方把没做的事找理由。先停一停，给对方一点主动回应的空间；如果对方在意这段关系，接下来应该能看到主动联系、明确约见或实际行动，而不只是偶尔回一句。":"先别把口头答应当成事情已经办成。把下一步说清楚，约好时间，再看对方有没有真的去做。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
  if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
  if(intent==="timing")return "先盯住牌面指出的触发信号，同时处理延迟因素；等通知、约定、手续或实际行动出现，再收窄时间判断。";
@@ -3137,7 +3137,7 @@ function consultationAdviceBase(d,intent,spread){
  if(d==="home")return "核实房屋状况、产权或租赁资格、合同条款、贷款和额外费用，别只根据口头承诺做决定。";
  if(d==="travel")return "再次确认交通、住宿、证件和预订信息，并准备延误或改期方案。";
  if(d==="lost"||d==="petlost")return "按牌面提示的环境逐项实地排查，并询问可能接触过物品／宠物的人；把搜索范围建立在最后出现地点上。";
- return "先处理报告中指出的关键阻碍，再推进最有把握的一步；每一步都以实际反馈核实，不要把可能性当成已经发生。";
+ return "别因为一时着急，就把所有主动权都交到别人手里。先处理眼下最明显的问题，能沟通的就把话说清楚，暂时得不到回应的地方也给自己留点空间。接下来不要只听承诺，看看事情有没有真正发生变化。";
 }
 function consultationAdvice(d,intent,spread,analysis){
  const base=consultationAdviceBase(d,intent,spread),evidence=analysis?.positionEvidence||[];
