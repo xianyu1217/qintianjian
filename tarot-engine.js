@@ -1495,8 +1495,7 @@ function draw(question,spread,selection){
  const matchedAdviceEvidence=result.filter(x=>adviceRoles.includes(x.positionRole));
  // For an action question, absence of a dedicated counterpart-behavior slot is
  // meaningful: do not fill that gap with advice, support, or outcome cards.
- const adviceEvidence=intent.personAction?matchedAdviceEvidence.slice(0,3):
-  (matchedAdviceEvidence.length?matchedAdviceEvidence.slice(0,4):result.slice(0,4));
+ const adviceEvidence=matchedAdviceEvidence.slice(0,intent.personAction?3:4);
  const evidenceAdvice=adviceEvidence.map(x=>"「"+x.position+"」"+x.card+"（"+x.orientation+"）： "+conciseReaderText(x.detail,1,105)).join("；");
  const advice=(()=>{
   const opening=intent.why?"先回想关系或事情从哪个具体节点开始变化，再核对当时发生的对话和行为；不要仅凭沉默就认定某个人在背后影响。":
