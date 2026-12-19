@@ -3162,8 +3162,12 @@ function consultationAdvice(d,intent,spread,analysis){
   risks.concat(support);
  const primary=relevant.slice(0,4);
  const proof=primary.length?"本次与问题最相关的实际牌位是"+cite(primary)+"；":"本牌阵没有足够明确的对应证据牌位，不拿其他职责的牌位代替；";
- const risk=risks.length?"当前应优先核对"+cite(risks)+"所对应的现实卡点。":"目前没有足够集中的阻碍证据，不必自行假设一定存在隐藏问题。";
- const help=support.length?"可先利用"+cite(support)+"所代表的现实条件打开局面。":"先从自己能够核实和推动的环节入手。";
+ const useRisk=["why","timing","success","suitability","general"].includes(intent);
+ const useSupport=["success","suitability","general"].includes(intent);
+ const relevantRisks=useRisk?risks:[];
+ const relevantSupport=useSupport?support:[];
+ const risk=relevantRisks.length?"当前应优先核对"+cite(relevantRisks)+"所对应的现实卡点。":(useRisk?"目前没有足够集中的阻碍证据，不必自行假设一定存在隐藏问题。":"");
+ const help=relevantSupport.length?"可先利用"+cite(relevantSupport)+"所代表的现实条件打开局面。":(useSupport?"先从自己能够核实和推动的环节入手。":"");
  const outcomeNote=intent==="success"&&outcome?"最终仍以结果位「"+outcome.position+"」的"+outcome.card+"为判断落点；":"";
 
  const intentGuide=intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以最后的结果位置作为判断落点；前面有机会不等于事情已经完成。":intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
