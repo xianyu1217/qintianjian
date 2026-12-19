@@ -638,21 +638,60 @@ const LIUYAO_REPORT = (() => {
         recommendations.push("把目标拆成最关键的两三个现实环节，逐项确认负责人、材料、费用和完成时间。");
         recommendations.push("对外部承诺尽量取得可核实的书面信息，先处理最容易卡住结果的环节，再决定是否继续投入。");
       }
-      // 把建议落回本卦实际出现的用神/世应爻：优先处理空破、受制或发动的关键爻，
-      // 不额外起卦、不抽取新信息，也不把静态领域模板冒充卦象证据。
-      const evidenceLines=factors.flatMap(f=>(f.lines||[]).map(line=>({...line,role:f.role,roleMeaning:f.meaning})))
-        .filter(line=>weak(line)||line.moving)
-        .sort((a,b)=>(weak(b)?1:0)-(weak(a)?1:0))
-        .slice(0,3);
+      // 建议证据排序：先按占事领域和问题意图确定“该看哪类证据”，
+      // 再结合自动用神、世应关系与爻的实际状态排序；弱爻只作同类证据的次级排序条件。
+      const adviceQuestion=String(question||"")+" "+String(topic||"");
+      const adviceIntent=/(为什么|为何|原因|怎么回事|怎么会)/.test(adviceQuestion)?"why":
+        /(对方|他|她|朋友|同事|前任).{0,14}(会不会|是否|能不能|会否).{0,10}(主动|联系|回复|回应|行动|找我)|(主动|联系|回复|回应|行动).{0,12}(对方|他|她|朋友)/.test(adviceQuestion)?"other_action":
+        /(什么时候|何时|几月|多久|多长时间|时间点|时间范围)/.test(adviceQuestion)?"timing":
+        /(适合|合不合适|值得|该不该|是否应该|是否值得)/.test(adviceQuestion)?"suitability":
+        /(能不能|能否|会不会|是否能|可不可以|能成吗|能成功吗|通过吗|买到吗|找回来吗)/.test(adviceQuestion)?"outcome":"general";
+      const adviceRoleOrder=(()=>{
+        if(domain.kind==="relationship"){
+          if(adviceIntent==="why")return ["应爻","兄弟","父母","世爻","官鬼"];
+          if(adviceIntent==="other_action")return ["应爻","兄弟","父母","世爻"];
+          return ["兄弟","应爻","世爻","父母","官鬼"];
+        }
+        if(domain.kind==="romance"){
+          if(adviceIntent==="why"||adviceIntent==="other_action")return ["应爻",gender==="男"?"妻财":"官鬼","兄弟","世爻","父母"];
+          if(adviceIntent==="timing")return [gender==="男"?"妻财":"官鬼","世爻","应爻","父母","子孙"];
+          return [gender==="男"?"妻财":"官鬼","世爻","应爻","兄弟","父母"];
+        }
+        if(domain.kind==="exam")return adviceIntent==="suitability"?["世爻","父母","官鬼","子孙"]:["父母","世爻","官鬼","子孙"];
+        if(domain.kind==="career")return adviceIntent==="other_action"?["应爻","官鬼","父母","世爻","兄弟"]:["官鬼","父母","世爻","应爻","兄弟"];
+        if(domain.kind==="purchase")return adviceIntent==="suitability"?["妻财","世爻","父母","应爻","兄弟"]:["父母","妻财","世爻","应爻","兄弟"];
+        if(domain.kind==="money")return ["妻财","子孙","兄弟","应爻","世爻"];
+        if(domain.kind==="lost")return domain.subtype==="pet"?["子孙","应爻","世爻","父母"]:["父母","妻财","应爻","世爻","兄弟"];
+        if(domain.kind==="travel")return ["父母","世爻","应爻","官鬼","子孙"];
+        if(domain.kind==="health")return ["世爻","官鬼","子孙","父母"];
+        if(domain.kind==="children")return ["子孙","世爻","应爻","父母"];
+        return ["世爻","应爻",target,"父母","官鬼","妻财","子孙","兄弟"].filter(Boolean);
+      })();
+      const shiLine=main.find(y=>y.isShi),yingLine=main.find(y=>y.isYing);
+      const shiYingRelation=shiLine&&yingLine?elementRelation(shiLine.branch,yingLine.branch):"未知";
+      const adviceCandidates=factors.flatMap(f=>(f.lines||[]).map(line=>({...line,role:f.role,roleMeaning:f.meaning})))
+        .filter(line=>weak(line)||line.moving||line.role==="世爻"||line.role==="应爻"||line.role===target);
+      const evidenceLines=adviceCandidates.map(line=>{
+        const roleIndex=adviceRoleOrder.indexOf(line.role);
+        const useGodMatch=line.role===target?0:1;
+        const intentMatch=(adviceIntent==="why"||adviceIntent==="other_action")&&line.role==="应爻"?0:1;
+        const relationMatch=line.role==="应爻"&&["得生","受克","克制对方","泄气"].includes(shiYingRelation)?0:1;
+        const conditionRank=line.moving?0:weak(line)?1:2;
+        return {...line,_rank:[roleIndex<0?99:roleIndex,intentMatch,useGodMatch,relationMatch,conditionRank,line.position]};
+      }).sort((a,b)=>{
+        for(let i=0;i<a._rank.length;i++)if(a._rank[i]!==b._rank[i])return a._rank[i]-b._rank[i];
+        return 0;
+      }).slice(0,3).map(({_rank,...line})=>line);
+      const adviceEvidence={intent:adviceIntent,rolePriority:adviceRoleOrder,shiYingRelation,lines:evidenceLines.map(x=>({position:x.position,role:x.role,relative:x.relative,branch:x.branch,moving:x.moving,isVoid:x.isVoid,monthBreak:x.monthBreak,strength:x.strength}))};
       if(evidenceLines.length){
         const evidenceText=evidenceLines.map(line=>{
-          const state=[line.strength,line.moving?"发动":"静爻",line.isVoid?"旬空":"",line.monthBreak?"月破":"",line.tendency].filter(Boolean).join("、");
+          const state=[line.strength,line.moving?"发动":"静爻",line.isVoid?"旬空":"",line.monthBreak?"月破":""].filter(Boolean).join("、");
           return line.role+"（"+line.roleMeaning+"）第"+line.position+"爻 "+line.relative+line.branch+"，当前"+state;
         }).join("；");
-        recommendations.unshift("结合本卦实际爻位，建议优先核对："+evidenceText+"。先处理这些爻位对应的现实环节，再判断事情能否继续推进；若相关条件尚未改变，不要只因其他方面出现机会就提前认定结果。");
+        recommendations.unshift("结合这类占事真正需要核对的证据，建议优先看："+evidenceText+"。排序先看问题对应的用神和世应角色，再看动静、旺衰与空破；不要因为某一爻最弱，就把它机械地当成第一处理事项。");
       }
       if(!externalCauses.length) externalCauses.push("这次盘面没有显示出足够明确的外部阻碍来源，不能为了让报告显得具体而编造某个第三方原因；更适合结合现实反馈继续核对。");
-      return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,externalCauses,recommendations,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"外部原因属于根据盘面线索提出的现实核查方向，不代表已经证实的事实。"};
+      return {kind:domain.kind,subtype:domain.subtype,label:domain.label,focus,factors,externalCauses,recommendations,adviceEvidence,presentRoles:present.map(x=>x.role),missingRoles:absent.map(x=>x.role),note:"外部原因属于根据盘面线索提出的现实核查方向，不代表已经证实的事实。"};
     })();
     const likelihood = resultAssessment.direction==="偏有利" ? "偏大" :
       resultAssessment.direction==="偏不利" ? "偏小" :
