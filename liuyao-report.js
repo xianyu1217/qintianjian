@@ -558,6 +558,15 @@ const LIUYAO_REPORT = (() => {
         recommendations.push("把认识新人的机会放到现实日程里：固定参加兴趣活动、朋友聚会或可靠的交友渠道，不要只等别人主动出现。");
         recommendations.push("遇到有好感的人，先用轻松、具体的邀约观察对方是否愿意投入时间；看持续行动，不只看一时热情或聊天频率。");
         recommendations.push("不要急着把短暂暧昧当成稳定关系，也不要因为一两次冷淡就立刻否定自己；给彼此一段观察时间，同时保留自己的生活节奏。");
+      } else if(domain.kind==="relationship"){
+        const peer=getLines("兄弟"),ying=getLines("应爻"),self=getLines("世爻"),messages=getLines("父母");
+        if(peer.some(weak))externalCauses.push("代表友情关系的线索目前偏弱，可能是彼此熟悉感、共同话题或维系关系的意愿有所下降；这不能单独证明对方讨厌你或关系已经结束。");
+        if(ying.some(weak))externalCauses.push("对方一侧的回应和互动条件不稳定，可能在回避沟通、暂时不想解释，或正被自己的事情牵住；需要看后续是否有主动回应来区分。");
+        if(messages.some(weak))externalCauses.push("沟通信息可能存在遗漏、误会或没有说开的部分，但仅凭父母爻状态不能认定有人背后传话，更不能据此指认具体的人。");
+        if(self.some(weak))externalCauses.push("你目前可能比较被动或不容易确认对方真实想法，反复追问容易让双方都感到压力；先把已经发生的事实和猜测分开。");
+        recommendations.push(adviceIntent==="why"?"先回顾最近一次正常互动之后发生了什么：是否有具体分歧、约定落空、信息误会或联系频率变化。只核对真实发生的事，不要先把原因归到某个第三方身上。":"先把联系频率放缓，给对方留出回应空间；观察对方是否会主动开启话题、解释情况或提出见面，而不是只看一句礼貌回复。");
+        recommendations.push(adviceIntent==="other_action"?"如果你已经发过消息，暂时不要连续补发。给出一个明确但不施压的沟通机会，之后以对方是否主动回应、是否持续投入来判断关系意愿。":"如果仍想修复关系，可以只发一次简短、平和的信息，表达愿意沟通并询问是否有哪里让对方不舒服；不要在没有证据时质问或指责。");
+        recommendations.push("若对方持续不回应，就先尊重对方的距离，也保护自己的精力；关系是否能恢复，要看双方之后是否都愿意付出行动。");
       } else if(domain.kind==="purchase"&&domain.subtype==="vehicle"){
         const parentLines=getLines("父母"),moneyLines=getLines("妻财"),yingLines=getLines("应爻"),selfLines=getLines("世爻"),brotherLines=getLines("兄弟");
         if(parentLines.some(weak)) externalCauses.push("车辆或交付环节可能有尚未查清的问题，例如车况、维修记录、配置与描述不一致、过户材料或交车时间；不等于一定买到问题车，但不能只听销售口头保证。");
