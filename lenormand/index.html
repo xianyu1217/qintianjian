@@ -115,7 +115,7 @@ function friendlyConsultationText(value){
   [/牌位/g,"位置"],
   [/三骰组合/g,"这三颗骰子放在一起"],
   [/骰面/g,"这次掷出的结果"],
-  [/综合来看[，,：:]?/g,"所以我把前面几处放在一起看，"],
+  [/综合来看[，,：:]?/g,"把前面这些情况合起来看，"],
   [/综合判断[，,：:]?/g,"合起来看，"],
   [/从牌面来看[，,：:]?/g,"这次抽到的牌给我的感觉是，"],
   [/从卦象来看[，,：:]?/g,"这卦给我的感觉是，"],
@@ -163,7 +163,7 @@ function friendlyConsultationText(value){
   [/不宜仅凭/g,"不能只凭"]
  ];
  for(const [re,to] of rules)s=s.replace(re,to);
- s=s.replace(/，(所以|但|不过|如果|同时)/g,"。$1").replace(/。+/g,"。").replace(/，+/g,"，");
+ s=s.replace(/，(所以|但|不过|如果|同时)/g,"。$1").replace(/([。！？])\s*([。！？])+/g,"$1").replace(/，{2,}/g,"，").replace(/^[，。\s]+|[，。\s]+$/g,"");
  return s;
 }
 function render(r,fromHistory=false){const spreadId=r.spread||(r.type==="grand_tableau"?"grand_tableau":null);if(!spreadId||!allSpreads[spreadId])throw Error("无法识别这条牌阵记录，请重新抽牌。");r.spread=spreadId;r.spreadName=r.spreadName||allSpreads[spreadId].name;currentReading=r;const s=allSpreads[spreadId],grand=spreadId==="grand_tableau";const cards=r.cards.map((c,i)=>{const p=r.positions?.[i];return '<article class="reading-card">'+art(c.id)+'<div class="card-copy"><div class="card-pos">第'+(i+1)+'位｜'+esc(p?.label||c.position||"全景牌面")+'</div><div class="card-name">'+esc(c.name)+'</div><p style="white-space:pre-line">'+esc(friendlyConsultationText(p?.reading||"结合这次抽到的牌和你问的事来判断"))+'</p></div></article>'}).join("");
