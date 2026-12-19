@@ -81,6 +81,40 @@ function cleanReportText(value){
  }
  return out.join("\n\n");
 }
+function friendlyConsultationText(value){
+ let s=cleanReportText(value);
+ const rules=[
+  [/本次建议依据当前骰面：/g,"我这么建议，是因为这次掷出的结果里，"],
+  [/本次建议优先依据与问题类型对应的实际牌位：/g,"我主要结合这次抽到的"],
+  [/本次牌阵没有设置对方现实行为的专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/这副牌没有对方行动专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/不能用问卜者的建议牌代替对方是否行动的判断/g,"所以不能拿给你的建议，去当成对方一定会行动的证据"],
+  [/问题类型/g,"你这次真正想问的事"],
+  [/综合来看/g,"把这些放在一起看"],
+  [/综合判断/g,"合起来看"],
+  [/关键环节/g,"最要紧的地方"],
+  [/现实条件/g,"现实里的具体情况"],
+  [/推进落实/g,"真正做起来"],
+  [/落实结果/g,"最后有没有真正办成"],
+  [/核验/g,"确认一下"],
+  [/核查/g,"仔细确认"],
+  [/证据不足/g,"目前能看到的信息还不够"],
+  [/不宜强行断定/g,"现在还不能直接下定论"],
+  [/不宜仅凭/g,"不能只凭"],
+  [/牌位/g,"位置"],
+  [/用神/g,"这件事最关键的对象或条件"],
+  [/旺衰/g,"力量强弱"],
+  [/旬空/g,"暂时落空、还没落实"],
+  [/月破/g,"眼下受到明显冲击"],
+  [/动爻/g,"发生变化的爻"],
+  [/世应关系/g,"你和对方（或外部环境）之间的关系"],
+  [/三骰组合/g,"这三颗骰子放在一起"],
+  [/骰面/g,"这次掷出的结果"],
+  [/象征性节奏/g,"大致的发展节奏"]
+ ];
+ for(const [re,to] of rules)s=s.replace(re,to);
+ return s;
+}
 function initInputs(){el("yaoInputs").innerHTML=positions.map((p,i)=>'<div><label>'+p+'</label><select id="yao'+i+'"><option value="7">7 少阳</option><option value="8">8 少阴</option><option value="6">6 老阴</option><option value="9">9 老阳</option></select></div>').join("");}
 function randomCast(){const cast=LIUYAO.cast();cast.lines.forEach((line,i)=>el("yao"+i).value=line.value);makeChart();}
 function lineHtml(bit){return bit===1?'<span class="line yang"><i></i></span>':'<span class="line yin"><i></i><i></i></span>';}
@@ -169,9 +203,9 @@ function renderInterpretationReport(report,strengths){
    '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0">'+
    '<h2 style="margin-top:0">六爻解卦</h2>'+
    '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong></div>'+
-   section('完整白话分析',list(narrative.length?narrative:[(result.basis||[]).join('；')||report.useGodReason||'当前证据不足，暂时不能进一步判断。']))+
-   section('需要核实的现实因素',list(d.externalCauses||['目前没有足够证据确认具体外部原因，不对任何人作无依据的归因。']))+
-   section('接下来怎么做',list(d.recommendations||['先核实现实条件，再决定下一步。']))+
+   section('把卦象说得简单一点',list(narrative.length?narrative.map(friendlyConsultationText):[(result.basis||[]).join('；')||report.useGodReason||'当前证据不足，暂时不能进一步判断。']))+
+   section('现实里值得留意的事',list((d.externalCauses||['目前没有足够证据确认具体外部原因，不对任何人作无依据的归因。']))+
+   section('师傅想对你说',list((d.recommendations||['先核实现实条件，再决定下一步。']))+
    section('时间与应期',list(timing.length?timing:['当前没有足够明确的时间触发信号，不强行指定日期。']))+
    '</div>';
 }
