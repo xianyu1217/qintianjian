@@ -657,12 +657,6 @@ const LIUYAO_REPORT = (() => {
       }
       // 建议证据排序：先按占事领域和问题意图确定“该看哪类证据”，
       // 再结合自动用神、世应关系与爻的实际状态排序；弱爻只作同类证据的次级排序条件。
-      const adviceQuestion=String(question||"")+" "+String(topic||"");
-      const adviceIntent=/(为什么|为何|原因|怎么回事|怎么会)/.test(adviceQuestion)?"why":
-        /(对方|他|她|朋友|同事|前任).{0,14}(会不会|是否|能不能|会否).{0,10}(主动|联系|回复|回应|行动|找我)|(主动|联系|回复|回应|行动).{0,12}(对方|他|她|朋友)/.test(adviceQuestion)?"other_action":
-        /(什么时候|何时|几月|多久|多长时间|时间点|时间范围)/.test(adviceQuestion)?"timing":
-        /(适合|合不合适|值得|该不该|是否应该|是否值得)/.test(adviceQuestion)?"suitability":
-        /(能不能|能否|会不会|是否能|可不可以|能成吗|能成功吗|通过吗|买到吗|找回来吗)/.test(adviceQuestion)?"outcome":"general";
       const adviceRoleOrder=(()=>{
         if(domain.kind==="relationship"){
           if(adviceIntent==="why")return ["应爻","兄弟","父母","世爻","官鬼"];
