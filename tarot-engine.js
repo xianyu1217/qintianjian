@@ -640,7 +640,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
  const outcomes=byRole("结果"),supports=byRole("支持"),obstacles=byRole("阻碍"),actions=byRole("行动"),causes=byRole("原因"),others=byRole("他人"),stages=byRole("阶段");
  const describe=x=>x.position+"的"+x.card+"（"+x.orientation+"）";
  const lines=[];
- lines.push("这副"+spread.name+"不是把牌义简单相加，而是分别回答「"+question+"」中的不同环节。");
+ lines.push("这次不是单看哪张牌好、哪张牌不好，而是顺着你问的「"+question+"」把事情拆开看：现在卡在哪里，谁在推动，接下来又会怎么发展。");
  if(causes.length)lines.push("先看事情为什么会这样："+causes.map(x=>describe(x)+"，提示"+x.meaning).join("；")+"。");
  if(first)lines.push("当前最核心的起点是"+describe(first)+"。"+first.meaning);
  if(others.length)lines.push("涉及他人的部分，"+others.map(x=>describe(x)+"，可观察的线索是"+x.meaning).join("；")+"。这些只能作为互动线索，不能当成读心结论。");
@@ -648,7 +648,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
  if(supports.length)lines.push("牌面同时给出的可用条件是"+supports.map(x=>describe(x)+"，它能提供"+x.meaning).join("；")+"。这些支持只有落实到现实资源或具体行动，才会真正改变局面。");
  if(outcomes.length)lines.push("结果判断要以结果位为主："+outcomes.map(x=>describe(x)+"，显示"+x.meaning).join("；")+"。因此结局不是脱离条件的保证，而是当前条件延续时的倾向。");
  else if(stages.length)lines.push("这组牌更适合按阶段理解："+stages.map(x=>describe(x)+"，对应"+x.meaning).join("；")+"。阶段之间可能有变化，不应把前期信号直接当成最终结局。");
- if(actions.length)lines.push("真正值得先做的是："+actions.map(x=>x.meaning).join("；")+"。");
+ if(actions.length)lines.push("你现在最值得先做的是："+actions.map(x=>x.meaning).join("；")+"。别急着一次把所有问题解决，先把这一步做好，再看对方或现实条件有没有跟上。");
  if(!outcomes.length&&!stages.length)lines.push("由于这个牌阵没有独立结果位，不能把建议牌或阻碍牌冒充最终结果；本次更可靠的用途是看清现状、条件和下一步。");
  const positive=result.filter(x=>!x.reversed),reversed=result.filter(x=>x.reversed);
  if(positive.length&&reversed.length){
@@ -656,7 +656,7 @@ function buildNarrativeSynthesis(question,result,spreadId){
   const blocked=reversed.filter(x=>["他人","行动","结果","支持"].includes(x.positionRole));
   if(tension.length&&blocked.length)lines.push("正逆位的关键落差在于："+tension.map(describe).join("、")+"呈现较外显的推动或条件，而"+blocked.map(describe).join("、")+"提示相应环节尚未顺畅。它更像是“有机会/有想法，但落实程度不一致”，而不是简单的一半好、一半坏。");
  }
- lines.push("综合判断："+(outcomes.length?outcomes.map(x=>x.meaning).join("；"):obstacles.length?"眼下应先解决"+obstacles.map(x=>x.position).join("、")+"所指出的问题，再利用"+(supports.map(x=>x.position).join("、")||"现实中可确认的资源")+"推动事情。":"这组牌更强调把当前信号落实为可验证的行动，再根据现实反馈判断走向。"));
+ lines.push((outcomes.length?"所以这件事最后能不能成，主要还是看："+outcomes.map(x=>x.meaning).join("；"):obstacles.length?"我更在意的是"+obstacles.map(x=>x.position).join("、")+"这里。眼下先把这些问题处理好，再利用"+(supports.map(x=>x.position).join("、")||"现实中确实能用上的资源")+"往前推进。":"说到底，先别急着给事情下定论。把眼前能确认的事做好，再看后续有没有实质变化。"));
  return lines.join("\n\n");
 }
 
