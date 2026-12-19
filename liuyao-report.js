@@ -735,7 +735,7 @@ const LIUYAO_REPORT = (() => {
     const ordinaryReading = [directAnswer,
       resultAssessment.basis.length ? "这样判断的原因是："+resultAssessment.basis.join("；")+"。" : "",
       resultAssessment.divergences.length ? "卦里需要留意的矛盾是："+resultAssessment.divergences.join("；")+"。" : "",
-      "综合来看，可能性等级为："+likelihood+"。这是对当前趋势的判断，不代表现实结果已经确定。"
+      "所以我会把目前的把握看作："+likelihood+"。这说的是眼下卦里呈现出来的趋势，不是说现实结果已经板上钉钉。"
     ].filter(Boolean);
     const narrativeMovers=[];
     targetDetails.forEach(t=>movingEffects.forEach(m=>{
@@ -754,7 +754,7 @@ const LIUYAO_REPORT = (() => {
     const consultationNarrative = (() => {
       const paragraphs = [];
       const asked = (question||"").trim() ? "你问的是「"+(question||"").trim()+"」。" : "这次没有填写具体占问。";
-      paragraphs.push(asked + directAnswer + "下面结合关键爻位、双方关系和卦中变化，说明这个结论是怎样体现出来的。");
+      paragraphs.push(asked + directAnswer + "我再把卦里几处最关键的地方说清楚，你就能知道我为什么这么看，也能分清哪些是已经有的迹象、哪些还只是可能。");
       if (targetDetails.length === 1) {
         const x = targetDetails[0];
         paragraphs.push("本次取"+target+"为核心用神，落在"+POS[x.position-1]+" "+x.gan+x.branch+"（"+x.element+"）。这样取，是因为"+selectedUseGodReason+"从盘面看，该爻月令处于"+x.seasonalStrength+"，"+(x.notes.length ? "同时可见"+x.notes.join("、")+"等状态。" : "暂未识别出明显的空破冲合状态。")+(x.positive.length ? "扶助方面有"+x.positive.join("、")+"。" : "目前没有识别出明确的月日扶助因素。")+(x.negative.length ? "需要留意"+x.negative.join("、")+"带来的压力。" : "目前没有识别出明确的月令受克或月破因素。"));
@@ -773,7 +773,7 @@ const LIUYAO_REPORT = (() => {
         paragraphs.push("本卦六爻皆静，表示盘面没有动爻直接展示变化路径。此时判断重点放在用神自身旺衰、世应关系以及月日对关键爻的作用；静卦不等于现实中一定没有变化。");
       }
       if (resultAssessment.divergences.length) {
-        paragraphs.push("这卦并非单一信号，主要分歧在于："+resultAssessment.divergences.join("；")+"。有利条件与现实阻力同时存在，判断时需要两边一起看。");
+        paragraphs.push("这里不是一边倒的情况："+resultAssessment.divergences.join("；")+"。所以我不会简单地说一定好或一定坏。对你来说，眼下更重要的是看有利的一面能不能落实，以及这些阻力会不会继续影响事情。");
       } else {
         paragraphs.push("目前盘面没有出现特别突出的正反冲突，整体信号相对集中；不过，现实中仍可能有尚未显现的因素影响结果。");
       }
