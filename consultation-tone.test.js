@@ -19,4 +19,14 @@ assert.match(astro,/friendlyConsultationText\(s\.text\)/,"Astro Dice applies con
 const liuyao=fs.readFileSync("liuyao/index.html","utf8");
 assert.match(liuyao,/report\.directAnswer\|\|result\.verdict/,"Liuyao direct answer remains rendered");
 assert.match(liuyao,/d\.recommendations\|\|/,"Liuyao advice remains rendered");
-console.log("Conversational consultation tone checks passed.");
+
+const formatterFor=(html)=>html.match(/function friendlyConsultationText\\(value\\)\\{[\\s\\S]*?\\n\\}/)?.[0]||"";
+const tarotFormatter=formatterFor(tarot);
+const lenormandFormatter=formatterFor(lenormand);
+const astroFormatter=formatterFor(astro);
+const liuyaoFormatter=formatterFor(liuyao);
+assert.doesNotMatch(tarotFormatter,/卦象显示|骰面显示|三骰组合|旬空|月破|纳甲|世应关系/,"Tarot formatter must not rewrite other systems' terminology");
+assert.doesNotMatch(lenormandFormatter,/卦象显示|骰面显示|三骰组合|旬空|月破|纳甲|世应关系/,"Lenormand formatter must not rewrite other systems' terminology");
+assert.doesNotMatch(astroFormatter,/牌面显示|卦象显示|用神|旬空|月破|纳甲|世应关系|牌位/,"Astro Dice formatter must not rewrite Tarot or Liuyao terminology");
+assert.doesNotMatch(liuyaoFormatter,/牌面显示|骰面显示|三骰组合|牌位|行星|星座/,"Liuyao formatter must not rewrite Tarot or astrology terminology");
+console.log("Conversational consultation tone and system-specific wording checks passed.");
