@@ -65,7 +65,7 @@ const esc=s=>String(cleanReportText(s??"")).replace(/[&<>"']/g,c=>({"&":"&amp;",
 function cleanReportText(value){
  let raw=String(value??"");
  // Normalize any depth of escaped line breaks (\\n, \\\\n, etc.) before rendering.
- raw=raw.replace(/\\\\+n/gi,"\n").replace(/\\\\+r/gi,"\n").replace(/\/n/gi,"\n").replace(/\r\n?/g,"\n");
+ raw=raw.replace(/\\+n/gi,"\n").replace(/\\+r/gi,"\n").replace(/\/n/gi,"\n").replace(/\r\n?/g,"\n");
  raw=raw.replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").trim();
  const blocks=raw.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
  const seen=new Set(),out=[];
