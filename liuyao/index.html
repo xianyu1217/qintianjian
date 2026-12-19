@@ -202,11 +202,11 @@ function renderInterpretationReport(report,strengths){
  box.innerHTML=
    '<div class="card" style="border:1px solid var(--gold);padding:18px;margin:12px 0">'+
    '<h2 style="margin-top:0">六爻解卦</h2>'+
-   '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(report.directAnswer||result.verdict||"暂不能判断")+'</strong></div>'+
+   '<div class="metric" style="margin:10px 0"><small>结论先说</small><strong style="white-space:normal;line-height:1.9;font-size:1.08em">'+escapeText(friendlyConsultationText(report.directAnswer||result.verdict||"暂时还不能判断"))+'</strong></div>'+
    section('把卦象说得简单一点',list(narrative.length?narrative.map(friendlyConsultationText):[(result.basis||[]).join('；')||report.useGodReason||'当前证据不足，暂时不能进一步判断。']))+
-   section('现实里值得留意的事',list((d.externalCauses||['目前没有足够证据确认具体外部原因，不对任何人作无依据的归因。']))+
-   section('师傅想对你说',list((d.recommendations||['先核实现实条件，再决定下一步。']))+
-   section('时间与应期',list(timing.length?timing:['当前没有足够明确的时间触发信号，不强行指定日期。']))+
+   section('现实里值得留意的事',list((d.externalCauses||['目前没有足够证据确认具体外部原因，不对任何人作无依据的归因。']).map(friendlyConsultationText)))+
+   section('师傅想对你说',list((d.recommendations||['先核实现实条件，再决定下一步。']).map(friendlyConsultationText)))+
+   section('大概什么时候',list((timing.length?timing:['目前还看不出足够明确的时间信号，先不硬猜具体日期。']).map(friendlyConsultationText)))+
    '</div>';
 }
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return [];}}
