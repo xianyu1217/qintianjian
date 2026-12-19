@@ -50,7 +50,41 @@ fill("planet",E.PLANETS);fill("sign",E.SIGNS);fill("house",E.HOUSES);
 function current(){return {question:$("question").value.trim(),topic:$("topic").value,planet:$("planet").value,sign:$("sign").value,house:$("house").value};}
 function rollDice(){const r=E.roll();$("planet").value=r.planet;$("sign").value=r.sign;$("house").value=r.house;interpretManual();}
 function interpretManual(){try{const r=E.interpret(current());render(r);save(r);}catch(e){alert(e.message||"解读失败，请重试。");}}
-function render(r){const cards=[["行星｜发生什么",r.raw.planet.symbol,r.raw.planet.name,r.raw.planet.core],["星座｜如何发生","✧",r.raw.sign.name,r.raw.sign.style],["宫位｜发生领域","⌂",r.raw.house.name,r.raw.house.theme]];let html='<h2 class="report-title">占星骰子解读报告</h2><p class="notice">所问：'+esc(r.question)+'｜领域：'+esc(r.domain)+'｜问题类型：'+esc(r.intentLabel)+'</p><div class="block"><h3>本次掷出的三颗骰子</h3><div class="raw-grid">'+cards.map(c=>'<div class="raw-card"><div class="symbol">'+c[1]+'</div><div><strong>'+esc(c[2])+'</strong><small>'+esc(c[0])+'<br>'+esc(c[3])+'</small></div></div>').join("")+'</div></div>'+r.sections.filter(s=>!['实际建议','宫位证据与判断边界','本题意图的宫位解释','行星×星座×宫位联合判读','传统尊贵状态与本题权重','三骰组合强弱'].includes(s.title)).map((s,i)=>'<div class="block"><h3>'+esc((i+1)+"、"+s.title)+'</h3><p style="white-space:pre-line">'+esc(cleanReportText(s.text))+'</p></div>').join("")+'<div class="actions"><button class="secondary" onclick="copyReport()">复制完整报告</button><button class="secondary" onclick="rollDice()">重新掷骰</button></div>';$("result").innerHTML=html;$("result").classList.add("show");window.currentAstroReport=r;$("result").scrollIntoView({behavior:"smooth",block:"start"});}
+function friendlyConsultationText(value){
+ let s=cleanReportText(value);
+ const rules=[
+  [/本次建议依据当前骰面：/g,"我这么建议，是因为这次掷出的结果里，"],
+  [/本次建议优先依据与问题类型对应的实际牌位：/g,"我主要结合这次抽到的"],
+  [/本次牌阵没有设置对方现实行为的专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/这副牌没有对方行动专属位置/g,"这副牌没有专门问到对方会不会采取行动"],
+  [/不能用问卜者的建议牌代替对方是否行动的判断/g,"所以不能拿给你的建议，去当成对方一定会行动的证据"],
+  [/问题类型/g,"你这次真正想问的事"],
+  [/综合来看/g,"把这些放在一起看"],
+  [/综合判断/g,"合起来看"],
+  [/关键环节/g,"最要紧的地方"],
+  [/现实条件/g,"现实里的具体情况"],
+  [/推进落实/g,"真正做起来"],
+  [/落实结果/g,"最后有没有真正办成"],
+  [/核验/g,"确认一下"],
+  [/核查/g,"仔细确认"],
+  [/证据不足/g,"目前能看到的信息还不够"],
+  [/不宜强行断定/g,"现在还不能直接下定论"],
+  [/不宜仅凭/g,"不能只凭"],
+  [/牌位/g,"位置"],
+  [/用神/g,"这件事最关键的对象或条件"],
+  [/旺衰/g,"力量强弱"],
+  [/旬空/g,"暂时落空、还没落实"],
+  [/月破/g,"眼下受到明显冲击"],
+  [/动爻/g,"发生变化的爻"],
+  [/世应关系/g,"你和对方（或外部环境）之间的关系"],
+  [/三骰组合/g,"这三颗骰子放在一起"],
+  [/骰面/g,"这次掷出的结果"],
+  [/象征性节奏/g,"大致的发展节奏"]
+ ];
+ for(const [re,to] of rules)s=s.replace(re,to);
+ return s;
+}
+function render(r){const cards=[["行星｜发生什么",r.raw.planet.symbol,r.raw.planet.name,r.raw.planet.core],["星座｜如何发生","✧",r.raw.sign.name,r.raw.sign.style],["宫位｜发生领域","⌂",r.raw.house.name,r.raw.house.theme]];let html='<h2 class="report-title">占星骰子解读报告</h2><p class="notice">所问：'+esc(r.question)+'｜领域：'+esc(r.domain)+'｜问题类型：'+esc(r.intentLabel)+'</p><div class="block"><h3>本次掷出的三颗骰子</h3><div class="raw-grid">'+cards.map(c=>'<div class="raw-card"><div class="symbol">'+c[1]+'</div><div><strong>'+esc(c[2])+'</strong><small>'+esc(c[0])+'<br>'+esc(c[3])+'</small></div></div>').join("")+'</div></div>'+r.sections.filter(s=>!['实际建议','宫位证据与判断边界','本题意图的宫位解释','行星×星座×宫位联合判读','传统尊贵状态与本题权重','三骰组合强弱'].includes(s.title)).map((s,i)=>'<div class="block"><h3>'+esc((i+1)+"、"+(s.title==="实际建议"?"师傅想对你说":s.title))+'</h3><p style="white-space:pre-line">'+esc(friendlyConsultationText(s.text))+'</p></div>').join("")+'<div class="actions"><button class="secondary" onclick="copyReport()">复制完整报告</button><button class="secondary" onclick="rollDice()">重新掷骰</button></div>';$("result").innerHTML=html;$("result").classList.add("show");window.currentAstroReport=r;$("result").scrollIntoView({behavior:"smooth",block:"start"});}
 function plain(r){return cleanReportText(["占问："+r.question,"领域："+r.domain,"问题类型："+r.intentLabel,"三骰结果："+r.dice.planet.name+" × "+r.dice.sign.name+" × "+r.dice.house.name,...r.sections.filter(s=>!['实际建议','宫位证据与判断边界','本题意图的宫位解释','行星×星座×宫位联合判读','传统尊贵状态与本题权重','三骰组合强弱'].includes(s.title)).map((s,i)=>(i+1)+"、"+s.title+"\n"+s.text)].join("\n\n"));}
 async function copyReport(){if(!window.currentAstroReport)return;try{await navigator.clipboard.writeText(plain(window.currentAstroReport));alert("完整报告已复制");}catch(e){alert("当前浏览器不支持自动复制");}}
 function save(r){let a=[];try{a=JSON.parse(localStorage.getItem("qintianjian_astro_dice_history")||"[]");}catch(e){}a.unshift({...r,drawnAt:new Date().toISOString()});localStorage.setItem("qintianjian_astro_dice_history",JSON.stringify(a.slice(0,20)));showHistory();}
