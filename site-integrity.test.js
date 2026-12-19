@@ -42,6 +42,10 @@ for (const relative of ["astro-dice/index.html", "tarot/index.html", "lenormand/
   assert.equal(slashN, "第一行\n第二行", relative + " converts literal backslash-n into a real line break");
   const slashSlashN = normalizer("第一行\\\\n第二行");
   assert.equal(slashSlashN, "第一行\n第二行", relative + " converts double-escaped line breaks");
+  for (let depth = 1; depth <= 8; depth++) {
+    const escaped = "第一行" + "\\".repeat(depth) + "n第二行";
+    assert.equal(normalizer(escaped), "第一行\n第二行", relative + " converts " + depth + "-slash escaped line breaks");
+  }
   const slashNText = normalizer("第一行/n第二行");
   assert.equal(slashNText, "第一行\n第二行", relative + " removes visible /n artifacts");
   assert.equal(normalizer("重复段落。\n\n重复段落。"), "重复段落。", relative + " removes repeated paragraphs");
