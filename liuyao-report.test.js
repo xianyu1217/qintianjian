@@ -98,6 +98,34 @@ const evidenceAdviceReport=REPORT.analyze({
 });
 assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/本卦实际爻位/,"Liuyao advice should prioritize actual chart evidence when a key line is weak or void");
 assert.match(evidenceAdviceReport.domainAnalysis.recommendations[0],/父母.*第1爻/,"Liuyao advice should name the actual domain-relevant line instead of giving only generic advice");
+assert.equal(evidenceAdviceReport.domainAnalysis.adviceEvidence.intent,"outcome");
+assert.equal(evidenceAdviceReport.domainAnalysis.adviceEvidence.lines[0].role,"父母");
+
+// Same six-line chart, different question domains/intents: advice evidence must be re-ranked.
+const sameChartFriendship=REPORT.analyze({
+  ...input,
+  question:"她为什么突然不联系我？",
+  topic:"友情",
+  data:input.data,
+  strengths:input.strengths.map((x,i)=>i===4?{...x,seasonalStrength:"囚",isVoid:true}:x)
+});
+assert.equal(sameChartFriendship.domainAnalysis.kind,"relationship");
+assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.intent,"why");
+assert.equal(sameChartFriendship.domainAnalysis.adviceEvidence.lines[0].role,"应爻",
+  "friendship-cause advice should begin with the counterpart's 应爻, not whichever line is weakest");
+assert.notEqual(sameChartFriendship.domainAnalysis.adviceEvidence.lines[0].position,
+  evidenceAdviceReport.domainAnalysis.adviceEvidence.lines[0].position,
+  "the same chart must surface different first evidence lines for exam outcome vs friendship cause");
+
+const sameChartCar=REPORT.analyze({...input,question:"我这次能买到车吗？",topic:"购车"});
+assert.equal(sameChartCar.domainAnalysis.kind,"purchase");
+assert.equal(sameChartCar.domainAnalysis.adviceEvidence.lines[0].role,"父母",
+  "vehicle purchase advice should prioritize vehicle/document evidence");
+const sameChartAction=REPORT.analyze({...input,question:"她会不会主动联系我？",topic:"友情"});
+assert.equal(sameChartAction.domainAnalysis.adviceEvidence.intent,"other_action");
+assert.equal(sameChartAction.domainAnalysis.adviceEvidence.lines[0].role,"应爻",
+  "other-person-action intent should prioritize 应爻");
+
 
 
 assert.equal(REPORT.classifyDomain("我和前任能复合吗","").subtype,"reconcile");
