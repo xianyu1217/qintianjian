@@ -679,20 +679,21 @@ const LIUYAO_REPORT = (() => {
         return ["世爻","应爻",target,"父母","官鬼","妻财","子孙","兄弟"].filter(Boolean);
       })();
       const shiLine=main.find(y=>y.isShi),yingLine=main.find(y=>y.isYing);
-      const shiYingRelation=shiLine&&yingLine?elementRelation(shiLine.branch,yingLine.branch):"未知";
+      const shiYingRelation=shiLine&&yingLine?elementRelation(shiLine.element||shiLine.branch,yingLine.element||yingLine.branch):"未知";
       const adviceCandidates=factors.flatMap(f=>(f.lines||[]).map(line=>({...line,role:f.role,roleMeaning:f.meaning})))
-        .filter(line=>weak(line)||line.moving||line.role==="世爻"||line.role==="应爻"||line.role===target);
+        .filter(line=>weak(line)||line.moving||line.role==="世爻"||line.role==="应爻"||line.role===target||adviceRoleOrder.includes(line.role));
       const evidenceLines=adviceCandidates.map(line=>{
         const roleIndex=adviceRoleOrder.indexOf(line.role);
-        const useGodMatch=line.role===target?0:1;
-        const intentMatch=(adviceIntent==="why"||adviceIntent==="other_action")&&line.role==="应爻"?0:1;
-        const relationMatch=line.role==="应爻"&&["得生","受克","克制对方","泄气"].includes(shiYingRelation)?0:1;
-        const conditionRank=line.moving?0:weak(line)?1:2;
-        return {...line,_rank:[roleIndex<0?99:roleIndex,intentMatch,useGodMatch,relationMatch,conditionRank,line.position]};
-      }).sort((a,b)=>{
-        for(let i=0;i<a._rank.length;i++)if(a._rank[i]!==b._rank[i])return a._rank[i]-b._rank[i];
-        return 0;
-      }).slice(0,3).map(({_rank,...line})=>line);
+        const roleScore=roleIndex<0?0:Math.max(0,40-roleIndex*6);
+        const useGodScore=line.role===target?24:0;
+        const intentScore=(adviceIntent==="why"||adviceIntent==="other_action")&&line.role==="应爻"?16:
+          adviceIntent==="timing"&&line.role===target?12:
+          adviceIntent==="suitability"&&(line.role==="世爻"||line.role===target)?10:0;
+        const relationScore=line.role==="应爻"&&["得生","受克","克制对方","泄气"].includes(shiYingRelation)?10:0;
+        const conditionScore=line.moving?4:weak(line)?2:0;
+        return {...line,_score:roleScore+useGodScore+intentScore+relationScore+conditionScore};
+      }).sort((a,b)=>b._score-a._score||a.position-b.position)
+        .slice(0,3).map(({_score,...line})=>line);
       const adviceEvidence={intent:adviceIntent,rolePriority:adviceRoleOrder,shiYingRelation,lines:evidenceLines.map(x=>({position:x.position,role:x.role,relative:x.relative,branch:x.branch,moving:x.moving,isVoid:x.isVoid,monthBreak:x.monthBreak,strength:x.strength}))};
       if(evidenceLines.length){
         const evidenceText=evidenceLines.map(line=>{
