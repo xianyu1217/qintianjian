@@ -70,4 +70,13 @@ assert.match(impliedActionTiming.conclusion,/对方|联系/);
 assert.match(impliedActionTiming.conclusion,/时间节奏|日期|消息|延迟/,"action timing must address both counterpart action and timing");
 
 
+
+ // A one-card spread has no dedicated result/support/obstacle slot for a suitability question.
+ // Advice must not silently promote its generic theme card into evidence.
+ const noRelevantAdviceSlot = tarot.draw("这件事适合我现在推进吗？", "one", [
+   { cardId: "M6", reversed: false }
+ ]);
+ assert.match(noRelevantAdviceSlot.advice, /没有明确对应的专属牌位/);
+ assert.doesNotMatch(noRelevantAdviceSlot.advice, /本次建议优先依据与问题类型对应的实际牌位：/);
+
 console.log("Tarot counterpart-action acceptance tests passed.");
