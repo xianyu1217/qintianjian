@@ -485,6 +485,7 @@ const LIUYAO_REPORT = (() => {
     const questionKind=domain.kind;
     const domainRoles = {
       romance: domain.subtype==="single" ? ["妻财","官鬼","世爻","应爻","兄弟","子孙"] : ["妻财","官鬼","世爻","应爻","兄弟","子孙"],
+      relationship:["兄弟","应爻","世爻","父母","官鬼"],
       exam:["父母","世爻","官鬼","子孙"],
       career:["官鬼","父母","世爻","应爻","兄弟","子孙"],
       purchase:["父母","妻财","世爻","应爻","兄弟"],
@@ -516,7 +517,8 @@ const LIUYAO_REPORT = (() => {
       const present=factors.filter(x=>x.lines.length);
       const absent=factors.filter(x=>!x.lines.length);
       let focus="";
-      if(domain.kind==="romance"){
+      if(domain.kind==="relationship") focus="友情与同辈关系先看兄弟爻代表的朋友/同辈关系，再看应爻所代表的对方当前状态、世爻所代表的自己在关系中的位置，以及父母爻所代表的消息沟通。问原因时要分清关系本身的变化、对方的态度和沟通信息，不凭单一爻象指认第三方传话或恶意。";
+      else if(domain.kind==="romance"){
         focus=domain.subtype==="single"?"单身求桃花重点看对象用神是否有气、是否发动来生合世爻，以及世应是否有接应；兄弟爻过旺发动可能形成竞争或分心，子孙爻还需结合具体关系阶段判断。":
           domain.subtype==="reconcile"?"复合不能只看对象用神旺衰，还要重点看世应是否仍有联系、双方是否相生相合、冲克来自哪一方，以及动爻是否显示关系重新接通或进一步疏离。":
           domain.subtype==="marriage"?"婚姻定局除对象用神外，还要看世应关系能否稳定、父母爻所示手续与家庭条件，以及用神是否空破或受冲；桃花有机会不等于婚姻一定落实。":
