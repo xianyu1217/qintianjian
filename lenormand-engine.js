@@ -3142,7 +3142,7 @@ function consultationAdviceBase(d,intent,spread){
 function consultationAdvice(d,intent,spread,analysis){
  const base=consultationAdviceBase(d,intent,spread),evidence=analysis?.positionEvidence||[];
  const byRole=role=>evidence.filter(x=>x.role===role);
- const cite=items=>items.map(x=>"「"+x.position+"」的"+x.card).join("、");
+ const cite=items=>items.map(x=>"「"+x.position+"」的"+x.card+"（"+String(x.note||x.meaning||"该牌位提示的现实环节").trim()+"）").join("；");
  const action=byRole("action").slice(0,2);
  const risks=byRole("risk").filter(x=>x.value<0).slice(0,2);
  const support=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
