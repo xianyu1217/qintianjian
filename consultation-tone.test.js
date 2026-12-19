@@ -20,7 +20,7 @@ const liuyao=fs.readFileSync("liuyao/index.html","utf8");
 assert.match(liuyao,/report\.directAnswer\|\|result\.verdict/,"Liuyao direct answer remains rendered");
 assert.match(liuyao,/d\.recommendations\|\|/,"Liuyao advice remains rendered");
 
-const formatterFor=(html)=>html.match(/function friendlyConsultationText\\(value\\)\\{[\\s\\S]*?\\n\\}/)?.[0]||"";
+const formatterFor=(html)=>html.match(/function friendlyConsultationText\(value\)\{[\s\S]*?\n\}/)?.[0]||"";
 const tarotFormatter=formatterFor(tarot);
 const lenormandFormatter=formatterFor(lenormand);
 const astroFormatter=formatterFor(astro);
