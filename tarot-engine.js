@@ -2076,10 +2076,6 @@ buildDirectAnswer=function(q,result,spreadId){
    else verdict=period+"内并不是完全没有桃花，但机会和阻力都有，比较像先出现认识、聊天或互动，能不能真正谈成还要看后续相处。";
    let answer=verdict;
    if(scene)answer+=" "+scene;
-   if(actions.length){
-    const actionText=actions.map(read).join(" ");
-    answer+=" 至于你能做的部分，"+actionText+" 但这张牌说明的是你可以怎样创造条件，不代表一定会有人出现或主动追求你。";
-   }
    answer+=" 所以要把认识新人、产生好感和正式确立恋爱关系分开看；最后以双方是否持续联系、实际见面和明确表达为准。";
    return answer;
   }
