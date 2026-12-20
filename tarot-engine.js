@@ -2224,7 +2224,7 @@ function draw(question,spread,selection){
   const {card,reversed}=item;
   const position=positions[spread][i];
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
-  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)+"\n\n"+scenarioExpansion(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide))};
+  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)+(/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(q)?"":"\n\n"+scenarioExpansion(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide)))};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
