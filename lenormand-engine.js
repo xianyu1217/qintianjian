@@ -991,7 +991,7 @@ function tableau(cs,d,opts){
   if(d!=="love")return relatedPersonPoint?{role:namedRoleHint||"unknown",person:relatedPersonLabel,signals:targetCards.map(x=>x.card),temperament:"此处只记录与本问题相关人物周围的现实线索，不推断恋爱性格、情感态度或相识方式。",meeting:"不适用（非感情问题）"}:null;
   if(!other)return {signals:[],temperament:"未找到对方人物牌，无法建立对象画像。",meeting:""};
   const nearby=targetCards, has=ids=>nearby.filter(x=>ids.includes(x.id)).map(x=>x.card);
-  const social=has([9,12,18,20,27,16]), steady=has([4,5,15,19,25,30,35]);
+  const social=has([1,9,12,16,18,20,27]), steady=has([4,5,15,19,25,30,35]);
   const mobile=has([1,3,17,22]), guarded=has([6,7,14,21,23,36]), warmth=has([9,18,24,25,30,31,32]);
   const traits=[];
   if(steady.length)traits.push("相处方式偏稳重或现实，重视稳定、责任或明确安排（"+steady.join("、")+"）");
@@ -999,7 +999,7 @@ function tableau(cs,d,opts){
   if(guarded.length)traits.push("目前可能较谨慎、有顾虑，或不容易一次把情况说清（"+guarded.join("、")+"）");
   if(warmth.length)traits.push("关系互动或情绪表达的线索较明显（"+warmth.join("、")+"）");
   const temperament=traits.length?traits.join("；"):"周围牌没有形成鲜明性格特征，不宜凭空补充外貌或职业。";
-  const meeting=social.length?"可能通过"+(social.includes("花园")?"社交活动或公共场合":social.includes("狗")?"熟人、朋友或可信任的人":social.includes("星星")?"网络、社群或线上渠道":social.includes("信")?"消息、通知或文字沟通":"交谈、联系或社交渠道")+"产生接触，相关线索为"+social.join("、")+"。":"对方周围没有足够集中的社交／消息牌，暂不能锁定相识渠道。";
+  const meetingChannels=[{name:"社交活动、聚会或公共场合",cards:["花园"]},{name:"朋友介绍、熟人圈或共同伙伴",cards:["狗"]},{name:"网络平台、线上社群或远程联系",cards:["星星"]},{name:"消息往来、聊天或文字沟通",cards:["骑士","鸟","信"]},{name:"邀约、见面机会或他人主动示好",cards:["花束"]}].map(group=>({...group,evidence:group.cards.filter(name=>social.includes(name))})).filter(group=>group.evidence.length); const meeting=meetingChannels.length?("相识渠道线索偏向："+meetingChannels.map(x=>x.name+"（"+x.evidence.join("、")+"）").join("；")+"。"+(meetingChannels.length>=2?"不止一种接触渠道同时出现，可能是先通过联系或熟人牵线，再在活动／见面中进一步认识；具体先后仍要看现实经过。":"目前只有一类渠道线索，适合当作优先留意的方向，不能据此断定一定通过这种方式认识。")):"对方周围没有足够集中的社交／消息牌，暂不能锁定相识渠道。";
   return {signals:nearby.map(x=>x.card),temperament,meeting};
  })();
  const targetActive=targetCards.filter(x=>signal.active.includes(x.id));
@@ -3666,5 +3666,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.114",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.115",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
