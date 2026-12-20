@@ -18,7 +18,7 @@ assert.match(annual.answer, /明年有机会谈恋爱/);
 assert.match(annual.answer, /新的社交圈|线上交流|出行/);
 assert.match(annual.answer, /态度.*不够明朗|不明朗/);
 assert.match(annual.answer, /状态转换|新阶段/);
-assert.match(annual.scenario, /先出现接触机会/);
+assert.match(annual.scenario, /船放在开端/);
 assert.match(annual.scenario, /船.*云.*鹳鸟/);
 assert.match(annual.consultation.advice, /新的社交场合/);
 assert.match(annual.consultation.advice, /持续主动|实际行动/);
