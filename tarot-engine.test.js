@@ -138,6 +138,23 @@ const actorTimingNoEvidence=tarot.draw("她什么时候会回复我？","self",[
 ]);
 assert.ok(actorTimingNoEvidence.conclusion.includes("没有设置对方表现位或结果位"),"actor timing without an actor/result position reports insufficient evidence");
 
+
+const sameTimingCards=[
+ {cardId:"M1",reversed:false},
+ {cardId:"M14",reversed:false},
+ {cardId:"M19",reversed:false}
+];
+const contactTimingDomain=tarot.draw("对方什么时候会主动联系我？","love",sameTimingCards);
+const jobTimingDomain=tarot.draw("我什么时候能收到录用通知？","career",sameTimingCards);
+const examTimingDomain=tarot.draw("我什么时候能看到考试成绩提升？","study",sameTimingCards);
+const vehicleTimingDomain=tarot.draw("我什么时候能买到合适的车？","money",sameTimingCards);
+assert.ok(contactTimingDomain.analysis.specialized.includes("消息或互动机会"),"contact timing translates the window into real interaction milestones");
+assert.ok(jobTimingDomain.analysis.specialized.includes("招聘")||jobTimingDomain.analysis.specialized.includes("面试"),"job timing translates the same cards into recruitment milestones");
+assert.ok(examTimingDomain.analysis.specialized.includes("复习")||examTimingDomain.analysis.specialized.includes("模拟成绩"),"study timing translates the same cards into learning milestones");
+assert.ok(vehicleTimingDomain.analysis.specialized.includes("看车")||vehicleTimingDomain.analysis.specialized.includes("车源"),"vehicle timing translates the same cards into purchase milestones");
+assert.notEqual(contactTimingDomain.analysis.specialized,jobTimingDomain.analysis.specialized,"identical timing cards must not produce the same real-world timing explanation across domains");
+assert.notEqual(jobTimingDomain.analysis.specialized,examTimingDomain.analysis.specialized,"job and study timing explanations must remain domain-specific");
+
 console.log("Tarot natural-language report tests passed.");
 
 const personality=tarot.draw("这个人的性格特质怎么样？","one",[{cardId:"M3",reversed:false}]);
