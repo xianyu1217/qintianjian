@@ -2065,7 +2065,7 @@ buildDirectAnswer=function(q,result,spreadId){
    return verdict+(basis?" "+basis:"");
   }
   if(intent.judgmentType==="success"&&topic==="study"){
-   const verdict=judgment.net>=0.25?"通过倾向较明显，但不能因此放松；最终要看薄弱知识点是否补齐，以及近期模拟成绩能否稳定。":judgment.net<=-0.25?"目前通过压力偏大，准备或临场发挥仍有明显风险；先集中补最薄弱的部分，再用模拟成绩复核。":"结果暂时不够明朗，优势和薄弱环节相互牵制；近期模拟成绩比单次感觉更能说明问题。";
+   const verdict=judgment.net>=0.25?"考试倾向于能通过，但不能因此放松；最终要看薄弱知识点是否补齐，以及近期模拟成绩能否稳定。":judgment.net<=-0.25?"考试倾向于暂时难以通过，准备或临场发挥仍有明显风险；先集中补最薄弱的部分，再用模拟成绩复核。":"考试结果暂时不够明朗，优势和薄弱环节相互牵制；近期模拟成绩比单次感觉更能说明问题。";
    const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
    return verdict+(basis?" "+basis:"");
   }
