@@ -522,7 +522,8 @@ function buildDirectAnswer(q,result,spreadId){
 }
 
 function questionIntent(q){
- const time=/什么时候|何时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
+ const time=/什么时候|何时|哪天|哪一周|几时|几月|多久|多长时间|时间点|时间范围|何时能|什么时候能/.test(q);
+ const actorAction=/(对方|他|她|男方|女方|前任|朋友|同事|那个人).{0,12}(主动联系|联系我|找我|发消息|发信息|回消息|回复我|约我|回应我|来找我)|((主动联系|联系我|找我|发消息|发信息|回消息|回复我|约我).{0,12}(对方|他|她|男方|女方|前任|朋友|同事))/.test(q);
  const yesno=/能不能|能否|会不会|可不可以|是否|有没有|是不是|成不成|可否|行不行|.*吗[？?！!。]?$/.test(q);
  // 专项关系解读必须服从主问题领域，避免“对象的工作/财务”等问题串入感情模块。
  const love=classify(q)==="love"&&/感情|恋爱|喜欢|爱我|复合|前任|暧昧|桃花|伴侣|对象|联系我|关系|冷淡|相处/.test(q);
@@ -531,7 +532,7 @@ function questionIntent(q){
  const profile=/下一任|未来伴侣|正缘|未来对象|伴侣画像|对象画像/.test(q);
  const why=/为什么|为何|原因是什么|怎么会/.test(q);
  const how=/怎么做|如何|怎样|怎么改善|如何改善|怎么准备|如何准备|怎么办/.test(q);
- return {time,yesno,love,choice,personality,profile,why,how};
+ return {time,yesno,love,choice,personality,profile,why,how,actorAction};
 }
 /* Explicit 78-card timing map. Tarot timing is symbolic pacing, not a calendar promise. */
 const timingWindows={
