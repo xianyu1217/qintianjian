@@ -1768,6 +1768,16 @@ function buildDirectAnswer(q,result,spreadId){
  const pick=role=>rows.filter(x=>x.role===role);
  const causes=pick("原因"),others=pick("他人"),outcomes=pick("结果"),obstacles=pick("阻碍"),supports=pick("支持"),actions=pick("行动"),stages=pick("阶段");
  const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(q),q,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"");
+ if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(q)){
+  const current=rows.find(x=>/目前状况|你的状态/.test(x.position))||rows[0];
+  const influence=rows.find(x=>/主要影响|关键影响/.test(x.position));
+  const action=rows.find(x=>/建议方向|行动策略|建议行动/.test(x.position));
+  const judgment=yesNoJudgment(Object.assign(rows.map(x=>({...x,role:x.role||x.positionRole})),{question:q,topic:"love",intentType:"success"}));
+  const net=Number(judgment.net)||0;
+  const period=(q.match(/未来(?:一个月|两个月|三个月|半年|一年)|最近(?:一个月|两个月|三个月|半年|一年)|\\d+个?月内|今年|明年/)||[])[0]||"接下来这段时间";
+  let verdict=net>=0.38?"这段时间谈成恋爱的机会比较明显，比较有希望从认识、互动发展到正式确定关系。":net>=0.16?"这段时间有机会认识新人或让一段互动升温，但能不能正式谈恋爱还要看双方是否持续主动，暂时不能算稳稳脱单。":net<=-0.38?"这段时间直接进入一段恋爱的难度偏大，比较容易出现互动停滞、回应不稳定，或有接触却难以落实的情况。":net<=-0.16?"这段时间感情推进偏慢，可能不是完全没有人出现，而是从认识到确定关系之间容易卡住。":"这段时间不是完全没有桃花，但机会和阻力并存，更像先有认识或互动，再观察能否真正发展。";
+  return period+verdict+(current?" "+datingSelfAnswer(current.cardObj,current.reversed):"")+(influence?" "+datingInfluenceAnswer(influence.cardObj,influence.reversed):"");
+ }
  const score=x=>{
   let n=outcomeTone({card:x.card,reversed:x.reversed});
   if(n===0){
@@ -1909,6 +1919,16 @@ function buildNarrativeSynthesis(question,result,spreadId){
  if(intent.personality)return "";
  const rows=result.map(x=>({...x,role:x.positionRole||positionRole(x.position,x.positionGuide),cardObj:deck.find(c=>c.id===x.cardId)}));
  const read=x=>humanCardAnswer(x.cardObj,x.reversed,classify(question),question,x.position,x.positionGuide,x.role).replace(/[。；;]+$/,"");
+ if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(question)){
+  const current=rows.find(x=>/目前状况|你的状态/.test(x.position))||rows[0];
+  const influence=rows.find(x=>/主要影响|关键影响/.test(x.position));
+  const action=rows.find(x=>/建议方向|行动策略|建议行动/.test(x.position));
+  const parts=[];
+  if(current)parts.push(datingSelfAnswer(current.cardObj,current.reversed));
+  if(influence)parts.push(datingInfluenceAnswer(influence.cardObj,influence.reversed));
+  if(action)parts.push(datingActionAnswer(action.cardObj,action.reversed));
+  return parts.join("\\n\\n");
+ }
  if(intent.profile){
   const traits=rows.find(x=>/性格与价值观/.test(x.position));
   const appearance=rows.find(x=>/外在形象/.test(x.position));
