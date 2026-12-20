@@ -4,6 +4,7 @@ const html=fs.readFileSync("tarot/index.html","utf8");
 const script=html.split("<script>").slice(-1)[0].split("</script>")[0];
 assert.doesNotThrow(()=>new Function(script),"tarot inline script parses");
 assert.ok(html.includes('<script src="../tarot-engine.js"></script>'));
+assert.ok(!html.includes('<script src="../tarot-narrative.js"></script>'),"the live page uses the native question- and spread-aware tarot engine without a generic overwrite layer");
 assert.ok(!html.includes('<script src="../tarot-report-enhancer.js"></script>'),"generic report override is not loaded");
 for(const id of ["spreadSearch","spreadFilter","spreadCount","spreadList","spreadDetail","slots","interpretBtn"])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(script.includes("function render(r,fromHistory=false)"));
