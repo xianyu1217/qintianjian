@@ -3525,7 +3525,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
  if(yearlyRomance){
   const yearly=yearlyRomanceConsultation(cs,d,spread,q,analysis);
   direct=yearly.direct;
-  return {direct,evidence:why.join("\\n"),advice:yearly.advice,scenario:yearly.scenario};
+  return {direct,evidence:"结果判断以三张牌的顺序和结果位为依据；时间只给阶段顺序，不虚构具体月份。",advice:yearly.advice,scenario:yearly.scenario};
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
 
