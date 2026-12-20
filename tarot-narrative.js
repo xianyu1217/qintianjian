@@ -120,7 +120,7 @@ function directParagraph(r,q,d){
   if(outcome.length)t+="结果主要看「"+outcome.map(c=>c.position+"」的"+c.card).join("、")+"；";
   if(supports.length)t+="有利条件在于"+supports.map(c=>c.card).join("、")+"；";
   if(blocks.length)t+="需要面对的是"+blocks.map(c=>c.card).join("、")+"。";
-  if(d==="love")t+="所以要把「遇到人、产生互动」和「正式确定关系」分开看，不能把有桃花直接等同于能脱单。";
+  if(d==="love")t+="所以要把「遇到人、产生互动」和「正式确定恋爱关系」分开看，不能把有桃花直接等同于能脱单。";
   if(d==="car")t+="所以要把「有购车机会」和「买完之后负担得起」分开判断。";
   return t;
  }
