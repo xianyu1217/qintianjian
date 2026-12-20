@@ -37,6 +37,30 @@ assert.match(blocked.scenario, /棺材/);
 assert.doesNotMatch(blocked.scenario, /鹳鸟/);
 assert.match(blocked.consultation.advice, /不要为了脱单而勉强推进/);
 
+// The wording of the direct answer must follow the actual question, not reuse a single romance sentence.
+const meeting = L.interpret({
+  question: "我明年会遇到对象吗？",
+  spread: "three",
+  cards: [3, 6, 17]
+});
+assert.match(meeting.answer, /遇到新对象的机会偏高/);
+
+const peachBlossom = L.interpret({
+  question: "我明年桃花怎么样？",
+  spread: "three",
+  cards: [3, 6, 17]
+});
+assert.match(peachBlossom.answer, /桃花机会偏向会有变化/);
+
+// Other three-card annual readings must not inherit the romance-specific sequence.
+const workAnnual = L.interpret({
+  question: "我明年事业能有起色吗？",
+  spread: "three",
+  domain: "work",
+  cards: [3, 6, 17]
+});
+assert.doesNotMatch(workAnnual.answer, /明年有机会谈恋爱/);
+
 // The annual-love specialization must not leak into other domains or non-annual readings.
 const ordinary = L.interpret({
   question: "我这件事能成功吗？",
