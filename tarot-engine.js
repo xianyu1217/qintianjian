@@ -1707,6 +1707,12 @@ function datingActionAnswer(card,reversed){
 function humanCardAnswer(card,reversed,topic,question,position,guide,role){
  const q=question||"",pos=position||"",intent=questionIntent(q);
  const core=plainCardCore(card,reversed);
+ if(intent.love&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(q)){
+  if(role==="行动"||/建议方向|主动拓展建议|行动策略/.test(pos))return datingActionAnswer(card,reversed);
+  if(/主要影响|关键影响|影响因素/.test(pos)||role==="外部")return datingInfluenceAnswer(card,reversed);
+  if(role==="现状"||/目前状况|你的状态|核心提示/.test(pos))return datingSelfAnswer(card,reversed);
+  if(role==="结果")return reversed?"短期内要直接确定恋爱关系并不容易，仍需要先把互动和现实条件理顺。":"这张牌对关系发展给出较积极的信号，但仍要看双方是否持续主动、实际见面并明确关系。";
+ }
  if(intent.personality)return personalityAnswer(card,reversed);
  if(intent.love&&/喜欢|爱我|有感觉|在意我/.test(q))return relationshipCardAnswer(card,reversed,role)+(reversed?" 但这份好感或靠近意愿目前不够稳定，先看实际行动。":"");
  if(intent.profile||/整体人物气质|你当前散发的状态|外在形象|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力|识别与行动建议/.test(pos)){
