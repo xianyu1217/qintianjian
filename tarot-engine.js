@@ -2155,9 +2155,9 @@ buildNarrativeSynthesis=function(question,result,spreadId){
   const influence=rows.find(x=>/主要影响|关键影响|影响因素/.test(x.position))||rows.find(x=>!["行动","现状"].includes(x.role));
   const action=rows.find(x=>x.role==="行动");
   const parts=[];
-  if(current)parts.push("前期状态："+datingSelfAnswer(current.cardObj,current.reversed));
-  if(influence&&influence!==current)parts.push("影响进展的关键："+datingInfluenceAnswer(influence.cardObj,influence.reversed));
-  if(action)parts.push("机会更适合从哪里打开："+datingActionAnswer(action.cardObj,action.reversed));
+  if(current)parts.push("前期状态："+datingSelfAnswer(deck.find(c=>c.id===current.cardId),current.reversed));
+  if(influence&&influence!==current)parts.push("影响进展的关键："+datingInfluenceAnswer(deck.find(c=>c.id===influence.cardId),influence.reversed));
+  if(action)parts.push("机会更适合从哪里打开："+datingActionAnswer(deck.find(c=>c.id===action.cardId),action.reversed));
   parts.push("这组牌更像是在说：先出现认识、聊天或互相有好感的机会，再看双方是否愿意持续联系、实际见面。不要把短暂热情直接当成已经确定恋爱。");
   return parts.join("\\n\\n");
  }
