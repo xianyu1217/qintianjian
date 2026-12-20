@@ -2150,6 +2150,17 @@ buildNarrativeSynthesis=function(question,result,spreadId){
  const read=x=>clean(humanCardAnswer(deck.find(c=>c.id===x.cardId),x.reversed,classify(question),question,x.position,x.positionGuide,x.role));
  const lines=[];
  const intent=questionIntent(question);
+ if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(question)){
+  const current=rows.find(x=>x.role==="现状"||/目前状况|你的状态/.test(x.position))||rows[0];
+  const influence=rows.find(x=>/主要影响|关键影响|影响因素/.test(x.position))||rows.find(x=>!["行动","现状"].includes(x.role));
+  const action=rows.find(x=>x.role==="行动");
+  const parts=[];
+  if(current)parts.push("前期状态："+datingSelfAnswer(current.cardObj,current.reversed));
+  if(influence&&influence!==current)parts.push("影响进展的关键："+datingInfluenceAnswer(influence.cardObj,influence.reversed));
+  if(action)parts.push("机会更适合从哪里打开："+datingActionAnswer(action.cardObj,action.reversed));
+  parts.push("这组牌更像是在说：先出现认识、聊天或互相有好感的机会，再看双方是否愿意持续联系、实际见面。不要把短暂热情直接当成已经确定恋爱。");
+  return parts.join("\\n\\n");
+ }
  if(intent.time){
   const actorTimingRows=intent.actorAction?rows.filter(x=>["他人","结果"].includes(x.role)):[];
   const timed=intent.actorAction?actorTimingRows:(stages.length?stages:rows.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
