@@ -34,6 +34,15 @@ assert.equal(work.domain, "工作");
 assert.equal(work.intent, "why");
 assert.doesNotMatch(work.answer, /单身状态|桃花机会/, "work cause reading must not inherit relationship wording");
 
+const friendshipCause = engine.interpret({ question: "她为什么突然不回复我？", spread: "three", cards: [1, 2, 3] });
+assert.equal(friendshipCause.intent, "why");
+assert.doesNotMatch(friendshipCause.answer, /单身状态|桃花机会|恋爱机会/, "a friendship/contact cause question must not inherit singlehood or romance templates");
+assert.match(friendshipCause.answer, /核心原因|中间促成|最后一张/, "friendship cause reading must explain cause, contributing factor and consequence");
+
+const workFound = engine.interpret({ question: "我今年能找到新工作吗？", spread: "three", cards: [1, 2, 3] });
+assert.equal(workFound.domain, "工作");
+assert.equal(workFound.intent, "success", "finding a job must be classified as an outcome question, not general");
+
 const success = engine.interpret({ question: "我能不能脱单？", spread: "three", cards: [29, 9, 20] });
 assert.equal(success.intent, "success", "success intent must remain distinct from why intent");
 
