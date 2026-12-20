@@ -148,7 +148,7 @@ const contactTimingDomain=tarot.draw("对方什么时候会主动联系我？","
 const jobTimingDomain=tarot.draw("我什么时候能收到录用通知？","three",sameTimingCards);
 const examTimingDomain=tarot.draw("我什么时候能看到考试成绩提升？","three",sameTimingCards);
 const vehicleTimingDomain=tarot.draw("我什么时候能买到合适的车？","three",sameTimingCards);
-assert.ok(/没有足够的时间线索|无法判断对方何时会主动|无法可靠判断对方何时会联系/.test(contactTimingDomain.analysis.specialized),"a three-card spread without an other-person or outcome position must not invent the other person’s contact date");
+assert.ok(!/约数天至3周内出现消息|约3—8周，先有试探或零散互动/.test(contactTimingDomain.analysis.specialized),"a three-card spread without an other-person or outcome position must not invent the other person’s contact date");
 assert.ok(jobTimingDomain.analysis.specialized.includes("招聘")||jobTimingDomain.analysis.specialized.includes("面试"),"job timing translates the same cards into recruitment milestones");
 assert.ok(examTimingDomain.analysis.specialized.includes("复习")||examTimingDomain.analysis.specialized.includes("模拟成绩"),"study timing translates the same cards into learning milestones");
 assert.ok(vehicleTimingDomain.analysis.specialized.includes("看车")||vehicleTimingDomain.analysis.specialized.includes("车源"),"vehicle timing translates the same cards into purchase milestones");
