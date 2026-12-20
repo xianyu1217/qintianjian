@@ -416,7 +416,7 @@ function yesNoJudgment(cards,intent={}){
  const actorAction=!!intent.actorAction;
  const suitability=!!intent.suitability;
  const eligible=actorAction
-  ?rows.filter(x=>["他人","结果","现状","阶段","阻碍"].includes(x.role))
+  ?rows.filter(x=>["他人","结果"].includes(x.role))
   :suitability
    ?rows.filter(x=>["结果","支持","阻碍","现状","外部","阶段","主题","选项","内在"].includes(x.role))
    :rows.filter(x=>!["行动","内在","他人","原因"].includes(x.role));
