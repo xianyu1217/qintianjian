@@ -738,6 +738,11 @@ assert.equal(colloquialContactTiming.actorAction,true,"a named person's message 
 const explicitContactTiming=tarot.getQuestionIntent("对方什么时候会主动联系我？");
 assert.equal(explicitContactTiming.time,true,"explicit contact timing is recognized");
 assert.equal(explicitContactTiming.actorAction,true,"explicit other-person initiative is recognized");
+const receivedMessageTiming=tarot.getQuestionIntent("什么时候能收到她的消息？");
+assert.equal(receivedMessageTiming.time,true,"received-message wording is recognized as timing");
+assert.equal(receivedMessageTiming.actorAction,true,"waiting to receive her message is recognized as her action");
+const querentInitiatedContact=tarot.getQuestionIntent("我什么时候联系她比较合适？");
+assert.equal(querentInitiatedContact.actorAction,false,"the querent initiating contact is not misclassified as the other person’s action");
 const messageTimingIntent=tarot.getQuestionIntent("哪天她会给我发消息？");
 assert.equal(messageTimingIntent.topic,"love","message/contact timing is classified as relationship");
 assert.equal(messageTimingIntent.actorAction,true,"message/contact timing is an actor-action question");
