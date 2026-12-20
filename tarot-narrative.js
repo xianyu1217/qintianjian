@@ -147,7 +147,7 @@ function synthesis(r,q,d){
  parts.push("把整组牌连起来看，事情的起点是："+scenario(current,q,d));
  if(causes.length){
   causes.forEach(c=>used.add(c.cardId));
-  parts.push("真正影响后续的，是"+causes.map(c=>"「"+c.position」的"+c.card).join("、")+"。"+causes.map(c=>scenario(c,q,d)).join(" "));
+  parts.push("真正影响后续的，是"+causes.map(c=>"「"+c.position+"」的"+c.card).join("、")+"。"+causes.map(c=>scenario(c,q,d)).join(" "));
  }
  if(supports.length||obstacles.length){
   supports.concat(obstacles).forEach(c=>used.add(c.cardId));
