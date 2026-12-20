@@ -731,6 +731,16 @@ assert.ok(personEvidenceTiming.analysis.synthesis.includes("对方表现"),"time
 assert.ok(!personEvidenceTiming.analysis.synthesis.includes("有好感"),"actor-action timing does not substitute feelings for observable behavior");
 assert.ok(personEvidenceTiming.analysis.synthesis.includes("实际发起联系"),"actor-action timing requires observable contact or a concrete arrangement");
 assert.equal(tarot.classify("我什么时候能拿到offer？"),"work","offer acquisition belongs to the work domain");
+/* When actor-action evidence exists, timing/current/obstacle positions still cannot score whether the other person will act. */
+const actorEvidenceIsolation=tarot.getJudgment("对方什么时候会主动联系我？",[
+ {card:"太阳",suit:"大阿尔卡那",reversed:false,position:"对方表现",role:"他人"},
+ {card:"高塔",suit:"大阿尔卡那",reversed:false,position:"近期阶段",role:"阶段"},
+ {card:"恶魔",suit:"大阿尔卡那",reversed:false,position:"现实阻碍",role:"阻碍"},
+ {card:"星币十",suit:"星币",reversed:false,position:"当前状况",role:"现状"},
+ {card:"月亮",suit:"大阿尔卡那",reversed:false,position:"最终结果",role:"结果"}
+],{actorAction:true});
+assert.deepEqual(actorEvidenceIsolation.evidence.map(x=>x.card.role).sort(),["他人","结果"],"actor-action scoring uses only other-person and outcome positions, even when other contextual positions are present");
+
 
 /* The same difficult card must have distinct outcome, obstacle, other-person and advice readings. */
 const towerRoleAnswers=["最终结果","主要阻碍","对方表现","最终建议"].map(position=>tarot.getCardAnswer("高塔","money",position,false));
