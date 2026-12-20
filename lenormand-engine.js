@@ -3316,6 +3316,32 @@ function locationSceneReading(cs,d,spread){
  return "直接回答：这副牌问的是地点，重点应落在现实环境，而不是重复解释抽象牌意。优先核查："+lead.join("；")+"。逐张线索："+rows.join("；")+"。这些是场景类型和排查顺序，不是精确地址；请结合最近实际去过的地方、出行路线和接触过的人进一步缩小范围。";
 }
 
+function yearlyRomanceConsultation(cs,d,spread,q,analysis){
+ const first=cs[0],middle=cs[1],last=cs[cs.length-1];
+ const outcome=cardImpact(last,d).value;
+ const ship=first.id===3,cloud=middle.id===6,stork=last.id===17;
+ const opening=ship
+  ?"船放在开端，感情机会更像从原有生活圈之外打开：例如接触新的社交圈、出行、线上交流，或认识生活距离、背景不同的人。它提示的是认识渠道变宽，不足以单凭这一张断定一定是完全陌生的新人。"
+  :"开端的"+first.name+"说明机会会先通过"+domainCardEvent(first,d)+"表现出来，具体渠道仍要结合现实接触判断。";
+ const obstacle=cloud
+  ?"中间的云是这组牌最需要留意的地方：刚认识或刚开始互动时，彼此态度可能不够明朗，容易出现猜测、忽冷忽热，或不知道对方是否认真。它表示过程有迷雾，不等于感情注定失败。"
+  :"中间的"+middle.name+"说明发展过程中会经过"+domainCardEvent(middle,d)+"，需要看双方能否把这一环处理清楚。";
+ const ending=stork
+  ?"最后的鹳鸟落在结果位，指向状态转换和新阶段，因此结果偏积极：有机会从目前的单身状态走向新的感情发展。"
+  :"最后的"+last.name+"落在结果位，结果倾向"+(outcome>0?"偏积极，有机会推进":outcome<0?"偏受阻，短期不容易落实":"仍不明朗，暂时不能下定论")+"。";
+ const verdict=outcome>0
+  ?"整体倾向是：明年有机会谈恋爱，牌面偏向能，但不是一开始遇到人就马上确定关系；中间仍要经历一段观察和辨别。"
+  :outcome<0
+   ?"整体倾向是：明年恋爱落实的条件暂时偏弱，即使有认识或接触，也可能卡在不确定或现实阻碍上。"
+   :"整体倾向是：明年会不会正式谈上恋爱还不能下肯定结论，机会与结果之间仍有变数。";
+ const timing="时间上，这组三张牌更清楚地给出先后顺序——先打开新的接触渠道，再经历一段不明朗，最后才出现状态变化；它没有明确的月份牌位，不能据此硬断上半年或下半年，也不宜精确到某个月。";
+ const advice="师傅给你的建议：明年不要只守着原来的生活圈等人出现，可以适当增加新的社交场合、朋友介绍、活动或线上认识人的机会。遇到让你有好感的人，先看对方是否持续主动、愿不愿意安排见面、是否把话说清楚；云牌提醒你别因为一点热情就提前认定关系，也别替长期模糊、反复的人找理由。你可以给关系一点自然发展的时间，但要把判断落在实际行动上。";
+ return {
+  direct:"直接回答："+verdict+" "+opening+" "+obstacle+" "+ending+" "+timing,
+  scenario:"这组三张牌呈现的感情发展脉络是：先有新的接触渠道或生活圈变化，随后进入互相观察、态度尚不明朗的阶段，之后才有机会改变目前的感情状态。船说明机会从哪里打开，云说明中间为什么不够顺畅，鹳鸟说明最后的变化方向；三张牌合起来偏向「先遇见或接触，再辨别，最后转变」，不是三张互不相关的关键词。",
+  advice
+ };
+}
 function buildConsultation(cs,d,spread,q,analysis,context={}){
  const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
@@ -3493,6 +3519,12 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const labels=spreadDefinitions[spread]?.positions||[];
   const focused=spreadSpecificConclusion(cs,d,spread,analysis,labels,(i)=>consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),(x)=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"");
   if(focused&&focused!=="直接回答："){if(analysis.intent==="general")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");else direct=focused;}
+ }
+ const yearlyRomance= d==="love" && ["three","five","seven"].includes(spread) && /明年|下一年|未来一年|今年/.test(q) && /谈恋爱|恋爱|脱单|桃花|对象|伴侣/.test(q) && cs.length===3;
+ if(yearlyRomance){
+  const yearly=yearlyRomanceConsultation(cs,d,spread,q,analysis);
+  direct=yearly.direct;
+  return {direct,evidence:why.join("\\n"),advice:yearly.advice,scenario:yearly.scenario};
  }
  if(!direct.startsWith("直接回答："))direct="直接回答："+direct;
 
