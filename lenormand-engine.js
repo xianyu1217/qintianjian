@@ -3527,7 +3527,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const focused=spreadSpecificConclusion(cs,d,spread,analysis,labels,(i)=>consultationCardMeaning(cs[i],d,labels[i]||("第"+(i+1)+"张"),spread,i),(x)=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1):"");
   if(focused&&focused!=="直接回答："){if(analysis.intent==="general")direct+=" 牌阵专项核对："+focused.replace(/^直接回答：/,"");else direct=focused;}
  }
- const yearlyRomance= d==="love" && ["three","five","seven"].includes(spread) && /明年|下一年|未来一年|今年/.test(q) && /谈恋爱|恋爱|脱单|桃花|对象|伴侣/.test(q) && cs.length===3;
+ const yearlyRomance= d==="love" && spread==="three" && /明年|下一年|未来一年|今年/.test(q) && /谈恋爱|恋爱|脱单|桃花|对象|伴侣/.test(q) && cs.length===3;
  if(yearlyRomance){
   const yearly=yearlyRomanceConsultation(cs,d,spread,q,analysis);
   direct=yearly.direct;
