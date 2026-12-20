@@ -581,7 +581,7 @@ function contextualTimingWindow(q,card,band){
  };
  let domain="general";
  if(/联系|消息|发消息|发信息|回复|回消息|回应|找我|约我/.test(q)&&(/对方|他|她|朋友|前任|男方|女方/.test(q)||topic==="love"))domain="contact";
- else if(/买.{0,3}车|购车|提车|车贷|上牌|车源/.test(q))domain="car";
+ else if(/买.{0,8}车|购车|提车|车贷|上牌|车源|汽车|车辆|新车|二手车|换车|卖车/.test(q))domain="car";
  else if(/考试|成绩|通过|考证|录取|升学|备考/.test(q))domain="study";
  else if(/求职|工作|面试|offer|录用|入职|岗位|招聘/.test(q))domain="work";
  else if(/到账|回款|收款|款项|欠款|还款|借款|退款|退费|报销|奖金|分红|赔偿/.test(q))domain="finance";
