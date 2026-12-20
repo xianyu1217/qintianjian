@@ -2231,7 +2231,7 @@ function draw(question,spread,selection){
   const {card,reversed}=item;
   const position=positions[spread][i];
   const positionGuide=resolvePositionGuide(position,spreads[spread].positions[i][1],spread);
-  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:cardDetail(card,reversed,topic,q,position,positionGuide)+(questionIntent(q).love&&questionIntent(q).yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(q)?"":"\n\n"+scenarioExpansion(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide)))};
+  return {position,positionGuide,positionRole:positionRole(position,positionGuide),card:card.name,cardId:card.id,arcana:card.arcana,suit:card.suit||"",element:card.element||"",orientation:reversed?"逆位":"正位",reversed,keywords:card.keywords,meaning:meaning(card,reversed,topic),rawMeaning:reversed?card.reversed:card.upright,detail:(questionIntent(q).love&&questionIntent(q).yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(q)?humanCardAnswer(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide)):cardDetail(card,reversed,topic,q,position,positionGuide)+"\n\n"+scenarioExpansion(card,reversed,topic,q,position,positionGuide,positionRole(position,positionGuide)))};
  });
  const majors=result.filter(x=>x.arcana==="大阿尔卡那").length;
  const reversedCount=result.filter(x=>x.reversed).length;
@@ -2845,16 +2845,17 @@ function tarotActorActionAnswer(card,reversed,topic,position,role){
 humanCardAnswer=function(card,reversed,topic,question,position,guide,role){
  const intent=questionIntent(question||"");
  const effectiveRole=role||positionRole(position,guide);
- const answer=intent.actorAction&&["他人","结果"].includes(effectiveRole)
-  ?tarotActorActionAnswer(card,reversed,topic,position,effectiveRole)
-  :originalHumanCardAnswer(card,reversed,topic,question,position,guide,effectiveRole);
- if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(question||""))return answer;
- // Dedicated portrait spreads already have card-by-card scene writing; do not append unrelated generic role text.
- if(/整体人物气质|你当前散发的状态|外在形象|外在形象与风格|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力/.test(position||""))return answer;
- const applied=tarotRoleApplication(card,reversed,topic,question,position,guide,role||positionRole(position,guide));
- // Advice labels are headings, not part of the reader-facing sentence.
- const cleanApplied=applied.replace("这张牌落在「"+position+"」位，","");
- return answer+" "+cleanApplied;
+ // The answer must explain the card in the actual situation, not append a second generic
+ // position template. The previous wrapper caused repeated, mechanical filler on every card.
+ if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(question||"")){
+  if(/目前状况|你的状态|核心提示/.test(position||""))return datingSelfAnswer(card,reversed);
+  if(/主要影响|关键影响|影响因素/.test(position||""))return datingInfluenceAnswer(card,reversed);
+  if(/建议方向|行动策略|建议行动/.test(position||""))return datingActionAnswer(card,reversed);
+  if(effectiveRole==="结果")return reversed?"这张牌显示，短期内把关系直接确定下来的条件还不成熟，互动可能有延迟或反复。":"这张牌显示关系有进一步发展的空间，但要看双方是否持续联系、实际见面并明确表达。";
+ }
+ if(intent.actorAction&&["他人","结果"].includes(effectiveRole))return tarotActorActionAnswer(card,reversed,topic,position,effectiveRole);
+ // Return one contextual interpretation. Do not stack a generic role paragraph on top.
+ return originalHumanCardAnswer(card,reversed,topic,question,position,guide,effectiveRole);
 };
 
 const api={draw,getDeck,classify,getQuestionIntent:questionIntent,getDomainAdjustment:domainOutcomeAdjustment,getMinorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(minorArcanaDomainProfile)),getMajorArcanaDomainProfile:()=>JSON.parse(JSON.stringify(majorArcanaDomainProfile)),getSpreads:()=>JSON.parse(JSON.stringify(spreads)),getPositionRole:(position,guide)=>positionRole(position,guide),getCardAnswer:(cardName,topic,position,reversed=false)=>{const card=deck.find(c=>c.name===cardName);return card?humanCardAnswer(card,reversed,topic,"",position,"",positionRole(position,"")):"";},getJudgmentTable:()=>JSON.parse(JSON.stringify(outcomeJudgmentTable)),getJudgment:(question,rows)=>{const topic=classify(question);const input=rows.map(x=>({...x,role:x.role||positionRole(x.position,x.positionGuide)}));input.question=question;input.topic=topic;return yesNoJudgment(input)}};
