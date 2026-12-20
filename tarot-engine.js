@@ -2848,6 +2848,7 @@ humanCardAnswer=function(card,reversed,topic,question,position,guide,role){
  const answer=intent.actorAction&&["他人","结果"].includes(effectiveRole)
   ?tarotActorActionAnswer(card,reversed,topic,position,effectiveRole)
   :originalHumanCardAnswer(card,reversed,topic,question,position,guide,effectiveRole);
+ if(intent.love&&intent.yesno&&/桃花|脱单|谈恋爱|恋爱机会|认识新人/.test(question||""))return answer;
  // Dedicated portrait spreads already have card-by-card scene writing; do not append unrelated generic role text.
  if(/整体人物气质|你当前散发的状态|外在形象|外在形象与风格|性格与价值观|工作与生活状态|感情经历与准备度|对你的吸引点|相遇渠道与场景|对方的恋爱表达|关系中的挑战|关系发展潜力/.test(position||""))return answer;
  const applied=tarotRoleApplication(card,reversed,topic,question,position,guide,role||positionRole(position,guide));
