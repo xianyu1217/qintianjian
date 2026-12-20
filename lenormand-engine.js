@@ -946,8 +946,17 @@ function tableau(cs,d,opts){
  const independentChannels=channelAudit.filter(x=>x.uniqueCardCount>0);
  const independentChannelPairs=[];
  for(let i=0;i<independentChannels.length;i++)for(let j=i+1;j<independentChannels.length;j++){
-  const left=new Set(independentChannels[i].uniquePositions),right=new Set(independentChannels[j].uniquePositions);
-  if([...left].some(pos=>!right.has(pos)))independentChannelPairs.push([independentChannels[i].channel,independentChannels[j].channel]);
+  // Each channel's uniquePositions are exclusive by definition, so their
+  // intersection must be empty. Corroboration means two different physical
+  // cards independently support the same relationship question, not that
+  // one card is simultaneously exclusive to two channels.
+  const left=independentChannels[i].uniquePositions;
+  const right=independentChannels[j].uniquePositions;
+  if(left.length>0&&right.length>0)independentChannelPairs.push({
+   channels:[independentChannels[i].channel,independentChannels[j].channel],
+   positions:[...left,...right],
+   distinctPhysicalCards:new Set([...left,...right]).size
+  });
  }
  const evidenceChannelWeights={"关系宫位":3,"人物周围":2,"人物镜像":1.5,"骑士跳位":1,"人物行列":0.5};
  const weightedPhysicalEvidenceLedger=crossPhysicalEvidenceLedger.map(item=>{
@@ -984,7 +993,7 @@ function tableau(cs,d,opts){
  const rowColumnUnique=rowColumnChannel?.uniquePositions||[];
  const rowColumnSeen=rowColumnChannel?.physicalPositions||[];
  const rowColumnOverlap=crossPhysicalEvidenceLedger.filter(x=>x.channels.includes("人物行列")&&x.channels.length>1).map(x=>x.position);
- const crossEvidenceNarrative="从牌面看，"+(d==="love"?"感情关系相关位置":domains[d][0]+"的关键环节")+"出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"暂时没有集中信号")+"；人物之间的间接呼应包括"+([...mirroredRelationSignals.map(x=>x.person+"侧"+x.card),...knightRelationSignals.map(x=>x.person+"侧"+x.card)].join("、")||"暂不明显")+"；同一环境与事件脉络中的相关牌包括"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无明显线索")+"。";
+ const crossEvidenceNarrative="从牌面看，"+(d==="love"?"感情关系相关位置":domains[d][0]+"的关键环节")+"出现"+(directRelationSignals.map(x=>x.house+"宫"+x.theme+"落"+x.occupant).join("、")||"暂时没有集中信号")+"；人物之间的间接呼应包括"+([...mirroredRelationSignals.map(x=>x.person+"侧"+x.card),...knightRelationSignals.map(x=>x.person+"侧"+x.card)].join("、")||"暂不明显")+"；同一环境与事件脉络中的相关牌包括"+(rowColumnSeen.map(pos=>pos+"位"+cs[pos-1].name).join("、")||"暂无明显线索")+"。证据核对后，"+(independentChannelPairs.length?"有"+independentChannelPairs.length+"组不同实体牌位分别从不同结构提供支持，属于独立线索相互呼应。":"目前没有形成足够的跨结构独立牌位呼应，镜像、骑士或行列若重复指向同一张牌，只作为补充观察，不额外抬高结论强度。");
  const signal={active:[1,2,9,12,17,27,31,33],passive:[6,7,8,21,23,36],feelings:[9,18,24,25,30,31,32],relationship:[7,12,18,24,25,28,29,30]};
  const targetCards=relatedPersonPoint?around(relatedPersonPoint)||[]:[];
  const counterpartProfile=(()=>{
@@ -3666,5 +3675,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.115",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.116",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
