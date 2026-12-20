@@ -32,7 +32,10 @@ const blocked = L.interpret({
   cards: [3, 6, 8]
 });
 assert.match(blocked.answer, /落实的条件暂时偏弱/);
-assert.doesNotMatch(blocked.answer, /整体倾向是：明年有机会谈恋爱/);\nassert.match(blocked.scenario, /棺材/);\nassert.doesNotMatch(blocked.scenario, /鹳鸟/);\nassert.match(blocked.consultation.advice, /不要为了脱单而勉强推进/);
+assert.doesNotMatch(blocked.answer, /整体倾向是：明年有机会谈恋爱/);
+assert.match(blocked.scenario, /棺材/);
+assert.doesNotMatch(blocked.scenario, /鹳鸟/);
+assert.match(blocked.consultation.advice, /不要为了脱单而勉强推进/);
 
 // The annual-love specialization must not leak into other domains or non-annual readings.
 const ordinary = L.interpret({
