@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const L = require("./lenormand-engine.js");
 
-assert.equal(L.version, "0.9.112");
+assert.equal(L.version, "0.9.113");
 
 // Regression coverage for annual relationship questions using the three-card event sequence.
 // Same cards as the reference consultation: Ship -> Clouds -> Stork.
