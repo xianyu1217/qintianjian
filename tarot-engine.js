@@ -2109,13 +2109,13 @@ buildDirectAnswer=function(q,result,spreadId){
    const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
    return verdict+(basis?" "+basis:"");
   }
-  if(intent.judgmentType==="success"&&topic==="car"){
+  if(intent.judgmentType==="success"&&/买.{0,3}车|买车|购车|提车|车辆|新车|二手车|换车/.test(q)){
    const verdict=judgment.net>=0.25?"有机会把购车计划推进下去，但能否真正买成，还要看预算、贷款审批、车况和合同能否落实。":judgment.net<=-0.25?"近期买车阻力偏大，资金安排、车辆条件或交易细节可能有一项尚未成熟，不建议急着交定金。":"有机会，但目前条件还不齐；先把落地总价、贷款总成本、车况和交付条款核实清楚，再判断是否下订。";
    const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
    return verdict+(basis?" "+basis:"");
   }
   let verdict=judgment.verdict;
-  if(intent.judgmentType==="success"&&classify(q)==="money")
+  if(intent.judgmentType==="success"&&classify(q)==="money"&&!/买.{0,3}车|买车|购车|提车|车辆|新车|二手车|换车/.test(q))
    verdict=judgment.net>0.15
     ?"有机会，但能不能买成仍取决于预算、贷款审批、车况、合同和后续养车成本是否全部落实。"
     :judgment.net< -0.15
