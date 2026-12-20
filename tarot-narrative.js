@@ -58,6 +58,8 @@ function rankScene(c,d){
  "太阳":{love:"互动更容易变得坦率、愉快，有机会在轻松的相处中拉近距离。",work:"成果、认可或进展更容易被看见。"},
  "世界":{love:"一段关系有机会进入明确阶段，也可能意味着你完成旧阶段后准备迎接新关系。",work:"项目或阶段性目标有机会收尾，取得完整成果。"}
  };
+ if(n==="圣杯七"&&rev&&d==="love")return "你会逐渐看清自己真正想要什么，不再只停留在对恋爱的想象里；面对新认识的人，也会更愿意看实际相处和对方的真实表现。";
+ if(n==="圣杯七"&&rev&&d==="work")return "原本分散的选择开始收拢，你会更清楚哪个机会值得投入，也更容易放弃不切实际的设想。";
  const exact=map[n];
  if(exact&&exact[d])return exact[d];
  if(exact&&exact.general)return exact.general;
