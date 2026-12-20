@@ -2,9 +2,9 @@ const assert=require("node:assert/strict");
 const tarot=require("./tarot-engine.js");
 require("./tarot-narrative.js");
 const sample=tarot.draw("我最近三个月能谈恋爱吗？","three",[
- {cardId:"m3-4",reversed:false},
- {cardId:"m1-6",reversed:true},
- {cardId:"m2-5",reversed:false}
+ {cardId:"M17",reversed:true},
+ {cardId:"m2-0",reversed:true},
+ {cardId:"m3-5",reversed:false}
 ]);
 assert.equal(sample.cards.length,3,"three-card spread keeps its original three positions");
 assert.deepEqual(sample.cards.map(x=>x.position),tarot.getSpreads().three.positions.map(x=>x[0]),"narrative layer does not alter spread positions");
