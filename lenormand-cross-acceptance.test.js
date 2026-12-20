@@ -216,7 +216,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 
 const houseSpecificLove = L.interpret({
@@ -289,7 +289,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -766,7 +766,7 @@ for (const spread of nonLineEventSpreads) {
   assert.equal(report.eventModel.uncoveredPositions.length, 0, spread + " must cover every position");
   assert.equal(report.eventModel.independentPositions, ["nine","decision"].includes(spread), spread + " must preserve its own structural method");
 }
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 
 // v0.9.88: domain-curated three-card sequences must be ordered, concrete, and field-specific.
@@ -793,7 +793,7 @@ for (const [domain, ids, pattern] of curatedTripletCases) {
 const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
 assert.doesNotMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
   "love-specific triplet language must not leak into a work reading");
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 
 // v0.9.88: romance spread position 3 is a concrete meeting-place answer, not a generic card definition.
@@ -813,7 +813,7 @@ const romanceGarden = L.interpret({
 assert.match(romanceGarden.positions[2].reading, /商场活动|展会|音乐节|社团活动|社区节庆/);
 assert.notEqual(romanceCross.positions[2].reading, romanceGarden.positions[2].reading,
   "the romance location slot must produce card-specific real-world scenes");
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 // v0.9.88: every Lenormand spread position receives a readable, concrete real-life scene expansion.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
@@ -920,7 +920,7 @@ const workHeartCloud = L.pairRead(L.cards[23], L.cards[5], "work").meaning;
 const moneyHeartCloud = L.pairRead(L.cards[23], L.cards[5], "money").meaning;
 assert.notEqual(workHeartCloud, moneyHeartCloud,
   "the same pair must produce genuinely different work and money scenarios");
-assert.equal(L.version, "0.9.111");
+assert.equal(L.version, "0.9.113");
 
 
 // v0.9.96: exhaustive cross-domain guard for all pair/triplet sequences.
