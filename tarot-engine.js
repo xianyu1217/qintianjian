@@ -619,8 +619,8 @@ function specializedReading(q,result,spreadId){
   const actorTimingRows=intent.actorAction?result.filter(x=>["他人","结果"].includes(x.positionRole)):[];
   const timed=intent.actorAction?actorTimingRows:(stages.length?stages:result.filter(x=>/结果|未来|发展|近期|中期|后期|相遇|机会|推进|时机|准备度|节奏|交付|录取|通知|联系/.test(x.position+" "+x.positionGuide)));
   const basisRows=intent.actorAction?actorTimingRows:(timed.length?timed:(outcome.length?outcome:result.filter(x=>!["行动","内在","他人"].includes(x.positionRole)).slice(0,3)));
-  const rows=basisRows.map(x=>{const t=timingBand(x);return "「"+x.position+"」"+x.card+"："+t.band+"（大致"+t.window+"；"+t.basis+"）";});
-  const windows=[...new Set(basisRows.map(x=>timingBand(x).window))];
+  const rows=basisRows.map(x=>{const t=timingBand(x),window=contextualTimingWindow(q,x,t.band);return "「"+x.position+"」"+x.card+"："+t.band+"（"+window+"；"+t.basis+"）";});
+  const windows=[...new Set(basisRows.map(x=>{const t=timingBand(x);return contextualTimingWindow(q,x,t.band);}))];
   sections.push("【时间判断专属结论】"+(rows.length?"综合牌位节奏，参考范围为"+windows.join("或")+"。"+rows.join("；"):"当前牌阵没有足够的时间线索，不能负责任地硬报月份。")+"。以上是象征性时间范围，不是确定日期或发生保证；若问明确期限，还需结合手续、回应、预算或准备进度复核。");
  }
  if(intent.love){
