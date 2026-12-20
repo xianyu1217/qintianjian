@@ -19,6 +19,13 @@ assert.ok(sample.cards.every(x=>x.detail.length>50),"all cards have full native 
 assert.ok(sample.analysis.synthesis.length>100,"whole-spread synthesis is substantive");
 assert.ok(sample.analysis.specialized.length>30,"specialized judgment remains available");
 assert.ok(sample.advice.length>30,"native advice remains tied to the selected spread");
+assert.ok(sample.cards[0].detail.includes("你对恋爱有期待"),"single-person dating status is not misread as an existing relationship");
+assert.ok(sample.cards[1].detail.includes("主动性和热度"),"the influence card explains a concrete dating obstacle");
+assert.ok(sample.cards[2].detail.includes("朋友介绍")||sample.cards[2].detail.includes("共同活动"),"the drawn advice card gives a realistic meeting channel");
+assert.ok(!sample.cards.some(x=>/描述的是事情已经呈现出来的状态|提示主问题中最值得关注的主题/.test(x.detail)),"generic position filler is not exposed in dating readings");
+assert.ok(sample.analysis.synthesis.includes("前期状态")&&sample.analysis.synthesis.includes("影响进展的关键"),"dating synthesis explains the sequence instead of repeating keywords");
+assert.ok(!/判断强度|不是统计概率|本牌阵没有独立结果位/.test(sample.conclusion),"direct answer does not expose internal engine commentary");
+assert.ok(!sample.advice.includes("把最重要的一步先做起来"),"dating advice is not generic boilerplate");
 assert.ok(!/undefined|null/.test(sample.conclusion+sample.analysis.synthesis+sample.advice),"report has no missing-value artifacts");
 assert.ok(!/【主问题】|【本位置小问题】|现实核对：|牌义核心：|建议方向：/.test(sample.cards.map(x=>x.detail).join(" ")+sample.analysis.synthesis+sample.advice),"internal labels are not exposed");
 
