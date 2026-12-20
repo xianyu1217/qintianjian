@@ -2036,6 +2036,44 @@ buildDirectAnswer=function(q,result,spreadId){
  }
  if(intent.yesno){
   const judgment=yesNoJudgment(Object.assign(rows,{question:q,topic:classify(q),intentType:intent.judgmentType}));
+  const topic=classify(q);
+  const period=(q.match(/未来(?:一个月|两个月|三个月|半年|一年)|最近(?:一个月|两个月|三个月|半年|一年)|\d+个?月内|今年|明年/)||[])[0]||"接下来这段时间";
+  // Relationship success is not the same as simply meeting someone. Give a direct,
+  // stage-aware answer and use the drawn positions as the scenario evidence.
+  if(intent.love&&/谈恋爱|脱单|桃花|确定关系|进入恋爱|发展成恋爱|开始恋爱/.test(q)){
+   const resultRow=outcomes[outcomes.length-1];
+   const sceneRows=(resultRow?[resultRow]:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2));
+   const scene=sceneRows.map(read).filter(Boolean).join(" ");
+   let verdict;
+   if(judgment.net>=0.38)verdict=period+"内出现感情机会、并进一步发展成恋爱的可能性比较明显，但仍要看双方是否持续主动、愿意见面并确认关系。";
+   else if(judgment.net>=0.16)verdict=period+"内有机会认识新人或让现有互动升温，发展成恋爱有一定可能，不过前期还需要观察，暂时不能当成稳稳脱单。";
+   else if(judgment.net<=-0.38)verdict=period+"内直接进入一段恋爱的难度偏大，比较容易遇到进展停滞、回应不够或现实条件不合拍的情况。";
+   else if(judgment.net<=-0.16)verdict=period+"内感情推进偏慢，可能有接触机会，但要在这段时间里正式确定关系并不容易。";
+   else verdict=period+"内并不是完全没有桃花，但机会和阻力都有，比较像先出现认识、聊天或互动，能不能真正谈成还要看后续相处。";
+   let answer=verdict;
+   if(scene)answer+=" "+scene;
+   if(actions.length){
+    const actionText=actions.map(read).join(" ");
+    answer+=" 至于你能做的部分，"+actionText+" 但这张牌说明的是你可以怎样创造条件，不代表一定会有人出现或主动追求你。";
+   }
+   answer+=" 所以要把认识新人、产生好感和正式确立恋爱关系分开看；最后以双方是否持续联系、实际见面和明确表达为准。";
+   return answer;
+  }
+  if(intent.judgmentType==="success"&&topic==="work"){
+   const verdict=judgment.net>=0.25?"有机会取得进展，甚至进入录用阶段，但仍要看面试反馈、审批和书面 offer 是否落实。":judgment.net<=-0.25?"目前拿到结果的阻力较大，可能卡在岗位匹配、竞争或招聘流程上，短期不宜只押这一家。":"有机会但暂时不稳，关键看岗位要求是否匹配，以及招聘方是否给出明确的下一步安排。";
+   const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
+   return verdict+(basis?" "+basis:"");
+  }
+  if(intent.judgmentType==="success"&&topic==="study"){
+   const verdict=judgment.net>=0.25?"通过倾向较明显，但不能因此放松；最终要看薄弱知识点是否补齐，以及近期模拟成绩能否稳定。":judgment.net<=-0.25?"目前通过压力偏大，准备或临场发挥仍有明显风险；先集中补最薄弱的部分，再用模拟成绩复核。":"结果暂时不够明朗，优势和薄弱环节相互牵制；近期模拟成绩比单次感觉更能说明问题。";
+   const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
+   return verdict+(basis?" "+basis:"");
+  }
+  if(intent.judgmentType==="success"&&topic==="car"){
+   const verdict=judgment.net>=0.25?"有机会把购车计划推进下去，但能否真正买成，还要看预算、贷款审批、车况和合同能否落实。":judgment.net<=-0.25?"近期买车阻力偏大，资金安排、车辆条件或交易细节可能有一项尚未成熟，不建议急着交定金。":"有机会，但目前条件还不齐；先把落地总价、贷款总成本、车况和交付条款核实清楚，再判断是否下订。";
+   const basis=(outcomes.length?outcomes:rows.filter(x=>!["行动","内在"].includes(x.role)).slice(0,2)).map(read).join(" ");
+   return verdict+(basis?" "+basis:"");
+  }
   let verdict=judgment.verdict;
   if(intent.judgmentType==="success"&&classify(q)==="money")
    verdict=judgment.net>0.15
