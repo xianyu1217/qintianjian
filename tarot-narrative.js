@@ -133,21 +133,46 @@ function directParagraph(r,q,d){
  return "";
 }
 function synthesis(r,q,d){
- const cards=r.cards,parts=[];
- if(cards.length===1)return "这次只有一张牌，重点是它对主问题的直接提示："+scenario(cards[0],q,d)+" 单张牌能指出当前主题，但不足以把完整过程和最终结果都说死。";
- const first=cards[0],last=cards[cards.length-1];
- const middle=cards.slice(1,-1);
- const sequence=cards.map((c,i)=>"「"+c.position+"」的"+c.card+"（"+orientation(c)+"）").join("，接着是");
- parts.push("把牌连起来看，事情的线索是："+sequence+"。"+scenario(first,q,d));
- if(middle.length)parts.push(middle.map(c=>scenario(c,q,d)).join(" "));
- parts.push("最后落在「"+last.position+"」的"+last.card+"，它把前面的发展带向："+scenario(last,q,d));
- const positive=cards.filter(c=>!c.reversed),reversed=cards.filter(c=>c.reversed);
- if(positive.length&&reversed.length)parts.push("这里不是简单的好牌抵消坏牌。正位显示有些环节能够往前走，逆位则说明另一些环节仍有迟疑或阻力，所以事情可能出现「有机会，但不会一步到位」的情况。");
- if(d==="love")parts.push("感情上尤其要分清认识新人、互相有好感、持续约会和正式确认关系这几个阶段。牌面若只显示接触机会，就不把它夸大成稳定恋爱；若有双向回应和持续投入，才更接近关系落实。");
- else if(d==="work")parts.push("事业上要区分出现机会、获得认可、进入流程和真正拿到结果；中间任何一个环节都可能影响最后落实。");
- else if(d==="money"||d==="car")parts.push("现实层面要把短期机会和长期负担一起衡量，尤其核对成本、时间、资金余量和后续责任。");
- else if(d==="friend")parts.push("友情上要区分对方暂时没回应、主动减少联系和明确拒绝修复；不要仅凭沉默就认定背后一定有人挑拨。");
- return parts.join("\n\n");
+ const cards=r.cards;
+ if(cards.length===1)return "这次只有一张牌，它指出的是当前最值得留意的主题："+scenario(cards[0],q,d)+" 单张牌可以帮助你看清眼前重点，但不能单独交代完整原因、过程和最终结果。";
+ const current=cards.find(c=>role(c)==="现状")||cards[0];
+ const causes=cards.filter(c=>["原因","内在","他人","外部"].includes(role(c)));
+ const supports=cards.filter(c=>role(c)==="支持");
+ const obstacles=cards.filter(c=>role(c)==="阻碍");
+ const outcomes=cards.filter(c=>role(c)==="结果");
+ const stages=cards.filter(c=>role(c)==="阶段");
+ const actions=cards.filter(c=>role(c)==="行动");
+ const used=new Set([current.cardId]);
+ const parts=[];
+ parts.push("把整组牌连起来看，事情的起点是："+scenario(current,q,d));
+ if(causes.length){
+  causes.forEach(c=>used.add(c.cardId));
+  parts.push("真正影响后续的，是"+causes.map(c=>"「"+c.position」的"+c.card).join("、")+"。"+causes.map(c=>scenario(c,q,d)).join(" "));
+ }
+ if(supports.length||obstacles.length){
+  supports.concat(obstacles).forEach(c=>used.add(c.cardId));
+  if(supports.length&&obstacles.length)parts.push("这里同时有能帮上忙的条件，也有现实阻力。"+supports.map(c=>scenario(c,q,d)).join(" ")+" "+obstacles.map(c=>scenario(c,q,d)).join(" ")+" 所以不能只看机会出现了没有，还要看这些条件能不能真正解决卡点。");
+  else if(supports.length)parts.push("对事情有帮助的条件是："+supports.map(c=>scenario(c,q,d)).join(" "));
+  else parts.push("目前最需要处理的是："+obstacles.map(c=>scenario(c,q,d)).join(" "));
+ }
+ if(stages.length){
+  stages.forEach(c=>used.add(c.cardId));
+  parts.push("发展节奏上，"+stages.map(c=>"「"+c.position+"」的"+c.card).join("、")+"提示不同阶段的状态并不相同："+stages.map(c=>scenario(c,q,d)).join(" "));
+ }
+ if(outcomes.length){
+  outcomes.forEach(c=>used.add(c.cardId));
+  parts.push("如果现有条件没有明显改变，后续更可能走向："+outcomes.map(c=>scenario(c,q,d)).join(" "));
+ }else if(actions.length){
+  actions.forEach(c=>used.add(c.cardId));
+  parts.push("这副牌最后落在你可以采取的做法上，而不是保证未来必然发生某件事："+actions.map(c=>scenario(c,q,d)).join(" "));
+ }
+ const remaining=cards.filter(c=>!used.has(c.cardId));
+ if(remaining.length)parts.push("另外，"+remaining.map(c=>"「"+c.position+"」的"+c.card).join("、")+"补充了这件事的其他侧面，说明判断时还要考虑"+remaining.map(c=>suit(c)==="圣杯"?"双方感受与回应":suit(c)==="宝剑"?"沟通和信息是否清楚":suit(c)==="权杖"?"行动是否持续":suit(c)==="星币"?"现实投入与条件":"事情本身的变化").join("、")+"。");
+ if(d==="love")parts.push("放在感情问题上，认识新人、互相有好感、持续约会和正式确认恋爱关系是不同阶段。牌面如果只显示接触机会，就不能直接说成一定脱单；要看到双方持续主动、实际见面和投入，关系才算真正往前走。");
+ else if(d==="work")parts.push("放在工作问题上，出现机会、进入招聘流程、获得录用和正式入职也不是同一回事，后续要看流程是否推进、条件是否谈妥。");
+ else if(d==="money"||d==="car")parts.push("涉及钱和购车时，短期机会不等于长期负担得起，最后仍要核对真实成本、现金流和后续责任。");
+ else if(d==="friend")parts.push("放在友情里，暂时不回复、主动疏远和明确不想修复关系是不同情况。不要只凭沉默就认定有人挑拨，最好以对方后续是否愿意解释和恢复互动来判断。");
+ return parts.join("\\n\\n");
 }
 function advice(r,q,d){
  const cards=r.cards,obstacles=cards.filter(c=>role(c)==="阻碍"),actions=cards.filter(c=>role(c)==="行动"),supports=cards.filter(c=>role(c)==="支持");
