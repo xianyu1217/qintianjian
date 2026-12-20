@@ -26,7 +26,7 @@ const cases = {
   petlost: ["走失的猫还能找回来吗？","petlost",[5,4,20,7,18,3,27,21,33]]
 };
 
-assert.equal(L.version,"0.9.113");
+assert.equal(L.version,"0.9.114");
 assert.equal(Object.keys(cases).length,Object.keys(L.spreadDefinitions).length,
   "acceptance cases must cover every registered spread");
 
