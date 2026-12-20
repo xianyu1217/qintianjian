@@ -144,10 +144,10 @@ const sameTimingCards=[
  {cardId:"M14",reversed:false},
  {cardId:"M19",reversed:false}
 ];
-const contactTimingDomain=tarot.draw("对方什么时候会主动联系我？","love",sameTimingCards);
-const jobTimingDomain=tarot.draw("我什么时候能收到录用通知？","career",sameTimingCards);
-const examTimingDomain=tarot.draw("我什么时候能看到考试成绩提升？","study",sameTimingCards);
-const vehicleTimingDomain=tarot.draw("我什么时候能买到合适的车？","money",sameTimingCards);
+const contactTimingDomain=tarot.draw("对方什么时候会主动联系我？","three",sameTimingCards);
+const jobTimingDomain=tarot.draw("我什么时候能收到录用通知？","three",sameTimingCards);
+const examTimingDomain=tarot.draw("我什么时候能看到考试成绩提升？","three",sameTimingCards);
+const vehicleTimingDomain=tarot.draw("我什么时候能买到合适的车？","three",sameTimingCards);
 assert.ok(contactTimingDomain.analysis.specialized.includes("消息或互动机会"),"contact timing translates the window into real interaction milestones");
 assert.ok(jobTimingDomain.analysis.specialized.includes("招聘")||jobTimingDomain.analysis.specialized.includes("面试"),"job timing translates the same cards into recruitment milestones");
 assert.ok(examTimingDomain.analysis.specialized.includes("复习")||examTimingDomain.analysis.specialized.includes("模拟成绩"),"study timing translates the same cards into learning milestones");
