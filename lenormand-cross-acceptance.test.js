@@ -1237,7 +1237,7 @@ assert.ok(!/一定通过|必然通过/.test(meetingAudit.counterpartProfile.meet
 // v0.9.116: independent cross-channel corroboration counts distinct cards.
 assert.equal(L.version,"0.9.116");
 const evidenceBoard=Array.from({length:36},(_,i)=>i+1);
-const evidenceReport=L.tableau(evidenceBoard,{question:"我和对方的关系会如何发展？",querent:"女人"});
+const evidenceReport=L.tableau(L.cards.slice().reverse(),"love",{question:"我和对方的关系会如何发展？",querent:"女人"});
 assert.ok(Array.isArray(evidenceReport.crossEvidence.independentChannelPairs));
 for(const pair of evidenceReport.crossEvidence.independentChannelPairs){
  assert.ok(pair.distinctPhysicalCards>=2,"corroboration requires at least two distinct physical cards");
