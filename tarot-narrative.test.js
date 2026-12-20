@@ -10,7 +10,6 @@ const sample=tarot.draw("我最近三个月能谈恋爱吗？","three",[
  {cardId:pick("权杖王牌"),reversed:true},
  {cardId:pick("星币六"),reversed:false}
 ]);
-console.log("SAMPLE_CONCLUSION:",sample.conclusion);
 assert.equal(sample.cards.length,3);
 assert.deepEqual(sample.cards.map(x=>x.position),["目前状况","主要影响","建议方向"]);
 assert.ok(sample.conclusion.length>30,"direct answer must be a real conclusion");
@@ -54,6 +53,3 @@ for(const [id,spread] of Object.entries(tarot.getSpreads())){
 }
 console.log("Native tarot consultative regression tests passed.");
 console.log("SAMPLE_CONCLUSION:",sample.conclusion);
-console.log("SAMPLE_CARD_DETAILS:",sample.cards.map(c=>c.position+"｜"+c.card+"（"+c.orientation+"）："+c.detail).join("\\n"));
-console.log("SAMPLE_SYNTHESIS:",sample.analysis.synthesis);
-console.log("SAMPLE_ADVICE:",sample.advice);
