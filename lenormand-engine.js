@@ -3319,30 +3319,36 @@ function locationSceneReading(cs,d,spread){
 
 function yearlyRomanceConsultation(cs,d,spread,q,analysis){
  const first=cs[0],middle=cs[1],last=cs[cs.length-1];
- const outcome=last.id===17?1:cardImpact(last,d).value; // 鹳鸟落在恋爱结果位时代表单身状态发生转变，按正向变化计；其他牌仍按领域化结果判断。
- const ship=first.id===3,cloud=middle.id===6,stork=last.id===17;
- const opening=ship
-  ?"船放在开端，感情机会更像从原有生活圈之外打开：例如接触新的社交圈、出行、线上交流，或认识生活距离、背景不同的人。它提示的是认识渠道变宽，不足以单凭这一张断定一定是完全陌生的新人。"
-  :"开端的"+first.name+"说明机会会先通过"+domainCardEvent(first,d)+"表现出来，具体渠道仍要结合现实接触判断。";
- const obstacle=cloud
-  ?"中间的云是这组牌最需要留意的地方：刚认识或刚开始互动时，彼此态度可能不够明朗，容易出现猜测、忽冷忽热，或不知道对方是否认真。它表示过程有迷雾，不等于感情注定失败。"
-  :"中间的"+middle.name+"说明发展过程中会经过"+domainCardEvent(middle,d)+"，需要看双方能否把这一环处理清楚。";
- const ending=stork
-  ?"最后的鹳鸟落在结果位，指向状态转换和新阶段，因此结果偏积极：有机会从目前的单身状态走向新的感情发展。"
-  :"最后的"+last.name+"落在结果位，结果倾向"+(outcome>0?"偏积极，有机会推进":outcome<0?"偏受阻，短期不容易落实":"仍不明朗，暂时不能下定论")+"。";
+ const outcome=last.id===17?1:cardImpact(last,d).value;
+ const opening=first.id===3
+  ?"船放在开端，说明机会更可能从原有生活圈之外打开，例如新的社交圈、出行、线上交流，或与生活距离、背景不同的人产生接触；它提示认识渠道变宽，但不能单凭船牌断定一定是完全陌生的新人。"
+  :"开端的"+first.name+"说明机会会先通过"+domainCardEvent(first,d)+"表现出来，具体认识渠道仍要结合现实接触判断。";
+ const obstacle=middle.id===6
+  ?"中间的云是这组牌最需要留意的地方：刚认识或刚开始互动时，彼此态度可能不够明朗，容易猜测对方心意、出现忽冷忽热，或不知道对方是否认真。它表示过程有迷雾，不等于感情注定失败。"
+  :"中间的"+middle.name+"说明发展过程中会经过"+domainCardEvent(middle,d)+"，这是从认识机会走向明确关系时需要处理的一环。";
+ const ending=last.id===17
+  ?"最后的鹳鸟落在结果位，指向状态转换和进入新阶段，因此结果偏积极：有机会从目前的单身状态走向新的感情发展。"
+  :"最后的"+last.name+"落在结果位，结果倾向"+(outcome>0?"偏积极，有机会把接触推进到更明确的关系":outcome<0?"偏受阻，即使出现认识或互动，也不容易顺利落实":"仍不明朗，暂时不能断定会进入正式关系")+"。";
+ const target=/遇到|认识|出现/.test(q)&&/对象|伴侣|新人|桃花/.test(q)
+  ?"明年遇到新对象的机会偏高，但遇到人和真正确定关系是两回事。"
+  :/桃花/.test(q)
+   ?"明年桃花机会偏向会有变化，重点是能否从认识、互动发展到稳定关系。"
+   :"明年有机会谈恋爱，牌面偏向能，但不是一开始遇到人就马上确定关系；中间仍要经历一段观察和辨别。";
  const verdict=outcome>0
-  ?"整体倾向是：明年有机会谈恋爱，牌面偏向能，但不是一开始遇到人就马上确定关系；中间仍要经历一段观察和辨别。"
+  ?"整体倾向是："+target
   :outcome<0
    ?"整体倾向是：明年恋爱落实的条件暂时偏弱，即使有认识或接触，也可能卡在不确定或现实阻碍上。"
-   :"整体倾向是：明年会不会正式谈上恋爱还不能下肯定结论，机会与结果之间仍有变数。";
- const timing="时间上，这组三张牌更清楚地给出先后顺序——先打开新的接触渠道，再经历一段不明朗，最后才出现状态变化；这组三张牌只能判断事件先后，无法单独确定日历时间。";
- const advice="师傅给你的建议：明年不要只守着原来的生活圈等人出现，可以适当增加新的社交场合、朋友介绍、活动或线上认识人的机会。遇到让你有好感的人，先看对方是否持续主动、愿不愿意安排见面、是否把话说清楚；云牌提醒你别因为一点热情就提前认定关系，也别替长期模糊、反复的人找理由。你可以给关系一点自然发展的时间，但要把判断落在实际行动上。";
- return {
-  direct:"直接回答："+verdict+" "+opening+" "+obstacle+" "+ending+" "+timing,
-  scenario:"这组三张牌呈现的感情发展脉络是：先有新的接触渠道或生活圈变化，随后进入互相观察、态度尚不明朗的阶段，之后才有机会改变目前的感情状态。船说明机会从哪里打开，云说明中间为什么不够顺畅，鹳鸟说明最后的变化方向；三张牌合起来偏向「先遇见或接触，再辨别，最后转变」，不是三张互不相关的关键词。",
-  advice
- };
+   :"整体倾向是：明年是否能正式谈上恋爱还不能下肯定结论，机会与结果之间仍有变数。";
+ const timing="时间上，这组三张牌更清楚地给出先后顺序——先打开新的接触渠道，再经历一段不明朗，最后才看结果如何落实；这组三张牌只能判断事件先后，无法单独确定日历时间。";
+ const advice=outcome>0
+  ?"师傅给你的建议：明年不要只守着原来的生活圈等待桃花，可以适当增加新的社交场合、朋友介绍、活动或线上认识人的机会。遇到让你有好感的人，先观察对方是否持续主动、愿不愿意安排见面、是否把话说清楚；云牌提醒你别因为一时热情就提前认定关系，也别替长期模糊、反复的人找理由。可以给关系自然发展的时间，但最终要看实际行动。"
+  :outcome<0
+   ?"师傅给你的建议：不要为了脱单而勉强推进一段态度不清楚的关系。即使明年有人出现，也先确认对方是否单身、是否愿意稳定投入、现实安排能不能配合；如果对方反复回避关系定位，就及时止损。你可以继续扩大社交圈，但不要把认识新人直接当成恋爱已经有结果。"
+   :"师傅给你的建议：明年可以主动增加认识新人的机会，但先不要急着给关系下定义。重点观察对方的回应是否稳定、是否愿意安排实际见面，以及双方对关系的期待是否一致；如果始终不清不楚，就先保护好自己的时间和情绪。";
+ const scenario="这组三张牌呈现的感情发展脉络是："+opening+" "+obstacle+" "+ending+" 三张牌合起来更像「先出现接触机会，再经历辨别，最后看能否落实」，不能把认识新人直接等同于已经脱单。";
+ return {direct:"直接回答："+verdict+" "+opening+" "+obstacle+" "+ending+" "+timing,scenario,advice};
 }
+
 function buildConsultation(cs,d,spread,q,analysis,context={}){
  const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
  const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
