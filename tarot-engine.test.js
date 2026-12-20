@@ -666,6 +666,8 @@ const carSuitabilityJudgment=tarot.getJudgment("这辆车适不适合我买？",
 ]);
 assert.equal(carSuitabilityJudgment.judgmentType,"suitability","vehicle suitability uses the suitability scoring path");
 assert.ok(carSuitabilityReport.analysis.specialized.includes("购车专项分析"),"vehicle suitability report includes concrete purchase checks");
+const carSuccessReport=tarot.draw("我12月份能买到车吗？","five",["M5","m3-1","M18","M10","M1"].map(cardId=>({cardId,reversed:false})));
+assert.ok(/购车计划|贷款审批|车况|交付条款/.test(carSuccessReport.conclusion),"vehicle acquisition success uses purchase-specific judgment instead of generic money wording");
 const usedCarReport=tarot.draw("二手车值得入手吗？","yesno",[
  {cardId:"M8",reversed:false},{cardId:"m3-4",reversed:true},{cardId:"m2-7",reversed:false}
 ]);
