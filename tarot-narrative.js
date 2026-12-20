@@ -151,7 +151,13 @@ function synthesis(r,q,d){
 }
 function advice(r,q,d){
  const cards=r.cards,obstacles=cards.filter(c=>role(c)==="阻碍"),actions=cards.filter(c=>role(c)==="行动"),supports=cards.filter(c=>role(c)==="支持");
- if(actions.length)return actions.map(c=>scenario(c,q,d)).join("\n\n");
+ if(actions.length)return actions.map(c=>{
+  const scene=scenario(c,q,d);
+  if(d==="love")return "这张牌给你的实际建议是："+scene+" 可以多给自己创造认识新人的机会，例如朋友介绍、熟人聚会或共同活动；有人出现后，留意对方是否也会主动延续联系，而不是一直由你单方面推动。";
+  if(d==="work")return "这张牌给你的实际建议是："+scene+" 把它落实到一个明确动作上，例如主动联系招聘方、完善材料、争取反馈或和合作方确认分工。";
+  if(d==="car")return "这张牌给你的实际建议是："+scene+" 把预算、车况、合同和交付条件逐项核实，确认没有遗漏后再决定是否推进。";
+  return "这张牌给你的实际建议是："+scene+" 选一件近期可以落实并能看到反馈的事先做起来。";
+ }).join("\\n\\n");
  if(d==="love")return "不要为了尽快脱单而勉强接受一个不合适的人。给自己创造认识新人的机会，遇到有好感的人可以自然地增加接触；之后看对方是否也会主动找你、提出见面，并且持续投入。只有双方都在行动，关系才有机会从认识走向恋爱。";
  if(d==="friend")return "如果你还想维持这段友情，可以发一次清楚、没有指责的信息，给对方回应空间。之后看她是否愿意解释、恢复联系；如果一直只有你主动，就先把精力收回来，不必反复追问或替对方猜原因。";
  if(d==="car")return "先把落地总价、首付、月供、保险、税费、停车和后续养车成本列清楚，再看付款后是否还留有应急资金。不要只因为眼前出现优惠就仓促下订。";
