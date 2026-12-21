@@ -878,7 +878,9 @@ assert.equal(femaleObjectNoGender.personIdentities.find(x=>x.cardId===28).role,"
  assert.equal(role(29,"我什么时候能找到工作？","work","work","问卜者／当前状态").role,"querent");
  assert.equal(role(29,"这个客户会签合同吗？","work","work","客户").role,"customer");
  assert.equal(role(28,"朋友会帮我找到失物吗？","lost","lost","协助寻找的人").role,"family");
- const roleReport=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
+ const roleReportGeneral=L.interpret({question:"他会主动联系我吗？",spread:"contact",cards:[29,24,6,1,28]});
+ assert.equal(roleReportGeneral.cards.find(c=>c.id===28).personRole.role,"unknown","a generic contact question must not invent a romantic identity");
+ const roleReport=L.interpret({question:"他会主动联系我吗？",domain:"love",spread:"contact",cards:[29,24,6,1,28]});
  assert.equal(roleReport.cards.find(c=>c.id===28).personRole.role,"love_object");
  assert.equal(roleReport.positions[4].personRole.role,"love_object");
 
