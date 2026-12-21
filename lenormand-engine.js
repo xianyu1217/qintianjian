@@ -1658,7 +1658,8 @@ function crossPositionAnalysis(cs,spread,weighted){
  return {level,criticalPositions:critical,criticalBlockers:blocked,criticalSupports:supported,outcome,conflict,conclusion};
 }
 function contradictionAnalysis(cs,spread,weighted,intent,crossPosition){
- const outcome=weighted[weighted.length-1]||null;
+ const outcomeSlots=weighted.filter(x=>x.role==="outcome");
+ const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  const blockers=weighted.filter(x=>x.rawValue<0&&["risk","contract","negotiation","trigger","action","neutral"].includes(x.role));
  const supports=weighted.filter(x=>x.rawValue>0&&["support","opportunity","trigger","action","contract","neutral"].includes(x.role));
  const conflicts=[];
@@ -1990,10 +1991,12 @@ function spreadAnalysis(cs,spread,d,q){
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
- const outcomePositionCount=weighted.filter(x=>x.role==="outcome").length;
+ const outcomeSlotsForAssessment=weighted.filter(x=>x.role==="outcome");
+ const outcomePositionCount=outcomeSlotsForAssessment.length;
  const hasDedicatedOutcomePosition=outcomePositionCount===1;
- const outcomeIndex=weighted.findIndex(x=>x.role==="outcome");
- const outcomeCard=hasDedicatedOutcomePosition?cs[outcomeIndex]:cs[cs.length-1],outcomeImpact=hasDedicatedOutcomePosition?cardImpact(outcomeCard,d).value:null;
+ const outcomeIndex=hasDedicatedOutcomePosition?weighted.findIndex(x=>x.role==="outcome"):-1;
+ const outcomeCard=hasDedicatedOutcomePosition?cs[outcomeIndex]:null;
+ const outcomeImpact=hasDedicatedOutcomePosition?cardImpact(outcomeCard,d).value:null;
  const domainEvidenceMap={
   work:{positive:[14,15,19,27,31,33,35],risk:[6,7,8,10,21,23,36]},
   money:{positive:[15,27,31,33,34],risk:[6,8,10,21,23,36]},
@@ -2045,7 +2048,7 @@ function spreadAnalysis(cs,spread,d,q){
    const triggerScore=active.includes(trigger.id)?1:passive.includes(trigger.id)?-1:0;
    const outcomeScore=active.includes(outcome.id)?2:passive.includes(outcome.id)?-2:0;
    const total=desireScore+obstacleScore+triggerScore+outcomeScore;
-   intentEvidence={desire:desire.name,obstacle:obstacle.name,trigger:trigger.name,outcome:outcome.name,score:total};
+   intentEvidence={desire:desire.name,desirePosition:2,obstacle:obstacle.name,obstaclePosition:3,trigger:trigger.name,triggerPosition:4,outcome:outcome.name,outcomePosition:5,actionPositions:[],hasDedicatedActionPosition:false,score:total,total};
    verdict=total>=2?"对方有联系意愿，且近期存在实际行动或消息落地的迹象":total<=-2?"联系意愿或行动条件偏弱，近期更像观望、拖延或保持距离":"存在联系可能，但意愿、触发条件或最终行动尚未同时形成";
   }else{
    const subject=actionSubject(q),last=cs[cs.length-1];
@@ -2066,11 +2069,13 @@ function spreadAnalysis(cs,spread,d,q){
    const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
    // 行动判断只由专属行动位、触发位与结果位构成；普通背景／支持／风险牌不冒充行动证据。
    const hasActionEvidence=actionSlots.length>0||triggerSlots.length>0;
-   const hasSeparateOutcome=weighted.some(x=>x.role==="outcome");
-   const outcomeScore=hasActionEvidence&&hasSeparateOutcome?signal(last)*2:0;
+   const outcomeIndexes=weighted.map((x,i)=>x.role==="outcome"?i:-1).filter(i=>i>=0);
+   const uniqueOutcomeIndex=outcomeIndexes.length===1?outcomeIndexes[0]:-1;
+   const uniqueOutcome=uniqueOutcomeIndex>=0?cs[uniqueOutcomeIndex]:null;
+   const outcomeScore=hasActionEvidence&&uniqueOutcome?signal(uniqueOutcome)*2:0;
    const total=actionScore+triggerScore+outcomeScore;
-   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore:0,outcome:last.name,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
-   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置行动位或触发位，不能仅凭结果牌或其他职责牌断定对方会采取行动";
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
+   verdict=total>=2?(uniqueOutcome?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":"行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，行动位或触发位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置行动位或触发位，不能仅凭结果牌或其他职责牌断定对方会采取行动";
   }
  }else if(intent==="thirdparty"){
   // Only the dedicated third-party spread has these diagnostic positions.
@@ -2128,9 +2133,12 @@ function spreadAnalysis(cs,spread,d,q){
   const selected=feelingsEvidence;
   const warmth=selected.filter(x=>[9,18,24,25,30,31,32].includes(x.cardId)).length;
   const reserve=selected.filter(x=>[6,7,8,21,23,36].includes(x.cardId)).length;
-  const behavior=cs[cs.length-1],behaviorWarm=[9,12,18,24,27,31,33].includes(behavior.id),behaviorCold=[6,8,21,23,36].includes(behavior.id);
-  intentEvidence={warmth,reserve,evidencePositions:selected.map(x=>({position:x.positionNumber,label:x.position,card:x.card,role:x.role})),observableBehavior:behavior.name,hasDedicatedFeelingsPositions:selected.length>0};
-  verdict=!selected.length?"当前牌阵没有专门的态度或动机位置，不能把背景牌、机会牌直接当成对方内心证据；需要换用想法牌阵或以实际沟通核实":warmth>reserve&&behaviorWarm?"专属态度／动机位置偏向好感或情绪牵连，且可观察表现有机会呼应":reserve>warmth||behaviorCold?"顾虑、防备或现实距离更突出，内心感受不能直接等同于愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
+  const behaviorIndex=weighted.findIndex(x=>x.role==="action");
+  const behavior=behaviorIndex>=0?cs[behaviorIndex]:null;
+  const behaviorWarm=!!behavior&&[9,12,18,24,27,31,33].includes(behavior.id);
+  const behaviorCold=!!behavior&&[6,8,21,23,36].includes(behavior.id);
+  intentEvidence={warmth,reserve,evidencePositions:selected.map(x=>({position:x.positionNumber,label:x.position,card:x.card,role:x.role})),observableBehavior:behavior?.name||null,observableBehaviorPosition:behavior?behaviorIndex+1:null,hasDedicatedFeelingsPositions:selected.length>0,hasDedicatedObservablePosition:!!behavior};
+  verdict=!selected.length?"当前牌阵没有专门的态度或动机位置，不能把背景牌、机会牌直接当成对方内心证据；需要换用想法牌阵或以实际沟通核实":warmth>reserve&&behaviorWarm?"专属态度／动机位置偏向好感或情绪牵连，且可观察表现有机会呼应":reserve>warmth||behaviorCold?"顾虑、防备或现实距离更突出，内心感受不能直接等同于愿意靠近":!behavior?"态度与动机位置有线索，但当前牌阵没有独立的可观察行动位，不能拿结果位代替对方实际表现":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
  }else if(intent==="suitability"){
   verdict=points>=2?"条件整体较合适，但仍要核对成本与细节":points<=-2?"目前条件不够理想，主要风险不宜忽略":"并非完全不可行，关键取决于阻碍能否解决";
  }else if(intent==="timing"){
@@ -2144,9 +2152,9 @@ function spreadAnalysis(cs,spread,d,q){
    verdict=total>=2?"触发条件较近，窗口打开后有望较快出现结果":total<=-2?"时间明显受延迟因素牵制，需先等阻碍松动":"时间节奏偏渐进，关键看触发因素何时出现、延迟因素能否解除";
   }else{
    const fast=cs.filter(c=>c.tempo==="快").length,slow=cs.filter(c=>c.tempo==="慢").length;
-   const final=cs[cs.length-1];
-   intentEvidence={fastCards:fast,slowCards:slow,finalCard:final.name};
-   verdict=slow>fast+1||[8,21,36].includes(final.id)?"时间容易延后，先处理停滞因素":fast>=2||[1,2,9,12,27,31].includes(final.id)?"近期存在触发点，留意消息、邀约或手续动静":"节奏偏渐进，需要等待条件逐步成熟";
+   const final=hasDedicatedOutcomePosition?outcomeCard:null;
+   intentEvidence={fastCards:fast,slowCards:slow,finalCard:final?.name||null,finalPosition:final?outcomeIndex+1:null,hasDedicatedTimingPosition:spread==="timing"};
+   verdict=slow>fast+1||(final&&[8,21,36].includes(final.id))?"时间容易延后，先处理停滞因素":fast>=2||(final&&[1,2,9,12,27,31].includes(final.id))?"近期存在触发点，留意消息、邀约或手续动静":"节奏偏渐进，需要等待条件逐步成熟";
   }
  }else if(intent==="location"){
   verdict=d==="petlost"?"宠物位置不能只靠牌面锁定；先回到最后出现地点，检查附近可藏身空间，并同步询问邻里、商户、兽医与收容机构。":cs.some(c=>[4,19,20,23,27].includes(c.id))?"牌面给出可追查的具体环境线索，优先按相关场景排查": "位置线索暂不集中，需结合最后出现地点继续缩小范围";
@@ -3207,10 +3215,11 @@ function consultationAdvice(d,intent,spread,analysis){
  const support=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
  const trigger=byRole("trigger").slice(0,2),cause=(analysis.causeEvidence||byRole("cause")).slice(0,3);
  const uniqueByPosition=items=>items.filter((x,i)=>items.findIndex(y=>y.positionNumber===x.positionNumber)===i);
- const outcome=[...evidence].reverse().find(x=>x.role==="outcome");
+ const outcomeSlots=byRole("outcome");
+ const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
- const relevant=intent==="action"?action.concat(trigger):
+ const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(risks,trigger,outcomeSlots):action.concat(trigger,risks,...(outcome?[outcome]:[]))):
   intent==="why"?uniqueByPosition(cause.concat(risks)):
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
@@ -3230,7 +3239,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const help=relevantSupport.length?"可先利用"+cite(relevantSupport)+"所代表的现实条件打开局面。":(useSupport?"先从自己能够核实和推动的环节入手。":"");
  const outcomeNote=intent==="success"&&outcome?"最终仍以结果位「"+outcome.position+"」的"+outcome.card+"为判断落点；":"";
 
- const intentGuide=intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以最后的结果位置作为判断落点；前面有机会不等于事情已经完成。":intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
+ const intentGuide=intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?(outcome?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以唯一结果位作为判断落点；前面有机会不等于事情已经完成。":"当前牌阵没有唯一的成败结果位，不能把过程、态度或建议牌冒充结果；先用明确设置结果位的牌阵判断，再核实手续、资金或交付是否完成。"):intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
  const domainGuide=d==="car"?"购车时先独立核验车况、事故维修记录、里程、权属、贷款总成本、保险税费和过户条件；报价与承诺尽量留书面记录，未核实前不急着付不可退定金。":d==="home"?"房产事项要核对产权或出租资格、房屋状况、合同责任、贷款与税费、维修义务及交接日期；不要把口头承诺当成正式保障。":d==="money"||d==="investment"?"财务事项先算清本金、费用、现金流、流动性和最大可承受损失，设定投入上限及退出条件；不因短期信号或沉没成本继续追加。":d==="work"?"工作事项要确认岗位职责、薪酬、资源、审批人和下一次反馈时间；正式录用、合作或付款以书面文件为准。":d==="exam"?"考试事项用限时模拟、错题和阶段成绩检验真实水平，把时间优先分配给最薄弱环节，并留出复盘时间。":d==="travel"?"出行前复核交通、住宿、证件、预订和目的地要求，预留衔接时间并准备改期方案；安全信息以官方通知为准。":"把关键沟通、约定、费用和时间节点记录下来；出现新信息时及时调整，不要为了维持原先判断而忽略现实变化。";
  return [base,proof+help+risk+outcomeNote,intentGuide,domainGuide].join("\n\n");
 }
@@ -3412,7 +3421,7 @@ function yearlyRomanceConsultation(cs,d,spread,q,analysis){
 
 function buildConsultation(cs,d,spread,q,analysis,context={}){
  const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
- const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||null;
+ const evidence=analysis.positionEvidence||[],outcomeSlots=evidence.filter(x=>x.role==="outcome"),outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
  const blockers=evidence.filter(x=>x.value<0);
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1,personRoleAt(x.positionNumber-1)):"";
@@ -3742,5 +3751,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.118",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.119",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
