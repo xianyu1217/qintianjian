@@ -846,7 +846,7 @@ function tableau(cs,d,opts){
   const resolved=classifyPersonRole(card,{question:unresolvedGenderRole?"":opts.question,domain:d,spread:"grand_tableau",position,personRole:isQuerent?"querent":(explicit||(isNamedRolePerson?namedRoleHint:null))});
   const localCards=(around(point)||[]).map(x=>{const impact=cardImpact(cs[x.position-1],d);return {...x,impact:impact.value,impactNote:impact.note};});
   const localSupports=localCards.filter(x=>x.impact>0),localPressures=localCards.filter(x=>x.impact<0);
-  const m=mirror(point),mirrorCards=[{axis:"横向",card:m.horizontal,position:point.r*9+(8-point.c)+1},{axis:"纵向",card:m.vertical,position:(3-point.r)*9+point.c+1},{axis:"对角",card:m.diagonalOpposite,position:(3-point.r)*9+(8-point.c)+1}].filter(x=>x.card);
+  const m=mirror(point),mirrorCards=[{axis:"横向",card:m.horizontal,position:point.r*9+(8-point.c)+1},{axis:"纵向",card:m.vertical,position:(3-point.r)*9+point.c+1},{axis:"对角",card:m.diagonalOpposite,position:(3-point.r)*9+(8-point.c)+1}].filter(x=>x.card&&x.position!==point.i+1);
   const k=(knight(point)||[]).map(x=>({...x,impact:cardImpact(cs[x.position-1],d).value}));
   const positionEvidence={house:{number:point.i+1,name:houseName,occupant:card.name},localSupports:localSupports.map(x=>({card:x.card,position:x.position,note:x.impactNote})),localPressures:localPressures.map(x=>({card:x.card,position:x.position,note:x.impactNote})),mirror:mirrorCards,knight:k.map(x=>({card:x.card,position:x.position,impact:x.impact})),localBalance:localSupports.length-localPressures.length};
   const positionReading="第"+(point.i+1)+"位（"+houseName+"宫）的人物环境：周围支持牌"+(localSupports.map(x=>x.card+"（"+x.impactNote+"）").join("、")||"不集中")+"；周围压力牌"+(localPressures.map(x=>x.card+"（"+x.impactNote+"）").join("、")||"不集中")+"。镜像牌"+(mirrorCards.map(x=>x.axis+"："+x.card).join("、")||"无")+"，骑士跳位"+(k.map(x=>x.card).join("、")||"无")+"只作旁证，不单独推翻周围牌。";
@@ -914,7 +914,7 @@ function tableau(cs,d,opts){
    {axis:"horizontal",position:x.point.r*9+(8-x.point.c)+1,card:m?.horizontal||null},
    {axis:"vertical",position:(3-x.point.r)*9+x.point.c+1,card:m?.vertical||null},
    {axis:"diagonalOpposite",position:(3-x.point.r)*9+(8-x.point.c)+1,card:m?.diagonalOpposite||null}
-  ].filter(z=>z.card);
+  ].filter(z=>z.card&&z.position!==x.point.i+1);
   const relevantMirror=mirrorDetails.filter(z=>relationCardIds.includes(cards.find(c=>c.name===z.card)?.id));
   const relevantKnight=k.filter(z=>relationCardIds.includes(z.id));
   const aroundDetails=around(x.point)||[];
