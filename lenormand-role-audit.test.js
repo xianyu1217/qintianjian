@@ -124,8 +124,8 @@ const shuffledCards=gtCards.slice().reverse();
 const shuffledGT=L.interpret({spread:"grand_tableau",domain:"love",question:"我和他这段关系会怎样发展？",querent:"女人",cards:shuffledCards});
 assert.ok(shuffledGT.houses.every((h,i)=>h.house===i+1&&h.occupantId===shuffledCards[i]),
   "house occupancy must follow the card actually placed in that house, not the card's own number");
-assert.ok(shuffledGT.houseOfCard.every((x,i)=>x.position===i+1&&x.fallsInHouse===i+1),
-  "every shuffled card must be mapped to the house it actually occupies");
+assert.ok(shuffledGT.houseOfCard.every((x,i)=>x.position===i+1&&x.fallsInHouse===i+1&&x.cardHomeHouse===x.cardId),
+  "every shuffled card must be mapped to the house it actually occupies while retaining its own home-house identity separately");
 assert.deepEqual(shuffledGT.rows[0].cards,shuffledCards.slice(0,9).map(id=>L.cards.find(c=>c.id===id).name));
 assert.deepEqual(shuffledGT.columns[0].cards,[shuffledCards[0],shuffledCards[9],shuffledCards[18],shuffledCards[27]].map(id=>L.cards.find(c=>c.id===id).name));
 
