@@ -2072,19 +2072,20 @@ function spreadAnalysis(cs,spread,d,q){
    const signal=c=>rule.good.includes(c.id)?1:rule.bad.includes(c.id)?-1:0;
    const actionSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="action");
    const triggerSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="trigger");
-   const actionRoles=subject==="付款"?["action","collection"]:subject==="交付"?["action","contract"]:subject==="录用或录取通知"?["action","contract"]:subject==="推进事情"?["action","collection","contract","negotiation"]:["action"];
-   const fulfillmentSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>actionRoles.includes(x.role)&&x.role!=="action");
-   const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0)+fulfillmentSlots.reduce((n,x)=>n+signal(x.card)*2,0);
+   const fulfillmentRoles=subject==="付款"?["collection"]:subject==="交付"?["contract"]:subject==="录用或录取通知"?["contract"]:subject==="推进事情"?["collection","contract","negotiation"]:[];
+   const fulfillmentSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>fulfillmentRoles.includes(x.role));
+   const actionRoles=["action"];
+   const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0)+fulfillmentSlots.reduce((n,x)=>n+signal(x.card),0);
    const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
    // 只使用该事项对应的行动／履约、触发与唯一结果位置；其他职责牌不冒充行动证据。
-   const hasActionEvidence=actionSlots.length>0||fulfillmentSlots.length>0||triggerSlots.length>0;
+   const hasActionEvidence=actionSlots.length>0;
    const outcomeIndexes=weighted.map((x,i)=>x.role==="outcome"?i:-1).filter(i=>i>=0);
    const uniqueOutcomeIndex=outcomeIndexes.length===1?outcomeIndexes[0]:-1;
    const uniqueOutcome=uniqueOutcomeIndex>=0?cs[uniqueOutcomeIndex]:null;
    const outcomeScore=hasActionEvidence&&uniqueOutcome?signal(uniqueOutcome)*2:0;
    const total=actionScore+triggerScore+outcomeScore;
-   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),fulfillmentPositions:fulfillmentSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),actionRoles,processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0||fulfillmentSlots.length>0};
-   verdict=total>=2?(uniqueOutcome?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":"行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，行动位或触发位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置行动位或触发位，不能仅凭结果牌或其他职责牌断定对方会采取行动";
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),fulfillmentPositions:fulfillmentSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role,meaning:"履约条件或结果核验，不等同于主动行动"})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),actionRoles,fulfillmentRoles,processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
+   verdict=total>=2&&hasActionEvidence?(uniqueOutcome?"专属行动位出现推进信号，且结果位提供支持；仍以实际发生为准":"专属行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，专属行动位或触发位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置实际行动位；履约、合同或触发位置只能说明前置条件与机会，不能据此断定对方已经采取行动";
   }
  }else if(intent==="thirdparty"){
   // Only the dedicated third-party spread has these diagnostic positions.
@@ -3493,8 +3494,9 @@ function yearlyRomanceConsultation(cs,d,spread,q,analysis){
 function buildConsultation(cs,d,spread,q,analysis,context={}){
  const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
  const evidence=analysis.positionEvidence||[],outcomeSlots=evidence.filter(x=>x.role==="outcome"),outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
- const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
- const blockers=evidence.filter(x=>x.value<0);
+ const supports=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
+ // A negative neutral/background card is not a designated obstacle. Only risk-role positions may be cited as blockers.
+ const blockers=evidence.filter(x=>x.role==="risk"&&x.value<0);
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1,personRoleAt(x.positionNumber-1)):"";
  let direct="";
  const expectedDomainBySpread={romance:"love",reconciliation:"love",thirdparty:"love",work:"work",money:"money",exam:"exam",car:"car",travel:"travel",lost:"lost",petlost:"petlost",housing:"home",investment:"investment"};
@@ -3844,5 +3846,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.137",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.138",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
