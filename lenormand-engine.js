@@ -1534,7 +1534,7 @@ function questionIntent(q="",spread=""){
  if(/复合|重新在一起|重新开始这段关系|还能在一起|重新交往/.test(q))return "reconciliation";
  if(/哪个更好|哪一个更好|二选一|比较.*方案|方案.*比较|选哪个|哪个更适合/.test(q))return "comparison";
  // 行动判断优先于“要不要／是否适合”，避免“他要不要联系我”被误判成适合性。
- if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进|邀约)|是否.*(联系|回复|见面|付款|交付|邀约)|主动联系|主动找|会找我|会主动|行动吗|采取.{0,3}行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会约我|会约我|主动邀约|提出见面|约出来|会不会帮我|会帮我|会不会帮助我|会帮助我|会不会协助我|会协助我|会不会支持我|会支持我|会不会配合我|会配合我|会不会付款|会付款|会不会交付|会交付|会不会落实|会落实|会不会回消息|会不会来找|会不会把.{0,6}(说清楚|确定下来)|(?:会|是否会|能否|能不能)[^，。！？?]{0,12}(?:联系|回复|见面|付款|交付|推进|邀约|落实|回消息|来找)/.test(q))return "action";
+ if(/会不会联系|会联系|还能联系|要不要.*(联系|回复|见面|付款|交付|推进|邀约)|是否.*(联系|回复|见面|付款|交付|邀约)|主动联系|主动找|会找我|会主动|行动吗|采取.{0,3}行动|来找我|会不会推进|会推进|主动推进|会不会回复|会回复|会不会见面|会见面|会不会约我|会约我|主动邀约|提出见面|约出来|会不会帮我|会帮我|会不会帮助我|会帮助我|会不会协助我|会协助我|会不会支持我|会支持我|会不会配合我|会配合我|会不会付款|会付款|会不会还钱|会还钱|会不会还款|会还款|会不会偿还|会偿还|会不会打款|会打款|会不会转账|会转账|会不会收款|会收款|会不会交付|会交付|会不会落实|会落实|会不会回消息|会不会来找|会不会把.{0,6}(说清楚|确定下来)|(?:会|是否会|能否|能不能)[^，。！？?]{0,12}(?:联系|回复|见面|付款|交付|推进|邀约|落实|回消息|来找)/.test(q))return "action";
  if(/怎么想|什么想法|真实.{0,3}想法|对我.{0,6}(态度|感觉|想法)|对.{0,6}(什么态度|什么感觉)|感情态度|喜欢我|爱不爱我|有没有感觉|有没有感情|想不想我/.test(q))return "feelings";
  if(/适不适合|是否适合|适合.{0,8}吗|适合.{0,8}不|值不值得|该不该|要不要|能不能选择/.test(q))return "suitability";
  if(/能不能|能否|会成功吗|能成功|能找到.{0,8}(?:工作|对象|房子|车|物品)|找到.{0,8}(?:工作|对象|房子|车|物品).{0,5}(?:吗|不)|会找到.{0,8}(?:工作|对象|房子|车)|能不能找到|能找到|(?:财运|收入|资金|工作|事业|生意|合作|考试|成绩|购车|房产|交易|回款|关系).{0,8}(?:改善吗|会改善|能改善|好转吗|会好转|变好吗|会变好|顺利吗|会顺利|落实吗|会落实|兑现吗|会兑现|成交吗|会成交|通过吗|会通过|有进展吗|会有进展)|能赚钱吗|会赚钱吗|能赚到钱吗|能盈利吗|有利润吗|是否赚钱|有没有收益|(?:能|会|有没有|是否有).{0,8}(?:结果|结果出来|结果落地)|能收回来|会收回来|收回款项|追回欠款|会遇到.{0,6}(?:下一任|正缘|对象|伴侣)|能遇到.{0,6}(?:下一任|正缘|对象|伴侣)|面试.{0,8}(?:会有结果|有结果吗|通过|录用)|(?:这次|此次)面试.{0,8}(?:结果|通过|录用)|招聘方.{0,8}(?:录用|聘用|给offer)|会录用我|会聘用我|给我offer|能.{0,6}(买到|买下来|买成|通过|考过|拿到|落实|实现|办成|办下来|申请下来|完成|找回)|买下来|买成|能通过|通过考试|考试通过|顺利通过|考过|上岸|录取|能拿到|拿到.{0,5}(工作|offer|录用|结果)|能成吗|能办成|能办下来|能申请下来|批下来|顺利成交|会落实|能实现|找回|找得到|寻回|是否可以|能否完成/.test(q))return "success";
@@ -3195,7 +3195,9 @@ function legacyPositionConsultationText(c,d,label,spread,index){
  return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
 function consultationAdviceBase(d,intent,spread){
- if(spread==="decision")return "把A、B两种方案分开核算：先核对各自的现实条件，再看后续趋势，最后用第5张提示的取舍因素比较成本、时间、风险和可执行性。不要因为某一张牌偏吉就忽略另一方案的实际优势，也不要把趋势牌当成已经发生的结果。";
+ if(spread==="decision"&&intent==="success")return "这副牌阵只负责比较A、B两种方案的条件与趋势，没有单独的全局成败结果位；不要把某一方案的趋势牌当成整件事已经成功。若要判断能否办成，应换用有明确结果位的牌阵。";
+ if(spread==="decision"&&intent==="why")return "这副牌阵是A/B方案对照，不是原因牌阵；先把两种方案的条件、趋势和共同取舍因素分开核对，不要把方案趋势误当成事情未进展的原因。";
+ if(spread==="decision"&&["comparison","general","suitability"].includes(intent))return "把A、B两种方案分开核算：先核对各自的现实条件，再看后续趋势，最后用第5张提示的取舍因素比较成本、时间、风险和可执行性。不要因为某一张牌偏吉就忽略另一方案的实际优势，也不要把趋势牌当成已经发生的结果。";
  if(intent==="action")return d==="love"?"我不建议你一直追着对方问，也别替对方把没做的事找理由。先停一停，给对方一点主动回应的空间；如果对方在意这段关系，接下来应该能看到主动联系、明确约见或实际行动，而不只是偶尔回一句。":"先别把口头答应当成事情已经办成。把下一步说清楚，约好时间，再看对方有没有真的去做。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
  if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
@@ -3226,9 +3228,10 @@ function consultationAdvice(d,intent,spread,analysis){
  const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
+ const whyRiskEvidence=evidence.filter(x=>x.value<0&&x.role!=="outcome");
  const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(byRole("risk"),trigger,outcomeSlots):actionEvidence.concat(trigger,risks,...(outcome?[outcome]:[]))):
   intent==="comparison"&&spread==="decision"?evidence:
-  intent==="why"?uniqueByPosition(cause.concat(risks)):
+  intent==="why"?uniqueByPosition(cause.concat(whyRiskEvidence)):
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
   intent==="suitability"?risks.concat(support,[...(outcome?[outcome]:[])]):
@@ -3241,7 +3244,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const proof=primary.length?"本次与问题最相关的实际牌位是"+cite(primary)+"；":"本牌阵没有足够明确的对应证据牌位，不拿其他职责的牌位代替；";
  const useRisk=["why","timing","success","suitability","general"].includes(intent);
  const useSupport=["success","suitability","general"].includes(intent);
- const relevantRisks=useRisk?risks:[];
+ const relevantRisks=intent==="why"?whyRiskEvidence:useRisk?risks:[];
  const relevantSupport=useSupport?support:[];
  const risk=relevantRisks.length?"当前应优先核对"+cite(relevantRisks)+"所对应的现实卡点。":(useRisk?"目前没有足够集中的阻碍证据，不必自行假设一定存在隐藏问题。":"");
  const help=relevantSupport.length?"可先利用"+cite(relevantSupport)+"所代表的现实条件打开局面。":(useSupport?"先从自己能够核实和推动的环节入手。":"");
@@ -3477,12 +3480,14 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   }else{
    direct="直接回答：事情是否已经启动，看"+at(0)+"；近期触发因素是"+at(1)+"，目前主要延迟来自"+at(2)+"。下一阶段值得观察的信号是"+at(3)+"，时间节奏与窗口由"+at(4)+"决定。"+(cs[4].tempo==="快"?"触发条件一旦出现，进展可能较快。":cs[4].tempo==="慢"?"这件事偏慢，通常要等前置条件或流程完成。":"目前更像需要经过一段变化后才看得出结果。")+"不要把时间牌机械换算成具体日期。";
   }
+ }else if(analysis.intent==="why"&&spread==="decision"){
+  direct="直接回答：你现在卡在选择上，主要需要把A、B两种方案的条件拆开比较。这副牌阵第1、2张分别对应A方案条件与趋势，第3、4张对应B方案条件与趋势，第5张是共同取舍因素；这些位置说明两种选择各自的利弊，不是专门的原因牌位，不能把其中一张趋势牌解释成你迟迟无法决定的根本原因。建议使用原因牌阵，再围绕最难判断的现实条件核对。";
  }else if(analysis.intent==="why"){
   const at=i=>cs[i]?consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i):"";
   const item=(i)=>"第"+(i+1)+"张「"+cs[i].name+"」";
   const evidence=analysis.positionEvidence||[];
   const cause=evidence.find(x=>x.role==="cause");
-  const risk=evidence.filter(x=>x.role==="risk"||x.value<0);
+  const risk=evidence.filter(x=>x.role==="risk"||(x.value<0&&x.role!=="outcome"));
   const trigger=evidence.find(x=>x.role==="trigger");
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
@@ -3766,5 +3771,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.121",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.122",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
