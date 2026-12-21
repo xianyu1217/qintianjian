@@ -863,7 +863,7 @@ function tableau(cs,d,opts){
  const knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dr,dc])=>({r:x.r+dr,c:x.c+dc})).filter(z=>at(z.r,z.c)).map(z=>({card:at(z.r,z.c).name,id:at(z.r,z.c).id,core:at(z.r,z.c).core,position:z.r*9+z.c+1,row:z.r+1,column:z.c+1})):null;
  const row=x=>x?grid[x.r].map(c=>c.name):null,col=x=>x?grid.map(r=>r[x.c].name):null;
  const houses=cs.map((c,i)=>({house:i+1,houseTheme:cards[i].name,houseMeaning:cards[i].core,occupant:c.name,occupantId:c.id,occupantMeaning:c.core,match:c.id===i+1,reading:c.id===i+1?"本牌归入本宫，宫位主题直接显现。":cards[i].core+"落入"+cards[i].name+"宫，宫位主题通过"+c.name+"的方式表现。"}));
- const houseOfCard=cs.map((c,i)=>({card:c.name,cardId:c.id,fallsInHouse:c.id,houseName:cards[c.id-1].name,houseTheme:cards[c.id-1].core,position:i+1}));
+ const houseOfCard=cs.map((c,i)=>({card:c.name,cardId:c.id,fallsInHouse:i+1,houseName:cards[i].name,houseTheme:cards[i].core,cardHomeHouse:c.id,cardHomeHouseName:cards[c.id-1].name,position:i+1}));
  const nearest=(x,ids)=>x?cs.map((c,i)=>({c,i,dist:Math.abs(Math.floor(i/9)-x.r)+Math.abs(i%9-x.c)})).filter(o=>ids.includes(o.c.id)).sort((a,b)=>a.dist-b.dist).slice(0,6).map(o=>({card:o.c.name,distance:o.dist,position:o.i+1})):null;
  personIdentities=[personIdentityFor(cards[27],locate("男人"),who==="男人"),personIdentityFor(cards[28],locate("女人"),who==="女人")].filter(Boolean);
  personIdentitySummary=personIdentities.map(x=>x.card+"：判为"+x.label+"（"+(x.confidence==="high"?"较明确":x.confidence==="user-specified"?"用户指定":x.confidence==="contextual"?"结合问事背景暂定":"身份未定")+"）；落在"+x.houseName+"宫，周围为"+x.around.join("、")+"。").join(" ");
