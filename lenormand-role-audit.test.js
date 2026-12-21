@@ -136,7 +136,7 @@ for (const person of gt.personIdentities) {
     {axis:"横向",position:(row-1)*9+(10-column)},
     {axis:"纵向",position:(4-row)*9+column},
     {axis:"对角",position:(4-row)*9+(10-column)}
-  ];
+  ].filter(x=>x.position!==person.gridPosition.index);
   assert.deepEqual(person.positionEvidence.mirror.map(x=>({axis:x.axis,position:x.position})),expectedMirror,
     person.label+" mirror coordinates must reflect its current grid position");
   assert.ok(person.positionEvidence.knight.every(x=>{
@@ -151,6 +151,10 @@ const movedReport=L.interpret({spread:"grand_tableau",domain:"love",question:"�
 const movedQuerent=movedReport.personIdentities.find(x=>x.role==="querent");
 assert.equal(movedQuerent.gridPosition.index,5);
 assert.equal(movedQuerent.positionEvidence.house.number,5);
+assert.ok(movedQuerent.positionEvidence.mirror.every(x=>x.position!==5),
+  "a person card on the center column must not mirror to itself");
+assert.ok(movedReport.crossEvidence.personAxes.find(x=>x.person==="问卜者").mirror.details.every(x=>x.position!==5),
+  "cross-evidence mirror details must not treat the person card as its own corroborating card");
 assert.notDeepEqual(movedQuerent.positionEvidence.mirror,gt.personIdentities.find(x=>x.role==="querent").positionEvidence.mirror,
   "moving the woman/man card must recalculate mirror evidence from the new location");
 
