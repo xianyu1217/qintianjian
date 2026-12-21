@@ -1169,6 +1169,6 @@ assert.ok(customerWithQuerent.personIdentities.some(x=>x.role==="customer"&&x.ca
 assert.doesNotMatch(customerWithQuerent.counterpartProfile?.temperament||"",/相处方式|关系互动|情绪表达/);
 const otherPeopleQuestion=L.interpret({question:"其他人会帮我吗？",spread:"grand_tableau",cards:orderedGrandCards});
 assert.ok(otherPeopleQuestion.personIdentities.every(x=>x.role!=="love_object"),"the 他 character inside 其他 must not identify a male love object");
-const explicitLoveCounterpart=L.interpret({question:"他会主动联系我吗？",spread:"grand_tableau",cards:orderedGrandCards,gender:"女"});
+const explicitLoveCounterpart=L.interpret({question:"他会主动联系我吗？",domain:"love",spread:"grand_tableau",cards:orderedGrandCards,gender:"女"});
 assert.equal(explicitLoveCounterpart.counterpart.card,"男人");
 assert.ok(explicitLoveCounterpart.personPairAnalysis,"love questions retain the two-person layout analysis");
