@@ -1613,7 +1613,7 @@ function crossPositionAnalysis(cs,spread,weighted){
  const critical=indexes.map(i=>weighted[i]).filter(Boolean);
  const blocked=critical.filter(x=>x.value<0);
  const supported=critical.filter(x=>x.value>0);
- const outcome=weighted[weighted.length-1]||null;
+ const outcome=weighted.find(x=>x.role==="outcome")||null;
  const outcomePositive=!!outcome&&outcome.value>0;
  const outcomeNegative=!!outcome&&outcome.value<0;
  const conflict=outcomePositive&&blocked.length>0;
@@ -1959,7 +1959,9 @@ function spreadAnalysis(cs,spread,d,q){
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
- const outcomeCard=cs[cs.length-1],outcomeImpact=cardImpact(outcomeCard,d).value;
+ const hasDedicatedOutcomePosition=weighted.some(x=>x.role==="outcome");
+ const outcomeIndex=weighted.findIndex(x=>x.role==="outcome");
+ const outcomeCard=hasDedicatedOutcomePosition?cs[outcomeIndex]:cs[cs.length-1],outcomeImpact=hasDedicatedOutcomePosition?cardImpact(outcomeCard,d).value:null;
  const domainEvidenceMap={
   work:{positive:[14,15,19,27,31,33,35],risk:[6,7,8,10,21,23,36]},
   money:{positive:[15,27,31,33,34],risk:[6,8,10,21,23,36]},
@@ -1981,7 +1983,7 @@ function spreadAnalysis(cs,spread,d,q){
  const stageRisk=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter((x,i)=>i<cs.length-1&&x.rawValue<0&&domainEvidenceRule.risk.includes(x.cardId)&&(x.role==="risk"||x.critical));
  const stageSupport=weighted.map((x,i)=>({...x,cardId:cs[i].id})).filter((x,i)=>i<cs.length-1&&x.rawValue>0&&domainEvidenceRule.positive.includes(x.cardId)&&["support","action","trigger","opportunity","contract","collection"].includes(x.role));
  const outcomeAssessment={
-  domain:d,outcomeCard:outcomeCard.name,outcomeValue:outcomeImpact,
+  domain:d,outcomeCard:hasDedicatedOutcomePosition?outcomeCard.name:"无独立结果位",outcomeValue:outcomeImpact,hasDedicatedOutcomePosition,
   criticalBlockers:(crossPosition.criticalBlockers||[]).map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
   positiveProcess:domainPositive.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
   riskProcess:domainRisk.map(x=>({position:x.positionNumber,card:x.card,note:x.note,role:x.role})),
@@ -1990,7 +1992,7 @@ function spreadAnalysis(cs,spread,d,q){
   rule:"结果位决定趋势方向；关键阻碍与落在风险职责位的领域风险共同核验能否落地；其他过程牌只作条件证据，不以吉牌数量代替现实核验。"
  };
  const roleGroups=Object.fromEntries(["action","trigger","risk","support","outcome","contract","evidence"].map(role=>[role,weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role===role)]));
- const outcomeSlots=roleGroups.outcome.length?roleGroups.outcome:[{...weighted[weighted.length-1],card:cs[cs.length-1]}];
+ const outcomeSlots=roleGroups.outcome;
  const actionSignalIds=[1,2,9,12,17,18,24,27,31,33],blockedSignalIds=[6,7,8,21,23,36];
  const roleCrossCheck={
   action:roleGroups.action.map(x=>({position:x.positionNumber,card:x.card.name,signal:actionSignalIds.includes(x.card.id)?1:blockedSignalIds.includes(x.card.id)?-1:0})),
@@ -2119,6 +2121,8 @@ function spreadAnalysis(cs,spread,d,q){
  }
  if(intent==="success"){
   const hard=outcomeAssessment.criticalBlockers;
+  if(!hasDedicatedOutcomePosition){verdict="当前牌阵没有单独设置成败结果位，不能把行动、态度或决策因素当成最终结果；应改用有明确结果位的牌阵再判断";}
+  else 
   const processRisk=outcomeAssessment.riskProcess;
   const processGood=outcomeAssessment.positiveProcess;
   if(outcomeImpact<0)verdict="结果位「"+outcomeCard.name+"」偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"最后落实环节")+"，不能把过程中的机会当成成功";
@@ -3533,8 +3537,10 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const resultEvidence=outcome||null;
   if(analysis.intent==="success"){
    const a=analysis.outcomeAssessment||{},hard=a.criticalBlockers||[];
+   if(a.hasDedicatedOutcomePosition===false){direct="直接回答：这副牌阵没有单独设置成败结果位，不能把最后一张行动表现牌或决策因素冒充最终结果；这次只能参考过程线索，若要判断能否办成，需要改用有明确结果位的牌阵。"}else{
    const obstacle=hard.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||riskEvidence.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、");
    direct+=" 按「能否办成」来回答：结果位"+(a.outcomeCard||resultEvidence?.card||"")+(a.outcomeValue>0?"偏向有推进机会":a.outcomeValue<0?"偏向受阻":"尚未明确")+(obstacle?"，但过程中的关键卡点是"+obstacle:"")+"；"+(a.outcomeValue>0&&hard.length?"因此有机会，但不能说稳成，需先处理卡点。":a.outcomeValue>0?"仍须以实际行动或结果落实为准。":a.outcomeValue<0?"短期成功条件不足，不宜把前面的接触信号当成办成。":"目前不能下肯定结论，仍需观察关键条件。");
+   }
   }else if(analysis.intent==="suitability"){
    direct+=" 按「是否适合」来回答：这不是单看关系或机会有没有，而要看你能否接受它带来的现实成本。可利用的条件是"+(supports.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"目前没有明显助力")+"；需要慎重的是"+(riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"尚未出现特别突出的风险")+"。即使有发展空间，也要看双方投入、边界和长期稳定性是否匹配。";
   }else if(analysis.intent==="action"){
