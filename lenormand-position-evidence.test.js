@@ -42,6 +42,16 @@ for (const [spread, def] of spreads) {
     assert.equal(action.spreadAnalysis.intentEvidence.total, 0,
       spread + " must not infer action from unrelated or outcome-only positions");
   }
+  for (const item of actionSlots.concat(triggerSlots)) {
+    assert.ok(action.consultation.advice.includes("「" + item.position + "」的" + item.card),
+      spread + " action advice must cite action or trigger positions accurately");
+  }
+
+  const feelings = engine.interpret({ spread, cards, question: "对方对我真实想法是什么？" });
+  for (const item of feelings.spreadAnalysis.feelingsEvidence || []) {
+    assert.ok(feelings.consultation.advice.includes("「" + item.position + "」的" + item.card),
+      spread + " feelings advice must cite the designated attitude or motive positions");
+  }
 
   const success = engine.interpret({ spread, cards, question: "这件事能顺利办成吗？" });
   const outcomeCount = success.spreadAnalysis.positionEvidence.filter(x => x.role === "outcome").length;
