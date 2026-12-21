@@ -91,7 +91,18 @@ function assertAdviceCitationsMatchPositions(report, spread, intent) {
   }
 }
 
-assert.equal(engine.version, "0.9.131");
+assert.equal(engine.version, "0.9.132");
+// Position responsibility regressions: relationship action and option-specific trend are not interchangeable with outcome.
+const relationshipRoles = engine.interpret({spread:"relationship",cards:[24,28,7,12,18,21,31],question:"他会主动联系我吗？"});
+assert.equal(relationshipRoles.positions[3].role,"action","observable attitude is the dedicated action position");
+assert.equal(relationshipRoles.positions[4].role,"neutral","interaction status is not an action slot");
+const decisionRoles = engine.interpret({spread:"decision",cards:[1,6,27,15,31],question:"A和B哪个方案更好？"});
+assert.deepEqual(decisionRoles.positions.map(x=>x.role),["neutral","optionTrend","neutral","optionTrend","neutral"]);
+assert.equal(decisionRoles.spreadAnalysis.outcomeAssessment.hasDedicatedOutcomePosition,false,"two option trends must never be promoted to a unique overall outcome");
+const fiveWhy = engine.interpret({spread:"five",cards:[1,6,27,15,31],question:"这件事为什么一直没有进展？"});
+assert.doesNotMatch(fiveWhy.answer,/真正需要处理的卡点在第2张「云」/,"a negative support-position card is not a formal risk position");
+assert.match(fiveWhy.answer,/第3张「信」/,"the designated risk position must be used for cause evidence");
+
 const spreads = Object.entries(engine.spreadDefinitions).filter(([name]) => name !== "grand_tableau");
 assert.equal(spreads.length, 21);
 
