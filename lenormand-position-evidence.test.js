@@ -6,7 +6,24 @@ const spreads = Object.entries(engine.spreadDefinitions).filter(([name]) => name
 for (const [spread, def] of spreads) {
   const cards = Array.from({ length: def.count }, (_, i) => i + 1);
 
-  const why = engine.interpret({ spread, cards, question: "这件事为什么一直没有进展？" });
+  const questionBySpread = {
+    work: "这份工作为什么一直没有进展？",
+    money: "我的财务为什么一直没有改善？",
+    exam: "这次考试为什么一直没有进展？",
+    car: "我的购车计划为什么一直没有进展？",
+    travel: "这次出行为什么一直没有落实？",
+    lost: "我的失物为什么一直没有找到？",
+    petlost: "我的宠物为什么一直没有找到？",
+    housing: "我买房为什么一直没有进展？",
+    investment: "这笔投资为什么一直没有进展？",
+    romance: "我的桃花为什么一直没有进展？",
+    reconciliation: "我们为什么一直没有复合？",
+    thirdparty: "我们的感情为什么一直不顺？",
+    feelings: "对方为什么一直不表态？",
+    contact: "对方为什么一直没有联系我？",
+    relationship: "我们的感情为什么一直没有进展？"
+  };
+  const why = engine.interpret({ spread, cards, question: questionBySpread[spread] || "这件事为什么一直没有进展？" });
   assert.equal(why.positions.length, def.count, spread + " must preserve every position");
   assert.equal(why.spreadAnalysis.causeEvidence.every(x => x.positionNumber >= 1 && x.positionNumber <= def.count), true,
     spread + " cause evidence must point to valid positions");
