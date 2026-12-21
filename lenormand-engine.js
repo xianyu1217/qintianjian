@@ -3378,7 +3378,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
  let direct="";
  if(analysis.intent==="location"){
   direct=locationSceneReading(cs,d,spread);
- }else if(spread==="romance"){
+ }else if(spread==="romance"&&(analysis.intent==="general"||analysis.intent==="timing"||analysis.intent==="success")){
   const self=cs[0],approach=cs[1],scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
   const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0,personRoleAt(0));
   const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1,personRoleAt(1));
@@ -3390,7 +3390,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const outcomeTone=cardImpact(out,d).value>0?"结果牌给出发展机会，但仍要看双方是否持续投入。":cardImpact(out,d).value<0?"结果牌显示关系发展受阻，前面即使有接触，也未必能走到恋爱。":"结果牌没有给出明确定局，现阶段更像有待观察，不能直接断定会脱单。";
   direct="直接回答：这组牌要区分「遇到人」和「确定恋爱」两件事。你目前的状态由"+self.name+"体现（"+selfText+"）；桃花靠近看"+approach.name+"（"+approachText+"）。相识渠道偏向"+sceneText+"；对方线索是"+personText+"。真正让双方接上的是"+meetingText+"，但进展还受"+delayText+"影响。最后"+out.name+"落在恋爱结果位（"+outcomeText+"），"+outcomeTone;
   if(analysis.intent==="timing")direct+=" 时间上先观察相识渠道对应的消息或邀约何时出现，再判断关系何时明确，两者不是同一个时间点。";
- }else if(["feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
+ }else if(["feelings","contact","reconciliation","thirdparty","timing"].includes(spread)&&(analysis.intent==="general"||({feelings:"feelings",contact:"action",reconciliation:"reconciliation",thirdparty:"thirdparty",timing:"timing"}[spread]===analysis.intent))){
   const at=i=>consultationCardMeaning(cs[i],d,positionLabel(spread,i,d),spread,i,personRoleAt(i));
   const card=i=>"第"+(i+1)+"张「"+cs[i].name+"」";
   if(spread==="feelings"){
@@ -3691,5 +3691,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.117",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.118",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
