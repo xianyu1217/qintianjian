@@ -2031,10 +2031,12 @@ function spreadAnalysis(cs,spread,d,q){
    const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0);
    const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
    // 行动判断只由专属行动位、触发位与结果位构成；普通背景／支持／风险牌不冒充行动证据。
-   const outcomeScore=signal(last)*2;
+   const hasActionEvidence=actionSlots.length>0||triggerSlots.length>0;
+   const hasSeparateOutcome=weighted.some(x=>x.role==="outcome");
+   const outcomeScore=hasActionEvidence&&hasSeparateOutcome?signal(last)*2:0;
    const total=actionScore+triggerScore+outcomeScore;
    intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore:0,outcome:last.name,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
-   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":actionSlots.length?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置实际行动位，只能结合触发位与结果位观察，不能把其他牌位当成对方已经行动的证据";
+   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置行动位或触发位，不能仅凭结果牌或其他职责牌断定对方会采取行动";
   }
  }else if(intent==="thirdparty"){
   // Only the dedicated third-party spread has these diagnostic positions.
@@ -3167,11 +3169,12 @@ function consultationAdvice(d,intent,spread,analysis){
  const risks=byRole("risk").filter(x=>x.value<0).slice(0,2);
  const support=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
  const trigger=byRole("trigger").slice(0,2),cause=(analysis.causeEvidence||byRole("cause")).slice(0,3);
+ const uniqueByPosition=items=>items.filter((x,i)=>items.findIndex(y=>y.positionNumber===x.positionNumber)===i);
  const outcome=[...evidence].reverse().find(x=>x.role==="outcome");
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
  const relevant=intent==="action"?action:
-  intent==="why"?cause.concat(risks):
+  intent==="why"?uniqueByPosition(cause.concat(risks)):
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
   intent==="suitability"?risks.concat(support,[...(outcome?[outcome]:[])]):
@@ -3371,14 +3374,14 @@ function yearlyRomanceConsultation(cs,d,spread,q,analysis){
 
 function buildConsultation(cs,d,spread,q,analysis,context={}){
  const personRoleAt=i=>classifyPersonRole(cs[i],{question:q,domain:d,spread,querent:context.querent,querentCardId:context.querentCardId,position:positionLabel(spread,i,d),personRole:context.personRoles&&context.personRoles[cs[i]?.id]});
- const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||evidence[evidence.length-1];
+ const evidence=analysis.positionEvidence||[],outcome=[...evidence].reverse().find(x=>x.role==="outcome")||null;
  const supports=evidence.filter(x=>x.value>0&&["support","opportunity","trigger","action","contract"].includes(x.role));
  const blockers=evidence.filter(x=>x.value<0);
  const note=x=>x?consultationCardMeaning(cs[x.positionNumber-1],d,x.position,spread,x.positionNumber-1,personRoleAt(x.positionNumber-1)):"";
  let direct="";
  if(analysis.intent==="location"){
   direct=locationSceneReading(cs,d,spread);
- }else if(spread==="romance"&&(analysis.intent==="general"||analysis.intent==="timing"||analysis.intent==="success")){
+ }else if(spread==="romance"&&d==="love"&&(analysis.intent==="general"||analysis.intent==="timing"||analysis.intent==="success")){
   const self=cs[0],approach=cs[1],scene=cs[2],person=cs[3],meeting=cs[4],delay=cs[5],out=cs[6];
   const selfText=consultationCardMeaning(self,d,"当前感情状态",spread,0,personRoleAt(0));
   const approachText=consultationCardMeaning(approach,d,"桃花是否靠近",spread,1,personRoleAt(1));
@@ -3527,7 +3530,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
  if(!["general",nativeIntent].includes(analysis.intent)&&["romance","feelings","contact","reconciliation","thirdparty","timing"].includes(spread)){
   const actionEvidence=evidence.filter(x=>x.role==="action"||x.role==="trigger");
   const riskEvidence=evidence.filter(x=>x.role==="risk"&&x.value<0);
-  const resultEvidence=outcome||evidence[evidence.length-1];
+  const resultEvidence=outcome||null;
   if(analysis.intent==="success"){
    const a=analysis.outcomeAssessment||{},hard=a.criticalBlockers||[];
    const obstacle=hard.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||riskEvidence.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、");
