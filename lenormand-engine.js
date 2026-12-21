@@ -2122,7 +2122,7 @@ function spreadAnalysis(cs,spread,d,q){
  if(intent==="success"){
   const hard=outcomeAssessment.criticalBlockers;
   if(!hasDedicatedOutcomePosition){verdict="当前牌阵没有单独设置成败结果位，不能把行动、态度或决策因素当成最终结果；应改用有明确结果位的牌阵再判断";}
-  else 
+  else {
   const processRisk=outcomeAssessment.riskProcess;
   const processGood=outcomeAssessment.positiveProcess;
   if(outcomeImpact<0)verdict="结果位「"+outcomeCard.name+"」偏受阻，"+domains[d][2]+"；先处理"+(hard.map(x=>x.card).join("、")||processRisk.slice(0,2).map(x=>x.card).join("、")||"最后落实环节")+"，不能把过程中的机会当成成功";
@@ -2132,6 +2132,7 @@ function spreadAnalysis(cs,spread,d,q){
   else if(outcomeImpact>0&&stageRisk.length===1)verdict="结果位偏有利，"+domains[d][1]+"；但第"+stageRisk[0].positionNumber+"位"+stageRisk[0].card+"显示一个尚未解决的过程风险，属于有机会、需带条件推进，不能把结果牌当作流程已经完成";
   else if(outcomeImpact>0)verdict="结果位偏有利，"+domains[d][1]+"；"+(processGood.length?"过程牌也出现"+processGood.slice(0,3).map(x=>x.card).join("、")+"等领域条件支持":"但过程证据尚不充分")+",最终仍以实际通知、付款、成绩、签约或交付为准";
   else verdict="结果位没有给出明确的成败信号，当前条件仍未定型；需要核实"+(processRisk.slice(0,2).map(x=>x.card).join("、")||"关键流程")+"，再判断能否落实";
+  }
  }
  if(["general","suitability"].includes(intent)&&(crossPosition.level==="critical_blockers"||crossPosition.level==="mixed"||crossPosition.level==="blocked")){
   verdict=crossPosition.level==="critical_blockers"?"关键环节存在多处阻碍，暂不能判为顺利":crossPosition.level==="mixed"?"有望推进，但关键环节尚未打通": "关键环节与最终结果均偏受阻，推进难度较高";
@@ -3514,7 +3515,8 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
    const processRisk=(assessment.riskProcess||[]);
    const processGood=(assessment.positiveProcess||[]);
    const blockerText=hard.map(x=>x.card+"（"+x.note+"）").join("、")||processRisk.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||note(outcome)||"关键条件";
-   if(assessment.outcomeValue>0&&!hard.length)direct="直接回答："+fieldLead+"牌面倾向有机会办成，结果位「"+assessment.outcomeCard+"」给出正面落点"+(processGood.length?"，过程中的"+processGood.slice(0,3).map(x=>x.card).join("、")+"也提供了相应条件":"，但过程证据还不算充分")+"。这不是保证成功，仍要以正式通知、实际到账、成绩、合同或交付完成为准。";
+   if(assessment.hasDedicatedOutcomePosition===false)direct="直接回答："+fieldLead+"当前所用牌阵没有单独设置成败结果位，不能把行动、态度或决策牌位当作最终结果；请用有明确结果位的牌阵再判断。";
+   else if(assessment.outcomeValue>0&&!hard.length)direct="直接回答："+fieldLead+"牌面倾向有机会办成，结果位「"+assessment.outcomeCard+"」给出正面落点"+(processGood.length?"，过程中的"+processGood.slice(0,3).map(x=>x.card).join("、")+"也提供了相应条件":"，但过程证据还不算充分")+"。这不是保证成功，仍要以正式通知、实际到账、成绩、合同或交付完成为准。";
    else if(assessment.outcomeValue>0&&hard.length)direct="直接回答："+fieldLead+"有机会，但不能说稳成。结果位「"+assessment.outcomeCard+"」偏正面，真正卡点在"+blockerText+"；先把这个环节解决，结果才有机会落实。";
    else if(assessment.outcomeValue<0)direct="直接回答："+fieldLead+"目前偏向不顺，短期成功条件不足。主要问题落在"+blockerText+"，不宜只凭前面的机会信号认定会成功。";
    else direct="直接回答："+fieldLead+"目前还不能下肯定或否定结论。结果位没有明确落定，需继续核实"+blockerText+"，再判断能否落实。";
