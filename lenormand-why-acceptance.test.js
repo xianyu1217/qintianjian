@@ -34,6 +34,16 @@ assert.equal(work.domain, "工作");
 assert.equal(work.intent, "why");
 assert.doesNotMatch(work.answer, /单身状态|桃花机会/, "work cause reading must not inherit relationship wording");
 
+
+assert.equal(engine.detectDomain("我朋友为什么突然不回复我？"),"friendship");
+const friendshipSpecific = engine.interpret({question:"我朋友为什么突然不回复我？",spread:"three",cards:[1,6,12]});
+assert.equal(friendshipSpecific.domain,"友情");
+assert.match(friendshipSpecific.answer,/朋友|友情|沟通|误会/);
+assert.doesNotMatch(friendshipSpecific.answer,/单身状态|桃花机会|恋爱机会|恋爱对象/);
+assert.match(friendshipSpecific.consultation.advice,/事实|误会|沟通/);
+const friendshipPerson = engine.interpret({question:"我朋友会主动联系我吗？",spread:"relationship",cards:[24,28,7,12,18,21,31],querent:"女人"});
+assert.equal(friendshipPerson.domain,"友情");
+assert.equal(friendshipPerson.positions[1].personRole.role,"friend");
 const friendshipCause = engine.interpret({ question: "她为什么突然不回复我？", spread: "three", cards: [1, 2, 3] });
 assert.equal(friendshipCause.intent, "why");
 assert.doesNotMatch(friendshipCause.answer, /单身状态|桃花机会|恋爱机会/, "a friendship/contact cause question must not inherit singlehood or romance templates");
