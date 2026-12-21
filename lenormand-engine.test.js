@@ -1036,8 +1036,8 @@ assert.notEqual(thirdPartyBoard.personIdentities.find(x=>x.card==="女人").role
 const positionBase=Array.from({length:36},(_,i)=>i+1);
 const positionMoved=positionBase.slice();
 [positionMoved[27],positionMoved[9]]=[positionMoved[9],positionMoved[27]];
-const basePerson=L.interpret({question:"他会主动联系我吗？",querent:"女人",spread:"grand_tableau",cards:positionBase});
-const movedPerson=L.interpret({question:"他会主动联系我吗？",querent:"女人",spread:"grand_tableau",cards:positionMoved});
+const basePerson=L.interpret({question:"他会主动联系我吗？",domain:"love",querent:"女人",spread:"grand_tableau",cards:positionBase});
+const movedPerson=L.interpret({question:"他会主动联系我吗？",domain:"love",querent:"女人",spread:"grand_tableau",cards:positionMoved});
 const baseMan=basePerson.personIdentities.find(x=>x.cardId===28);
 const movedMan=movedPerson.personIdentities.find(x=>x.cardId===28);
 assert.equal(baseMan.role,"love_object");
