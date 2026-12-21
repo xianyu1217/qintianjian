@@ -1093,9 +1093,19 @@ function tableau(cs,d,opts){
  };
  let intentConclusion="";
  let intentEvidenceAudit=null;
- if(intent==="action")intentConclusion=targetAnalysis.action.text;
- else if(intent==="feelings")intentConclusion=targetAnalysis.feelings.text;
- else if(intent==="timing"){
+ if(intent==="action"){
+   intentConclusion=targetAnalysis.action.text;
+   intentEvidenceAudit={topic:"action",evidence:targetAnalysis.action.physicalEvidenceLedger,blockers:targetAnalysis.action.blockEvidenceLedger,channels:targetAnalysis.action.evidenceChannels,blockChannels:targetAnalysis.action.blockChannels,rule:"行动判断只使用人物周围、对应领域行动宫位及独立交叉渠道；镜像与骑士只作旁证，不重复计数。"};
+  }else if(intent==="feelings"){
+   intentConclusion=targetAnalysis.feelings.text;
+   intentEvidenceAudit={topic:"feelings",targetPerson:relatedPersonLabel,targetPosition:other?.i+1||null,around:(other?around(other):[]).map(x=>({position:x.position,card:x.card})),mirror:other?mirror(other):null,rule:"内心判断优先看对方人物牌周围及感情关键宫位；没有明确对方人物牌时，不把其他牌位冒充其内心。"};
+  }else if(intent==="why"){
+   const causeHouses=(d==="love"?relationHouses.filter(x=>x.impact<0):keyRisks).slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,4);
+   const personPressures=d==="love"?personNegative.slice(0,3).map(x=>({position:x.position,card:x.card,note:x.note})): [];
+   const supportHouses=keySupports.slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,2);
+   intentEvidenceAudit={topic:"why",causeHouses:causeHouses.map(x=>({house:x.house,houseName:x.houseTheme,card:x.occupant,note:x.impactNote,impact:x.impact})),personPressures,supportHouses:supportHouses.map(x=>({house:x.house,houseName:x.houseTheme,card:x.occupant,note:x.impactNote})),rule:"原因优先看本领域关键宫位中的实际阻碍，再用问卜者／相关人物周围牌互证；镜像、骑士和行列只作旁证，不重复计为独立原因。"};
+   intentConclusion=causeHouses.length?"主要原因集中在"+causeHouses.map(x=>x.house+"宫（"+x.houseTheme+"宫）落"+x.occupant+"："+x.impactNote).join("；")+(personPressures.length?"。人物周围还显示"+personPressures.map(x=>x.position+"位"+x.card+"（"+x.note+"）").join("、")+"，说明这些压力也落在当事人的现实环境里。":"。"):"当前关键宫位没有形成集中的负面原因，问题更像是条件尚未成熟或信息不足；先核对"+supportHouses.map(x=>x.house+"宫落"+x.occupant).join("、")+"对应的现实环节。";
+  }else if(intent==="timing"){
   const tempos=keyHouses.map(x=>cs[x.house-1]).filter(Boolean);
   const fastCards=tempos.filter(c=>c.tempo==="快"),slowCards=tempos.filter(c=>c.tempo==="慢");
   const delayCards=tempos.filter(c=>[6,8,21,23,36].includes(c.id));
@@ -1348,7 +1358,7 @@ function tableau(cs,d,opts){
   verdictLevel:tableauVerdictLevel,status:tableauStatus,verdictText:tableauVerdictText,
   confidenceNote:intent==="success"?"成败判断优先看主结果宫位，再用其他结果宫位、关键流程宫位和事件阶段核验；任何镜像、骑士跳位或人物周围均不重复加权。":"本次问题不是直接成败提问，因此结果宫位仅作结构数据，不将其当作最终成败结论。"
  };
- if(intent==="success")intentConclusion=tableauVerdictText;
+ if(intent==="success"){intentConclusion=tableauVerdictText;intentEvidenceAudit={topic:"success",resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,resultCard:primaryOutcome.card,criticalBlockers:criticalBlockers.map(x=>({house:x.house,card:x.card,note:x.note})),supportEvidence:criticalSupports.map(x=>({house:x.house,card:x.card,note:x.note})),rule:"先看主结果宫位，再核对领域关键流程宫位与事件阶段；不以全盘吉牌数量代替结果判断。"};}
  const tableauVerdict=intent==="success"?tableauVerdictText:verdict;
  const eventChainNarrative="事情的发展脉络："+eventChain.map(x=>x.reading).join("。")+"。这些环节有先后依赖：前一环的条件若未落实，后一环即使出现利好也可能暂时停留在机会阶段。";
  const tableauScenario=structuralNarrative+" "+eventChainNarrative+" 情景化推演："+(d==="love"?"这次牌面呈现的重点是现实接触、沟通互动与关系定位。是否能发展成稳定关系，关键仍在于双方是否持续回应、愿意安排实际相处，并把态度落实为明确行动。问卜者周围："+(focal?.around?.map(x=>x.card).join("、")||"线索不足")+"；对方周围："+(counterpart?.around?.map(x=>x.card).join("、")||"未找到人物牌")+"。对象线索："+counterpartProfile.temperament+"；相识渠道："+counterpartProfile.meeting+" 只有机会、互动与关系落点相互支持，才适合判断有发展成恋爱的可能；认识桃花不等于确定恋爱。":d==="work"?"工作机会需要经过岗位要求、招聘／上级态度、正式沟通和合同条件，不能把有人推荐或口头认可直接当成录用。":d==="money"?"财务结果要分清收入来源、回款时间、日常支出和持续损耗；账面有进项不代表最后有可支配结余。":d==="car"?"购车过程要把车源、车况、预算、贷款、合同和交付逐项核对；任何一个核心环节受阻，都可能让提车时间或总成本发生变化。":d==="home"?"房产与居住安排要把房屋本身、资金、合同、审批和交接连起来看；看中房源不等于交易完成。":d==="exam"?"考试结果要看知识准备、资料信息、临场状态和正式成绩是否连贯；准备努力与最终发挥需要分开判断。":d==="investment"?"投资判断必须把收益线索与风险、资金流动性、信息可靠性及退出条件同时放在一张图里，不能用单一吉牌代替风险评估。":d==="timing"?"时间上先观察触发消息或手续，再看阻碍是否松动；慢牌与流程宫位集中时，进展通常要等现实条件成熟。":"人物周围、领域关键宫位、相邻牌和最终落点相互呼应时，事情的发展脉络会更清楚；若彼此矛盾，仍需保留变数。")+"关键事件链由"+(houseStory||"领域宫位与人物周围牌共同构成")+"串联；"+crossEvidenceNarrative+" "+(intent==="action"?targetAnalysis.action.text:intent==="feelings"?targetAnalysis.feelings.text:intentConclusion)+"。";
