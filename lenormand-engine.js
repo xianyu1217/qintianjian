@@ -3221,6 +3221,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
   const resultText=explain(result);
   if(analysis.intent==="success"){
    const a=analysis.outcomeAssessment||{};
+   if(a.hasDedicatedOutcomePosition===false)return "直接回答：这副牌阵没有单独设置一个成败结果位，不能把两个方案的趋势位或最后的取舍位冒充唯一结果；应使用有明确结果位的牌阵判断。";
    const hard=a.criticalBlockers||[];
    const risks=hard.length?hard.map(x=>x.card+"（"+x.note+"）"):blockers.map(x=>x.card+"（"+x.note+"）");
    const field={work:"工作事项落实（岗位确认、录用或入职）",money:"资金改善或款项落实",exam:"考试通过",car:"购车成交与交付",home:"房产交易或搬迁落实",investment:"交易结果",travel:"顺利成行",lost:"找回物品",petlost:"寻回宠物",love:"感情关系发展或明确结果"}[d]||"事情办成";
