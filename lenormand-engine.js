@@ -1443,7 +1443,7 @@ const spreadPositionRoles={
  five:["neutral","support","risk","support","outcome"],
  seven:["neutral","neutral","trigger","neutral","risk","support","outcome"],
  nine:["neutral","neutral","neutral","neutral","neutral","trigger","support","support","outcome"],
- relationship:["neutral","neutral","neutral","motivation","action","risk","outcome"],
+ relationship:["neutral","neutral","neutral","action","neutral","risk","outcome"],
  decision:["neutral","outcome","neutral","outcome","neutral"],
  timing:["neutral","trigger","risk","trigger","outcome"],
  lost:["neutral","neutral","location","location","movement","person","location","risk","outcome"],
