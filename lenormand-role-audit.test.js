@@ -124,8 +124,8 @@ for (const person of gt.personIdentities) {
   const {row,column}=person.gridPosition;
   const expectedMirror=[
     {axis:"横向",position:(row-1)*9+(10-column)},
-    {axis:"纵向",position:(5-row)*9+column},
-    {axis:"对角",position:(5-row)*9+(10-column)}
+    {axis:"纵向",position:(4-row)*9+column},
+    {axis:"对角",position:(4-row)*9+(10-column)}
   ];
   assert.deepEqual(person.positionEvidence.mirror.map(x=>({axis:x.axis,position:x.position})),expectedMirror,
     person.label+" mirror coordinates must reflect its current grid position");
