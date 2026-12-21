@@ -1959,7 +1959,8 @@ function spreadAnalysis(cs,spread,d,q){
  const contradictions=contradictionAnalysis(cs,spread,weighted,intent,crossPosition);
  const gridAnalysis=spread==="nine"?nineGridAnalysis(cs,d):null;
  const blockers=weighted.filter(x=>x.value<0),supports=weighted.filter(x=>x.value>0);
- const hasDedicatedOutcomePosition=weighted.some(x=>x.role==="outcome");
+ const outcomePositionCount=weighted.filter(x=>x.role==="outcome").length;
+ const hasDedicatedOutcomePosition=outcomePositionCount===1;
  const outcomeIndex=weighted.findIndex(x=>x.role==="outcome");
  const outcomeCard=hasDedicatedOutcomePosition?cs[outcomeIndex]:cs[cs.length-1],outcomeImpact=hasDedicatedOutcomePosition?cardImpact(outcomeCard,d).value:null;
  const domainEvidenceMap={
