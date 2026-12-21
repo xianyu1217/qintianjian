@@ -3179,7 +3179,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const outcome=[...evidence].reverse().find(x=>x.role==="outcome");
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
- const relevant=intent==="action"?action:
+ const relevant=intent==="action"?action.concat(trigger):
   intent==="why"?uniqueByPosition(cause.concat(risks)):
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
