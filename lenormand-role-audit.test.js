@@ -151,6 +151,18 @@ const movedReport=L.interpret({spread:"grand_tableau",domain:"love",question:"�
 const movedQuerent=movedReport.personIdentities.find(x=>x.role==="querent");
 assert.equal(movedQuerent.gridPosition.index,5);
 assert.equal(movedQuerent.positionEvidence.house.number,5);
+const gtSuccess=L.interpret({spread:"grand_tableau",domain:"love",question:"我和他最终能在一起吗？",querent:"女人",cards:moved});
+assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit,
+  "success verdict must expose the structural person-axis evidence audit");
+const structuralLedger=gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.ledger;
+assert.equal(new Set(structuralLedger.map(x=>x.position)).size,structuralLedger.length,
+  "mirror/knight/around/row-column corroboration must be deduplicated by physical position");
+assert.equal(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.uniquePhysicalPositions,structuralLedger.length);
+assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.rule.includes("不能单独推翻主结果宫位"),
+  "structural evidence must remain corroborative and must not override the primary outcome house");
+assert.ok(gtSuccess.spreadAnalysis.intentEvidence.structuralEvidenceAudit,
+  "the success intent audit must expose the exact structural evidence used by the verdict");
+
 assert.equal(new Set(movedReport.crossEvidence.physicalEvidenceLedger.map(x=>x.position)).size,
   movedReport.crossEvidence.physicalEvidenceLedger.length,
   "Grand Tableau cross evidence must count each physical card position once");
