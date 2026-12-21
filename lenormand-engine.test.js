@@ -188,7 +188,9 @@ assert.equal(contactActionRoleAudit.spreadAnalysis.intentEvidence.trigger,"鸟",
 const paymentActionRoleAudit=L.interpret({question:"对方会不会付款？",spread:"money",cards:[15,34,27,23,21,33,31,34,8]});
 assert.equal(paymentActionRoleAudit.intent,"action");
 assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionSubject,"付款");
-assert.ok(Array.isArray(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions));
+assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.hasDedicatedActionPosition,false,"a collection slot is fulfillment evidence, not an actual action slot");
+assert.equal(paymentActionRoleAudit.spreadAnalysis.intentEvidence.actionPositions.length,0);
+assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.fulfillmentPositions.some(x=>x.position===6&&x.role==="collection"));
 assert.ok(paymentActionRoleAudit.spreadAnalysis.intentEvidence.outcomeScore<=0,"a weak final card must not be hidden by positive process cards");
 assert.equal(L.version,"0.9.139");
 // v0.9.96: natural Chinese phrasing must resolve the right domain and judgment intent.
