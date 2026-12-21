@@ -106,7 +106,7 @@ assert.notEqual(friendImpact.note,workImpact.note);
 // A specialist spread must refuse to apply its position logic to a different domain.
 const wrongDomain=L.interpret({spread:"romance",domain:"exam",question:"我这次考试能通过吗？",cards:cases.romance[1]});
 assert.match(wrongDomain.consultation.direct,/牌位专门对应感情事项/);
-assert.match(wrongDomain.consultation.advice,/不能把这些位置硬套/);
+assert.match(wrongDomain.consultation.advice,/选择与问题领域一致/);
 
 // Grand Tableau: all 36 houses, all rows and columns, and the person-card cross-checks.
 const gtCards=Array.from({length:36},(_,i)=>i+1);
