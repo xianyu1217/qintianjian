@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const L = require("./lenormand-engine.js");
 
-assert.equal(L.version, "0.9.138");
+assert.equal(L.version, "0.9.139");
 
 const cases = {
   three: ["general", [1,6,27], ["neutral","trigger","outcome"], [0,1]],
