@@ -13,7 +13,7 @@ for (const [spread, def] of spreads) {
     car: "我的购车计划为什么一直没有进展？",
     travel: "这次出行为什么一直没有落实？",
     lost: "我的失物为什么一直没有找到？",
-    petlost: "我的宠物为什么一直没有找到？",
+    petlost: "我的宠物走失了，为什么一直没有找回？",
     housing: "我买房为什么一直没有进展？",
     investment: "这笔投资为什么一直没有进展？",
     romance: "我的桃花为什么一直没有进展？",
