@@ -1101,8 +1101,27 @@ function tableau(cs,d,opts){
    intentConclusion=targetAnalysis.action.text;
    intentEvidenceAudit={topic:"action",evidence:targetAnalysis.action.physicalEvidenceLedger,blockers:targetAnalysis.action.blockEvidenceLedger,channels:targetAnalysis.action.evidenceChannels,blockChannels:targetAnalysis.action.blockChannels,rule:"行动判断只使用人物周围、对应领域行动宫位及独立交叉渠道；镜像与骑士只作旁证，不重复计数。"};
   }else if(intent==="feelings"){
-   intentConclusion=targetAnalysis.feelings.text;
-   intentEvidenceAudit={topic:"feelings",targetPerson:relatedPersonLabel,targetPosition:other?.i+1||null,around:(other?around(other):[]).map(x=>({position:x.position,card:x.card})),mirror:other?mirror(other):null,rule:"内心判断优先看对方人物牌周围及感情关键宫位；没有明确对方人物牌时，不把其他牌位冒充其内心。"};
+   const feelingCardIds=new Set([9,18,24,25,30,31,32]);
+   const feelingRefs=[
+    ...(other?around(other):[]).filter(x=>feelingCardIds.has(x.id)).map(x=>({position:x.position,cardId:x.id,channel:"对方人物周围"})),
+    ...relationHouses.filter(x=>feelingCardIds.has(x.occupantId)).map(x=>({position:x.house,cardId:x.occupantId,channel:"感情关系宫位"})),
+    ...mirroredRelationSignals.filter(x=>feelingCardIds.has(cards.find(c=>c.name===x.card)?.id)).map(x=>({position:x.position,cardId:cards.find(c=>c.name===x.card)?.id,channel:"对方人物镜像"})),
+    ...knightRelationSignals.filter(x=>feelingCardIds.has(cards.find(c=>c.name===x.card)?.id)).map(x=>({position:x.position,cardId:cards.find(c=>c.name===x.card)?.id,channel:"对方人物骑士跳位"})),
+    ...rowColumnEvidence.filter(x=>x.person===relatedPersonLabel&&feelingCardIds.has(x.cardId)).map(x=>({position:x.position,cardId:x.cardId,channel:"对方人物行列"}))
+   ];
+   const feelingByPosition=new Map();
+   for(const ref of feelingRefs){
+    if(!feelingByPosition.has(ref.position))feelingByPosition.set(ref.position,{position:ref.position,cardId:ref.cardId,channels:[]});
+    const item=feelingByPosition.get(ref.position);
+    if(item.cardId!==ref.cardId)throw Error("感情证据牌位身份冲突：第"+ref.position+"位同时映射到不同牌号");
+    if(!item.channels.includes(ref.channel))item.channels.push(ref.channel);
+   }
+   const feelingEvidenceLedger=[...feelingByPosition.values()];
+   const independentFeelingPositions=feelingEvidenceLedger.filter(x=>x.channels.length===1);
+   const feelingEvidenceChannels=new Set(feelingEvidenceLedger.flatMap(x=>x.channels)).size;
+   const feelingLevel=!other?"unanchored":independentFeelingPositions.length>=2&&feelingEvidenceChannels>=2?"corroborated":feelingEvidenceLedger.length>=1?"limited":"weak";
+   intentConclusion=feelingLevel==="unanchored"?"未找到明确的对方人物牌，不能把其他位置的牌当成对方内心。":feelingLevel==="corroborated"?"对方人物周围与其他独立感情结构出现至少两处不同实体牌的呼应，说明对方确实受到这段关系或情绪牵动；但这不等于已经决定主动靠近，仍要结合行动证据。":feelingLevel==="limited"?"对方周围或感情相关结构出现了情绪线索，但独立牌位和结构渠道还不够，能说明关系议题存在，不能据此断定感情深浅或承诺。":"对方人物周围及感情结构没有形成明显情绪牌证据，目前不足以判断其真实感受。";
+   intentEvidenceAudit={topic:"feelings",level:feelingLevel,targetPerson:relatedPersonLabel,targetPosition:other?.i+1||null,around:(other?around(other):[]).map(x=>({position:x.position,card:x.card})),evidence:feelingEvidenceLedger.map(x=>({...x,card:cards[x.cardId-1]?.name})),independentPositions:independentFeelingPositions.map(x=>x.position),channelCount:feelingEvidenceChannels,duplicateReferencesRemoved:feelingRefs.length-feelingEvidenceLedger.length,mirror:other?mirror(other):null,rule:"内心判断优先看对方人物牌周围，再用感情关系宫位、对方人物镜像、骑士跳位和行列互证；同一实体牌位只计一次，没有明确对方人物牌时不把其他牌位冒充其内心。"};
   }else if(intent==="why"){
    const causeHouses=(d==="love"?relationHouses.filter(x=>x.impact<0):keyRisks).slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,4).map(x=>({...x,houseName:x.houseTheme||x.theme||cards[x.house-1]?.name,note:x.impactNote||cardImpact(cs[x.house-1],d).note}));
    const personPressures=d==="love"?personNegative.slice(0,3).map(x=>({position:x.position,card:x.card,note:x.note})): [];
