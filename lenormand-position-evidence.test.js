@@ -10,7 +10,10 @@ for (const [spread, def] of spreads) {
   assert.equal(why.positions.length, def.count, spread + " must preserve every position");
   assert.equal(why.spreadAnalysis.causeEvidence.every(x => x.positionNumber >= 1 && x.positionNumber <= def.count), true,
     spread + " cause evidence must point to valid positions");
-  assert.equal(new Set(why.consultation.advice.match(/第\d+张「[^」]+」/g) || []).size >= 0, true);
+  for (const item of why.spreadAnalysis.causeEvidence) {
+    assert.ok(why.consultation.advice.includes("「" + item.position + "」的" + item.card),
+      spread + " advice must cite the mapped cause position");
+  }
 
   const action = engine.interpret({ spread, cards, question: "对方会主动联系我吗？" });
   const actionSlots = action.spreadAnalysis.positionEvidence.filter(x => x.role === "action");
