@@ -160,7 +160,7 @@ assert.equal(new Set(structuralLedger.map(x=>x.position)).size,structuralLedger.
 assert.equal(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.uniquePhysicalPositions,structuralLedger.length);
 assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.rule.includes("不能单独推翻主结果宫位"),
   "structural evidence must remain corroborative and must not override the primary outcome house");
-assert.ok(gtSuccess.spreadAnalysis.intentEvidence.structuralEvidenceAudit,
+assert.ok(gtSuccess.intentEvidenceAudit.structuralEvidenceAudit,
   "the success intent audit must expose the exact structural evidence used by the verdict");
 
 assert.equal(new Set(movedReport.crossEvidence.physicalEvidenceLedger.map(x=>x.position)).size,
