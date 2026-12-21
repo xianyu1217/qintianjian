@@ -1,0 +1,52 @@
+const assert = require("node:assert/strict");
+const engine = require("./lenormand-engine.js");
+
+const spreads = Object.entries(engine.spreadDefinitions).filter(([name]) => name !== "grand_tableau");
+
+for (const [spread, def] of spreads) {
+  const cards = Array.from({ length: def.count }, (_, i) => i + 1);
+
+  const why = engine.interpret({ spread, cards, question: "这件事为什么一直没有进展？" });
+  assert.equal(why.positions.length, def.count, spread + " must preserve every position");
+  assert.equal(why.spreadAnalysis.causeEvidence.every(x => x.positionNumber >= 1 && x.positionNumber <= def.count), true,
+    spread + " cause evidence must point to valid positions");
+  assert.equal(new Set(why.consultation.advice.match(/第\d+张「[^」]+」/g) || []).size >= 0, true);
+
+  const action = engine.interpret({ spread, cards, question: "对方会主动联系我吗？" });
+  const actionSlots = action.spreadAnalysis.positionEvidence.filter(x => x.role === "action");
+  const triggerSlots = action.spreadAnalysis.positionEvidence.filter(x => x.role === "trigger");
+  assert.equal(action.spreadAnalysis.intentEvidence.actionPositions.every(x =>
+    actionSlots.some(slot => slot.positionNumber === x.position)), true,
+    spread + " action evidence must come from action positions");
+  if (!actionSlots.length && !triggerSlots.length) {
+    assert.equal(action.spreadAnalysis.intentEvidence.total, 0,
+      spread + " must not infer action from unrelated or outcome-only positions");
+  }
+
+  const success = engine.interpret({ spread, cards, question: "这件事能顺利办成吗？" });
+  const outcomeCount = success.spreadAnalysis.positionEvidence.filter(x => x.role === "outcome").length;
+  assert.equal(success.spreadAnalysis.outcomeAssessment.hasDedicatedOutcomePosition, outcomeCount === 1,
+    spread + " must only claim a single outcome when exactly one outcome position exists");
+  if (outcomeCount !== 1) {
+    assert.match(success.answer, /没有单独设置成败结果位|没有独立结果位|不能把.*当成最终结果/,
+      spread + " must not treat non-outcome slots as a success result");
+  }
+}
+
+const mismatchedRomance = engine.interpret({
+  spread: "romance",
+  cards: [1, 2, 3, 4, 5, 6, 7],
+  question: "我今年财运会改善吗？"
+});
+assert.match(mismatchedRomance.answer, /问的是财运.*不能把这些位置硬套/,
+  "romance spread must not answer a financial question");
+
+const friendshipWhy = engine.interpret({
+  spread: "three",
+  cards: [1, 2, 3],
+  question: "她为什么突然不回复我？"
+});
+assert.equal(friendshipWhy.intent, "why");
+assert.doesNotMatch(friendshipWhy.answer, /单身状态|桃花机会|恋爱机会/);
+
+console.log("Lenormand position-evidence acceptance tests passed.");
