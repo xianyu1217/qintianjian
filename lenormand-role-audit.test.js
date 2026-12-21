@@ -119,6 +119,16 @@ assert.equal(gt.rows.length,4);
 assert.ok(gt.rows.every((r,i)=>r.row===i+1&&r.cards.length===9));
 assert.equal(gt.columns.length,9);
 assert.ok(gt.columns.every((c,i)=>c.column===i+1&&c.cards.length===4));
+assert.equal(gt.houseNeighborhood.length,36,"each house must expose its own neighborhood");
+const shuffledCards=gtCards.slice().reverse();
+const shuffledGT=L.interpret({spread:"grand_tableau",domain:"love",question:"我和他这段关系会怎样发展？",querent:"女人",cards:shuffledCards});
+assert.ok(shuffledGT.houses.every((h,i)=>h.house===i+1&&h.occupantId===shuffledCards[i]),
+  "house occupancy must follow the card actually placed in that house, not the card's own number");
+assert.ok(shuffledGT.houseOfCard.every((x,i)=>x.position===i+1&&x.fallsInHouse===i+1),
+  "every shuffled card must be mapped to the house it actually occupies");
+assert.deepEqual(shuffledGT.rows[0].cards,shuffledCards.slice(0,9).map(id=>L.cards.find(c=>c.id===id).name));
+assert.deepEqual(shuffledGT.columns[0].cards,[shuffledCards[0],shuffledCards[9],shuffledCards[18],shuffledCards[27]].map(id=>L.cards.find(c=>c.id===id).name));
+
 assert.deepEqual(gt.personIdentities.map(x=>x.role).sort(),["love_object","querent"]);
 for (const person of gt.personIdentities) {
   const {row,column}=person.gridPosition;
