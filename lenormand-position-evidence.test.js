@@ -32,7 +32,18 @@ for (const [spread, def] of spreads) {
       spread + " advice must cite the mapped cause position");
   }
 
-  const action = engine.interpret({ spread, cards, question: "对方会主动联系我吗？" });
+  const actionQuestionBySpread = {
+    work: "招聘方会主动联系我吗？",
+    money: "付款方会不会付款？",
+    exam: "考试机构会不会联系我？",
+    car: "车商会不会交付车辆？",
+    travel: "出行平台会不会交付行程确认？",
+    lost: "失物招领处会不会交付我的失物？",
+    petlost: "宠物走失后，救援人员会不会主动联系我？",
+    housing: "房屋卖方会不会交付钥匙？",
+    investment: "投资交易对手会不会付款？"
+  };
+  const action = engine.interpret({ spread, cards, question: actionQuestionBySpread[spread] || "对方会主动联系我吗？" });
   const actionSlots = action.spreadAnalysis.positionEvidence.filter(x => x.role === "action");
   const triggerSlots = action.spreadAnalysis.positionEvidence.filter(x => x.role === "trigger");
   assert.equal(action.spreadAnalysis.intentEvidence.actionPositions.every(x =>
@@ -47,13 +58,36 @@ for (const [spread, def] of spreads) {
       spread + " action advice must cite action or trigger positions accurately");
   }
 
-  const feelings = engine.interpret({ spread, cards, question: "对方对我真实想法是什么？" });
+  const feelingsQuestionBySpread = {
+    work: "招聘方对我真实想法是什么？",
+    money: "付款方对我的真实想法是什么？",
+    exam: "考试机构对我的真实想法是什么？",
+    car: "车商对我的真实想法是什么？",
+    travel: "出行平台对我的真实想法是什么？",
+    lost: "失物招领处对我的真实想法是什么？",
+    petlost: "宠物走失后，救援人员对我真实想法是什么？",
+    housing: "房屋卖方对我真实想法是什么？",
+    investment: "投资交易对手对我的真实想法是什么？"
+  };
+  const feelings = engine.interpret({ spread, cards, question: feelingsQuestionBySpread[spread] || "对方对我真实想法是什么？" });
   for (const item of feelings.spreadAnalysis.feelingsEvidence || []) {
     assert.ok(feelings.consultation.advice.includes("「" + item.position + "」的" + item.card),
       spread + " feelings advice must cite the designated attitude or motive positions");
   }
 
-  const success = engine.interpret({ spread, cards, question: "这件事能顺利办成吗？" });
+  const successQuestionBySpread = {
+    work: "我能顺利找到这份工作吗？",
+    money: "我的财运会改善吗？",
+    exam: "我能顺利通过这次考试吗？",
+    car: "我能顺利买成这辆车吗？",
+    travel: "这次出行能否完成？",
+    lost: "我能找回失物吗？",
+    petlost: "我能找回走失的宠物吗？",
+    housing: "我能顺利买成这套房子吗？",
+    investment: "这笔投资能盈利吗？",
+    romance: "我今年会遇到对象吗？"
+  };
+  const success = engine.interpret({ spread, cards, question: successQuestionBySpread[spread] || "这件事能顺利办成吗？" });
   const outcomeCount = success.spreadAnalysis.positionEvidence.filter(x => x.role === "outcome").length;
   assert.equal(success.spreadAnalysis.outcomeAssessment.hasDedicatedOutcomePosition, outcomeCount === 1,
     spread + " must only claim a single outcome when exactly one outcome position exists");
