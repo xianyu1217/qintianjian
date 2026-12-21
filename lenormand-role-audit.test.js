@@ -166,6 +166,12 @@ assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.rule.includ
   "structural evidence must remain corroborative and must not override the primary outcome house");
 assert.ok(gtSuccess.intentEvidenceAudit.structuralEvidenceAudit,
   "the success intent audit must expose the exact structural evidence used by the verdict");
+assert.ok(gtSuccess.tableauOutcomeAssessment.verdictLevel!=="supported"||
+  gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.supportPositions.length>=1,
+  "a fully supported success verdict must have at least one distinct positive structural corroboration");
+assert.ok(gtSuccess.tableauOutcomeAssessment.verdictLevel!=="blocked"||
+  gtSuccess.tableauOutcomeAssessment.outcomeValue<0||gtSuccess.tableauOutcomeAssessment.outcomeRiskEvidence.length>=2,
+  "structural evidence alone must not overturn the primary outcome into a blocked verdict");
 
 assert.equal(new Set(movedReport.crossEvidence.physicalEvidenceLedger.map(x=>x.position)).size,
   movedReport.crossEvidence.physicalEvidenceLedger.length,
