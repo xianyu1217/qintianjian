@@ -3248,7 +3248,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const relevantSupport=useSupport?support:[];
  const risk=relevantRisks.length?"当前应优先核对"+cite(relevantRisks)+"所对应的现实卡点。":(useRisk?"目前没有足够集中的阻碍证据，不必自行假设一定存在隐藏问题。":"");
  const help=relevantSupport.length?"可先利用"+cite(relevantSupport)+"所代表的现实条件打开局面。":(useSupport?"先从自己能够核实和推动的环节入手。":"");
- const outcomeNote=intent==="success"&&outcome?"最终仍以结果位「"+outcome.position+"」的"+outcome.card+"为判断落点；":"";
+ const outcomeNote=intent==="success"&&outcome?"最终仍以结果位「"+outcome.position+"」的"+outcome.card+"（该牌位承担最终结果判断）；":"";
 
  const intentGuide=intent==="comparison"&&spread==="decision"?"比较时分别核对A方案条件与趋势、B方案条件与趋势，再看共同取舍位提示的现实代价；不要把任何一张趋势牌当成已落实结果。":intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?(outcome?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以唯一结果位作为判断落点；前面有机会不等于事情已经完成。":"当前牌阵没有唯一的成败结果位，不能把过程、态度或建议牌冒充结果；先用明确设置结果位的牌阵判断，再核实手续、资金或交付是否完成。"):intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
  const domainGuide=d==="car"?"购车时先独立核验车况、事故维修记录、里程、权属、贷款总成本、保险税费和过户条件；报价与承诺尽量留书面记录，未核实前不急着付不可退定金。":d==="home"?"房产事项要核对产权或出租资格、房屋状况、合同责任、贷款与税费、维修义务及交接日期；不要把口头承诺当成正式保障。":d==="money"||d==="investment"?"财务事项先算清本金、费用、现金流、流动性和最大可承受损失，设定投入上限及退出条件；不因短期信号或沉没成本继续追加。":d==="work"?"工作事项要确认岗位职责、薪酬、资源、审批人和下一次反馈时间；正式录用、合作或付款以书面文件为准。":d==="exam"?"考试事项用限时模拟、错题和阶段成绩检验真实水平，把时间优先分配给最薄弱环节，并留出复盘时间。":d==="travel"?"出行前复核交通、住宿、证件、预订和目的地要求，预留衔接时间并准备改期方案；安全信息以官方通知为准。":"把关键沟通、约定、费用和时间节点记录下来；出现新信息时及时调整，不要为了维持原先判断而忽略现实变化。";
@@ -3503,7 +3503,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
     const social=cs.some(c=>[9,12,20,27].includes(c.id));
     const commitment=cs.some(c=>[24,25,30].includes(c.id));
     direct=social&&!commitment
-     ?"直接回答：目前并非完全没有认识人或互动的机会，问题更像是机会停留在聊天、邀约或朋友圈接触，没有稳定转为持续的一对一相处和明确关系。"
+     ?"直接回答：你目前的单身状态并不是完全没有认识人或互动的机会，问题更像是机会停留在聊天、邀约或朋友圈接触，没有稳定转为持续的一对一相处和明确关系。"
      :commitment
       ?"直接回答：牌面显示并非缺少发展关系的条件，关键在于好感、互动与承诺能否对得上；目前仍有现实条件或选择需要确认。"
       :"直接回答：目前需要留意认识机会、情绪投入和现实互动之间是否脱节；牌面没有显示单靠等待就会自然形成稳定关系。";
@@ -3771,5 +3771,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.122",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.123",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
