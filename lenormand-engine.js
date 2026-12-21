@@ -2085,7 +2085,7 @@ function spreadAnalysis(cs,spread,d,q){
    const outcomeScore=hasActionEvidence&&uniqueOutcome?signal(uniqueOutcome)*2:0;
    const total=actionScore+triggerScore+outcomeScore;
    intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),fulfillmentPositions:fulfillmentSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role,meaning:"履约条件或结果核验，不等同于主动行动"})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),actionRoles,fulfillmentRoles,processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
-   verdict=total>=2&&hasActionEvidence?(uniqueOutcome?"专属行动位出现推进信号，且结果位提供支持；仍以实际发生为准":"专属行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，专属行动位或触发位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置实际行动位；履约、合同或触发位置只能说明前置条件与机会，不能据此断定对方已经采取行动";
+   verdict=!hasActionEvidence?"当前牌阵没有单独设置实际行动位；履约、合同或触发位置只能说明前置条件与机会，不能据此断定对方已经采取行动":total>=2?(uniqueOutcome?"专属行动位出现推进信号，且结果位提供支持；仍以实际发生为准":"专属行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，专属行动位或触发位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
   }
  }else if(intent==="thirdparty"){
   // Only the dedicated third-party spread has these diagnostic positions.
