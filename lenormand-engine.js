@@ -1444,7 +1444,7 @@ const spreadPositionRoles={
  seven:["neutral","neutral","trigger","neutral","risk","support","outcome"],
  nine:["neutral","neutral","neutral","neutral","neutral","trigger","support","support","outcome"],
  relationship:["neutral","neutral","neutral","action","neutral","risk","outcome"],
- decision:["neutral","outcome","neutral","outcome","neutral"],
+ decision:["neutral","optionTrend","neutral","optionTrend","neutral"],
  timing:["neutral","trigger","risk","trigger","outcome"],
  lost:["neutral","neutral","location","location","movement","person","location","risk","outcome"],
  work:["neutral","opportunity","motivation","risk","support","risk","action","contract","outcome"],
@@ -1628,7 +1628,7 @@ function cardImpact(c,d){
 }
 const criticalPositionsBySpread={
  three:[1],five:[2],seven:[4],nine:[4,5],
- relationship:[3,5],decision:[0,2,4],timing:[2],lost:[1,6,7],
+ relationship:[3,5],decision:[0,1,2,3,4],timing:[2],lost:[1,6,7],
  work:[2,5,7],money:[4,5,7],exam:[3,4,8],car:[3,5,7],
  travel:[1,4],feelings:[3],contact:[2,4],reconciliation:[3,5,6],
  romance:[5,6],thirdparty:[2,3,4,5,7],housing:[3,5,6],
@@ -3228,7 +3228,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
- const whyRiskEvidence=evidence.filter(x=>x.value<0&&x.role!=="outcome");
+ const whyRiskEvidence=evidence.filter(x=>x.value<0&&x.role==="risk");
  const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(byRole("risk"),trigger,outcomeSlots):actionEvidence.concat(trigger,risks,...(outcome?[outcome]:[]))):
   intent==="comparison"&&spread==="decision"?evidence:
   intent==="why"?uniqueByPosition(cause.concat(whyRiskEvidence)):
@@ -3487,7 +3487,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const item=(i)=>"第"+(i+1)+"张「"+cs[i].name+"」";
   const evidence=analysis.positionEvidence||[];
   const cause=evidence.find(x=>x.role==="cause");
-  const risk=evidence.filter(x=>x.role==="risk"||(x.value<0&&x.role!=="outcome"));
+  const risk=evidence.filter(x=>x.role==="risk"&&x.value<0);
   const trigger=evidence.find(x=>x.role==="trigger");
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
@@ -3778,5 +3778,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.130",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.131",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
