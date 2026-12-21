@@ -3737,7 +3737,8 @@ function concisePositionAnswer(c,d,label,spread,index,q,personRole){
  return parts.join(" ");
 }
 function interpret(input){
- let cs=normalize(input.cards),d=detectDomain(input.question||"",input.domain),spread=input.spread||"three";
+ let cs=normalize(input.cards),spread=input.spread||"three",d=detectDomain(input.question||"",input.domain);
+ if(d==="general"&&["romance","reconciliation","thirdparty"].includes(spread))d="love";
  if(!cs.length)throw Error("没有可识别的雷诺曼牌");
  const def=spreadDefinitions[spread];
  if(!def)throw Error("不支持的牌阵："+spread);
