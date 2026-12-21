@@ -1357,9 +1357,9 @@ function tableau(cs,d,opts){
    if(criticalBlockers.length||secondaryOutcomeRisks.length||processRiskCount>=2||structuralRiskCount>=2){
     tableauVerdictLevel="conditional";tableauStatus="neutral";
     tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，但这不等于事情已经办成。"+(riskReasons.length?"仍需核对"+[...new Set(riskReasons)].join("、")+"等环节":"事件过程尚有未确认条件")+"；当前属于有机会、带条件推进，不能说稳成。";
-   }else if(outcomeSupportEvidence.length>=2&&stageRiskEvidence.length===0&&structuralRiskEvidence.length===0){
+   }else if(outcomeSupportEvidence.length>=2&&stageRiskEvidence.length===0&&structuralRiskEvidence.length===0&&structuralSupportEvidence.length>=1){
     tableauVerdictLevel="supported";tableauStatus="positive";
-    tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，另外的结果核验宫位也形成支持，关键过程未见明显阻断，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";
+    tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，另外的结果核验宫位也形成支持，人物镜像、骑士跳位或行列中还有至少一处独立实体牌提供正向呼应，关键过程未见明显阻断，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";
    }else{
     tableauVerdictLevel="uncertain";tableauStatus="neutral";
     tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"有利，但其他结果核验与过程牌未形成足够一致的支持，现阶段只能说有机会，不能直接定为成功。";
