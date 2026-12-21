@@ -1462,7 +1462,7 @@ const spreadPositionRoles={
  petlost:["neutral","neutral","location","location","person","movement","location","risk","outcome"]
 };
 const intentEvidencePositions={
- cause:{three:[0,1],five:[0,2],seven:[0,1,4],nine:[0,3,4],relationship:[1,4,5],decision:[0,2],timing:[0,2],lost:[0,4,7],work:[0,5],money:[0,4,5],exam:[0,3,4],car:[0,3,5],travel:[1,4],feelings:[2,3],contact:[2],reconciliation:[3,5],romance:[0,5],thirdparty:[4,5],housing:[0,6],investment:[4,5,7],petlost:[2,7]},
+ cause:{three:[0,1],five:[0,2],seven:[0,1,4],nine:[0,3,4],relationship:[1,4,5],decision:[],timing:[2],lost:[0,4,7],work:[0,5],money:[0,4,5],exam:[0,3,4],car:[0,3,5],travel:[1,4],feelings:[2,3],contact:[2],reconciliation:[3,5],romance:[0,5],thirdparty:[4,5],housing:[0,6],investment:[4,5,7],petlost:[2,7]},
  feelings:{relationship:[1,3],feelings:[0,1,2,3],contact:[1],reconciliation:[2],romance:[3],thirdparty:[1,2,3,4,5]}
 };
 function selectIntentPositions(weighted,spread,intent){
@@ -1516,7 +1516,7 @@ function readPositions(cs,spread,domain){
 
 
 function actionSubject(q=""){
- if(/付款|打款|转账|汇款|回款/.test(q))return "付款";
+ if(/付款|打款|转账|汇款|回款|还款|还钱|偿还|退款|收款/.test(q))return "付款";
  if(/交付|提车|发货|到货|交车/.test(q))return "交付";
  if(/录用|offer|入职|聘用|录取通知/.test(q))return "录用或录取通知";
  if(/回复|回消息|回信息/.test(q))return "回复消息";
@@ -2067,16 +2067,18 @@ function spreadAnalysis(cs,spread,d,q){
    const signal=c=>rule.good.includes(c.id)?1:rule.bad.includes(c.id)?-1:0;
    const actionSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="action");
    const triggerSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="trigger");
-   const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0);
+   const actionRoles=subject==="付款"?["action","collection"]:subject==="交付"?["action","contract"]:subject==="录用或录取通知"?["action","contract"]:subject==="推进事情"?["action","collection","contract","negotiation"]:["action"];
+   const fulfillmentSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>actionRoles.includes(x.role)&&x.role!=="action");
+   const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0)+fulfillmentSlots.reduce((n,x)=>n+signal(x.card)*2,0);
    const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
-   // 行动判断只由专属行动位、触发位与结果位构成；普通背景／支持／风险牌不冒充行动证据。
-   const hasActionEvidence=actionSlots.length>0||triggerSlots.length>0;
+   // 只使用该事项对应的行动／履约、触发与唯一结果位置；其他职责牌不冒充行动证据。
+   const hasActionEvidence=actionSlots.length>0||fulfillmentSlots.length>0||triggerSlots.length>0;
    const outcomeIndexes=weighted.map((x,i)=>x.role==="outcome"?i:-1).filter(i=>i>=0);
    const uniqueOutcomeIndex=outcomeIndexes.length===1?outcomeIndexes[0]:-1;
    const uniqueOutcome=uniqueOutcomeIndex>=0?cs[uniqueOutcomeIndex]:null;
    const outcomeScore=hasActionEvidence&&uniqueOutcome?signal(uniqueOutcome)*2:0;
    const total=actionScore+triggerScore+outcomeScore;
-   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),fulfillmentPositions:fulfillmentSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),triggerPositions:triggerSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card),role:x.role})),actionRoles,processScore:actionScore+triggerScore,outcome:uniqueOutcome?.name||null,outcomePosition:uniqueOutcomeIndex>=0?uniqueOutcomeIndex+1:null,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0||fulfillmentSlots.length>0};
    verdict=total>=2?(uniqueOutcome?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":"行动位与触发位出现较明确的推进信号，但当前牌阵没有唯一结果位，仍需以实际发生为准"):total<=-2?"目前"+subject+"的行动条件偏弱，行动位或触发位受到拖延、顾虑或现实阻碍":hasActionEvidence?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置行动位或触发位，不能仅凭结果牌或其他职责牌断定对方会采取行动";
   }
  }else if(intent==="thirdparty"){
@@ -3214,6 +3216,8 @@ function consultationAdvice(d,intent,spread,analysis){
  const byRole=role=>evidence.filter(x=>x.role===role);
  const cite=items=>items.map(x=>"「"+x.position+"」的"+x.card+"（"+String(x.note||x.meaning||"该牌位提示的现实环节").trim()+"）").join("；");
  const action=byRole("action").slice(0,2);
+ const actionRoleNames=analysis.intentEvidence?.actionRoles||["action"];
+ const actionEvidence=actionRoleNames.flatMap(role=>byRole(role));
  const risks=byRole("risk").filter(x=>x.value<0).slice(0,2);
  const support=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
  const trigger=byRole("trigger").slice(0,2),cause=(analysis.causeEvidence||byRole("cause")).slice(0,3);
@@ -3222,7 +3226,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
- const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(byRole("risk"),trigger,outcomeSlots):action.concat(trigger,risks,...(outcome?[outcome]:[]))):
+ const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(byRole("risk"),trigger,outcomeSlots):actionEvidence.concat(trigger,risks,...(outcome?[outcome]:[]))):
   intent==="comparison"&&spread==="decision"?evidence:
   intent==="why"?uniqueByPosition(cause.concat(risks)):
   intent==="timing"?trigger.concat(risks):
@@ -3278,8 +3282,10 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
    return "直接回答：是否适合，重点看这套安排能否长期承受，而不是眼前有没有机会。"+(supports.length?"可利用的条件是"+supports.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面暂未给出特别稳固的支持条件。")+(blockers.length?"需要慎重的是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"目前没有突出的风险牌位。")+" 最后还要结合"+resultText+"判断长期结果是否值得接受。";
   }
   if(analysis.intent==="action"){
-   const actions=byRole("action"),triggers=byRole("trigger");
-   const actionText=actions.length?actions.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"这个牌阵没有单独设置「实际行动位」";
+   const actionRoleNames=analysis.intentEvidence?.actionRoles||["action"];
+   const actions=actionRoleNames.flatMap(role=>byRole(role));
+   const triggers=byRole("trigger");
+   const actionText=actions.length?actions.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"这个牌阵没有单独设置与当前事项对应的「行动／履约位」";
    const triggerText=triggers.length?triggers.map(x=>x.card+"（"+x.note+"）").join("、"):"没有明确的触发位";
    return "直接回答：这次判断的是事情会不会出现实际动作。"+actionText+"；可能促成行动的条件是"+triggerText+"。结果落点看"+resultText+"。"+(blockers.length?"目前容易让行动停住的是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有显示特别突出的行动阻碍。")+" 只有实际联系、明确回复、签约、付款或交付发生，才算行动落实。";
   }
@@ -3601,7 +3607,8 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   }else if(analysis.intent==="suitability"){
    direct+=" 按「是否适合」来回答：这不是单看关系或机会有没有，而要看你能否接受它带来的现实成本。可利用的条件是"+(supports.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"目前没有明显助力")+"；需要慎重的是"+(riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("；")||"尚未出现特别突出的风险")+"。即使有发展空间，也要看双方投入、边界和长期稳定性是否匹配。";
   }else if(analysis.intent==="action"){
-   const act=evidence.filter(x=>x.role==="action").slice(-1)[0];
+   const actionRoleNames=analysis.intentEvidence?.actionRoles||["action"];
+   const act=evidence.filter(x=>actionRoleNames.includes(x.role)).slice(-1)[0];
    const trigger=evidence.filter(x=>x.role==="trigger").slice(0,2);
    direct+=" 按「会不会采取实际行动」来回答："+(act?("真正的行动证据看第"+act.positionNumber+"张「"+act.card+"」所代表的"+note(act)):"这个牌阵没有单独设置实际行动位，不能把触发机会当成对方已经行动")+"；"+(trigger.length?"可能促成行动的触发条件是"+trigger.map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+note(x)).join("；"):"牌阵也没有单独设置触发位")+"。"+(resultEvidence?"结果核验看第"+resultEvidence.positionNumber+"张「"+resultEvidence.card+"」所代表的"+note(resultEvidence)+"。":"这副牌没有独立结果位，不能把其他职责的牌当成行动结果。")+(riskEvidence.length?"目前"+riskEvidence.slice(0,2).map(x=>x.card+"所代表的"+note(x)).join("、")+"可能让行动延迟或停在想法阶段。":"暂未看到明确的强阻碍。")+"最终要以主动联系、明确邀约、回复或兑现安排等可观察行为验证。";
   }else if(analysis.intent==="timing"){
@@ -3759,5 +3766,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.120",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.121",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
