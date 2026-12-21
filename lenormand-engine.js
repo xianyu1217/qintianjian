@@ -766,7 +766,7 @@ function tripletRead(a,b,c,d,index,spread){
  const slotRoles=slotLabels?slotLabels.map((label,i)=>positionRole(label,spread,index+i)):null;
  const contextual=spread==="five"?null:domainTripletMeaning(a,b,c,d);
  const firstEvent=domainCardEvent(a,d),middleEvent=domainCardEvent(b,d),lastEvent=domainCardEvent(c,d);
- const roleNames={neutral:"核心信息",support:"有利条件",risk:"主要阻力",trigger:"触发因素",outcome:"结果落点",action:"实际行动",motivation:"内在动机",advice:"应对方向",location:"地点线索",person:"相关人物",contract:"正式条件",movement:"移动变化",opportunity:"机会条件",evidence:"可核实证据"};
+ const roleNames={neutral:"核心信息",support:"有利条件",risk:"主要阻力",trigger:"触发因素",outcome:"结果落点",optionTrend:"方案趋势",action:"实际行动",motivation:"内在动机",advice:"应对方向",location:"地点线索",person:"相关人物",contract:"正式条件",movement:"发展变化",opportunity:"机会条件",evidence:"可核实证据"};
  const roleReading=(card,event,role,label)=>{
   const name=card.name;
   const templates={
@@ -775,6 +775,7 @@ function tripletRead(a,b,c,d,index,spread){
    risk:"「"+label+"」由"+name+"呈现，作为主要阻碍（主要阻力），问题集中在"+event+"；这部分若不处理，会直接拖慢后续进展。",
    trigger:"「"+label+"」由"+name+"呈现，代表触发变化的因素是"+event+"；它说明事情如何启动或转向，不单独代表最终结果。",
    outcome:"「"+label+"」由"+name+"呈现，结果落在"+event+"；这张牌承担结果判断，不能被前面的机会或建议替代。",
+   optionTrend:"「"+label+"」由"+name+"呈现，代表该方案后续可能出现的变化是"+event+"；它只用于与另一方案的对应趋势比较，不代表整件事已经有最终结果。",
    action:"「"+label+"」由"+name+"呈现，提示需要落实的动作是"+event+"；要看是否有人真正采取行动。",
    advice:"「"+label+"」由"+name+"呈现，建议方向是"+event+"；它提供处理方法，不应被误读为事情必然如此发展。",
    motivation:"「"+label+"」由"+name+"呈现，反映背后的动机或顾虑是"+event+"；这是解释行为的线索，不等于已证实的事实。",
@@ -1441,7 +1442,7 @@ function positionLabel(spread,index,domain){
 const spreadPositionRoles={
  three:["neutral","trigger","outcome"],
  five:["neutral","support","risk","support","outcome"],
- seven:["neutral","neutral","trigger","neutral","risk","support","outcome"],
+ seven:["neutral","neutral","trigger","neutral","risk","movement","outcome"],
  nine:["neutral","neutral","neutral","neutral","neutral","trigger","support","support","outcome"],
  relationship:["neutral","neutral","neutral","action","neutral","risk","outcome"],
  decision:["neutral","optionTrend","neutral","optionTrend","neutral"],
@@ -3004,6 +3005,7 @@ function cardSceneDetail(c,d,role,label,spread,index){
   role==="outcome"?"最终要以现实中可验证的结果为准，而不是把过程中的好消息当成已经完成。":
   role==="risk"?"这一步可能出现条件不齐、时间拖延或信息反复；先找出真正卡住的环节。":
   role==="support"||role==="opportunity"?"有利条件要落实为可用的人脉、资料、资金、机会或明确安排，才算真正发挥作用。":
+  role==="optionTrend"?"这张牌只描述当前方案的后续趋势，应与另一方案相同位置横向比较，不能当成全局成败结果。":
   role==="trigger"?"事情的转折点通常是一条消息、一次邀约、一项手续或一个人主动协调；留意它是否真正发生。":
   "这一步会通过具体的人、消息、安排或现实条件表现出来，结合前后牌确认它如何影响事情。"
  );
@@ -3488,6 +3490,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const evidence=analysis.positionEvidence||[];
   const cause=evidence.find(x=>x.role==="cause");
   const risk=evidence.filter(x=>x.role==="risk"&&x.value<0);
+  const negativeTrajectory=evidence.filter(x=>x.role==="movement"&&x.value<0);
   const trigger=evidence.find(x=>x.role==="trigger");
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
@@ -3510,12 +3513,14 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
     if(firstPair)direct+=" 起点组合是"+firstPair;
     if(spread==="three"&&lastPair)direct+="；后段组合是"+lastPair;
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
+    if(negativeTrajectory.length)direct+=" 下一步发展位的第"+negativeTrajectory[0].positionNumber+"张「"+negativeTrajectory[0].card+"」显示后续进展仍可能受到"+negativeTrajectory[0].note+"影响；这是发展趋势信号，不把它冒充正式阻碍位。";
     if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
    }else{
     direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(rootIndex)+"所代表的"+at(rootIndex)+"。中间促成或加重现状的因素是"+item(middleIndex)+"："+at(middleIndex)+"。";
     if(firstPair&&d!=="love")direct+=" 两张牌合起来看，"+firstPair;
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
-    if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
+    if(negativeTrajectory.length)direct+=" 后续发展位的第"+negativeTrajectory[0].positionNumber+"张「"+negativeTrajectory[0].card+"」提示进展还可能受到"+negativeTrajectory[0].note+"影响；它属于趋势线索，不等同于正式阻碍位。";
+    if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。"
     if(support.length)direct+=" 你目前可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
     direct+=" 最后一张"+item(cs.length-1)+"不是单独决定原因，而是呈现这种模式目前带来的结果或后续影响："+at(cs.length-1)+"。";
    }
@@ -3778,5 +3783,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.131",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.132",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
