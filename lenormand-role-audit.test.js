@@ -151,10 +151,18 @@ const movedReport=L.interpret({spread:"grand_tableau",domain:"love",question:"�
 const movedQuerent=movedReport.personIdentities.find(x=>x.role==="querent");
 assert.equal(movedQuerent.gridPosition.index,5);
 assert.equal(movedQuerent.positionEvidence.house.number,5);
+assert.equal(new Set(movedReport.crossEvidence.physicalEvidenceLedger.map(x=>x.position)).size,
+  movedReport.crossEvidence.physicalEvidenceLedger.length,
+  "Grand Tableau cross evidence must count each physical card position once");
+assert.equal(movedReport.crossEvidence.weightedPhysicalEvidenceLedger.reduce((sum,x)=>sum+x.weightedContribution,0),
+  movedReport.crossEvidence.evidenceWeightScore,
+  "weighted evidence score must be calculated from the deduplicated physical-card ledger");
 assert.ok(movedQuerent.positionEvidence.mirror.every(x=>x.position!==5),
   "a person card on the center column must not mirror to itself");
 assert.ok(movedReport.crossEvidence.personAxes.find(x=>x.person==="问卜者").mirror.details.every(x=>x.position!==5),
   "cross-evidence mirror details must not treat the person card as its own corroborating card");
+assert.equal(movedReport.personIdentities.find(x=>x.role==="querent").mirror.horizontal,null,
+  "the public mirror helper must not return the person card itself on the center column");
 assert.notDeepEqual(movedQuerent.positionEvidence.mirror,gt.personIdentities.find(x=>x.role==="querent").positionEvidence.mirror,
   "moving the woman/man card must recalculate mirror evidence from the new location");
 
