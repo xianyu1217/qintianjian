@@ -847,15 +847,25 @@ const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"mone
 assert.match(moneyScene.positions[5].reading,/银行流水|实际到账|付款截图/);
 assert.equal(L.version,"0.9.127");
 
-// v0.9.88: location questions must receive real-world scene answers in every layout.
+// v0.9.88: location questions must receive domain-matched real-world scene answers in every layout.
+const locationQuestionBySpread={
+ three:"这件事的地点在哪里？",five:"这件事的地点在哪里？",seven:"这件事的地点在哪里？",nine:"这件事的地点在哪里？",
+ relationship:"我们的关系会在哪里有变化？",decision:"A方案的关键地点在哪里？",timing:"事情的触发点在哪里？",
+ lost:"丢失的东西可能在哪里？",work:"这份工作会在哪里落实？",money:"这笔钱会在哪里到账？",
+ exam:"考试会在哪里进行？",car:"车辆交付地点在哪里？",travel:"这次旅行的目的地在哪里？",
+ feelings:"我和他会在哪里见面？",contact:"我和他会在哪里见面？",reconciliation:"我和前任复合后会在哪里见面？",
+ romance:"我会在哪里遇到桃花？",thirdparty:"这段感情中的外部接触发生在哪里？",
+ housing:"房子所在的位置在哪里？",investment:"这笔投资的风险主要出在哪里？",petlost:"我的宠物在哪里？",
+ grand_tableau:"我会在哪里遇到桃花？"
+};
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  const cards = Array.from({length:def.count},(_,i)=>(i%36)+1);
- const report = L.interpret({question:"桃花出现的地点在哪里？",spread,cards});
+ const report = L.interpret({question:locationQuestionBySpread[spread],spread,cards});
  assert.equal(report.intent,"location",spread+" must preserve location intent");
  if(spread==="grand_tableau") assert.match(report.answer,/大牌阵地点判断/,spread+" must retain its independent Tableau location analysis");
  else assert.match(report.answer,/直接回答：/,spread+" must lead with a direct answer");
  assert.match(report.answer,/优先核查|重点场景包括|场景线索/,spread+" must name real-world scenes");
- assert.match(report.answer,/家中|办公室|车站|咖啡馆|学校|商场|银行|朋友|工作场所|公共空间/,spread+" must contain concrete place descriptions");
+ assert.match(report.answer,/家中|办公室|车站|咖啡馆|学校|商场|银行|朋友|工作场所|公共空间|4S店|车行|车管所|停车场|公司|招聘平台|小区|社区|邻里|绿化带|灌木|仓库|酒店|服务区|办公区|交易平台/,spread+" must contain concrete place descriptions");
 }
 const cafeScene=L.interpret({question:"桃花出现的地点在哪里？",spread:"romance",cards:[4,18,20,24,27,21,31]});
 assert.match(cafeScene.answer,/朋友家|熟人聚会|聚会|咖啡馆|餐厅|约会活动/);
