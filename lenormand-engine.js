@@ -3184,7 +3184,7 @@ function consultationAdvice(d,intent,spread,analysis){
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
   intent==="suitability"?risks.concat(support,[...(outcome?[outcome]:[])]):
-  intent==="feelings"?byRole("motivation").concat(byRole("person")):
+  intent==="feelings"?(analysis.feelingsEvidence?.length?analysis.feelingsEvidence:byRole("motivation").concat(byRole("person"))):
   intent==="thirdparty"?byRole("evidence").concat(byRole("person"),risks):
   intent==="location"?byRole("location"):
   intent==="general"?evidence.filter(x=>["neutral","support","risk","outcome"].includes(x.role)):
