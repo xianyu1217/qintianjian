@@ -3605,7 +3605,14 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const resultEvidence=outcome||null;
   if(analysis.intent==="success"){
    const a=analysis.outcomeAssessment||{},hard=a.criticalBlockers||[];
-   if(a.hasDedicatedOutcomePosition===false){direct="直接回答：这副牌阵没有单独设置成败结果位，不能把最后一张行动表现牌或决策因素冒充最终结果；这次只能参考过程线索，若要判断能否办成，需要改用有明确结果位的牌阵。"}else{
+   if(a.hasDedicatedOutcomePosition===false){
+    if(spread==="feelings"){
+     const focus=evidence.filter(x=>["motivation","risk","action","person"].includes(x.role)).map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+note(x)+"）").join("；");
+     direct="直接回答：这副牌阵是用来分析对方态度和想法的，不是成败结果牌阵。它自己的位置显示："+(focus||"目前没有足够的态度、动机或行动证据")+"。这些线索可以说明对方关注什么、顾虑什么、近期可能怎样表现，但没有独立结果位，不能据此断定这件事最终能否成功；需要改用有明确结果位的牌阵。";
+    }else if(spread==="decision"){
+     direct="直接回答：这副牌阵分别给出A方案与B方案的条件和趋势，没有单独设置全局成败结果位；不能把其中一条方案趋势当作整件事的最终结果。若要判断能否办成，应改用有明确结果位的牌阵。";
+    }else direct="直接回答：这副牌阵没有单独设置成败结果位，不能把最后一张行动表现牌或决策因素冒充最终结果；这次只能参考过程线索，若要判断能否办成，需要改用有明确结果位的牌阵。";
+   }else{
    const obstacle=hard.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、")||riskEvidence.slice(0,2).map(x=>x.card+"（"+x.note+"）").join("、");
    direct+=" 按「能否办成」来回答：结果位"+(a.outcomeCard||resultEvidence?.card||"")+(a.outcomeValue>0?"偏向有推进机会":a.outcomeValue<0?"偏向受阻":"尚未明确")+(obstacle?"，但过程中的关键卡点是"+obstacle:"")+"；"+(a.outcomeValue>0&&hard.length?"因此有机会，但不能说稳成，需先处理卡点。":a.outcomeValue>0?"仍须以实际行动或结果落实为准。":a.outcomeValue<0?"短期成功条件不足，不宜把前面的接触信号当成办成。":"目前不能下肯定结论，仍需观察关键条件。");
    }
@@ -3771,5 +3778,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.126",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.127",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
