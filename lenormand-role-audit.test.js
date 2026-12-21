@@ -154,6 +154,13 @@ assert.equal(movedQuerent.positionEvidence.house.number,5);
 assert.equal(new Set(movedReport.crossEvidence.physicalEvidenceLedger.map(x=>x.position)).size,
   movedReport.crossEvidence.physicalEvidenceLedger.length,
   "Grand Tableau cross evidence must count each physical card position once");
+const movedAction=L.interpret({spread:"grand_tableau",domain:"love",question:"他会主动联系我吗？",querent:"女人",cards:moved});
+assert.equal(new Set(movedAction.targetAnalysis.action.physicalEvidenceLedger.map(x=>x.position)).size,
+  movedAction.targetAnalysis.action.physicalEvidenceLedger.length,
+  "action conclusion must count each physical card position once across around/mirror/knight/house/row-column channels");
+const actionRowPositions=movedAction.crossEvidence.rowColumnEvidence.filter(x=>x.person===movedAction.relatedPersonLabel&&[1,2,9,12,17,27,31,33].includes(x.cardId)).map(x=>x.position);
+assert.ok(actionRowPositions.every(position=>movedAction.targetAnalysis.action.physicalEvidenceLedger.some(x=>x.position===position)),
+  "person row/column evidence must flow into the action evidence ledger, not remain display-only");
 assert.equal(movedReport.crossEvidence.weightedPhysicalEvidenceLedger.reduce((sum,x)=>sum+x.weightedContribution,0),
   movedReport.crossEvidence.evidenceWeightScore,
   "weighted evidence score must be calculated from the deduplicated physical-card ledger");
