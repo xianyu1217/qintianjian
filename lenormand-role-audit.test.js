@@ -151,7 +151,7 @@ const movedReport=L.interpret({spread:"grand_tableau",domain:"love",question:"�
 const movedQuerent=movedReport.personIdentities.find(x=>x.role==="querent");
 assert.equal(movedQuerent.gridPosition.index,5);
 assert.equal(movedQuerent.positionEvidence.house.number,5);
-const gtSuccess=L.interpret({spread:"grand_tableau",domain:"love",question:"我和他最终能在一起吗？",querent:"女人",cards:moved});
+const gtSuccess=L.interpret({spread:"grand_tableau",domain:"love",question:"我和他能不能最终在一起？",querent:"女人",cards:moved});
 assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit,
   "success verdict must expose the structural person-axis evidence audit");
 const structuralLedger=gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.ledger;
