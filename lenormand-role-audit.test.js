@@ -164,6 +164,13 @@ assert.equal(new Set(gtFeelings.intentEvidenceAudit.evidence.map(x=>x.position))
   gtFeelings.intentEvidenceAudit.evidence.length,
   "feelings evidence must count each physical card position once");
 assert.ok(gtFeelings.intentEvidenceAudit.rule.includes("同一实体牌位只计一次"));
+const gtThirdParty=L.interpret({spread:"grand_tableau",domain:"love",question:"她是不是还有别人？",querent:"女人",cards:moved});
+assert.equal(gtThirdParty.intentEvidenceAudit.topic,"thirdparty",
+  "natural-language questions asking whether another person exists must enter the third-party branch");
+assert.ok(["person-plus-intimacy","person-candidate","ambiguous-social-or-information","no-independent-channel"].includes(gtThirdParty.intentEvidenceAudit.level));
+assert.equal(new Set(gtThirdParty.intentEvidenceAudit.evidence.map(x=>x.position)).size,
+  gtThirdParty.intentEvidenceAudit.evidence.length,
+  "third-party evidence must count each physical card position once");
 assert.ok(gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit,
   "success verdict must expose the structural person-axis evidence audit");
 const structuralLedger=gtSuccess.tableauOutcomeAssessment.structuralEvidenceAudit.ledger;
