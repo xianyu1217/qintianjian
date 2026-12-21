@@ -91,7 +91,7 @@ function assertAdviceCitationsMatchPositions(report, spread, intent) {
   }
 }
 
-assert.equal(engine.version, "0.9.136");
+assert.equal(engine.version, "0.9.137");
 // Position responsibility regressions: relationship action and option-specific trend are not interchangeable with outcome.
 const relationshipRoles = engine.interpret({spread:"relationship",cards:[24,28,7,12,18,21,31],question:"他会主动联系我吗？"});
 assert.equal(relationshipRoles.positions[3].role,"action","observable attitude is the dedicated action position");
