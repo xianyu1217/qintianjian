@@ -91,7 +91,7 @@ function assertAdviceCitationsMatchPositions(report, spread, intent) {
   }
 }
 
-assert.equal(engine.version, "0.9.128");
+assert.equal(engine.version, "0.9.129");
 const spreads = Object.entries(engine.spreadDefinitions).filter(([name]) => name !== "grand_tableau");
 assert.equal(spreads.length, 21);
 
