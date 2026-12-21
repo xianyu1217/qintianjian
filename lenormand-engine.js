@@ -859,7 +859,7 @@ function tableau(cs,d,opts){
  const at=(r,c)=>r>=0&&r<4&&c>=0&&c<9?cs[r*9+c]:null;
  const coord=x=>x?{row:x.r+1,column:x.c+1,index:x.i+1}:null;
  const around=x=>{if(!x)return null;const out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const z=at(x.r+dr,x.c+dc);if(z)out.push({direction:(dr<0?"上":dr>0?"下":"")+(dc<0?"左":dc>0?"右":""),card:z.name,id:z.id,core:z.core,position:Math.floor((x.r+dr)*9+(x.c+dc))+1});}return out;};
- const mirror=x=>x?{horizontal:at(x.r,8-x.c)?.name||null,vertical:at(3-x.r,x.c)?.name||null,diagonalOpposite:at(3-x.r,8-x.c)?.name||null}:null;
+ const mirror=x=>{if(!x)return null;const reflected=(r,c)=>{const target=at(r,c);return target&&target.position!==x.i+1?target.name:null;};return{horizontal:reflected(x.r,8-x.c),vertical:reflected(3-x.r,x.c),diagonalOpposite:reflected(3-x.r,8-x.c)};};
  const knight=x=>x?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dr,dc])=>({r:x.r+dr,c:x.c+dc})).filter(z=>at(z.r,z.c)).map(z=>({card:at(z.r,z.c).name,id:at(z.r,z.c).id,core:at(z.r,z.c).core,position:z.r*9+z.c+1,row:z.r+1,column:z.c+1})):null;
  const row=x=>x?grid[x.r].map(c=>c.name):null,col=x=>x?grid.map(r=>r[x.c].name):null;
  const houses=cs.map((c,i)=>({house:i+1,houseTheme:cards[i].name,houseMeaning:cards[i].core,occupant:c.name,occupantId:c.id,occupantMeaning:c.core,match:c.id===i+1,reading:c.id===i+1?"本牌归入本宫，宫位主题直接显现。":cards[i].core+"落入"+cards[i].name+"宫，宫位主题通过"+c.name+"的方式表现。"}));
