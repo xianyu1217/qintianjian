@@ -113,4 +113,40 @@ const friendshipWhy = engine.interpret({
 assert.equal(friendshipWhy.intent, "why");
 assert.doesNotMatch(friendshipWhy.answer, /单身状态|桃花机会|恋爱机会/);
 
+const grandCards = Array.from({ length: 36 }, (_, i) => i + 1);
+const grandCases = [
+  ["我为什么一直单身？", "why"],
+  ["对方会主动联系我吗？", "action"],
+  ["我能顺利找到工作吗？", "success"],
+  ["对方对我这段感情真实想法是什么？", "feelings"]
+];
+for (const [question, topic] of grandCases) {
+  const report = engine.interpret({
+    spread: "grand_tableau",
+    cards: grandCards,
+    question,
+    querent: "女"
+  });
+  assert.equal(report.positions.length, 36, "grand tableau must keep all 36 physical positions");
+  assert.equal(report.intentEvidenceAudit.topic, topic, "grand tableau must audit the requested intent");
+  assert.ok(report.advice && report.advice.length > 0, "grand tableau must provide position-grounded advice");
+  assert.doesNotMatch(report.answer + report.advice, /undefined/);
+  if (topic === "why") {
+    assert.ok(report.intentEvidenceAudit.causeHouses.every(x => x.house >= 1 && x.house <= 36));
+    for (const item of report.intentEvidenceAudit.causeHouses) {
+      assert.ok(report.advice.includes(item.house + "宫"));
+      assert.ok(report.advice.includes(item.card));
+    }
+  }
+  if (topic === "action") {
+    for (const item of report.intentEvidenceAudit.evidence || []) {
+      assert.ok(item.position >= 1 && item.position <= 36);
+    }
+  }
+  if (topic === "success") {
+    assert.ok(report.tableauOutcomeAssessment.resultHouse >= 1 && report.tableauOutcomeAssessment.resultHouse <= 36);
+    assert.ok(report.advice.includes(report.tableauOutcomeAssessment.outcomeCard));
+  }
+}
+
 console.log("Lenormand position-evidence acceptance tests passed.");
