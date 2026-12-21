@@ -1324,6 +1324,25 @@ function tableau(cs,d,opts){
   rule:"每张实体牌只按所在宫位计一次；人物周围、镜像、骑士跳位和相邻组合只作解释性互证，不叠加成额外分数。"
  };
  const outcomeValue=primaryOutcome.value;
+ // Structural person-axis evidence is a confidence cross-check, not an extra card count.
+ // The ledger is already deduplicated by physical position, so a card seen by
+ // mirror, knight and row/column contributes only once to this audit.
+ const structuralEvidenceLedger=crossPhysicalEvidenceLedger.map(item=>{
+  const impact=cardImpact(cs[item.position-1],d);
+  return {...item,impact:impact.value,impactNote:impact.note};
+ });
+ const structuralSupportEvidence=structuralEvidenceLedger.filter(x=>x.impact>0);
+ const structuralRiskEvidence=structuralEvidenceLedger.filter(x=>x.impact<0);
+ const structuralNeutralEvidence=structuralEvidenceLedger.filter(x=>x.impact===0);
+ const structuralEvidenceAudit={
+  ledger:structuralEvidenceLedger,
+  supportPositions:structuralSupportEvidence.map(x=>x.position),
+  riskPositions:structuralRiskEvidence.map(x=>x.position),
+  neutralPositions:structuralNeutralEvidence.map(x=>x.position),
+  uniquePhysicalPositions:structuralEvidenceLedger.length,
+  duplicateReferencesRemoved:crossEvidence.duplicatePhysicalReferenceCount,
+  rule:"镜像、骑士、人物周围、关系宫位和人物行列先按实体牌位去重，再作为结果宫位的交叉核验；同一张牌不重复加分。结构证据不能单独推翻主结果宫位。"
+ };
  let tableauVerdictLevel="not_applicable",tableauStatus="neutral",tableauVerdictText="本次提问并非直接的成败判断，不把结果宫位机械套用为成功或失败结论。";
  if(intent==="success"){
   tableauVerdictLevel="uncertain";tableauStatus="neutral";tableauVerdictText="结果宫位信号不够明确，暂时不能断定事情已经落实。";
@@ -1333,11 +1352,12 @@ function tableau(cs,d,opts){
   }else if(outcomeValue>0){
    const secondaryOutcomeRisks=outcomeRiskEvidence.filter(x=>x.house!==primaryOutcomeHouse);
    const processRiskCount=stageRiskEvidence.length;
-   const riskReasons=[...criticalBlockers.slice(0,2).map(x=>x.houseName+"宫"+x.card),...secondaryOutcomeRisks.slice(0,2).map(x=>x.houseName+"宫"+x.card),...stageRiskEvidence.slice(0,2).map(x=>x.houseName+"宫"+x.card)];
-   if(criticalBlockers.length||secondaryOutcomeRisks.length||processRiskCount>=2){
+   const structuralRiskCount=structuralRiskEvidence.length;
+   const riskReasons=[...criticalBlockers.slice(0,2).map(x=>x.houseName+"宫"+x.card),...secondaryOutcomeRisks.slice(0,2).map(x=>x.houseName+"宫"+x.card),...stageRiskEvidence.slice(0,2).map(x=>x.houseName+"宫"+x.card),...structuralRiskEvidence.slice(0,2).map(x=>x.position+"位"+x.card)];
+   if(criticalBlockers.length||secondaryOutcomeRisks.length||processRiskCount>=2||structuralRiskCount>=2){
     tableauVerdictLevel="conditional";tableauStatus="neutral";
     tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，但这不等于事情已经办成。"+(riskReasons.length?"仍需核对"+[...new Set(riskReasons)].join("、")+"等环节":"事件过程尚有未确认条件")+"；当前属于有机会、带条件推进，不能说稳成。";
-   }else if(outcomeSupportEvidence.length>=2&&stageRiskEvidence.length===0){
+   }else if(outcomeSupportEvidence.length>=2&&stageRiskEvidence.length===0&&structuralRiskEvidence.length===0){
     tableauVerdictLevel="supported";tableauStatus="positive";
     tableauVerdictText="结果宫位「"+primaryOutcome.houseName+"宫」落"+primaryOutcome.card+"偏有利，另外的结果核验宫位也形成支持，关键过程未见明显阻断，整体倾向可以推进；仍以正式通知、合同、到账、成绩或交付作为现实确认。";
    }else{
@@ -1357,12 +1377,12 @@ function tableau(cs,d,opts){
   outcomeCard:primaryOutcome.card,outcomeCardId:primaryOutcome.cardId,outcomeValue,
   outcomeEvidence,outcomeSupportEvidence,outcomeRiskEvidence,outcomeNeutralEvidence,
   criticalBlockers,criticalSupports,stageEvidence,stageRiskEvidence,stageSupportEvidence,
-  stageSupportHouses,stageRiskHouses,physicalEvidenceLedger,duplicateEvidenceAudit,
+  stageSupportHouses,stageRiskHouses,physicalEvidenceLedger,duplicateEvidenceAudit,structuralEvidenceAudit,
   independentEvidence:{personAroundPositions:[...new Set([...(p?around(p):[]),...(other?around(other):[])].map(x=>x.position))],mirrorAndKnightAreCorroborationOnly:true,crossEvidenceChannels:crossEvidence.corroborationCount},
   verdictLevel:tableauVerdictLevel,status:tableauStatus,verdictText:tableauVerdictText,
   confidenceNote:intent==="success"?"成败判断优先看主结果宫位，再用其他结果宫位、关键流程宫位和事件阶段核验；任何镜像、骑士跳位或人物周围均不重复加权。":"本次问题不是直接成败提问，因此结果宫位仅作结构数据，不将其当作最终成败结论。"
  };
- if(intent==="success"){intentConclusion=tableauVerdictText;intentEvidenceAudit={topic:"success",resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,resultCard:primaryOutcome.card,criticalBlockers:criticalBlockers.map(x=>({house:x.house,card:x.card,note:x.note})),supportEvidence:criticalSupports.map(x=>({house:x.house,card:x.card,note:x.note})),rule:"先看主结果宫位，再核对领域关键流程宫位与事件阶段；不以全盘吉牌数量代替结果判断。"};}
+ if(intent==="success"){intentConclusion=tableauVerdictText;intentEvidenceAudit={topic:"success",resultHouse:primaryOutcomeHouse,resultHouseName:primaryOutcome.houseName,resultCard:primaryOutcome.card,criticalBlockers:criticalBlockers.map(x=>({house:x.house,card:x.card,note:x.note})),supportEvidence:criticalSupports.map(x=>({house:x.house,card:x.card,note:x.note})),rule:"先看主结果宫位，再核对领域关键流程宫位、事件阶段及人物镜像／骑士／行列的去重交叉证据；结构风险可以降低确定性，但不能单独推翻主结果宫位，也不重复计分。",structuralEvidenceAudit};}
  const tableauVerdict=intent==="success"?tableauVerdictText:verdict;
  const eventChainNarrative="事情的发展脉络："+eventChain.map(x=>x.reading).join("。")+"。这些环节有先后依赖：前一环的条件若未落实，后一环即使出现利好也可能暂时停留在机会阶段。";
  const tableauScenario=structuralNarrative+" "+eventChainNarrative+" 情景化推演："+(d==="love"?"这次牌面呈现的重点是现实接触、沟通互动与关系定位。是否能发展成稳定关系，关键仍在于双方是否持续回应、愿意安排实际相处，并把态度落实为明确行动。问卜者周围："+(focal?.around?.map(x=>x.card).join("、")||"线索不足")+"；对方周围："+(counterpart?.around?.map(x=>x.card).join("、")||"未找到人物牌")+"。对象线索："+counterpartProfile.temperament+"；相识渠道："+counterpartProfile.meeting+" 只有机会、互动与关系落点相互支持，才适合判断有发展成恋爱的可能；认识桃花不等于确定恋爱。":d==="work"?"工作机会需要经过岗位要求、招聘／上级态度、正式沟通和合同条件，不能把有人推荐或口头认可直接当成录用。":d==="money"?"财务结果要分清收入来源、回款时间、日常支出和持续损耗；账面有进项不代表最后有可支配结余。":d==="car"?"购车过程要把车源、车况、预算、贷款、合同和交付逐项核对；任何一个核心环节受阻，都可能让提车时间或总成本发生变化。":d==="home"?"房产与居住安排要把房屋本身、资金、合同、审批和交接连起来看；看中房源不等于交易完成。":d==="exam"?"考试结果要看知识准备、资料信息、临场状态和正式成绩是否连贯；准备努力与最终发挥需要分开判断。":d==="investment"?"投资判断必须把收益线索与风险、资金流动性、信息可靠性及退出条件同时放在一张图里，不能用单一吉牌代替风险评估。":d==="timing"?"时间上先观察触发消息或手续，再看阻碍是否松动；慢牌与流程宫位集中时，进展通常要等现实条件成熟。":"人物周围、领域关键宫位、相邻牌和最终落点相互呼应时，事情的发展脉络会更清楚；若彼此矛盾，仍需保留变数。")+"关键事件链由"+(houseStory||"领域宫位与人物周围牌共同构成")+"串联；"+crossEvidenceNarrative+" "+(intent==="action"?targetAnalysis.action.text:intent==="feelings"?targetAnalysis.feelings.text:intentConclusion)+"。";
