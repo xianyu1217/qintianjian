@@ -216,7 +216,7 @@ const reversedTableau = L.interpret({
   cards: Array.from({ length: 36 }, (_, i) => (i * 11 + 7) % 36 + 1).reverse()
 });
 assert.notDeepEqual(structuralTableau.eventStructure.focal.row.cards, reversedTableau.eventStructure.focal.row.cards);
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 
 const houseSpecificLove = L.interpret({
@@ -289,7 +289,7 @@ for (const [question, domain] of tableauDomains) {
  assert.match(romanceTiming.answer,/相识渠道|真正让双方接上|时间上先观察/);
  assert.equal((romanceTiming.answer.match(/按「什么时候发生」来回答/g)||[]).length,0,
    "romance timing must not receive a duplicated generic timing overlay");
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 
  // v0.9.43: Grand Tableau verdict is driven by domain result houses and hard blockers,
@@ -447,7 +447,7 @@ assert.equal(L.version, "0.9.130");
  assert.equal(v0959PairRecognitionWork.classes[0],"opportunity");
  assert.equal(v0959PairRecognitionExam.classes[0],"opportunity");
 
- assert.equal(L.version,"0.9.130");
+ assert.equal(L.version,"0.9.131");
 
  // Every non-tableau spread must expose its own complete position-based analysis.
  const allSpreadPositionCases={
@@ -549,7 +549,7 @@ assert.deepEqual(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].posit
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.rowReadings[1].reading,/已经发生的情况/);
 assert.match(gridRegression.spreadAnalysis.gridAnalysis.reading,/三排、三列和两条对角线/);
 assert.match(gridRegression.scenario,/中排把已经发生/);
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
  // v0.9.62: third-party evidence must be position-specific and independently corroborated.
@@ -576,7 +576,7 @@ assert.equal(L.version,"0.9.130");
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.corroboratedPattern,true);
  assert.equal(corroboratedThirdParty.spreadAnalysis.intentEvidence.proofRequired,true);
  assert.match(corroboratedThirdParty.spreadAnalysis.verdict,/值得谨慎核实/);
- assert.equal(L.version,"0.9.130");
+ assert.equal(L.version,"0.9.131");
 
 console.log("Lenormand cross-question acceptance tests passed.");
 
@@ -684,7 +684,7 @@ assert.ok(examSuccess.answer.includes("成绩"));
    assert.notEqual(reverse.meaning,personPair.meaning,domain+" person-card order must change event direction");
   }
  }
- assert.equal(L.version,"0.9.130");
+ assert.equal(L.version,"0.9.131");
 
 // v0.9.62: caution language must never turn symbolic third-party signals into factual accusations.
 
@@ -766,7 +766,7 @@ for (const spread of nonLineEventSpreads) {
   assert.equal(report.eventModel.uncoveredPositions.length, 0, spread + " must cover every position");
   assert.equal(report.eventModel.independentPositions, ["nine","decision"].includes(spread), spread + " must preserve its own structural method");
 }
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 
 // v0.9.88: domain-curated three-card sequences must be ordered, concrete, and field-specific.
@@ -793,7 +793,7 @@ for (const [domain, ids, pattern] of curatedTripletCases) {
 const loveOnlyTriplet = L.tripletRead(L.cards[27],L.cards[23],L.cards[24],"work",0,"three");
 assert.doesNotMatch(loveOnlyTriplet.reading,/关系承诺|情感投入/,
   "love-specific triplet language must not leak into a work reading");
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 
 // v0.9.88: romance spread position 3 is a concrete meeting-place answer, not a generic card definition.
@@ -813,7 +813,7 @@ const romanceGarden = L.interpret({
 assert.match(romanceGarden.positions[2].reading, /商场活动|展会|音乐节|社团活动|社区节庆/);
 assert.notEqual(romanceCross.positions[2].reading, romanceGarden.positions[2].reading,
   "the romance location slot must produce card-specific real-world scenes");
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 // v0.9.88: every Lenormand spread position receives a readable, concrete real-life scene expansion.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
@@ -825,7 +825,7 @@ for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
  assert.ok(report.positions.every(p=>/比如|现实中|现实里|例如/.test(p.reading)),spread+" every position must contain a concrete scenario cue");
  assert.ok(report.scenario.length>180,spread+" must provide an overall readable scenario");
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 // v0.9.88: every spread uses card-specific real-life scenes, not the same domain boilerplate.
 for (const [spread, def] of Object.entries(L.spreadDefinitions)) {
@@ -845,7 +845,7 @@ const workScene = L.interpret({question:"我能找到工作吗？",spread:"work"
 assert.match(workScene.positions[6].reading,/书面通知|录用邮件|正式工作文件/);
 const moneyScene = L.interpret({question:"这笔钱能到账吗？",spread:"money",cards:[34,27,31,23,36,27,15,6,33]});
 assert.match(moneyScene.positions[5].reading,/银行流水|实际到账|付款截图/);
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 // v0.9.88: location questions must receive domain-matched real-world scene answers in every layout.
 const locationQuestionBySpread={
@@ -873,7 +873,7 @@ const lostScene=L.interpret({question:"丢失的东西可能在哪里？",spread
 assert.match(lostScene.answer,/家中固定收纳处|包袋夹层|文件袋|公共活动场所/);
 const workLocation=L.interpret({question:"我在哪里能找到工作机会？",spread:"work",cards:[14,19,27,35,15,21,18,25,31]});
 assert.match(workLocation.answer,/办公室|公司|人事部门|招聘平台|固定办公地点/);
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 // v0.9.88: every non-Tableau spread must answer the question intent at each card position.
 const intentCases=[
@@ -899,7 +899,7 @@ for (const [intent,question,marker] of intentCases) {
    spread+" every card position must provide an understandable real-world explanation");
  }
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 // v0.9.88: natural phrasing for real-world actions should not fall back to general.
 for (const question of ["他会不会主动约我见面？","她会不会来找我？","对方会不会把关系确定下来？","他是否会采取实际行动？"]) {
@@ -907,7 +907,7 @@ for (const question of ["他会不会主动约我见面？","她会不会来找�
  assert.equal(report.intent,"action","action intent should recognize: "+question);
  assert.ok(report.positions.every(p=>p.reading.includes("针对你问的会不会行动")),"all positions must answer the action question");
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.89: generic pair composition must use each card's domain event,
@@ -930,7 +930,7 @@ const workHeartCloud = L.pairRead(L.cards[23], L.cards[5], "work").meaning;
 const moneyHeartCloud = L.pairRead(L.cards[23], L.cards[5], "money").meaning;
 assert.notEqual(workHeartCloud, moneyHeartCloud,
   "the same pair must produce genuinely different work and money scenarios");
-assert.equal(L.version, "0.9.130");
+assert.equal(L.version, "0.9.131");
 
 
 // v0.9.96: exhaustive cross-domain guard for all pair/triplet sequences.
@@ -953,7 +953,7 @@ for (const domain of auditDomains) {
       domain + " triplet must not import romance language");
   }
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // Grand Tableau evidence-weight regression: a physical card is counted once,
@@ -1079,7 +1079,7 @@ assert.notEqual(actionBaseAudit.blockWeightScore,actionMovedReport.targetAnalysi
  "moving a relevant card must recalculate blocker weights");
 assert.notEqual(actionBaseReport.summary,actionMovedReport.summary,
  "moving a relevant card must change the overall report");
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.98: physical identity integrity across varied layouts and domains.
@@ -1120,7 +1120,7 @@ for (const [domain,question,querent] of identityCases) {
       "corroboration count must represent independent channel pairs, not raw channel count");
   }
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.99: role proximity must use the nearest relevant house, and action
@@ -1138,7 +1138,7 @@ for (const [domain,question,expected] of domainActionChecks) {
   assert.ok(report.targetAnalysis.action.text.includes(expected),
     "action text must use the domain-specific completion criterion: "+domain);
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.111: Grand Tableau reconciliation blockers must be relationship-scoped,
@@ -1179,7 +1179,7 @@ assert.ok(["fast","slow","mixed"].includes(tableauTiming.intentEvidenceAudit.pac
 assert.ok(tableauTiming.intentEvidenceAudit.window.length>5);
 assert.match(tableauTiming.intentConclusion,/约|时间偏|时间节奏/);
 assert.ok(Array.isArray(tableauTiming.intentEvidenceAudit.keyHouses));
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.111: Grand Tableau third-party analysis must use all five structures,
@@ -1210,7 +1210,7 @@ assert.equal(new Set(auditedPositions).size,auditedPositions.length,
 for(const channel of tpAudit.channels){
  assert.ok(channel.cards.every(x=>channel.physicalPositions.includes(x.position)));
 }
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
 // v0.9.111: social / message / privacy cards cannot independently establish
@@ -1232,12 +1232,12 @@ assert.ok(Array.isArray(thirdPartyBaseline.intentEvidenceAudit.intimacyEvidence)
 assert.ok(Array.isArray(thirdPartyBaseline.intentEvidenceAudit.auxiliaryEvidence));
 assert.match(thirdPartyBaseline.intentEvidenceAudit.rule,/不得单独升级为第三者/);
 assert.match(thirdPartyBaseline.intentConclusion,/不能|不足|核实/);
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 
 
-// v0.9.130: meeting-channel descriptions must combine independent clues
+// v0.9.131: meeting-channel descriptions must combine independent clues
 // instead of letting one nearby card silently override the others.
-assert.equal(L.version,"0.9.130");
+assert.equal(L.version,"0.9.131");
 const meetingAuditBoard=Array.from({length:36},(_,i)=>i+1);
 const meetingAudit=L.interpret({question:"明年我会遇到什么样的对象？",spread:"grand_tableau",querent:"女人",cards:meetingAuditBoard});
 assert.ok(meetingAudit.counterpartProfile);
