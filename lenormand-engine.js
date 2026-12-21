@@ -43,6 +43,7 @@ const deepCore=[
 const cards=raw.map((x,i)=>({id:i+1,name:x[0],core:deepCore[i],keyword:x[2],tempo:x[3],tone:x[4],tags:x[5]}));
 const domains={
 love:["感情","关系有推进或情感回应","关系受阻或出现消耗","联系、态度、关系定位与承诺"],
+friendship:["友情","朋友之间愿意沟通、互相支持或修复关系","误会、信任受损、联系减少或相处失衡","联系回应、信任边界、互相帮助、沟通与关系修复"],
 work:["工作","工作机会或职位推进较有利","工作推进受阻，需防变动或内部问题","岗位、同事、上级、合同与实际落地"],
 money:["财运","收入或交易机会偏有利","资金流失、延迟或成本压力偏大","进账、支出、回款、现金流与风险"],
 exam:["考试","备考成果与通过机会偏有利","准备不足或临场阻碍明显","知识掌握、资料、练习、发挥与成绩"],
@@ -139,6 +140,7 @@ const domainPairRules={
  petlost:{"4-18":"宠物可能仍在熟悉的家庭或邻里关系范围内，优先询问经常接触它的人并检查常待位置。","5-4":"熟悉环境、固定休息点或有遮蔽的安静角落值得优先排查。","20-18":"公共场所或活动区域可能出现目击者线索，可向现场人员、同行者和周边商户询问。","27-18":"邻里消息、社区群或他人通知可能提供线索，尽快核对照片、时间和具体地点。","3-17":"宠物可能发生移动或被带往别处，沿最后出现地点向外扩展搜索并询问沿途人员。","21-23":"宠物可能躲在不易看见、被遮挡或难以接近的位置，安静仔细检查狭窄空间。"},
  investment:{"15-34":"资金投入与可用本金直接相关，先核对投入规模和承受能力。","34-21":"资金流动性受限，退出或回款可能延迟。","7-34":"交易结构复杂，留意隐藏费用、杠杆或利益冲突。","16-26":"研究资料与分析框架帮助厘清标的，但仍需验证信息来源。","31-34":"账面收益或资金改善出现，尚需区分浮盈与实际兑现。","33-21":"找到解决方案之前，退出通道或关键条件仍受阻。","27-33":"关键公告或正式信息帮助确认交易条件，需核验原始披露。"},
  love:{"7-24":"关系里有隐情、竞争或绕不开的复杂情绪，不能只凭甜蜜表现判断专一度。","14-24":"一方在感情中有所保留，更倾向先观察利弊，不急着坦白心意。","18-24":"朋友式支持与好感并存，关系有从熟悉走向亲近的空间。","24-25":"感情有机会谈到承诺或明确关系，但要看双方是否愿意兑现。","24-6":"喜欢与不安同时存在，沟通不透明容易引发猜测。","24-21":"感情受到距离、现实条件或冷处理阻隔，推进速度慢。","24-31":"情感表达趋于明朗，双方更容易确认彼此心意。","24-8":"热度下降或关系进入收尾阶段，短期内不宜强行挽回。","9-24":"出现示好、邀约或浪漫互动，适合观察对方是否持续主动。","29-15":"你本人是这段感情问题的焦点，接下来容易注意到一位有主见、较成熟或现实条件较强的人；先看对方是否主动靠近。","15-27":"一位有存在感或较强主见的人通过消息、私信或明确沟通与你产生联系。","27-36":"沟通中夹带现实压力、顾虑或责任问题，可能聊得认真，却不一定马上轻松推进。","36-33":"先面对责任或压力，再找到关键解决办法；把顾虑说清楚反而能打开局面。","33-31":"关键机会出现后，互动趋于明朗，容易得到积极回应或确认。","31-26":"表面互动积极，但仍有尚未公开的信息，需要继续了解对方真实情况。"},
+ friendship:{"1-12":"朋友主动发来消息，随后进入电话、聊天或具体沟通；要看有没有把误会说清楚。","6-12":"先有信息不清或误会，之后需要通过直接沟通核实原话和时间线。","12-18":"沟通之后有熟人或朋友愿意提供支持，关系仍有修复空间。","18-24":"友情里有在意和关心，重点是互相支持，不要把关心自动理解成暧昧。","18-21":"朋友关系受到距离、时间或现实安排影响，联系减少未必代表感情变坏。","7-12":"复杂传话或猜测之后出现沟通，需要核实信息来源，避免把传闻当事实。","23-27":"长期消耗之后可能出现回复或消息，但要看后续是否持续，而不是只看一次回应。","33-31":"问题说开后关系更容易明朗，双方是否愿意修复要看实际回应。"},
  work:{"14-35":"工作策略与岗位稳定性相连，适合靠专业能力和执行力争取位置。","14-27":"求职、排班或工作安排通过正式消息传达，注意核对具体条件。","19-27":"单位或机构发出正式通知，流程信息比口头承诺更关键。","19-21":"审批、制度或组织层级形成卡点，事情不是单靠个人努力就能推进。","15-35":"管理权、资源或上级支持影响职位稳定与职责范围。","27-31":"收到有利反馈或明确进展，工作结果逐渐清楚。","23-35":"岗位存在消耗感，工作量、待遇或团队支持可能不平衡。","18-35":"熟人、同事或稳定合作关系带来实际支持。"},
  money:{"15-34":"较大资源与现金流相连，可能涉及资金调度、资本或较大金额交易。","34-31":"收入、回款或交易收益出现改善，仍需以实际到账为准。","34-23":"资金持续流失或账目缩水，需查明隐性支出。","34-21":"回款、转账或资金周转被拖延，短期流动性受限。","27-34":"付款通知、账单或交易信息出现，核实金额与收款方。","33-34":"资金问题找到解决办法，款项或资源有望落实。","15-21":"资金被占用或资源审批受阻，不能只看账面规模。"},
  exam:{"26-31":"知识掌握转化为较好的发挥，成绩有望得到正面体现。","26-21":"遇到知识瓶颈或难点卡关，需要针对薄弱章节补强。","26-23":"复习效率被分散或细节遗漏，容易因粗心失分。","11-26":"反复练习、刷题或高压备考，注意避免疲劳与焦虑。","27-31":"成绩、录取或考试通知带来明确结果。","16-26":"学习目标清楚，适合依照计划持续积累。","6-26":"知识点理解不牢或复习重点不清，先厘清概念再做题。"},
@@ -2988,6 +2990,15 @@ function cardSceneDetail(c,d,role,label,spread,index){
    risk:"容易卡在误会、顾虑、时间不合或一方忽冷忽热。比如聊得热络却迟迟不约见，或每次都是你主动开启话题。",
    trigger:"转折通常来自一次主动邀约、朋友介绍、共同活动或一条把话题接下去的消息；留意谁先把线上互动变成现实见面。"
   },
+  friendship:{
+   action:"把友情中的行动看成实际回应、主动解释、提出见面或在需要时提供帮助；不要把想念、点赞或偶尔客气当成关系已经修复。",
+   motivation:"这张牌反映朋友可能在意的事情或顾虑；要结合对方有没有回应、愿不愿意说明，而不是替对方猜测。",
+   risk:"常见卡点是误会没有说开、传话失真、双方付出不平衡或有人一直回避沟通。先核对事实，再决定要不要继续投入。",
+   support:"真正有用的支持是愿意听你把话说完、主动回应、守信用或在需要时提供实际帮助。",
+   trigger:"关系转变可能来自一次坦诚沟通、朋友主动解释、共同活动或第三方提供可核实的信息。",
+   person:"人物牌指向朋友、同学、熟人或共同圈子中的相关人员；具体身份要看问题和周围牌，不能只凭男人／女人牌定人。",
+   outcome:"友情是否改善，要看联系能否恢复、误会是否说开、双方是否愿意继续互相尊重，而不是只看一次回复。"
+  },
   work:{
    opportunity:"机会可能先表现为岗位信息、熟人推荐、招聘方回复或项目负责人愿意进一步沟通；接下来要看是否安排面试、试工或正式流程。",
    action:"真正推进可能是HR再次联系、负责人约谈、要求补材料或安排复试；仅仅查看简历或口头说有机会，还不等于录用。",
@@ -3240,6 +3251,9 @@ function consultationAdviceBase(d,intent,spread){
  if(spread==="decision"&&intent==="success")return "这副牌阵只负责比较A、B两种方案的条件与趋势，没有单独的全局成败结果位；不要把某一方案的趋势牌当成整件事已经成功。若要判断能否办成，应换用有明确结果位的牌阵。";
  if(spread==="decision"&&intent==="why")return "这副牌阵是A/B方案对照，不是原因牌阵；先把两种方案的条件、趋势和共同取舍因素分开核对，不要把方案趋势误当成事情未进展的原因。";
  if(spread==="decision"&&["comparison","general","suitability"].includes(intent))return "把A、B两种方案分开核算：先核对各自的现实条件，再看后续趋势，最后用第5张提示的取舍因素比较成本、时间、风险和可执行性。不要因为某一张牌偏吉就忽略另一方案的实际优势，也不要把趋势牌当成已经发生的结果。";
+ if(d==="friendship"&&intent==="why")return "先把已经发生的事和自己的猜测分开：对方是否看见消息、是否有现实忙碌或误会，都要用事实核实。不要只凭沉默认定有人背后说了什么，也别连续追问把关系推得更僵；可以找一个自然的时机问清楚，再看对方是否愿意解释和修复。";
+ if(d==="friendship"&&intent==="action")return "先给对方一个主动回应的空间，不必连续发很多条消息。若对方愿意维持这段友情，应该能看到实际回复、主动解释或提出见面；一次礼貌回应不等于关系已经修复。";
+ if(d==="friendship"&&intent==="feelings")return "朋友之间的在意和信任，不等于恋爱情感。观察对方是否愿意回应、互相帮忙、尊重边界，并在有误会时愿意把话说开。";
  if(intent==="action")return d==="love"?"我不建议你一直追着对方问，也别替对方把没做的事找理由。先停一停，给对方一点主动回应的空间；如果对方在意这段关系，接下来应该能看到主动联系、明确约见或实际行动，而不只是偶尔回一句。":"先别把口头答应当成事情已经办成。把下一步说清楚，约好时间，再看对方有没有真的去做。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
  if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
@@ -3716,6 +3730,7 @@ function classifyPersonRole(card,context={}) {
  const roles={
   querent:["问卜者／提问者","代表提出问题、正在经历这件事的人；以明确的问卜者设定或本人牌位为准，不由牌的性别推断。"],
   love_object:["感情对象","代表问题中正在观察的恋爱对象或互动对方；不能仅凭男人／女人牌判断其性别身份、真实想法或关系承诺。"],
+  friend:["朋友／熟人","代表问事中明确的朋友、同学、闺蜜或熟人；友情身份来自问题语境，不代表恋爱对象。"],
   future_love_object:["未来感情对象（尚未确认身份）","代表问事者尚未遇见或尚未确定身份的潜在伴侣；只能描述未来关系对象的线索，不能当作现实中已经存在的对象。"],
   rival:["竞争者／潜在第三方","代表被明确询问的竞争者或第三方线索；必须有专属牌位、问题指向或多条独立证据，单张人物牌不能证明第三者存在。"],
   work_handler:["工作经办人／招聘或管理方","代表招聘人员、HR、面试官、直属上级、审批者或具体经办人；具体职能需结合宫位主题和周围牌区分。"],
@@ -3726,7 +3741,7 @@ function classifyPersonRole(card,context={}) {
  };
  const roleAliases={
   "问卜者":"querent","提问者":"querent","本人":"querent","自己":"querent",
-  "感情对象":"love_object","恋爱对象":"love_object","对象":"love_object","对方":"love_object",
+  "感情对象":"love_object","恋爱对象":"love_object","对象":"love_object","对方":"love_object","朋友":"friend","好友":"friend","闺蜜":"friend","同学":"friend","室友":"friend","熟人":"friend",
   "未来对象":"future_love_object","未来伴侣":"future_love_object","下一任":"future_love_object",
   "第三者":"rival","第三方":"rival","竞争者":"rival","情敌":"rival",
   "工作经办人":"work_handler","招聘方":"work_handler","面试官":"work_handler","人事":"work_handler","hr":"work_handler","老板":"work_handler","审批人":"work_handler",
@@ -3756,6 +3771,7 @@ function classifyPersonRole(card,context={}) {
  else if(customerPosition||isCustomer){role="customer";confidence="contextual";source="transaction-context";}
  else if(workHandlerPosition){role="work_handler";confidence="contextual";source="specific-work-role-position";}
  else if(colleaguePosition||isColleague){role="colleague";confidence="contextual";source="colleague-context";}
+ else if(d==="friendship"&&(/朋友|好友|闺蜜|同学|室友|熟人|他|她|对方/.test(q)||/朋友|好友|闺蜜|同学|室友|熟人|对方/.test(label))){role="friend";confidence="contextual";source="friendship-question-context";}
  else if(isFutureObject&&d==="love"){role="future_love_object";confidence="contextual";source="future-partner-question-context";}
  else if(isObject&&d==="love"){role="love_object";confidence="contextual";source="relationship-question-context";}
  else if(isFamily){role="family";confidence="contextual";source="known-person-context";}
@@ -3828,5 +3844,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.135",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.136",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
