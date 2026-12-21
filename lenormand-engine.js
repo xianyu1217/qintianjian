@@ -1430,6 +1430,14 @@ const spreadPositionRoles={
  investment:["neutral","neutral","neutral","support","risk","risk","evidence","risk","outcome"],
  petlost:["neutral","neutral","location","location","person","movement","location","risk","outcome"]
 };
+const intentEvidencePositions={
+ cause:{three:[0,1],five:[0,2],seven:[0,1,4],nine:[0,3,4],relationship:[1,4,5],decision:[0,2],timing:[0,2],lost:[0,4,7],work:[0,5],money:[0,4,5],exam:[0,3,4],car:[0,3,5],travel:[1,4],feelings:[2,3],contact:[2],reconciliation:[3,5],romance:[0,5],thirdparty:[4,5],housing:[0,6],investment:[4,5,7],petlost:[2,7]},
+ feelings:{relationship:[1,3],feelings:[0,1,2,3],contact:[1],reconciliation:[2],romance:[3],thirdparty:[1,2,3,4,5]}
+};
+function selectIntentPositions(weighted,spread,intent){
+ const indexes=intentEvidencePositions[intent]?.[spread]||[];
+ return indexes.map(i=>weighted[i]).filter(Boolean).map(x=>({...x}));
+}
 function positionRole(label,spread,index){
  const role=spreadPositionRoles[spread]&&spreadPositionRoles[spread][index];
  if(role)return role;
@@ -1943,6 +1951,8 @@ function spreadAnalysis(cs,spread,d,q){
  const points=weighted.reduce((n,x)=>n+x.value*x.scoreWeight,0);
  const totalWeight=weighted.reduce((n,x)=>n+x.scoreWeight,0);
  const scoreRatio=totalWeight?points/totalWeight:0;
+ const causeEvidence=selectIntentPositions(weighted,spread,"cause");
+ const feelingsEvidence=selectIntentPositions(weighted,spread,"feelings");
  const crossPosition=crossPositionAnalysis(cs,spread,weighted);
  const structural=spreadStructureAnalysis(cs,spread,d,weighted);
  const eventModel=spread==="grand_tableau"?null:buildSpreadEventModel(cs,spread,d);
@@ -2020,12 +2030,11 @@ function spreadAnalysis(cs,spread,d,q){
    const triggerSlots=weighted.map((x,i)=>({...x,card:cs[i]})).filter(x=>x.role==="trigger");
    const actionScore=actionSlots.reduce((n,x)=>n+signal(x.card)*2,0);
    const triggerScore=triggerSlots.reduce((n,x)=>n+signal(x.card),0);
-   const processCards=cs.slice(0,-1).filter((c,i)=>weighted[i].role!=="action"&&weighted[i].role!=="trigger");
-   const processScore=processCards.reduce((n,c)=>n+signal(c)*0.5,0);
+   // 行动判断只由专属行动位、触发位与结果位构成；普通背景／支持／风险牌不冒充行动证据。
    const outcomeScore=signal(last)*2;
-   const total=actionScore+triggerScore+processScore+outcomeScore;
-   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore,outcome:last.name,outcomeScore,total,actionSubject:subject};
-   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号";
+   const total=actionScore+triggerScore+outcomeScore;
+   intentEvidence={actionPositions:actionSlots.map(x=>({position:x.positionNumber,label:x.position,card:x.card.name,signal:signal(x.card)})),triggerPositions:triggerSlots.map(x=>({position:x.position,card:x.card.name,signal:signal(x.card)})),processScore:0,outcome:last.name,outcomeScore,total,actionSubject:subject,hasDedicatedActionPosition:actionSlots.length>0};
+   verdict=total>=2?"牌面显示"+subject+"有较明确的行动条件，且结果位提供支持；仍以实际发生为准":total<=-2?"目前"+subject+"的行动条件偏弱，行动位或结果位受到拖延、顾虑或现实阻碍":actionSlots.length?"存在"+subject+"的可能，但行动意愿、触发条件与最后落实尚未形成一致信号":"当前牌阵没有单独设置实际行动位，只能结合触发位与结果位观察，不能把其他牌位当成对方已经行动的证据";
   }
  }else if(intent==="thirdparty"){
   // Only the dedicated third-party spread has these diagnostic positions.
@@ -2080,11 +2089,12 @@ function spreadAnalysis(cs,spread,d,q){
    verdict=a>b?"A方案的条件与发展落点更有利":b>a?"B方案的条件与发展落点更有利":"两个方案各有得失，暂时没有足够证据支持单方面选择";
   }else verdict="这是比较型问题，需要把每个选项的条件、代价和结果位逐项对应；当前牌阵未提供完整的A/B对应结构";
  }else if(intent==="feelings"){
-  const warmth=cs.slice(0,-1).filter(c=>[9,18,24,25,30,31,32].includes(c.id)).length;
-  const reserve=cs.slice(0,-1).filter(c=>[6,7,8,21,23,36].includes(c.id)).length;
+  const selected=feelingsEvidence;
+  const warmth=selected.filter(x=>[9,18,24,25,30,31,32].includes(x.cardId)).length;
+  const reserve=selected.filter(x=>[6,7,8,21,23,36].includes(x.cardId)).length;
   const behavior=cs[cs.length-1],behaviorWarm=[9,12,18,24,27,31,33].includes(behavior.id),behaviorCold=[6,8,21,23,36].includes(behavior.id);
-  intentEvidence={warmth,reserve,observableBehavior:behavior.name};
-  verdict=warmth>reserve&&behaviorWarm?"有好感或情绪牵连，而且近期行为有机会表现出来":reserve>warmth||behaviorCold?"顾虑、防备或现实距离更突出，内心感受不能直接等同于愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
+  intentEvidence={warmth,reserve,evidencePositions:selected.map(x=>({position:x.positionNumber,label:x.position,card:x.card,role:x.role})),observableBehavior:behavior.name,hasDedicatedFeelingsPositions:selected.length>0};
+  verdict=!selected.length?"当前牌阵没有专门的态度或动机位置，不能把背景牌、机会牌直接当成对方内心证据；需要换用想法牌阵或以实际沟通核实":warmth>reserve&&behaviorWarm?"专属态度／动机位置偏向好感或情绪牵连，且可观察表现有机会呼应":reserve>warmth||behaviorCold?"顾虑、防备或现实距离更突出，内心感受不能直接等同于愿意靠近":"态度并不单一，可能有情绪但表达克制，需观察后续互动";
  }else if(intent==="suitability"){
   verdict=points>=2?"条件整体较合适，但仍要核对成本与细节":points<=-2?"目前条件不够理想，主要风险不宜忽略":"并非完全不可行，关键取决于阻碍能否解决";
  }else if(intent==="timing"){
@@ -2157,7 +2167,7 @@ function spreadAnalysis(cs,spread,d,q){
  // The multi-stage event-chain model belongs exclusively to the 36-card Grand Tableau.
  // Keep the dedicated line-spread eventModel declared above; all other spreads receive null.
  const scenario=scenarioNarrative(cs,spread,d,{intent,verdict,contradictions,positionEvidence:weighted,intentEvidence});
- return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
+ return {intent,verdict,points,scoreRatio,totalWeight,supports,blockers,intentEvidence,outcomeAssessment,positionEvidence:weighted,causeEvidence,feelingsEvidence,crossPosition,contradictions,gridAnalysis,roleCrossCheck,roleCrossNarrative,structural,eventModel,scenario,special,summary:(special?special+"；":"")+verdict+"。支持因素："+(supports.map(x=>x.card+"（"+x.note+"）").join("、")||"不明显")+"；阻碍因素："+(blockers.map(x=>x.card+"（"+x.note+"）").join("、")||"不突出")+"。"};
 }
 
 
@@ -3156,7 +3166,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const action=byRole("action").slice(0,2);
  const risks=byRole("risk").filter(x=>x.value<0).slice(0,2);
  const support=byRole("support").concat(byRole("opportunity")).filter(x=>x.value>0).slice(0,2);
- const trigger=byRole("trigger").slice(0,2),cause=byRole("cause").slice(0,2);
+ const trigger=byRole("trigger").slice(0,2),cause=(analysis.causeEvidence||byRole("cause")).slice(0,3);
  const outcome=[...evidence].reverse().find(x=>x.role==="outcome");
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
@@ -3194,6 +3204,7 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
  // but do not append a second generic narrative to an intent-specific answer.
  if(analysis.intent!=="general"){
   if(analysis.intent==="location")return locationSceneReading(cs,d,spread);
+  if(analysis.intent==="why")return null;
   const evidence=analysis.positionEvidence||[];
   const byRole=role=>evidence.filter(x=>x.role===role);
   const explain=i=>cs[i]?(card(i)+"（"+text(i)+"）"):"";
@@ -3408,7 +3419,10 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
   const support=evidence.filter(x=>x.value>0&&["support","opportunity"].includes(x.role));
   const outcomeCard=cs[cs.length-1];
   if(["three","five","seven"].includes(spread)){
-   const root=cs[0],middle=cs[Math.min(1,cs.length-2)],last=cs[cs.length-1];
+   const causeSlots=analysis.causeEvidence||[];
+   const rootIndex=causeSlots.length?causeSlots[0].positionNumber-1:0;
+   const middleIndex=causeSlots.length>1?causeSlots[1].positionNumber-1:Math.min(1,cs.length-2);
+   const root=cs[rootIndex],middle=cs[middleIndex],last=cs[cs.length-1];
    const firstPair=cs.length>1?pairRead(cs[0],cs[1],d).meaning:"";
    const lastPair=cs.length>1?pairRead(cs[cs.length-2],last,d).meaning:"";
    const asksSingleStatus=/为什么.*(单身|一直没有对象|一直没对象|没有恋爱|没谈恋爱|脱不了单)|为何.*(单身|没有对象|没谈恋爱)|一直单身|长期单身|为什么没有桃花|为什么没有恋爱机会/.test(q);
@@ -3425,7 +3439,7 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
     if(support.length)direct+=" 可以利用的条件是"+support.slice(0,2).map(x=>x.card+"所代表的"+x.note).join("、")+"。";
    }else{
-    direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(0)+"所代表的"+at(0)+"。中间促成或加重现状的因素是"+item(Math.min(1,cs.length-2))+"："+at(Math.min(1,cs.length-2))+"。";
+    direct="直接回答：这件事一直没有按预期推进，核心原因先看"+item(rootIndex)+"所代表的"+at(rootIndex)+"。中间促成或加重现状的因素是"+item(middleIndex)+"："+at(middleIndex)+"。";
     if(firstPair&&d!=="love")direct+=" 两张牌合起来看，"+firstPair;
     if(risk.length)direct+=" 真正需要处理的卡点在"+risk.slice(0,2).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
     if(trigger)direct+=" 事情发生转变的触发点是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
@@ -3433,8 +3447,9 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
     direct+=" 最后一张"+item(cs.length-1)+"不是单独决定原因，而是呈现这种模式目前带来的结果或后续影响："+at(cs.length-1)+"。";
    }
   }else{
-   const root=cause?cs[cause.positionNumber-1]:cs[0];
-   direct="直接回答：这件事的主要原因更接近"+(cause?"第"+cause.positionNumber+"张「"+cause.card+"」所指的"+cause.note:"当前背景与核心状态")+"。";
+   const selectedCause=(analysis.causeEvidence||[])[0]||cause;
+   const root=selectedCause?cs[selectedCause.positionNumber-1]:cs[0];
+   direct="直接回答：这件事的主要原因更接近"+(selectedCause?"第"+selectedCause.positionNumber+"张「"+selectedCause.card+"」所指的"+consultationCardMeaning(cs[selectedCause.positionNumber-1],d,selectedCause.position,spread,selectedCause.positionNumber-1):"当前背景与核心状态")+"。";
    if(risk.length)direct+=" 最需要处理的因素是"+risk.slice(0,3).map(x=>"第"+x.positionNumber+"张「"+x.card+"」所代表的"+x.note).join("；")+"。";
    if(trigger)direct+=" 促成变化的关键是第"+trigger.positionNumber+"张「"+trigger.card+"」所代表的"+trigger.note+"。";
    if(root)direct+=" 从牌位看，起点表现为"+consultationCardMeaning(root,d,positionLabel(spread,Math.max(0,(root.position||1)-1),d),spread,Math.max(0,(root.position||1)-1))+"。";
