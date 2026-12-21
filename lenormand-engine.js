@@ -2036,7 +2036,9 @@ function spreadAnalysis(cs,spread,d,q){
   outcome:outcomeSlots.map(x=>({position:x.positionNumber,card:x.card.name,impact:x.value,signal:actionSignalIds.includes(x.card.id)?1:blockedSignalIds.includes(x.card.id)?-1:0})),
   note:"所有牌阵统一核对行动位、触发位、风险位与结果位；结果牌不能覆盖前面尚未解决的阻碍。"
  };
- const roleCrossNarrative="牌位交叉核验：行动位"+(roleCrossCheck.action.map(x=>x.card).join("、")||"未单独设置")+"；触发位"+(roleCrossCheck.trigger.map(x=>x.card).join("、")||"未单独设置")+"；风险位"+(roleCrossCheck.risks.map(x=>x.card).join("、")||"不突出")+"；结果位"+outcomeSlots.map(x=>x.card.name).join("、")+"。";
+ const roleCrossNarrative=spread==="decision"
+  ?"牌位交叉核验：A方案条件位「"+cs[0].name+"」、A方案趋势位「"+cs[1].name+"」；B方案条件位「"+cs[2].name+"」、B方案趋势位「"+cs[3].name+"」；共同取舍位「"+cs[4].name+"」。两张趋势牌分别属于A、B，不构成一个唯一的全局结果位。"
+  :"牌位交叉核验：行动位"+(roleCrossCheck.action.map(x=>x.card).join("、")||"未单独设置")+"；触发位"+(roleCrossCheck.trigger.map(x=>x.card).join("、")||"未单独设置")+"；风险位"+(roleCrossCheck.risks.map(x=>x.card).join("、")||"不突出")+"；结果位"+outcomeSlots.map(x=>x.card.name).join("、")+"。";
  let verdict=scoreRatio>=0.22?"整体条件偏向有利":scoreRatio<=-0.22?"整体条件偏向受阻":"利弊并见，暂不宜下绝对结论";
  let intentEvidence=null;
  if(intent==="action"){
@@ -3191,6 +3193,7 @@ function legacyPositionConsultationText(c,d,label,spread,index){
  return "目前「"+label+"」这一环主要表现为"+note+"；要和前后牌合起来看，不能单独把它当作最终结论。";
 }
 function consultationAdviceBase(d,intent,spread){
+ if(spread==="decision")return "把A、B两种方案分开核算：先核对各自的现实条件，再看后续趋势，最后用第5张提示的取舍因素比较成本、时间、风险和可执行性。不要因为某一张牌偏吉就忽略另一方案的实际优势，也不要把趋势牌当成已经发生的结果。";
  if(intent==="action")return d==="love"?"我不建议你一直追着对方问，也别替对方把没做的事找理由。先停一停，给对方一点主动回应的空间；如果对方在意这段关系，接下来应该能看到主动联系、明确约见或实际行动，而不只是偶尔回一句。":"先别把口头答应当成事情已经办成。把下一步说清楚，约好时间，再看对方有没有真的去做。";
  if(intent==="feelings")return "把对方的感受和实际行动分开看。与其反复猜测，不如观察对方是否愿意沟通、回应并持续投入。";
  if(intent==="thirdparty")return "不要仅凭牌面指控或下结论。核对具体时间线、公开信息和对方能否给出一致解释，再决定如何沟通。";
@@ -3219,7 +3222,8 @@ function consultationAdvice(d,intent,spread,analysis){
  const outcome=outcomeSlots.length===1?outcomeSlots[0]:null;
  // Evidence is selected according to the question intent; a position with a different
  // job must never be used as proof for this question.
- const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(risks,trigger,outcomeSlots):action.concat(trigger,risks,...(outcome?[outcome]:[]))):
+ const relevant=intent==="action"?(spread==="contact"?byRole("motivation").concat(byRole("risk"),trigger,outcomeSlots):action.concat(trigger,risks,...(outcome?[outcome]:[]))):
+  intent==="comparison"&&spread==="decision"?evidence:
   intent==="why"?uniqueByPosition(cause.concat(risks)):
   intent==="timing"?trigger.concat(risks):
   intent==="success"?[...risks,...support,...(outcome?[outcome]:[])]:
@@ -3239,7 +3243,7 @@ function consultationAdvice(d,intent,spread,analysis){
  const help=relevantSupport.length?"可先利用"+cite(relevantSupport)+"所代表的现实条件打开局面。":(useSupport?"先从自己能够核实和推动的环节入手。":"");
  const outcomeNote=intent==="success"&&outcome?"最终仍以结果位「"+outcome.position+"」的"+outcome.card+"为判断落点；":"";
 
- const intentGuide=intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?(outcome?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以唯一结果位作为判断落点；前面有机会不等于事情已经完成。":"当前牌阵没有唯一的成败结果位，不能把过程、态度或建议牌冒充结果；先用明确设置结果位的牌阵判断，再核实手续、资金或交付是否完成。"):intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
+ const intentGuide=intent==="comparison"&&spread==="decision"?"比较时分别核对A方案条件与趋势、B方案条件与趋势，再看共同取舍位提示的现实代价；不要把任何一张趋势牌当成已落实结果。":intent==="action"?"判断对方行动时，给对方留出主动发起的空间。观察是否由对方先联系、是否提出具体安排、是否按约定落实，以及行动能否持续；单次回复、礼貌互动或模糊暗示都不能直接等同于主动推进。":intent==="feelings"?"涉及对方感受时，不要把象征性线索当作对方亲口承认。可以通过平和、具体的沟通确认彼此期待，再看对方后续是否愿意投入时间、回应问题并尊重边界。":intent==="timing"?"时间问题分成启动、推进、落实三个节点观察。先等触发信号出现，再确认流程有没有连续推进；如果延迟因素仍在，就不要把牌速直接换算成某一天或保证某月发生。":intent==="success"?(outcome?"成败问题不要只盯着机会出现。要确认关键手续、对方确认、资金或资源是否真正到位，并以唯一结果位作为判断落点；前面有机会不等于事情已经完成。":"当前牌阵没有唯一的成败结果位，不能把过程、态度或建议牌冒充结果；先用明确设置结果位的牌阵判断，再核实手续、资金或交付是否完成。"):intent==="suitability"?"适合与否要同时考虑短期收益和长期承受能力。把成本、时间、责任、关系边界和替代方案放在一起比较，若关键条件需要长期勉强维持，就先不要急着投入。":intent==="why"?"追查原因时，把已发生的事实、对方说法和自己的推测分开记录。先核实最能解释当前卡点的一两项，不要仅凭牌面就指认某个人隐瞒、背叛或故意阻挠。":"把这次判断转成可执行的小步骤：先确认最重要的条件，再安排下一次沟通或核查，并根据真实反馈决定是否继续推进。";
  const domainGuide=d==="car"?"购车时先独立核验车况、事故维修记录、里程、权属、贷款总成本、保险税费和过户条件；报价与承诺尽量留书面记录，未核实前不急着付不可退定金。":d==="home"?"房产事项要核对产权或出租资格、房屋状况、合同责任、贷款与税费、维修义务及交接日期；不要把口头承诺当成正式保障。":d==="money"||d==="investment"?"财务事项先算清本金、费用、现金流、流动性和最大可承受损失，设定投入上限及退出条件；不因短期信号或沉没成本继续追加。":d==="work"?"工作事项要确认岗位职责、薪酬、资源、审批人和下一次反馈时间；正式录用、合作或付款以书面文件为准。":d==="exam"?"考试事项用限时模拟、错题和阶段成绩检验真实水平，把时间优先分配给最薄弱环节，并留出复盘时间。":d==="travel"?"出行前复核交通、住宿、证件、预订和目的地要求，预留衔接时间并准备改期方案；安全信息以官方通知为准。":"把关键沟通、约定、费用和时间节点记录下来；出现新信息时及时调整，不要为了维持原先判断而忽略现实变化。";
  return [base,proof+help+risk+outcomeNote,intentGuide,domainGuide].join("\n\n");
 }
@@ -3285,7 +3289,9 @@ function spreadSpecificConclusion(cs,d,spread,analysis,labels,cardAt,note){
   }
   if(analysis.intent==="feelings"){
    const motives=byRole("motivation").concat(byRole("person")).slice(0,2);
-   return "直接回答：牌面呈现的态度与动机，重点落在"+(motives.length?motives.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；"):"对应的态度、动机牌位")+"。"+(blockers.length?"顾虑或保留因素是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有明显的强烈顾虑信号。")+"近期是否真心投入，仍要看"+resultText+"所代表的可观察表现；这不是对方亲口表达的事实。";
+   if(!motives.length)return "直接回答：这副牌阵没有专门设置对方态度或内在动机位置，不能把背景牌、结果牌或普通吉凶牌冒充对方真实想法；请使用想法牌阵，或通过实际沟通核实。";
+   const actions=byRole("action");
+   return "直接回答：牌面呈现的态度与动机，重点落在"+motives.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；")+"。"+(blockers.length?"顾虑或保留因素是"+blockers.map(x=>x.card+"（"+x.note+"）").join("、")+"。":"牌面没有明显的强烈顾虑信号。")+(actions.length?"近期可观察表现看"+actions.map(x=>"第"+x.positionNumber+"位「"+x.position+"」的"+x.card+"（"+x.note+"）").join("；")+"。":"这副牌阵没有独立行动位，不能用结果位代替对方实际表现。")+"这不是对方亲口表达的事实。";
   }
   if(analysis.intent==="location"){
    const places=byRole("location");
@@ -3548,7 +3554,8 @@ function buildConsultation(cs,d,spread,q,analysis,context={}){
    direct=analysis.verdict+"。这次要判断的是"+(ie.actionSubject||"实际行动")+"能否真正发生，不把意愿、机会或口头表态当作已经行动。";
   }
  }else if(analysis.intent==="feelings"){
-  direct=analysis.verdict+"。这里反映的是牌面呈现的情绪倾向，不等于对方已经决定发展关系；最后仍要看可观察的回应和持续投入。";
+  const hasFeelingsSlots=!!(analysis.feelingsEvidence?.length||evidence.some(x=>["motivation","person"].includes(x.role)));
+  direct=hasFeelingsSlots?analysis.verdict+"。这里反映的是牌面呈现的情绪倾向，不等于对方已经决定发展关系；仍要看专属行动位或现实中的持续回应。":"这副牌阵没有专门设置对方态度或内在动机位置，不能把背景牌、结果牌或普通吉凶牌冒充对方真实想法；请使用想法牌阵，或通过实际沟通核实。";
  }else if(analysis.intent==="thirdparty"){
   direct=analysis.verdict+"。这组牌最多提示需要核查的关系线索，不能单凭牌面认定出轨或第三者存在。";
  }else if(analysis.intent==="timing"){
@@ -3751,5 +3758,5 @@ function interpret(input){
  const answerText=String(consultation.direct||"").trim();
  return{system:"Lenormand",question:input.question||"",domain:domains[d][0],spread,spreadName:def.name,intent,eventModel:analysis.eventModel,cards:cs.map(c=>({id:c.id,name:c.name,core:deepCardMeaning(c,d,""),domainEvent:domainCardEvent(c,d),position:c.position,personRole:classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:positionLabel(spread,Math.max(0,(c.position||1)-1),d),personRole:input.personRoles&&input.personRoles[c.id]})})),positions:cs.map((c,i)=>{const label=positionLabel(spread,i,d),related=analysis.structural.relations.filter(x=>x.from===i+1||x.to===i+1),personRole=classifyPersonRole(c,{question:input.question,domain:d,spread,querent:input.querent,querentCardId:input.querentCardId,position:label,personRole:input.personRoles&&input.personRoles[c.id]});return {position:i+1,label,card:c.name,keyword:c.keyword,role:positionRole(label,spread,i),personRole,impact:cardImpact(c,d).value,relations:related,reading:concisePositionAnswer(c,d,label,spread,i,input.question||"",personRole)+ " 牌位关系："+(related.length?related.slice(0,2).map(x=>x.type||x.relation||"组合").join("、"):"本牌位以自身职责为主，结合全盘核对。")};}),mainLine:chain,pairReadings:pairs,judgement:r,spreadAnalysis:analysis,consultation,summary:conciseLenormandText(answerText,4,700),scenario:consultation.scenario&&(consultation.scenario.length>cs.length*100||(d==="love"&&spread==="three"&&/明年|下一年|未来一年|今年/.test(input.question||"")))?consultation.scenario:expandedSpreadScenario(cs,spread,d,input.question||"",analysis.scenario),eventModel:analysis.eventModel,answer:consultation.direct,timing:timingReport,cautions:cautionReport};
 }
-const api={version:"0.9.119",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
+const api={version:"0.9.120",cards,domains,spreadDefinitions,detectDomain,normalize,interpret,tableau,pairRead,tripletRead,questionIntent,spreadAnalysis,cardImpact,classifyPersonRole,nineGridAnalysis,scenarioNarrative,crossPositionAnalysis};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.LENORMAND_ENGINE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
