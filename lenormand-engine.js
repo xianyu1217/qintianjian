@@ -3189,7 +3189,7 @@ function consultationAdvice(d,intent,spread,analysis){
   intent==="location"?byRole("location"):
   intent==="general"?evidence.filter(x=>["neutral","support","risk","outcome"].includes(x.role)):
   risks.concat(support);
- const primary=relevant.slice(0,4);
+ const primary=relevant.slice(0,5);
  const proof=primary.length?"本次与问题最相关的实际牌位是"+cite(primary)+"；":"本牌阵没有足够明确的对应证据牌位，不拿其他职责的牌位代替；";
  const useRisk=["why","timing","success","suitability","general"].includes(intent);
  const useSupport=["success","suitability","general"].includes(intent);
