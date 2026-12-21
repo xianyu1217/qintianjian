@@ -845,7 +845,9 @@ assert.match(directThird.answer,/不能|认定|核查/);
  const carAction=L.interpret({question:"卖家会主动联系我吗？",spread:"car",cards:[15,34,3,21,14,27,22,17,31]});
  assert.match(carAction.answer,/没有单独设置「实际行动位」/,"do not mistake a delivery trigger for a seller action position");
  const workAction=L.interpret({question:"招聘方会主动联系我吗？",spread:"work",cards:[14,15,19,21,31,27,25,33,35]});
- assert.match(workAction.answer,/第3位「招聘方或上级态度」/,"work action judgment must identify the actual action-bearing position");
+ assert.match(workAction.answer,/第7位「沟通／面试进展」/,"work action judgment must cite the actual action-bearing position, not the recruitment-side motivation slot");
+ assert.ok(workAction.spreadAnalysis.intentEvidence.actionPositions.some(x=>x.position===7));
+ assert.equal(workAction.spreadAnalysis.intentEvidence.actionPositions.some(x=>x.position===3),false,"recruitment-side attitude is motivation, not proof of action");
 
  assert.equal(L.version,"0.9.135");
 // v0.9.68: never assume the Woman card is the querent when gender is omitted.
